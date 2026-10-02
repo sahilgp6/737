@@ -4,13 +4,20 @@
 // unavailable. Everything the app needs (HTML/CSS/JS/data) lives in one
 // file, so caching that one file is enough for full offline use.
 
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const CACHE_NAME = 'b737-qbank-' + CACHE_VERSION;
 
 // Cache the page itself under both its real URL and the scope root, so a
 // reload works whether it was opened as ".../index.html" or just ".../".
 const APP_URL = self.registration.scope; // e.g. https://user.github.io/repo/
-const PRECACHE_URLS = [APP_URL, APP_URL + 'index.html'];
+const PRECACHE_URLS = [
+  APP_URL,
+  APP_URL + 'index.html',
+  APP_URL + 'manifest.json',
+  APP_URL + 'icon-192.png',
+  APP_URL + 'icon-512.png',
+  APP_URL + 'apple-touch-icon.png'
+];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
