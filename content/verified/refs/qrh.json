@@ -1789,5 +1789,13 @@
   "titles": [
    "WING ANTI-ICE VALVE OPEN"
   ]
+ },
+ {
+  "id": "qrh.max.10.1",
+  "variant": "max",
+  "ref": "10.1",
+  "titles": [
+   "Airspeed Unreliable (Stick Shaker Deactivation by Pulling Circuit Breaker)"
+  ]
  }
 ]

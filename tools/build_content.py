@@ -27,6 +27,8 @@ ties = load(f'{C}/verified/ties.json')
 qrh = load(f'{C}/verified/refs/qrh.json')
 tiles = load(f'{C}/verified/refs/tiles.json')
 tables = load(f'{C}/verified/refs/table_pages.json')
+qrh_pages = load(f'{C}/verified/refs/qrh_pages.json') if os.path.exists(f'{C}/verified/refs/qrh_pages.json') else {}
+cycles = [load(f) for f in sorted(glob.glob(f'{C}/teaching/cycles/*.json'))]
 panels = [load(f) for f in sorted(glob.glob(f'{C}/panels/*.json'))]
 stories = [s for f in sorted(glob.glob(f'{C}/verified/stories/*.json')) for s in load(f)]
 lessons = [l for f in sorted(glob.glob(f'{C}/teaching/lessons/*.json')) for l in load(f)]
@@ -67,6 +69,15 @@ for st in stories:
     for br in st['branches']:
         for r in br.get('items', []) + br.get('tiles', []) + ([br['qrh']] if br.get('qrh') else []):
             if r not in ids: err(f"story {st['id']}: {r} not found")
+
+for cy in cycles:
+    for sy in cy['systems']:
+        for r in sy['qrh'] + sy['items']:
+            if r not in ids: err(f"cycle {sy['key']}: {r} not found")
+for k, pgs in qrh_pages.items():
+    if k not in ids: err(f'qrh pages for unknown {k}')
+    for p in pgs:
+        if not os.path.exists(os.path.join(ROOT, 'flight-deck', p['img'])): err(f"missing image {p['img']}")
 
 # 3. table images exist
 for n, vv in tables.items():
@@ -123,7 +134,7 @@ by = {}
 for it in items: by.setdefault(it['chapter'], []).append(it)
 for ch, arr in by.items():
     json.dump(arr, open(f'{OUT}/items-ch{ch:02d}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-json.dump({'ties': ties, 'reverse': rev, 'qrh': qrh, 'tiles': tiles, 'tables': tables},
+json.dump({'ties': ties, 'reverse': rev, 'qrh': qrh, 'tiles': tiles, 'tables': tables, 'qrhPages': qrh_pages, 'cycles': cycles},
           open(f'{OUT}/refs.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 idx = [[it['id'], it['title'], it['chapter'], it['module'], 'm' if it.get('max') else '', 'n' if it.get('ng') else ''] for it in items]
 idx += [[q['id'], ' / '.join(q['titles']), 0, 'QRH', q['variant'], ''] for q in qrh]

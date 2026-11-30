@@ -99,13 +99,16 @@ function mindMap(st, it) {
     if (b.tiles?.length) kids.push(`<div class="leaf">MASTER CAUTION and the <b>${b.tiles.map(t => esc(D.refs.tiles.find(z => z.id === t)?.name || t)).join(', ')}</b> system annunciator<span class="lsrc">${srcChip({ manual: 'FCOM', ref: '15.20.2', variant: st.variant })}</span></div>`);
     if (b.qrh) { const q = D.refs.qrh.find(z => z.id === b.qrh); kids.push(`<div class="leaf"><b>QRH: ${esc(b.checklist || q?.titles?.[0] || '')}</b><span class="lsrc">${srcChip({ manual: 'QRH', ref: q?.ref || '', variant: st.variant })}</span></div>`); }
     (b.steps || []).forEach(s => kids.push(stepHTML(s)));
+    const pgs = b.pages || (b.qrh && D.refs.qrhPages?.[b.qrh]) || [];
+    if (pgs.length) kids.push(`<details class="leaf"><summary style="cursor:pointer;font-weight:700">Full QRH checklist as printed (${pgs.length} page${pgs.length > 1 ? 's' : ''})</summary>${pgs.map(p => `<img class="page" loading="lazy" src="${p.img}" alt="QRH ${esc(p.ref)}">`).join('')}</details>`);
     if (b.steps?.length && !b.qrh) kids.push(`<span class="src">${esc(b.steps[0].src.manual)} ${esc(b.steps[0].src.ref)} · ${st.variant.toUpperCase()}</span>`);
     if (b.items?.length) kids.push(`<div class="chips">${b.items.filter(x => x !== it.id || b.key === 'see').map(x => `<button class="chip" data-item="${x}">${dots(D.items.get(x)?.colours)} ${esc(D.items.get(x)?.title || x)}</button>`).join('')}</div>`);
     const count = (b.quotes?.length || 0) + (b.steps?.length || 0) + (b.items?.length || 0);
     const open = ['why', 'do'].includes(b.key);
     return `<div class="mm-b b-${b.key}${open ? ' open' : ''}"><button aria-expanded="${open}"><span class="n">${ICON[b.key] || '•'}</span>${esc(b.title)}<span class="c">${count}</span><span class="chev">›</span></button><div class="mm-kids">${kids.join('')}</div></div>`;
   }).join('');
-  return `<div class="mm"><div class="mm-root">${dots(it.colours)} ${esc(it.title)}</div>${br}</div>`;
+  const noWhy = st.auto && !st.branches.some(b => b.key === 'why');
+  return `${st.auto ? '<p class="diffnote">Built from the FCOM system description, QRH and MEL text; every line is quoted and checked. QRH steps are shown as printed.</p>' : ''}${noWhy ? '<p class="diffnote">The system description adds no separate trigger lines for this item: its FCOM conditions below are the triggers.</p>' : ''}<div class="mm"><div class="mm-root">${dots(it.colours)} ${esc(it.title)}</div>${br}</div>`;
 }
 
 // ---------- item sheet ----------
@@ -136,7 +139,7 @@ function sheet(html) {
   const s = document.createElement('div'); s.className = 'sheet'; s.innerHTML = `<div class="pane" role="dialog" aria-modal="true">${html}</div>`;
   const prev = document.activeElement;
   const close = () => { s.remove(); prev?.focus?.(); };
-  s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) close(); const l = e.target.closest('[data-lesson]'); if (l) { close(); runLesson(l.dataset.lesson); } const i = e.target.closest('[data-item]'); if (i) { close(); openItem(i.dataset.item); } });
+  s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) close(); const l = e.target.closest('[data-lesson]'); if (l) { close(); runLesson(l.dataset.lesson); } const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item); });
   s.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   document.body.append(s); s.querySelector('button')?.focus();
   return { el: s, close };
@@ -239,6 +242,31 @@ async function runReview() {
   step();
 }
 
+
+// ---------- FSTD cycle prep ----------
+function openQRH(qid) {
+  const q = D.refs.qrh.find(z => z.id === qid); const pgs = D.refs.qrhPages?.[qid] || [];
+  const from = D.refs.ties.filter(t => t.to === qid).map(t => t.from);
+  sheet(`<div class="ph"><h3>${esc(q.titles.join(' / '))}</h3><button class="icon" data-close aria-label="Close">✕</button></div>
+  ${srcChip({ manual: 'QRH', ref: q.ref, variant: q.variant })}
+  ${from.length ? `<h2>Lights that lead here</h2><div class="chips">${from.map(f => `<button class="chip" data-item="${f}">${esc(D.items.get(f)?.title || f.split('.').slice(2).join(' '))}</button>`).join('')}</div>` : ''}
+  <h2>Checklist as printed</h2>${pgs.length ? pgs.map(p => `<img class="page" loading="lazy" src="${p.img}" alt="QRH ${esc(p.ref)}">`).join('') : '<p class="muted">Page images not built yet for this checklist.</p>'}`);
+}
+async function openCycle() {
+  const cy = D.refs.cycles?.[0]; if (!cy) return;
+  await Promise.all(cy.systems.flatMap(s => s.items).map(getItem));
+  const s = sheet(`<div class="ph"><h3>${esc(cy.title)}: ${esc(cy.source)}</h3><button class="icon" data-close aria-label="Close">✕</button></div>
+  <p class="muted" style="margin:0">Every failure to expect, as QRH checklists, and every light with its mind map. ${cy.variant.toUpperCase()}.</p>
+  ${cy.systems.map(sy => `<div class="mm-b b-do"><button aria-expanded="false"><span class="n">${esc(sy.ref.split(' ')[1])}</span>${esc(sy.title)}<span class="c">${sy.qrh.length} checklists · ${sy.items.length} maps</span><span class="chev">›</span></button><div class="mm-kids">
+    <div class="k" style="margin-top:8px">Failures to expect (QRH)</div>
+    ${sy.qrh.map(id => { const q = D.refs.qrh.find(z => z.id === id); return `<button class="row" data-qrh="${id}" style="width:100%;display:flex;gap:10px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0"><span class="src" style="margin:0">QRH ${esc(q.ref)}</span><span><b>${esc(q.titles.join(' / '))}</b></span></button>`; }).join('')}
+    <div class="k" style="margin-top:12px">Lights and indications (mind maps)</div>
+    <div class="chips">${sy.items.map(id => `<button class="chip" data-item="${id}">${dots(D.items.get(id)?.colours)} ${esc(D.items.get(id)?.title || id)}</button>`).join('')}</div>
+  </div></div>`).join('')}`);
+  s.el.querySelectorAll('.mm-b>button').forEach(b => b.onclick = () => { const o = b.parentElement.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
+  s.el.querySelectorAll('[data-qrh]').forEach(b => b.onclick = () => openQRH(b.dataset.qrh));
+}
+
 // ---------- screens ----------
 let TAB = 'today';
 async function render() {
@@ -249,10 +277,13 @@ async function render() {
     const due = (await dueCards()).length, st = await streak();
     const lp = await db.lessonProgress.toArray(); const doneIds = new Set(lp.filter(x => x.completedAt).map(x => x.lessonId));
     const nextL = D.lessons.find(l => !doneIds.has(l.id));
+    const cy = D.refs.cycles?.[0];
     v.innerHTML = `<div class="k">Today</div><h1>Keep the flight deck in your head</h1>
+    ${cy ? `<button class="card" id="cyc" style="width:100%;text-align:left;border-color:#6a4a0c;background:#1b1508"><div class="k" style="color:var(--amb)">${esc(cy.title)} · ${esc(cy.source)}</div><b style="font-size:17px">${cy.systems.map(s => esc(s.title)).join(' · ')}</b><div class="muted" style="font-size:14px;margin-top:4px">${cy.systems.reduce((n, s) => n + s.qrh.length, 0)} checklists · ${cy.systems.reduce((n, s) => n + s.items.length, 0)} mind maps. Tap to prepare.</div></button>` : ''}
     <div class="stats"><div class="stat"><b>${due}</b><span>reviews due</span></div><div class="stat"><b>${st}</b><span>day streak</span></div><div class="stat"><b>${doneIds.size}</b><span>lessons done</span></div></div>
     <div class="card"><div class="k">Reviews</div><p>${due ? `${Math.min(due, 20)} cards, mixed across systems.` : 'Nothing due. Finish a lesson to add cards.'}</p><button class="big" id="rev" ${due ? '' : 'disabled'}>Start reviews</button></div>
     ${nextL ? `<div class="card"><div class="k">Next lesson</div><h2 style="margin:6px 0">${esc(nextL.id)} · ${esc(nextL.title)}</h2><p class="muted">About 5 minutes.</p><button class="big" id="nl">Start lesson</button></div>` : `<div class="card"><p>All available lessons done. More modules arrive as they are built.</p></div>`}`;
+    $('#cyc') && ($('#cyc').onclick = openCycle);
     $('#rev') && ($('#rev').onclick = runReview); $('#nl') && ($('#nl').onclick = () => runLesson(nextL.id));
   }
   if (TAB === 'learn') {

@@ -1,0 +1,1365 @@
+[
+ {
+  "id": "story.auto.item.2.equipment-cooling-supply-off-light",
+  "item": "item.2.equipment-cooling-supply-off-light",
+  "variant": "max",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.equipment-cooling-supply-off-light"
+    ],
+    "tiles": [
+     "tile.max.overhead"
+    ]
+   },
+   {
+    "key": "do",
+    "title": "What you do",
+    "qrh": "qrh.max.2.37",
+    "checklist": "EQUIPMENT COOLING OFF",
+    "steps": [
+     {
+      "n": "Condition",
+      "text": "The equipment cooling supply or exhaust fan is failed.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.37"
+      }
+     }
+    ],
+    "pages": [
+     {
+      "ref": "2.37",
+      "img": "assets/qrh/max_103.jpg"
+     },
+     {
+      "ref": "2.37",
+      "img": "assets/qrh/max_104.jpg"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.auto.item.2.equipment-cooling-exhaust-off-light",
+  "item": "item.2.equipment-cooling-exhaust-off-light",
+  "variant": "max",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.equipment-cooling-exhaust-off-light"
+    ],
+    "tiles": [
+     "tile.max.overhead"
+    ]
+   },
+   {
+    "key": "do",
+    "title": "What you do",
+    "qrh": "qrh.max.2.37",
+    "checklist": "EQUIPMENT COOLING OFF",
+    "steps": [
+     {
+      "n": "Condition",
+      "text": "The equipment cooling supply or exhaust fan is failed.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.37"
+      }
+     }
+    ],
+    "pages": [
+     {
+      "ref": "2.37",
+      "img": "assets/qrh/max_103.jpg"
+     },
+     {
+      "ref": "2.37",
+      "img": "assets/qrh/max_104.jpg"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.auto.item.2.equipment-cooling-equip-smoke-light-amber",
+  "item": "item.2.equipment-cooling-equip-smoke-light-amber",
+  "variant": "max",
+  "auto": true,
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights, from the system description",
+    "quotes": [
+     {
+      "text": "However, if the EQUIP SMOKE light has been on from initial detection of smoke in the E/E cooling supply or exhaust ducts, and if the EQUIP SMOKE light is still illuminated after approximately 5 minutes, the flight crew will not place the RECIRC FAN switches or the PACK switches in the AUTO position, but plan to land at the nearest suitable airport per EQUIP SMOKE NNC.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.30.9"
+      }
+     }
+    ]
+   },
+   {
+    "key": "auto",
+    "title": "What the system does",
+    "quotes": [
+     {
+      "text": "EQUIP SMOKE Light Illumination There are two smoke detectors in the E/E cooling system, one in the supply duct and one in the exhaust duct.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.30.8"
+      }
+     },
+     {
+      "text": "Air Systems Air Conditioning System Description Approximately 5 minutes after the first detection of smoke, if smoke is no longer detected and the EQUIP SMOKE light has extinguished, when the flight crew completes the EQUIP SMOKE NNC, placing the RECIRC FAN switches and the PACK switches to AUTO, the following will occur automatically:",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.30.9"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.equipment-cooling-equip-smoke-light-amber"
+    ],
+    "tiles": [
+     "tile.max.overhead"
+    ]
+   },
+   {
+    "key": "do",
+    "title": "What you do",
+    "qrh": "qrh.max.8.22",
+    "checklist": "EQUIP SMOKE / ENGINE FIRE/OVERHEAT DETECTOR FAULT",
+    "steps": [
+     {
+      "n": "Condition",
+      "text": "Engine fire and overheat detection is inoperative in one or both engines. ■■■■ EQUIP SMOKE EQUIP SMOKE EQUIP SMOKE",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "8.22"
+      }
+     }
+    ],
+    "pages": [
+     {
+      "ref": "8.22",
+      "img": "assets/qrh/max_242.jpg"
+     }
+    ]
+   },
+   {
+    "key": "dispatch",
+    "title": "Dispatch (MEL)",
+    "quotes": [
+     {
+      "text": "26-19-01-02 EQUIP SMOKE Light",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "26-19-01-02"
+      }
+     },
+     {
+      "text": "May be inoperative provided E/E Cooling smoke detectors are verified to operate normally.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "26-19-01-02"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.auto.item.2.auto-fail-light",
+  "item": "item.2.auto-fail-light",
+  "variant": "max",
+  "auto": true,
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights, from the system description",
+    "quotes": [
+     {
+      "text": "An amber AUTO FAIL light illuminates if any of the following conditions occurs:",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.5"
+      }
+     },
+     {
+      "text": "Air Systems Pressurization System Description • Excessive differential pressure (> 8.75 psi)* • Excessive rate of cabin pressure change (±2000 sea level feet/minute)* • High cabin altitude (above 15,800 feet).* *If controller is not responding properly With illumination of the AUTO FAIL light, the pressure control automatically transfers to the other auto controller (ALTN mode).",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.6"
+      }
+     },
+     {
+      "text": "Moving the pressurization mode selector to the ALTN position extinguishes the AUTO FAIL light, however the ALTN light remains illuminated to indicate single channel operation.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.6"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.auto-fail-light"
+    ],
+    "tiles": [
+     "tile.max.air-cond"
+    ]
+   },
+   {
+    "key": "do",
+    "title": "What you do",
+    "qrh": "qrh.max.2.4",
+    "checklist": "AUTO FAIL",
+    "steps": [
+     {
+      "n": "Condition",
+      "text": "One or more of these occur: •Automatic pressurization mode has failed •The cabin altitude is uncontrollable.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "Objective",
+      "text": "To maintain control of cabin altitude.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     }
+    ],
+    "pages": [
+     {
+      "ref": "2.4",
+      "img": "assets/qrh/max_70.jpg"
+     },
+     {
+      "ref": "2.4",
+      "img": "assets/qrh/max_71.jpg"
+     },
+     {
+      "ref": "2.4",
+      "img": "assets/qrh/max_72.jpg"
+     },
+     {
+      "ref": "2.4",
+      "img": "assets/qrh/max_73.jpg"
+     }
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the AUTO FAIL light is extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.17"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.auto.item.2.off-schedule-sched-descent-light",
+  "item": "item.2.off-schedule-sched-descent-light",
+  "variant": "max",
+  "auto": true,
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights, from the system description",
+    "quotes": [
+     {
+      "text": "An amber OFF SCHED DESCENT light illuminates if the airplane begins to descend without having reached the preset cruise altitude; for example, a flight aborted in climb and returning to the takeoff airport.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.5"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.off-schedule-sched-descent-light"
+    ],
+    "tiles": [
+     "tile.max.air-cond"
+    ]
+   },
+   {
+    "key": "do",
+    "title": "What you do",
+    "qrh": "qrh.max.2.42",
+    "checklist": "OFF SCHED DESCENT / OFF SCHEDULE DESCENT",
+    "steps": [
+     {
+      "n": "Condition",
+      "text": "A descent is started before reaching the planned cruise altitude set in the FLT ALT indicator.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.42"
+      }
+     }
+    ],
+    "pages": [
+     {
+      "ref": "2.42",
+      "img": "assets/qrh/max_108.jpg"
+     }
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the OFF SCHED DESCENT light is extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.17"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.auto.item.2.manual-light",
+  "item": "item.2.manual-light",
+  "variant": "max",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.manual-light"
+    ],
+    "tiles": []
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the MANUAL light is extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.17"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.auto.item.2.alternate-altn-light",
+  "item": "item.2.alternate-altn-light",
+  "variant": "max",
+  "auto": true,
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights, from the system description",
+    "quotes": [
+     {
+      "text": "Moving the pressurization mode selector to the ALTN position extinguishes the AUTO FAIL light, however the ALTN light remains illuminated to indicate single channel operation.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.6"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.alternate-altn-light"
+    ],
+    "tiles": []
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the ALTN light is extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.17"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.auto.item.2.dual-bleed-light",
+  "item": "item.2.dual-bleed-light",
+  "variant": "max",
+  "auto": true,
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights, from the system description",
+    "quotes": [
+     {
+      "text": "DUAL BLEED Light The DUAL BLEED light illuminates whenever the APU bleed air valve is open and the position of the engine BLEED air switches and isolation valve would permit possible backpressure of the APU.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.20.3"
+      }
+     },
+     {
+      "text": "Therefore, thrust must be limited to idle with the DUAL BLEED light illuminated.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.20.3"
+      }
+     },
+     {
+      "text": "When the DUAL BLEED light illuminates in the cockpit, which indicates possible backpressure of the APU by the engines, the ACAU will automatically close the associated engine bleed air valve.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.20.3"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.dual-bleed-light"
+    ],
+    "tiles": [
+     "tile.max.air-cond"
+    ]
+   },
+   {
+    "key": "do",
+    "title": "What you do",
+    "qrh": "qrh.max.2.36",
+    "checklist": "DUAL BLEED",
+    "steps": [
+     {
+      "n": "Condition",
+      "text": "The APU bleed valve is open and one of these occurs: •BLEED",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.36"
+      }
+     },
+     {
+      "n": "Objective",
+      "text": "To prevent possible backpressure of the APU.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.36"
+      }
+     }
+    ],
+    "pages": [
+     {
+      "ref": "2.36",
+      "img": "assets/qrh/max_102.jpg"
+     }
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the DUAL BLEED light is illuminated.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.17"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.auto.item.2.wing-body-overheat-light",
+  "item": "item.2.wing-body-overheat-light",
+  "variant": "max",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.wing-body-overheat-light"
+    ],
+    "tiles": [
+     "tile.max.air-cond"
+    ]
+   },
+   {
+    "key": "do",
+    "title": "What you do",
+    "qrh": "qrh.max.2.48",
+    "checklist": "WING-BODY OVERHEAT",
+    "steps": [
+     {
+      "n": "Condition",
+      "text": "An overheat from a bleed duct leak occurs.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.48"
+      }
+     },
+     {
+      "n": "Objective",
+      "text": "To isolate the bleed duct leak.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.48"
+      }
+     }
+    ],
+    "pages": [
+     {
+      "ref": "2.48",
+      "img": "assets/qrh/max_114.jpg"
+     },
+     {
+      "ref": "2.48",
+      "img": "assets/qrh/max_115.jpg"
+     },
+     {
+      "ref": "2.48",
+      "img": "assets/qrh/max_116.jpg"
+     },
+     {
+      "ref": "2.48",
+      "img": "assets/qrh/max_117.jpg"
+     },
+     {
+      "ref": "2.48",
+      "img": "assets/qrh/max_118.jpg"
+     },
+     {
+      "ref": "2.48",
+      "img": "assets/qrh/max_119.jpg"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.auto.item.2.bleed-light",
+  "item": "item.2.bleed-light",
+  "variant": "max",
+  "auto": true,
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights, from the system description",
+    "quotes": [
+     {
+      "text": "Air Systems Bleed Air System Description Bleed Sensors Bleed sensors illuminate the respective BLEED light when engine bleed air temperature or pressure exceeds a predetermined limit.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.20.2"
+      }
+     },
+     {
+      "text": "The BLEED light also illuminates with a failure within the bleed air system, and both BLEED lights illuminate if an incorrect bleed configuration is present after takeoff or go-around.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.20.2"
+      }
+     },
+     {
+      "text": "Ten minutes after the flaps are up, the airplane can be configured for landing with both engine bleeds OFF and the BLEED lights will not illuminate.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.20.2"
+      }
+     },
+     {
+      "text": "DUAL BLEED Light The DUAL BLEED light illuminates whenever the APU bleed air valve is open and the position of the engine BLEED air switches and isolation valve would permit possible backpressure of the APU.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.20.3"
+      }
+     },
+     {
+      "text": "Therefore, thrust must be limited to idle with the DUAL BLEED light illuminated.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.20.3"
+      }
+     },
+     {
+      "text": "When the DUAL BLEED light illuminates in the cockpit, which indicates possible backpressure of the APU by the engines, the ACAU will automatically close the associated engine bleed air valve.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.20.3"
+      }
+     }
+    ]
+   },
+   {
+    "key": "auto",
+    "title": "What the system does",
+    "quotes": [
+     {
+      "text": "In case of a bleed system failure, the light might not be resettable.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.20.2"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.bleed-light"
+    ],
+    "tiles": [
+     "tile.max.air-cond"
+    ]
+   },
+   {
+    "key": "do",
+    "title": "What you do",
+    "qrh": "qrh.max.2.8",
+    "checklist": "BLEED",
+    "steps": [
+     {
+      "n": "Condition",
+      "text": "One or more of these occur: •An engine bleed air overheat. •An abnormal engine bleed air pressure. •A bleed system fault or failure. •An incorrect bleed configuration after takeoff or go-around.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.8"
+      }
+     }
+    ],
+    "pages": [
+     {
+      "ref": "2.8",
+      "img": "assets/qrh/max_74.jpg"
+     },
+     {
+      "ref": "2.8",
+      "img": "assets/qrh/max_75.jpg"
+     },
+     {
+      "ref": "2.8",
+      "img": "assets/qrh/max_76.jpg"
+     },
+     {
+      "ref": "2.8",
+      "img": "assets/qrh/max_77.jpg"
+     },
+     {
+      "ref": "2.8",
+      "img": "assets/qrh/max_78.jpg"
+     }
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the DUAL BLEED light is illuminated.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.17"
+      }
+     },
+     {
+      "text": "Verify that the BLEED lights are extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.17"
+      }
+     }
+    ]
+   },
+   {
+    "key": "dispatch",
+    "title": "Dispatch (MEL)",
+    "quotes": [
+     {
+      "text": "36-11-01-01 Primary Control Card",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "36-11-01-01"
+      }
+     },
+     {
+      "text": "6. Perform AMM task for Pneumatic Valve Inoperative (AMM 36-00-00/201). NOTE: Performing this step will cause the BLEED HPSOV L or BLEED HPSOV R status message to be annunciated. 7. If necessary, inhibit the MAINT light for the associated active status message(s) (AMM 31- 65-00/201).",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "36-11-01-01"
+      }
+     },
+     {
+      "text": "OPERATIONS (O) Use the following performance adjustments. 1. Inflight, maintain a minimum of 60% N1 on associated engine during icing conditions. 2. Apply the following additional fuel mileage decrement when operating in known or forecast icing conditions: A. 2.0% for trip distances less than or equal to 1000 nautical miles. B. 1.0% for trip distances greater than 1000 nautical miles.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "36-11-01-01"
+      }
+     },
+     {
+      "text": "36-11-03-01B Both Inoperative",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "36-11-03-01B"
+      }
+     },
+     {
+      "text": "4. Operate the left pack using APU bleed air and the isolation valve switch set to CLOSE. Refer to Boeing Operations Manual, NO ENGINE BLEED TAKEOFF AND LANDING PROCEDURE. 5. If the AIR COND system annunciator light and/or both BLEED lights illuminate 45 seconds after the flaps are in the UP position following a takeoff or go around, do not accomplish the BLEED non-normal checklist.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "36-11-03-01B"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.auto.item.2.zone-temp-lights",
+  "item": "item.2.zone-temp-lights",
+  "variant": "max",
+  "auto": true,
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights, from the system description",
+    "quotes": [
+     {
+      "text": "If air in a zone supply duct overheats, the associated amber ZONE TEMP light illuminates, and the associated trim air modulating valve closes.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.30.5"
+      }
+     },
+     {
+      "text": "Failure of both the right IASC and the left IASC will illuminate the MASTER CAUTION light, the AIR COND system annunciator light and all three ZONE TEMP lights.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.30.5"
+      }
+     },
+     {
+      "text": "An overheat condition causes the appropriate trim air modulating valve to close and the ZONE TEMP light to illuminate.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.30.6"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.zone-temp-lights"
+    ],
+    "tiles": [
+     "tile.max.air-cond"
+    ]
+   },
+   {
+    "key": "do",
+    "title": "What you do",
+    "qrh": "qrh.max.2.54",
+    "checklist": "ZONE TEMP",
+    "steps": [
+     {
+      "n": "Condition",
+      "text": "One or more of these occur: •A zone duct overheat •Flight deck temperature control is failed.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.54"
+      }
+     }
+    ],
+    "pages": [
+     {
+      "ref": "2.54",
+      "img": "assets/qrh/max_120.jpg"
+     }
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the ZONE TEMP lights are extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.17"
+      }
+     }
+    ]
+   },
+   {
+    "key": "dispatch",
+    "title": "Dispatch (MEL)",
+    "quotes": [
+     {
+      "text": "21-61-02 ZONE TEMP Lights",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-61-02"
+      }
+     },
+     {
+      "text": "May be inoperative provided associated SUPPLY DUCT temperature indication operates normally.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-61-02"
+      }
+     },
+     {
+      "text": "21-61-03-01 SUPPLY DUCT",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-61-03-01"
+      }
+     },
+     {
+      "text": "May be inoperative provided associated ZONE TEMP light operates normally",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-61-03-01"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.auto.item.2.pack-light",
+  "item": "item.2.pack-light",
+  "variant": "max",
+  "auto": true,
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights, from the system description",
+    "quotes": [
+     {
+      "text": "An overheat condition causes the pack valve to close and the PACK light to illuminate.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.30.2"
+      }
+     },
+     {
+      "text": "Both pack lights illuminate if both pack switches are in the OFF position 45 seconds after the flaps are up following takeoff.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.30.3"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.pack-light"
+    ],
+    "tiles": [
+     "tile.max.air-cond"
+    ]
+   },
+   {
+    "key": "do",
+    "title": "What you do",
+    "qrh": "qrh.max.2.43",
+    "checklist": "PACK",
+    "steps": [
+     {
+      "n": "Condition",
+      "text": "One or more of these occur: •The primary and standby pack controls are failed •A pack overheat. •A flow control valve failed closed. •An incorrect pack switch configuration after takeoff.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.43"
+      }
+     }
+    ],
+    "pages": [
+     {
+      "ref": "2.43",
+      "img": "assets/qrh/max_109.jpg"
+     },
+     {
+      "ref": "2.43",
+      "img": "assets/qrh/max_110.jpg"
+     },
+     {
+      "ref": "2.43",
+      "img": "assets/qrh/max_111.jpg"
+     },
+     {
+      "ref": "2.43",
+      "img": "assets/qrh/max_112.jpg"
+     },
+     {
+      "ref": "2.43",
+      "img": "assets/qrh/max_113.jpg"
+     }
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the PACK lights are extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.17"
+      }
+     }
+    ]
+   },
+   {
+    "key": "dispatch",
+    "title": "Dispatch (MEL)",
+    "quotes": [
+     {
+      "text": "21-51-07 PACK Light Systems",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-51-07"
+      }
+     },
+     {
+      "text": "May be inoperative provided associated pack is considered inoperative. NOTE: The airplane must also be dispatched using MEL Item 21-51-01.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-51-07"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.auto.item.2.air-temperature-temp-indicator",
+  "item": "item.2.air-temperature-temp-indicator",
+  "variant": "max",
+  "auto": true,
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights, from the system description",
+    "quotes": [
+     {
+      "text": "If air in a zone supply duct overheats, the associated amber ZONE TEMP light illuminates, and the associated trim air modulating valve closes.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.30.5"
+      }
+     },
+     {
+      "text": "Failure of both the right IASC and the left IASC will illuminate the MASTER CAUTION light, the AIR COND system annunciator light and all three ZONE TEMP lights.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.30.5"
+      }
+     },
+     {
+      "text": "An overheat condition causes the appropriate trim air modulating valve to close and the ZONE TEMP light to illuminate.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.30.6"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.air-temperature-temp-indicator"
+    ],
+    "tiles": []
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the ZONE TEMP lights are extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.17"
+      }
+     }
+    ]
+   },
+   {
+    "key": "dispatch",
+    "title": "Dispatch (MEL)",
+    "quotes": [
+     {
+      "text": "21-61-02 ZONE TEMP Lights",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-61-02"
+      }
+     },
+     {
+      "text": "May be inoperative provided associated SUPPLY DUCT temperature indication operates normally.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-61-02"
+      }
+     },
+     {
+      "text": "21-61-03-01 SUPPLY DUCT",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-61-03-01"
+      }
+     },
+     {
+      "text": "May be inoperative provided associated ZONE TEMP light operates normally",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-61-03-01"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.auto.item.2.cabin-rate-of-climb-indicator",
+  "item": "item.2.cabin-rate-of-climb-indicator",
+  "variant": "max",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.cabin-rate-of-climb-indicator"
+    ],
+    "tiles": []
+   },
+   {
+    "key": "dispatch",
+    "title": "Dispatch (MEL)",
+    "quotes": [
+     {
+      "text": "21-33-02-01 Cabin Altitude Indication Operative",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-33-02-01"
+      }
+     },
+     {
+      "text": "May be inoperative provided: a) Cabin altitude indication operates normally. b) A chart is provided to crew to convert cabin altitude to differential pressure. OPERATIONS NOTE This chart can be used to convert cabin altitude to differential pressure. 45 40 35 10 9 AIRPLANE ALTITUDE 1000 FT 30 8 7 25 6 I PS E 5 UR S ES 4 PR 20 AL 3 TI EN ER 2 FF DI 1 15 0 10 0 5 10 15 20 25 CABIN ALTITUDE 1000 FT",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-33-02-01"
+      }
+     },
+     {
+      "text": "21-33-03-01 Cabin Differential Pressure Indication Operative",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-33-03-01"
+      }
+     },
+     {
+      "text": "May be inoperative provided: a) Cabin differential pressure indication operates normally. b) A chart is provided to crew to convert differential pressure to cabin altitude. OPERATIONS NOTE This chart can be used to convert differential pressure to cabin altitude: 45 40 35 10 9 AIRPLANE ALTITUDE 1000 FT 30 8 7 25 6 I PS RE 5 SU 3 ES 4 PR 20 AL TI EN ER 2 FF DI 1 15 0 10 0 5 10 15 20 25 CABIN ALTITUDE 1000 FT",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-33-03-01"
+      }
+     },
+     {
+      "text": "21-33-04-01 CABIN ALTITUDE Light",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-33-04-01"
+      }
+     },
+     {
+      "text": "May be inoperative provided flight crew performs a briefing on cabin altitude warning indications and procedures before engine start for first flight of day and following any change of either flight crewmember.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-33-04-01"
+      }
+     },
+     {
+      "text": "OPERATIONS (O) Cabin altitude warning indications and procedures must be included in the takeoff briefing conducted by the flight crew before engine start. This briefing should include the following: Whenever the intermittent warning horn sounds in flight at an airplane flight altitude above 10,000 ft. MSL: 1. Immediately don oxygen masks and set regulators to 100%. 2. Establish crew communications. 3. Do the Cabin Altitude Warning or Rapid Depressurization non-normal checklist. Both pilots must verify on the overhead Cabin Altitude panel that the cabin altitude is stabilized below 10,000 ft. before removing oxygen masks. Whenever the intermittent warning horn sounds on the ground, confirm the airplane is properly configured for takeoff.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-33-04-01"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.auto.item.2.outflow-valve-position-indicator",
+  "item": "item.2.outflow-valve-position-indicator",
+  "variant": "max",
+  "auto": true,
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights, from the system description",
+    "quotes": [
+     {
+      "text": "An overheat condition causes the pack valve to close and the PACK light to illuminate.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.30.2"
+      }
+     },
+     {
+      "text": "An overheat condition causes the appropriate trim air modulating valve to close and the ZONE TEMP light to illuminate.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.30.6"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.outflow-valve-position-indicator"
+    ],
+    "tiles": []
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the ENG VALVE CLOSED lights are illuminated dim.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.13"
+      }
+     },
+     {
+      "text": "Verify that the SPAR VALVE CLOSED lights are illuminated dim.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.13"
+      }
+     },
+     {
+      "text": "Verify that the VALVE OPEN light is extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.13"
+      }
+     },
+     {
+      "text": "Verify that the L VALVE and R VALVE lights are extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.16"
+      }
+     },
+     {
+      "text": "Verify that the COWL VALVE lights are extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.17"
+      }
+     }
+    ]
+   },
+   {
+    "key": "dispatch",
+    "title": "Dispatch (MEL)",
+    "quotes": [
+     {
+      "text": "30-21-01 Engine (Cowl) Anti-Ice Valves                                 30.14",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "30-21-01"
+      }
+     },
+     {
+      "text": "Engine Anti-Ice COWL VALVE Position Lights and TAI",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "30-21-01"
+      }
+     },
+     {
+      "text": "28-22-05 Crossfeed VALVE OPEN Light",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "28-22-05"
+      }
+     },
+     {
+      "text": "Except for ETOPS, may be inoperative provided: a. Crossfeed valve is verified to operate normally. b. Fuel quantity indications for both main tanks operate normally.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "28-22-05"
+      }
+     },
+     {
+      "text": "28-22-06 SPAR VALVE CLOSED Lights",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "28-22-06"
+      }
+     },
+     {
+      "text": "May be inoperative provided associated valve is verified to operate normally once each flight day.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "28-22-06"
+      }
+     },
+     {
+      "text": "30-11-01B Valve Open",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "30-11-01B"
+      }
+     },
+     {
+      "text": "4) Disconnect, cap and stow the electrical connector from the left wing anti-ice valve. NOTE: Disconnecting the left wing anti-ice valve's electrical connector will cause the associated wing anti-ice L VALVE light to illuminate. 5) Move the visual position indicator on the left wing anti-ice valve to the CLOSED position. 6) Ensure all personnel are cleared from the right engine danger area. 7) Start the right engine (AMM 71-00-00/201). 8) Set the ISOLATION VALVE switch to CLOSE and the APU BLEED air switch to OFF to depressurize the left pneumatic duct. 9) Loosen the manual lock bolt from the stowed position on the valve. 10)After the pneumatic duct is depressurized, move the visual position indicator on the left wing anti-ice valve to the OPEN position. 11) Install the manual lock bolt to the lock position on the valve. 12) Tighten the manual lock bolt to 19-21 in-lb (2.1-2.4 N-m). 13) ",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "30-11-01B"
+      }
+     }
+    ]
+   }
+  ]
+ }
+]

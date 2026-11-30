@@ -1804,5 +1804,23 @@
   "to": "qrh.ng.2.1",
   "type": "qrh",
   "variant": "ng"
+ },
+ {
+  "from": "item.10.ias-disagree-alert-amber",
+  "to": "qrh.max.10.22",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.10.alt-disagree-alert-amber",
+  "to": "qrh.max.10.14",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.10.aoa-disagree-alert-amber",
+  "to": "qrh.max.10.17",
+  "type": "qrh",
+  "variant": "max"
  }
 ]

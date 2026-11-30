@@ -1,0 +1,134 @@
+{
+ "id": "cycle-current",
+ "title": "FSTD cycle",
+ "source": "A2 Normal and abnormal operations of systems",
+ "variant": "max",
+ "systems": [
+  {
+   "key": "engine",
+   "title": "Engine",
+   "ref": "A2 a",
+   "qrh": [
+    "qrh.max.7.16",
+    "qrh.max.7.14",
+    "qrh.max.7.17",
+    "qrh.max.7.15",
+    "qrh.max.7.34",
+    "qrh.max.7.46",
+    "qrh.max.7.45",
+    "qrh.max.7.48",
+    "qrh.max.7.35",
+    "qrh.max.7.33",
+    "qrh.max.8.2",
+    "qrh.max.8.8",
+    "qrh.max.8.22",
+    "qrh.max.8.23"
+   ],
+   "items": [
+    "item.7.start-valve-open-alert",
+    "item.7.low-oil-pressure-alert",
+    "item.7.oil-filter-bypass-alert",
+    "item.7.thrust-alert",
+    "item.7.reverser-command-light",
+    "item.7.reverser-air-grd-light",
+    "item.7.reverser-limited-lights",
+    "item.7.engine-control-lights",
+    "item.7.apu-door-door-light",
+    "item.7.apu-overspeed-light",
+    "item.7.apu-fault-light",
+    "item.7.apu-low-oil-pressure-light",
+    "item.7.engine-fail-eng-fail-alert",
+    "item.8.engine-fire-switch",
+    "item.8.engine-eng-overheat-light",
+    "item.8.fault-light",
+    "item.8.engine-bottle-discharged-light"
+   ]
+  },
+  {
+   "key": "pitot",
+   "title": "Pitot / Static System",
+   "ref": "A2 b",
+   "qrh": [
+    "qrh.max.10.1",
+    "qrh.max.10.22",
+    "qrh.max.10.14",
+    "qrh.max.10.17",
+    "qrh.max.3.7"
+   ],
+   "items": [
+    "item.3.probe-heat-lights",
+    "item.10.aoa-disagree-alert-amber",
+    "item.10.ias-disagree-alert-amber",
+    "item.10.alt-disagree-alert-amber"
+   ]
+  },
+  {
+   "key": "press",
+   "title": "Pressurisation and Air Conditioning",
+   "ref": "A2 c",
+   "qrh": [
+    "qrh.max.2.1",
+    "qrh.max.2.4",
+    "qrh.max.2.8",
+    "qrh.max.2.36",
+    "qrh.max.2.42",
+    "qrh.max.2.43",
+    "qrh.max.2.48",
+    "qrh.max.2.54",
+    "qrh.max.2.37"
+   ],
+   "items": [
+    "item.2.auto-fail-light",
+    "item.2.off-schedule-sched-descent-light",
+    "item.2.alternate-altn-light",
+    "item.2.manual-light",
+    "item.2.equipment-cooling-supply-off-light",
+    "item.2.equipment-cooling-exhaust-off-light",
+    "item.2.equipment-cooling-equip-smoke-light-amber",
+    "item.2.dual-bleed-light",
+    "item.2.wing-body-overheat-light",
+    "item.2.bleed-light",
+    "item.2.zone-temp-lights",
+    "item.2.pack-light",
+    "item.2.air-temperature-temp-indicator",
+    "item.2.cabin-rate-of-climb-indicator",
+    "item.2.outflow-valve-position-indicator",
+    "item.15.cabin-altitude-warning-light"
+   ]
+  },
+  {
+   "key": "fuel",
+   "title": "Fuel System",
+   "ref": "A2 d",
+   "qrh": [
+    "qrh.max.12.1",
+    "qrh.max.12.6",
+    "qrh.max.12.4",
+    "qrh.max.12.17",
+    "qrh.max.12.20",
+    "qrh.max.12.24",
+    "qrh.max.12.2",
+    "qrh.max.12.14",
+    "qrh.max.12.22"
+   ],
+   "items": [
+    "item.12.engine-valve-closed-eng-valve-closed-and-spar-valve-closed-lights",
+    "item.12.crossfeed-valve-open-light",
+    "item.12.filter-bypass-lights",
+    "item.12.center-tank-fuel-pump-low-pressure-lights",
+    "item.12.main-tank-fuel-pump-low-pressure-lights",
+    "item.12.fuel-quantity-indicators",
+    "item.12.fuel-flow-fuel-flow-alert",
+    "item.12.fuel-low-alert",
+    "item.12.fuel-configuration-config-alert",
+    "item.12.fuel-imbalance-imbal-alert",
+    "item.12.fuel-disagree-fuel-disagree-alert",
+    "item.12.using-reserve-fuel-using-rsv-fuel-alert",
+    "item.12.insufficient-fuel-insufficient-fuel-alert",
+    "item.12.closed-lights",
+    "item.12.fuel-temperature-temp-indicator",
+    "item.12.fuel-quantity-qty-indicators"
+   ]
+  }
+ ]
+}
