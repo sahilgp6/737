@@ -238,7 +238,7 @@
     "key": "do",
     "title": "What you do",
     "qrh": "qrh.max.2.4",
-    "checklist": "AUTO FAIL",
+    "checklist": "AUTO FAIL / AUTO FAIL or Unscheduled Pressurization Change",
     "steps": [
      {
       "n": "Condition",

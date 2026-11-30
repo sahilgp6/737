@@ -1359,7 +1359,7 @@
     "key": "do",
     "title": "What you do",
     "qrh": "qrh.max.8.2",
-    "checklist": "ENGINE FIRE",
+    "checklist": "ENGINE FIRE / ENGINE FIRE or Engine Severe Damage or Separation",
     "steps": [
      {
       "n": "Condition",

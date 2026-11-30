@@ -15,7 +15,7 @@ C = os.path.join(ROOT, 'content')
 OUT = os.path.join(ROOT, 'flight-deck', 'data')
 SRC_FILES = {('FCOM', 'max'): ['MAX_FCOM_sys_raw.txt', 'MAX_FCOM.txt'],
              ('FCOM', 'ng'): ['NG_FCOM_raw.txt', 'NG_FCOM.txt'],
-             ('QRH', 'max'): ['MAX_QRH.txt'], ('QRH', 'ng'): ['NG_QRH.txt'],
+             ('QRH', 'max'): ['MAX_QRH.txt', 'MAX_QRH_raw.txt'], ('QRH', 'ng'): ['NG_QRH.txt', 'NG_QRH_raw.txt'],
              ('MEL', 'max'): ['MAX_MEL.txt'], ('MEL', 'ng'): ['NG_MEL_raw.txt', 'NG_MEL.txt']}
 errors = []
 
@@ -28,6 +28,7 @@ qrh = load(f'{C}/verified/refs/qrh.json')
 tiles = load(f'{C}/verified/refs/tiles.json')
 tables = load(f'{C}/verified/refs/table_pages.json')
 qrh_pages = load(f'{C}/verified/refs/qrh_pages.json') if os.path.exists(f'{C}/verified/refs/qrh_pages.json') else {}
+qrh_cl = load(f'{C}/verified/refs/qrh_checklists.json') if os.path.exists(f'{C}/verified/refs/qrh_checklists.json') else {}
 cycles = [load(f) for f in sorted(glob.glob(f'{C}/teaching/cycles/*.json'))]
 panels = [load(f) for f in sorted(glob.glob(f'{C}/panels/*.json'))]
 stories = [s for f in sorted(glob.glob(f'{C}/verified/stories/*.json')) for s in load(f)]
@@ -74,6 +75,8 @@ for cy in cycles:
     for sy in cy['systems']:
         for r in sy['qrh'] + sy['items']:
             if r not in ids: err(f"cycle {sy['key']}: {r} not found")
+        for r in sy.get('checklists', []):
+            if r not in qrh_cl: err(f"cycle {sy['key']}: checklist {r} not found")
 for k, pgs in qrh_pages.items():
     if k not in ids: err(f'qrh pages for unknown {k}')
     for p in pgs:
@@ -117,6 +120,15 @@ if '--src' in sys.argv:
     def stepcheck(stp, where):
         for k in ('text', 'control', 'action', 'then'):
             if stp.get(k): check({'text': stp[k].replace('Go to', 'Go to'), 'src': stp['src']}, where)
+    for k, cl in qrh_cl.items():
+        if not cl.get('verified'): continue
+        s = {'manual': 'QRH', 'variant': cl['variant'], 'ref': cl['ref']}
+        for x in [cl.get('condition'), cl.get('objective')] + [v for ln in cl['lines'] for kk, v in ln.items() if kk in ('text', 'control', 'action')]:
+            if not x: continue
+            parts = [y for y in re.split(r'(?<=[.:])\s+', norm(x)) if y]
+            t_, ok_ = text('QRH', cl['variant'])
+            if norm(x) in t_ or (len(parts) > 1 and all(y in t_ for y in parts)): n += 1
+            else: check({'text': x, 'src': s}, k)
     for st in stories:
         for br in st['branches']:
             for q in ([br['intro']] if br.get('intro') else []) + br.get('quotes', []): check(q, st['id'])
@@ -134,7 +146,7 @@ by = {}
 for it in items: by.setdefault(it['chapter'], []).append(it)
 for ch, arr in by.items():
     json.dump(arr, open(f'{OUT}/items-ch{ch:02d}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-json.dump({'ties': ties, 'reverse': rev, 'qrh': qrh, 'tiles': tiles, 'tables': tables, 'qrhPages': qrh_pages, 'cycles': cycles},
+json.dump({'ties': ties, 'reverse': rev, 'qrh': qrh, 'tiles': tiles, 'tables': tables, 'qrhPages': qrh_pages, 'cycles': cycles, 'checklists': qrh_cl},
           open(f'{OUT}/refs.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 idx = [[it['id'], it['title'], it['chapter'], it['module'], 'm' if it.get('max') else '', 'n' if it.get('ng') else ''] for it in items]
 idx += [[q['id'], ' / '.join(q['titles']), 0, 'QRH', q['variant'], ''] for q in qrh]
