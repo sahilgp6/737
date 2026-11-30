@@ -15,7 +15,7 @@ const getSetting = async (k, d) => (await db.settings.get(k))?.value ?? d;
 const setSetting = (k, v) => db.settings.put({ key: k, value: v });
 
 // ---------- data ----------
-const D = { search: [], refs: null, lessons: [], panels: [], items: new Map(), chapters: new Map() };
+const D = { search: [], refs: null, lessons: [], panels: [], stories: [], items: new Map(), chapters: new Map() };
 const j = p => fetch(p).then(r => { if (!r.ok) throw new Error(p); return r.json(); });
 async function loadChapter(ch) {
   if (!D.chapters.has(ch)) D.chapters.set(ch, j(`data/items-ch${String(ch).padStart(2, '0')}.json`).then(arr => { arr.forEach(it => D.items.set(it.id, it)); return arr; }));
@@ -84,6 +84,30 @@ async function streak() {
   return n;
 }
 
+
+// ---------- mind map ----------
+const ICON = { why: '⚡', auto: '⚙︎', see: '👁', do: '✋', then: '⏭', caution: '⚠︎', related: '🔗' };
+function stepHTML(s) {
+  const body = (s.text ? `<span>${esc(s.text)}</span>` : '') + (s.control ? `<span class="ctl"><b>${esc(s.control)}</b><span>${esc(s.action)}</span></span>` : '') + (s.then ? `<span class="then">→ ${esc(s.then)}</span>` : '');
+  return `<div class="qstep"><span class="sn">${esc(s.n)}</span><span>${body}</span></div>`;
+}
+function mindMap(st, it) {
+  const br = st.branches.map((b, i) => {
+    const kids = [];
+    if (b.intro) kids.push(`<div class="leaf"><b>${esc(b.intro.text)}</b></div>`);
+    (b.quotes || []).forEach(q => kids.push(`<div class="leaf">${esc(q.text)}<span class="lsrc">${srcChip(q.src)}</span></div>`));
+    if (b.tiles?.length) kids.push(`<div class="leaf">MASTER CAUTION and the <b>${b.tiles.map(t => esc(D.refs.tiles.find(z => z.id === t)?.name || t)).join(', ')}</b> system annunciator<span class="lsrc">${srcChip({ manual: 'FCOM', ref: '15.20.2', variant: st.variant })}</span></div>`);
+    if (b.qrh) { const q = D.refs.qrh.find(z => z.id === b.qrh); kids.push(`<div class="leaf"><b>QRH: ${esc(b.checklist || q?.titles?.[0] || '')}</b><span class="lsrc">${srcChip({ manual: 'QRH', ref: q?.ref || '', variant: st.variant })}</span></div>`); }
+    (b.steps || []).forEach(s => kids.push(stepHTML(s)));
+    if (b.steps?.length && !b.qrh) kids.push(`<span class="src">${esc(b.steps[0].src.manual)} ${esc(b.steps[0].src.ref)} · ${st.variant.toUpperCase()}</span>`);
+    if (b.items?.length) kids.push(`<div class="chips">${b.items.filter(x => x !== it.id || b.key === 'see').map(x => `<button class="chip" data-item="${x}">${dots(D.items.get(x)?.colours)} ${esc(D.items.get(x)?.title || x)}</button>`).join('')}</div>`);
+    const count = (b.quotes?.length || 0) + (b.steps?.length || 0) + (b.items?.length || 0);
+    const open = ['why', 'do'].includes(b.key);
+    return `<div class="mm-b b-${b.key}${open ? ' open' : ''}"><button aria-expanded="${open}"><span class="n">${ICON[b.key] || '•'}</span>${esc(b.title)}<span class="c">${count}</span><span class="chev">›</span></button><div class="mm-kids">${kids.join('')}</div></div>`;
+  }).join('');
+  return `<div class="mm"><div class="mm-root">${dots(it.colours)} ${esc(it.title)}</div>${br}</div>`;
+}
+
 // ---------- item sheet ----------
 async function openItem(id) {
   const it = await getItem(id); if (!it) return;
@@ -93,14 +117,20 @@ async function openItem(id) {
   const tile = ties.filter(t => t.type === 'annunciator').map(t => D.refs.tiles.find(z => z.id === t.to)?.name).filter(Boolean);
   const qrh = ties.filter(t => t.type === 'qrh').map(t => D.refs.qrh.find(z => z.id === t.to)).filter(Boolean);
   const lessons = D.lessons.filter(l => l.ties.includes(id));
-  sheet(`<div class="ph"><h3>${dots(it.colours)} ${esc(it.title)}</h3><button class="icon" data-close aria-label="Close">✕</button></div>
+  const st = D.stories.find(z => z.item === id && z.variant === V) || D.stories.find(z => z.item === id);
+  if (st) { const need = st.branches.flatMap(b => b.items || []); await Promise.all(need.map(getItem)); }
+  const map = st ? `<h2>Mind map</h2>${st.variant !== V ? `<p class="diffnote">Mind map built from the ${st.variant.toUpperCase()} manuals.</p>` : ''}${mindMap(st, it)}` : `<div class="nomap">Mind map (why it lights, what the system does, QRH steps) not built yet for this item. Its FCOM conditions are below.</div>`;
+  const sh = sheet(`<div class="ph"><h3>${dots(it.colours)} ${esc(it.title)}</h3><button class="icon" data-close aria-label="Close">✕</button></div>
   <p class="muted" style="margin:0 0 6px">${esc((x || o)?.location || '')}</p>
+  ${map}
+  <h2>FCOM conditions</h2>
   ${x ? x.quotes.map(quoteHTML).join('') : `<p class="diffnote">Not described under this name in the ${VV()} FCOM.</p>`}
   ${o ? (x && norm(o.quotes) === norm(x.quotes) ? `<p class="diffnote">${other(V).toUpperCase()} FCOM: same words.</p>` : `<p class="diffnote">${other(V).toUpperCase()} FCOM${x ? ' words differ' : ''}:</p>${o.quotes.map(quoteHTML).join('')}`) : `<p class="diffnote">Not described under this name in the ${other(V).toUpperCase()} FCOM.</p>`}
   <h2>How it ties together</h2>
   ${tile.length ? `<div class="card">Lights <b>MASTER CAUTION</b> and the <b>${tile.map(esc).join(', ')}</b> system annunciator ${srcChip({ manual: 'FCOM', ref: '15.20.2', variant: V })}</div>` : ''}
   ${qrh.length ? qrh.map(q => `<div class="card">QRH <b>${esc(q.titles.join(' / '))}</b> ${srcChip({ manual: 'QRH', ref: q.ref, variant: q.variant })}</div>`).join('') : `<div class="card muted">No checklist under this name in the ${VV()} QRH index.</div>`}
   ${lessons.length ? `<div class="chips">${lessons.map(l => `<button class="chip" data-lesson="${l.id}">Lesson ${l.id}: ${esc(l.title)}</button>`).join('')}</div>` : ''}`);
+  sh.el.querySelectorAll('.mm-b>button').forEach(b => b.onclick = () => { const o = b.parentElement.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
 }
 function sheet(html) {
   const s = document.createElement('div'); s.className = 'sheet'; s.innerHTML = `<div class="pane" role="dialog" aria-modal="true">${html}</div>`;
@@ -292,7 +322,7 @@ $('#btnSearch').onclick = openSearch;
 $('#btnSet').onclick = openSettings;
 (async () => {
   try {
-    [D.search, D.refs, D.lessons, D.panels] = await Promise.all([j('data/search.json'), j('data/refs.json'), j('data/lessons.json'), j('data/panels.json')]);
+    [D.search, D.refs, D.lessons, D.panels, D.stories] = await Promise.all([j('data/search.json'), j('data/refs.json'), j('data/lessons.json'), j('data/panels.json'), j('data/stories.json')]);
     V = await getSetting('variant', 'max');
     render();
   } catch (e) { $('#view').innerHTML = `<div class="card">Could not load Flight Deck data (${esc(e.message)}). Open the app once online.</div>`; }

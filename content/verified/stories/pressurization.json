@@ -1,0 +1,760 @@
+[
+ {
+  "id": "story.item.2.auto-fail-light",
+  "item": "item.2.auto-fail-light",
+  "variant": "max",
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights",
+    "intro": {
+     "text": "An amber AUTO FAIL light illuminates if any of the following conditions occurs:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.40.5"
+     }
+    },
+    "quotes": [
+     {
+      "text": "Loss of DC power",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.5"
+      }
+     },
+     {
+      "text": "Controller fault",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.5"
+      }
+     },
+     {
+      "text": "Outflow valve control fault",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.5"
+      }
+     },
+     {
+      "text": "Excessive differential pressure (> 8.75 psi)*",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.6"
+      }
+     },
+     {
+      "text": "Excessive rate of cabin pressure change (±2000 sea level feet/minute)*",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.6"
+      }
+     },
+     {
+      "text": "High cabin altitude (above 15,800 feet).*",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.6"
+      }
+     },
+     {
+      "text": "*If controller is not responding properly",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.6"
+      }
+     }
+    ]
+   },
+   {
+    "key": "auto",
+    "title": "What the system does",
+    "quotes": [
+     {
+      "text": "With illumination of the AUTO FAIL light, the pressure control automatically transfers to the other auto controller (ALTN mode).",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.6"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.auto-fail-light",
+     "item.2.alternate-altn-light"
+    ],
+    "quotes": [
+     {
+      "text": "Moving the pressurization mode selector to the ALTN position extinguishes the AUTO FAIL light, however the ALTN light remains illuminated to indicate single channel operation.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.6"
+      }
+     }
+    ],
+    "tiles": [
+     "tile.max.air-cond"
+    ]
+   },
+   {
+    "key": "do",
+    "title": "What you do",
+    "qrh": "qrh.max.2.4",
+    "checklist": "AUTO FAIL or Unscheduled Pressurization Change",
+    "steps": [
+     {
+      "n": "Condition",
+      "text": "Automatic pressurization mode has failed",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "Condition",
+      "text": "The cabin altitude is uncontrollable.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "Objective",
+      "text": "To maintain control of cabin altitude.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "1",
+      "text": "Increasing thrust may ensure sufficient air supply to control cabin altitude.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "2",
+      "control": "Pressurization mode selector",
+      "action": "ALTN",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "3",
+      "text": "AUTO FAIL light is extinguished and cabin altitude is controllable:",
+      "then": "Continue normal operation.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "3",
+      "text": "AUTO FAIL light is illuminated or cabin altitude is uncontrollable:",
+      "then": "Go to step 4",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "4",
+      "control": "Pressurization mode selector",
+      "action": "MAN",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "Note",
+      "text": "Use momentary actuation of the outflow valve switch to avoid large and rapid pressurization changes.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "5",
+      "control": "Outflow VALVE switch",
+      "action": "Move to OPEN or CLOSE as needed to control cabin altitude and rate",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "6",
+      "text": "Cabin altitude is controllable:",
+      "then": "Go to step 11",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "6",
+      "text": "Cabin altitude is uncontrollable:",
+      "then": "Go to step 7",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "7",
+      "text": "Don oxygen masks and set regulators to 100%.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "8",
+      "text": "Establish crew communications.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "9",
+      "control": "Passenger signs",
+      "action": "ON",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "10",
+      "control": "PASS OXYGEN switch",
+      "action": "ON",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "→",
+      "text": "Go to the Emergency Descent checklist on page 0.1",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "11",
+      "text": "Checklist Complete Except Deferred Items",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     }
+    ]
+   },
+   {
+    "key": "then",
+    "title": "Then (deferred items)",
+    "steps": [
+     {
+      "n": "Descent",
+      "control": "Pressurization",
+      "action": "Move outflow VALVE switch to OPEN or CLOSE as needed to control cabin altitude and rate",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "Pattern altitude",
+      "control": "Outflow VALVE switch",
+      "action": "Move to OPEN until the outflow VALVE indication shows fully open to depressurize the airplane",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     }
+    ]
+   },
+   {
+    "key": "related",
+    "title": "Related",
+    "items": [
+     "item.2.alternate-altn-light",
+     "item.2.manual-light",
+     "item.2.outflow-valve-position-indicator",
+     "item.2.cabin-rate-of-climb-indicator",
+     "item.15.cabin-altitude-warning-light"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.item.2.off-schedule-sched-descent-light",
+  "item": "item.2.off-schedule-sched-descent-light",
+  "variant": "max",
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights",
+    "quotes": [
+     {
+      "text": "An amber OFF SCHED DESCENT light illuminates if the airplane begins to descend without having reached the preset cruise altitude; for example, a flight aborted in climb and returning to the takeoff airport.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.5"
+      }
+     }
+    ]
+   },
+   {
+    "key": "auto",
+    "title": "What the system does",
+    "quotes": [
+     {
+      "text": "The controller programs the cabin to land at the takeoff field elevation without further pilot inputs.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.5"
+      }
+     },
+     {
+      "text": "If the FLT ALT indicator is changed, the automatic abort capability to the original takeoff field elevation is lost.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.5"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.off-schedule-sched-descent-light"
+    ],
+    "tiles": [
+     "tile.max.air-cond"
+    ]
+   },
+   {
+    "key": "do",
+    "title": "What you do",
+    "qrh": "qrh.max.2.42",
+    "checklist": "OFF SCHEDULE DESCENT",
+    "steps": [
+     {
+      "n": "Condition",
+      "text": "A descent is started before reaching the planned cruise altitude set in the FLT ALT indicator.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.42"
+      }
+     },
+     {
+      "n": "1",
+      "text": "Landing at airport of departure:",
+      "then": "Continue normal operation.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.42"
+      }
+     },
+     {
+      "n": "1",
+      "text": "Not landing at airport of departure:",
+      "control": "FLT ALT indicator",
+      "action": "Reset to actual airplane altitude",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.42"
+      }
+     }
+    ]
+   },
+   {
+    "key": "related",
+    "title": "Related",
+    "items": [
+     "item.2.flight-altitude-flt-alt-indicator",
+     "item.2.landing-altitude-land-alt-indicator"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.item.2.alternate-altn-light",
+  "item": "item.2.alternate-altn-light",
+  "variant": "max",
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights",
+    "quotes": [
+     {
+      "text": "With illumination of the AUTO FAIL light, the pressure control automatically transfers to the other auto controller (ALTN mode).",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.6"
+      }
+     },
+     {
+      "text": "Moving the pressurization mode selector to the ALTN position extinguishes the AUTO FAIL light, however the ALTN light remains illuminated to indicate single channel operation.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.6"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.alternate-altn-light",
+     "item.2.auto-fail-light"
+    ]
+   },
+   {
+    "key": "related",
+    "title": "Related",
+    "items": [
+     "item.2.auto-fail-light",
+     "item.2.manual-light"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.item.2.manual-light",
+  "item": "item.2.manual-light",
+  "variant": "max",
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights",
+    "quotes": [
+     {
+      "text": "A green MANUAL Light illuminates with the pressurization mode selector in the MAN position.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.6"
+      }
+     }
+    ]
+   },
+   {
+    "key": "auto",
+    "title": "What the system does",
+    "quotes": [
+     {
+      "text": "In MAN mode, a separate DC motor, powered by the DC standby system, drives the outflow valve at a faster rate than during AUTO or ALTN modes. In MAN mode, the outflow valve full range of motion takes up to 20 seconds.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.7"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.manual-light",
+     "item.2.outflow-valve-position-indicator",
+     "item.2.cabin-rate-of-climb-indicator"
+    ],
+    "quotes": [
+     {
+      "text": "The Flight Crew verifies position of the outflow valve by monitoring the cabin altitude panel and valve position on the outflow valve position indicator.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.7"
+      }
+     }
+    ]
+   },
+   {
+    "key": "caution",
+    "title": "Caution",
+    "quotes": [
+     {
+      "text": "CAUTION: A small movement of the outflow valve can cause a large change in cabin rate of climb or descent.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.7"
+      }
+     }
+    ]
+   },
+   {
+    "key": "related",
+    "title": "Related",
+    "items": [
+     "item.2.auto-fail-light",
+     "item.2.alternate-altn-light"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.item.15.cabin-altitude-warning-light",
+  "item": "item.15.cabin-altitude-warning-light",
+  "variant": "max",
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights",
+    "quotes": [
+     {
+      "text": "Cabin altitude warning activates when cabin altitude exceeds 10,000 feet.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "15.20.5"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see and hear",
+    "items": [
+     "item.15.cabin-altitude-warning-light"
+    ],
+    "quotes": [
+     {
+      "text": "An intermittent warning horn sounds and the CABIN ALTITUDE warning light illuminates.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "15.20.5"
+      }
+     },
+     {
+      "text": "The warning horn may be silenced by momentarily pressing the ALT HORN CUTOUT switch on the Cabin Altitude Panel.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "15.20.5"
+      }
+     },
+     {
+      "text": "The warning light remains illuminated until the cabin altitude pressure switch deactivates.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "15.20.5"
+      }
+     },
+     {
+      "text": "The cabin altitude pressure switch will deactivate between 500 feet and 1,500 feet below the activation altitude.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "15.20.5"
+      }
+     },
+     {
+      "text": "WARNING: The Cabin Altitude and Takeoff Configuration Warnings use the same intermittent tone when activated.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "15.20.5"
+      }
+     }
+    ]
+   },
+   {
+    "key": "do",
+    "title": "What you do",
+    "qrh": "qrh.max.2.1",
+    "checklist": "CABIN ALTITUDE WARNING or Rapid Depressurization",
+    "steps": [
+     {
+      "n": "Condition",
+      "text": "A cabin altitude exceedance",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.1"
+      }
+     },
+     {
+      "n": "Condition",
+      "text": "In flight, the intermittent cabin altitude/configuration warning horn sounds or a CABIN ALTITUDE light illuminates.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.1"
+      }
+     },
+     {
+      "n": "1",
+      "text": "Don oxygen masks and set regulators to 100%.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.1"
+      }
+     },
+     {
+      "n": "2",
+      "text": "Establish crew communications.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.1"
+      }
+     },
+     {
+      "n": "3",
+      "control": "Pressurization mode selector",
+      "action": "MAN",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.1"
+      }
+     },
+     {
+      "n": "4",
+      "control": "Outflow VALVE switch",
+      "action": "Hold in CLOSE until the outflow VALVE indication shows fully closed",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.1"
+      }
+     },
+     {
+      "n": "5",
+      "text": "If cabin altitude is uncontrollable:",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.1"
+      }
+     },
+     {
+      "n": "5",
+      "control": "Passenger signs",
+      "action": "ON",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.1"
+      }
+     },
+     {
+      "n": "5",
+      "control": "PASS OXYGEN switch",
+      "action": "ON",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.1"
+      }
+     },
+     {
+      "n": "→",
+      "text": "Go to the Emergency Descent checklist on page 0.1",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.1"
+      }
+     },
+     {
+      "n": "6",
+      "text": "If cabin altitude is controllable:",
+      "then": "Continue manual operation to maintain correct cabin altitude.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.1"
+      }
+     },
+     {
+      "n": "6",
+      "text": "When the cabin altitude is at or below 10,000 feet:",
+      "then": "Oxygen masks may be removed.",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.1"
+      }
+     },
+     {
+      "n": "7",
+      "text": "Checklist Complete Except Deferred Items",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.1"
+      }
+     }
+    ]
+   },
+   {
+    "key": "related",
+    "title": "Related",
+    "items": [
+     "item.2.manual-light",
+     "item.2.outflow-valve-position-indicator",
+     "item.2.auto-fail-light"
+    ]
+   }
+  ]
+ }
+]

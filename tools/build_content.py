@@ -14,7 +14,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = os.path.join(ROOT, 'content')
 OUT = os.path.join(ROOT, 'flight-deck', 'data')
 SRC_FILES = {('FCOM', 'max'): ['MAX_FCOM_sys_raw.txt', 'MAX_FCOM.txt'],
-             ('FCOM', 'ng'): ['NG_FCOM_raw.txt', 'NG_FCOM.txt']}
+             ('FCOM', 'ng'): ['NG_FCOM_raw.txt', 'NG_FCOM.txt'],
+             ('QRH', 'max'): ['MAX_QRH.txt'], ('QRH', 'ng'): ['NG_QRH.txt']}
 errors = []
 
 def load(p): return json.load(open(p, encoding='utf-8'))
@@ -26,6 +27,7 @@ qrh = load(f'{C}/verified/refs/qrh.json')
 tiles = load(f'{C}/verified/refs/tiles.json')
 tables = load(f'{C}/verified/refs/table_pages.json')
 panels = [load(f) for f in sorted(glob.glob(f'{C}/panels/*.json'))]
+stories = [s for f in sorted(glob.glob(f'{C}/verified/stories/*.json')) for s in load(f)]
 lessons = [l for f in sorted(glob.glob(f'{C}/teaching/lessons/*.json')) for l in load(f)]
 
 # 1. schema and unique ids
@@ -58,6 +60,12 @@ for pn in panels:
         if r not in ids: err(f"panel {pn['id']}: {r} not found")
     for p in pn['pages']:
         if not os.path.exists(os.path.join(ROOT, 'flight-deck', p['img'])): err(f"missing image {p['img']}")
+
+for st in stories:
+    if st['item'] not in ids: err(f"story {st['id']}: item {st['item']} not found")
+    for br in st['branches']:
+        for r in br.get('items', []) + br.get('tiles', []) + ([br['qrh']] if br.get('qrh') else []):
+            if r not in ids: err(f"story {st['id']}: {r} not found")
 
 # 3. table images exist
 for n, vv in tables.items():
@@ -94,6 +102,13 @@ if '--src' in sys.argv:
     for l in lessons:
         for part in ('teach', 'diff'):
             for q in (l.get(part) or {}).get('quotes', []): check(q, l['id'])
+    def stepcheck(stp, where):
+        for k in ('text', 'control', 'action', 'then'):
+            if stp.get(k): check({'text': stp[k].replace('Go to', 'Go to'), 'src': stp['src']}, where)
+    for st in stories:
+        for br in st['branches']:
+            for q in ([br['intro']] if br.get('intro') else []) + br.get('quotes', []): check(q, st['id'])
+            for stp in br.get('steps', []): stepcheck(stp, st['id'])
     print(f'quotes checked: {n}')
 
 if errors:
@@ -112,6 +127,7 @@ json.dump({'ties': ties, 'reverse': rev, 'qrh': qrh, 'tiles': tiles, 'tables': t
 idx = [[it['id'], it['title'], it['chapter'], it['module'], 'm' if it.get('max') else '', 'n' if it.get('ng') else ''] for it in items]
 idx += [[q['id'], ' / '.join(q['titles']), 0, 'QRH', q['variant'], ''] for q in qrh]
 json.dump(idx, open(f'{OUT}/search.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+json.dump(stories, open(f'{OUT}/stories.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 json.dump(panels, open(f'{OUT}/panels.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 if lessons: json.dump(lessons, open(f'{OUT}/lessons.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(f'ok: {len(items)} items, {len(ties)} ties, {len(qrh)} QRH refs, {len(lessons)} lessons')

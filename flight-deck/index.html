@@ -84,6 +84,26 @@ input.search{width:100%;min-height:48px;border-radius:14px;border:1px solid #3a4
 img.page{width:100%;height:auto;border-radius:10px;background:#fff;display:block;margin:10px 0 4px}
 .celebrate{text-align:center;padding:30px 0}
 .celebrate .ring{font-size:64px;animation:pop .6s ease}
+.mm{position:relative;margin:6px 0 4px;padding-left:22px}
+.mm:before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:linear-gradient(#ffb21e,#3a4756)}
+.mm-root{display:flex;align-items:center;gap:10px;margin:0 0 12px -22px;padding:12px 14px;border-radius:16px;background:#1b1508;border:1px solid #6a4a0c;font-weight:800;font-size:17px}
+.mm-b{position:relative;margin:10px 0}
+.mm-b:before{content:"";position:absolute;left:-13px;top:22px;width:13px;height:2px;background:#3a4756}
+.mm-b>button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;min-height:48px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:800}
+.mm-b>button .n{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:15px;flex:none}
+.mm-b>button .c{margin-left:auto;color:var(--mute);font-weight:600;font-size:13px}
+.mm-b>button[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.mm-b .chev{transition:transform .2s;color:var(--mute)}
+.mm-kids{margin:8px 0 0 14px;padding-left:12px;border-left:2px dashed #2c3743;display:none}
+.mm-b.open .mm-kids{display:block;animation:in .22s ease both}
+.leaf{background:#0d1218;border:1px solid #222c36;border-radius:12px;padding:9px 11px;margin:7px 0;font-size:15px}
+.leaf .lsrc{display:block}
+.qstep{display:flex;gap:10px;align-items:flex-start;background:#0d1218;border:1px solid #222c36;border-radius:12px;padding:9px 11px;margin:7px 0;font-size:15px}
+.qstep .sn{flex:none;min-width:30px;height:24px;padding:0 6px;border-radius:7px;background:#25303b;font:700 12px var(--mono);display:grid;place-items:center}
+.qstep .ctl{display:flex;gap:6px;flex-wrap:wrap}.qstep .ctl b{color:#fff}.qstep .ctl span{color:#8ff0b4;font-weight:700}
+.qstep .then{display:block;color:#ffcf72;margin-top:2px}
+.b-why .n{background:#3a1d0c;color:#ffb37a}.b-auto .n{background:#0c2a3a;color:#7fd0ff}.b-see .n{background:#2a2a0c;color:#ffe27a}.b-do .n{background:#0f2a1a;color:#8ff0b4}.b-then .n{background:#1f1a33;color:#cdb8ff}.b-caution .n{background:#3a0c0c;color:#ff9a90}.b-related .n{background:#25303b;color:#c3ccd6}
+.nomap{border:1px dashed #5b3a99;border-radius:12px;padding:10px 12px;color:#cdb8ff;font-size:14px;margin:8px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
