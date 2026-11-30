@@ -162,6 +162,15 @@ html,body{background:var(--bg);color:var(--text);font-family:-apple-system,Blink
 .resume-banner-meta{font-size:11px;color:var(--muted);margin-top:2px}
 .resume-banner-cta{margin-top:10px;background:var(--accent2);color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:700;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:200;display:flex;background:var(--surface);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar[hidden]{display:none}
+.tabbar button{flex:1;min-height:56px;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.tabbar button[aria-selected="true"]{color:var(--accent)}
+.tabbar button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.tabbar .ti{font-size:20px;line-height:1}
+body.has-tabs #home .home-body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+#fd{padding:0}
+#fd iframe{display:block;width:100%;height:calc(100vh - 56px - env(safe-area-inset-bottom));height:calc(100dvh - 56px - env(safe-area-inset-bottom));border:0;background:#0b0f14}
 </style>
 </head>
 <body>
@@ -364,7 +373,8 @@ function escapeHtml(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&
 let currentQ=[],currentSrc=[],userA=[],graded=[],currentTitle='';
 let examMode=false,submitted=false,examMins=0,_inQuiz=false;
 
-function show(id){['home','quiz','results'].forEach(s=>document.getElementById(s).classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function show(id){['home','quiz','results','fd'].forEach(s=>document.getElementById(s).classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);const tabs=(id==='home'||id==='fd');document.getElementById('tabbar').hidden=!tabs;document.body.classList.toggle('has-tabs',tabs);document.getElementById('tabQB').setAttribute('aria-selected',id!=='fd');document.getElementById('tabFD').setAttribute('aria-selected',id==='fd');if(id==='fd'){const f=document.getElementById('fdFrame');if(!f.src)f.src='flight-deck/index.html';}}
+document.addEventListener('DOMContentLoaded',()=>{document.body.classList.add('has-tabs');document.getElementById('tabQB').onclick=()=>show('home');document.getElementById('tabFD').onclick=()=>show('fd');});
 function goHome(){
   if(_inQuiz&&!submitted)saveSession();
   stopTimer();_inQuiz=false;
@@ -985,5 +995,11 @@ function buildHome(){
 }
 buildHome();
 </script>
+<!-- FLIGHT DECK -->
+<div id="fd" class="screen"><iframe id="fdFrame" title="Flight Deck"></iframe></div>
+<nav class="tabbar" id="tabbar" role="tablist" aria-label="App sections">
+  <button role="tab" id="tabQB" aria-selected="true" aria-controls="home"><span class="ti" aria-hidden="true">📝</span>Question Bank</button>
+  <button role="tab" id="tabFD" aria-selected="false" aria-controls="fd"><span class="ti" aria-hidden="true">✈️</span>Flight Deck</button>
+</nav>
 </body>
 </html>
