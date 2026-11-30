@@ -16,6 +16,7 @@ OUT = os.path.join(ROOT, 'flight-deck', 'data')
 SRC_FILES = {('FCOM', 'max'): ['MAX_FCOM_sys_raw.txt', 'MAX_FCOM.txt'],
              ('FCOM', 'ng'): ['NG_FCOM_raw.txt', 'NG_FCOM.txt'],
              ('QRH', 'max'): ['MAX_QRH.txt', 'MAX_QRH_raw.txt'], ('QRH', 'ng'): ['NG_QRH.txt', 'NG_QRH_raw.txt'],
+             ('FCTM', None): ['MAX_FCTM.txt'],
              ('MEL', 'max'): ['MAX_MEL.txt'], ('MEL', 'ng'): ['NG_MEL_raw.txt', 'NG_MEL.txt']}
 errors = []
 
@@ -28,6 +29,7 @@ qrh = load(f'{C}/verified/refs/qrh.json')
 tiles = load(f'{C}/verified/refs/tiles.json')
 tables = load(f'{C}/verified/refs/table_pages.json')
 qrh_pages = load(f'{C}/verified/refs/qrh_pages.json') if os.path.exists(f'{C}/verified/refs/qrh_pages.json') else {}
+rules = load(f'{C}/verified/refs/rules.json')
 qrh_cl = load(f'{C}/verified/refs/qrh_checklists.json') if os.path.exists(f'{C}/verified/refs/qrh_checklists.json') else {}
 cycles = [load(f) for f in sorted(glob.glob(f'{C}/teaching/cycles/*.json'))]
 panels = [load(f) for f in sorted(glob.glob(f'{C}/panels/*.json'))]
@@ -120,6 +122,8 @@ if '--src' in sys.argv:
     def stepcheck(stp, where):
         for k in ('text', 'control', 'action', 'then'):
             if stp.get(k): check({'text': stp[k].replace('Go to', 'Go to'), 'src': stp['src']}, where)
+    for grp in rules.values():
+        for q in grp: check(q, 'rules')
     for k, cl in qrh_cl.items():
         if not cl.get('verified'): continue
         s = {'manual': 'QRH', 'variant': cl['variant'], 'ref': cl['ref']}
@@ -146,7 +150,7 @@ by = {}
 for it in items: by.setdefault(it['chapter'], []).append(it)
 for ch, arr in by.items():
     json.dump(arr, open(f'{OUT}/items-ch{ch:02d}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-json.dump({'ties': ties, 'reverse': rev, 'qrh': qrh, 'tiles': tiles, 'tables': tables, 'qrhPages': qrh_pages, 'cycles': cycles, 'checklists': qrh_cl},
+json.dump({'ties': ties, 'reverse': rev, 'qrh': qrh, 'tiles': tiles, 'tables': tables, 'qrhPages': qrh_pages, 'cycles': cycles, 'checklists': qrh_cl, 'rules': rules},
           open(f'{OUT}/refs.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 idx = [[it['id'], it['title'], it['chapter'], it['module'], 'm' if it.get('max') else '', 'n' if it.get('ng') else ''] for it in items]
 idx += [[q['id'], ' / '.join(q['titles']), 0, 'QRH', q['variant'], ''] for q in qrh]
@@ -154,4 +158,21 @@ json.dump(idx, open(f'{OUT}/search.json', 'w', encoding='utf-8'), ensure_ascii=F
 json.dump(stories, open(f'{OUT}/stories.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 json.dump(panels, open(f'{OUT}/panels.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 if lessons: json.dump(lessons, open(f'{OUT}/lessons.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+# QB questions per cycle system (from the QB app itself; not FCOM-checked)
+try:
+    s = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read(); i = s.find('const CHAPTERS=') + len('const CHAPTERS=')
+    qch, _ = json.JSONDecoder().raw_decode(s[i:])
+    MAPQ = {'engine': (['ch4'], r'\b(engine|N1|N2|EGT|oil|starter|start valve|thrust|reverser|EEC)\b'),
+            'pitot': (['ch14'], r'(pitot|static port|airspeed|altimeter|probe heat|IAS DISAGREE|ALT DISAGREE|AOA|air data)'),
+            'press': (['ch15', 'ch8'], r'(pressuri|cabin alt|pack|bleed|outflow|differential|air condition|recirc)'),
+            'fuel': (['ch18'], r'(fuel|crossfeed|tank|imbalance|IMBAL)')}
+    qb = {}
+    for k, (chs, kw) in MAPQ.items():
+        qs = [dict(q, src=c['title']) for c in qch if c['id'] in chs for q in c['questions']]
+        qs += [dict(q, src=c['title']) for c in qch if c['id'] in ('ch5', 'mock377') for q in c['questions'] if re.search(kw, q['t'] + ' ' + ' '.join(q['o']), re.I)]
+        seen = set(); qb[k] = [q for q in qs if not (q['t'] in seen or seen.add(q['t']))]
+    json.dump(qb, open(f'{OUT}/qb.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('qb:', {k: len(v) for k, v in qb.items()})
+except Exception as e:
+    print('qb extract skipped:', e)
 print(f'ok: {len(items)} items, {len(ties)} ties, {len(qrh)} QRH refs, {len(lessons)} lessons')

@@ -87,6 +87,7 @@ def parse(title, ref):
     for cand in (tt, tt.upper(), tt.split(' or ')[0].upper()):
         if ct.upper().startswith(cand.upper() + ' '): ct = ct[len(cand) + 1:]; break
     ct = caps_strip(ct)
+    ct = re.sub(r'\s*(?:■\s?){4}.*$', '', ct).strip()
     out = {'condition': ct or None, 'objective': norm(' '.join(obj)) or None, 'lines': [], 'pdfPages': [j + 1 for j in pgs]}
     step = None; immediate = True; L = []
     for l in lines[i:]:

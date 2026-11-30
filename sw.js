@@ -4,7 +4,7 @@
 // unavailable. Everything the app needs (HTML/CSS/JS/data) lives in one
 // file, so caching that one file is enough for full offline use.
 
-const CACHE_VERSION = 'v8';
+const CACHE_VERSION = 'v10';
 const CACHE_NAME = 'b737-qbank-' + CACHE_VERSION;
 
 // Cache the page itself under both its real URL and the scope root, so a
@@ -25,7 +25,8 @@ const PRECACHE_URLS = [
   APP_URL + 'flight-deck/data/refs.json',
   APP_URL + 'flight-deck/data/lessons.json',
   APP_URL + 'flight-deck/data/panels.json',
-  APP_URL + 'flight-deck/data/stories.json'
+  APP_URL + 'flight-deck/data/stories.json',
+  APP_URL + 'flight-deck/data/qb.json'
 ];
 
 self.addEventListener('install', (event) => {

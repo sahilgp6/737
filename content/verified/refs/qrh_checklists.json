@@ -1444,7 +1444,7 @@
   "verified": true
  },
  "qrhc.max.1.11.passenger-oxygen-on": {
-  "condition": "The passenger oxygen system is on. ■■■■",
+  "condition": "The passenger oxygen system is on.",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -6950,7 +6950,7 @@
   "verified": true
  },
  "qrhc.max.4.1.no-autoland": {
-  "condition": "■■■■",
+  "condition": null,
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -6962,7 +6962,7 @@
   "verified": true
  },
  "qrhc.max.4.2.no-land-3": {
-  "condition": "The autoland system does not have the redundancy needed for LAND 3 operations. ■■■■ RO",
+  "condition": "The autoland system does not have the redundancy needed for LAND 3 operations.",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -7092,7 +7092,7 @@
   "verified": true
  },
  "qrhc.max.5.1.acars-electrical-power-loss": {
-  "condition": "power is lost. Note: The ACARS automatically reverts to VOX MODE. The DATA MODE is inoperative. ■■■■ AC",
+  "condition": "power is lost. Note: The ACARS automatically reverts to VOX MODE. The DATA MODE is inoperative.",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -7175,7 +7175,7 @@
   "verified": true
  },
  "qrhc.max.6.1.battery-discharge": {
-  "condition": "Note: A fully charged battery supplies a minimum of 30 minutes of standby power. Note: Fully charged batteries supply a minimum of 60 minutes of standby power. ■■■■",
+  "condition": "Note: A fully charged battery supplies a minimum of 30 minutes of standby power. Note: Fully charged batteries supply a minimum of 60 minutes of standby power.",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -10887,7 +10887,7 @@
   "verified": true
  },
  "qrhc.max.7.34.engine-oil-filter-bypass": {
-  "condition": "The engine THRUST alert indicates one of the following: •The thrust is less than the commanded thrust •The thrust is more than the commanded thrust. ►►Go to the Engine Limit or Surge or Stall checklist on page 7.2 ■■■■ Fuel Leak Engine ►►12.8",
+  "condition": "The engine THRUST alert indicates one of the following: •The thrust is less than the commanded thrust •The thrust is more than the commanded thrust. ►►Go to the Engine Limit or Surge or Stall checklist on page 7.2",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -10900,7 +10900,7 @@
   "verified": true
  },
  "qrhc.max.7.35.engine-thrust": {
-  "condition": "The engine THRUST alert indicates one of the following: •The thrust is less than the commanded thrust •The thrust is more than the commanded thrust. ►►Go to the Engine Limit or Surge or Stall checklist on page 7.2 ■■■■ Fuel Leak Engine ►►12.8",
+  "condition": "The engine THRUST alert indicates one of the following: •The thrust is less than the commanded thrust •The thrust is more than the commanded thrust. ►►Go to the Engine Limit or Surge or Stall checklist on page 7.2",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -11698,7 +11698,7 @@
   "verified": true
  },
  "qrhc.max.7.45.reverser-air-grd": {
-  "condition": "Note: Thrust reverser in-flight protection is failed. Reversers will deploy in flight if commanded. ■■■■ RE",
+  "condition": "Note: Thrust reverser in-flight protection is failed. Reversers will deploy in flight if commanded.",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -11710,7 +11710,7 @@
   "verified": true
  },
  "qrhc.max.7.45.reverser-command": {
-  "condition": "The reverse thrust lever is not in the down position in flight. ■■■■ RE",
+  "condition": "The reverse thrust lever is not in the down position in flight.",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -13252,7 +13252,7 @@
   "verified": true
  },
  "qrhc.max.8.16.apu-bottle-discharged": {
-  "condition": "The APU fire extinguisher bottle has discharged or pressure is low. ■■■■",
+  "condition": "The APU fire extinguisher bottle has discharged or pressure is low.",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -13564,7 +13564,7 @@
   "verified": true
  },
  "qrhc.max.8.21.cargo-fire-detector-fault": {
-  "condition": "Fire detection is inoperative in one or both cargo compartments. ■■■■ DI",
+  "condition": "Fire detection is inoperative in one or both cargo compartments.",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -13576,7 +13576,7 @@
   "verified": true
  },
  "qrhc.max.8.21.disch": {
-  "condition": "Fire detection is inoperative in one or both cargo compartments. ■■■■ DI",
+  "condition": "Fire detection is inoperative in one or both cargo compartments.",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -13588,7 +13588,7 @@
   "verified": true
  },
  "qrhc.max.8.22.engine-fire-overheat-detector-fault": {
-  "condition": "Engine fire and overheat detection is inoperative in one or both engines. ■■■■ EQ",
+  "condition": "Engine fire and overheat detection is inoperative in one or both engines.",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -13685,7 +13685,7 @@
   "verified": true
  },
  "qrhc.max.8.23.l-r-bottle-discharged": {
-  "condition": "The engine fire extinguisher bottle has discharged or pressure is low. ■■■■ SM",
+  "condition": "The engine fire extinguisher bottle has discharged or pressure is low.",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -19084,7 +19084,7 @@
   "verified": true
  },
  "qrhc.max.10.17.aoa-disagree": {
-  "condition": "The AOA DISAGREE alert indicates the left and right angle of attack vanes disagree. ►►Go to the Airspeed Unreliable (Stick Shaker Deactivation by Pulling Circuit Breaker) checklist on page 10.1 ■■■■",
+  "condition": "The AOA DISAGREE alert indicates the left and right angle of attack vanes disagree. ►►Go to the Airspeed Unreliable (Stick Shaker Deactivation by Pulling Circuit Breaker) checklist on page 10.1",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -19387,7 +19387,7 @@
   "verified": true
  },
  "qrhc.max.10.22.ias-disagree": {
-  "condition": "The IAS DISAGREE alert indicates the captain’s and first officer’s airspeed indications disagree. ►►Go to the Airspeed Unreliable (Stick Shaker Deactivation by Pulling Circuit Breaker) checklist on page 10.1 ■■■■",
+  "condition": "The IAS DISAGREE alert indicates the captain’s and first officer’s airspeed indications disagree. ►►Go to the Airspeed Unreliable (Stick Shaker Deactivation by Pulling Circuit Breaker) checklist on page 10.1",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -21106,7 +21106,7 @@
   "verified": true
  },
  "qrhc.max.11.21.runway-disagree": {
-  "condition": "■■■■",
+  "condition": null,
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -22291,7 +22291,7 @@
   "verified": true
  },
  "qrhc.max.12.15.fuel-quantity-indication-inoperative": {
-  "condition": "The fuel quantity indication is blank. Note: FMC will use totalizer, if available, or automatically switch to calculated fuel. ■■■■",
+  "condition": "The fuel quantity indication is blank. Note: FMC will use totalizer, if available, or automatically switch to calculated fuel.",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -24448,7 +24448,7 @@
   "verified": true
  },
  "qrhc.max.13.20.standby-hydraulic-low-pressure": {
-  "condition": "The standby hydraulic pump pressure is low. Note: With a loss of hydraulic system A or B, the thrust reverser on the affected side is inoperative. Note: With a loss of hydraulic system A and B, the rudder is inoperative. ■■■■",
+  "condition": "The standby hydraulic pump pressure is low. Note: With a loss of hydraulic system A or B, the thrust reverser on the affected side is inoperative. Note: With a loss of hydraulic system A and B, the rudder is inoperative.",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -25971,7 +25971,7 @@
   "verified": true
  },
  "qrhc.max.14.19.tire-pressure": {
-  "condition": "One or more tire pressures are not normal. ■■■■ WHEEL WELL FIRE ►►8.28",
+  "condition": "One or more tire pressures are not normal.",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -26132,7 +26132,7 @@
   "verified": true
  },
  "qrhc.max.15.4.overspeed": {
-  "condition": "Airspeed is more than Vmo/Mmo. ■■■■ IN",
+  "condition": "Airspeed is more than Vmo/Mmo.",
   "objective": null,
   "lines": [],
   "pdfPages": [

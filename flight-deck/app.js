@@ -342,20 +342,85 @@ function openQRH(qid) {
   ${from.length ? `<h2>Lights that lead here</h2><div class="chips">${from.map(f => `<button class="chip" data-item="${f}">${esc(D.items.get(f)?.title || f.split('.').slice(2).join(' '))}</button>`).join('')}</div>` : ''}
   <h2>Checklist as printed</h2>${pgs.length ? pgs.map(p => `<img class="page" loading="lazy" src="${p.img}" alt="QRH ${esc(p.ref)}">`).join('') : '<p class="muted">Page images not built yet for this checklist.</p>'}`);
 }
+
+// ---------- combined failures: which checklist first ----------
+function clColour(c) {
+  const qid = `qrh.${c.variant}.${c.ref}`;
+  const cols = D.refs.ties.filter(t => t.to === qid).flatMap(t => D.items.get(t.from)?.colours || []);
+  return cols.includes('red') ? 'red' : cols.includes('amber') ? 'amber' : null;
+}
+function decide(a, b) {
+  const ia = c => c.lines.some(x => x.immediate);
+  const go = (x, y) => x.lines.some(l => l.t === 'goto' && new RegExp(`page ${y.ref.replace('.', '\\.')}\\b`).test(l.text));
+  if (ia(a) !== ia(b)) return { first: ia(a) ? a : b, rule: 'memory', why: `${(ia(a) ? a : b).title} has immediate action items (steps before the dashed line); do them first.` };
+  const ca = clColour(a), cb = clColour(b);
+  if (ca && cb && ca !== cb) return { first: ca === 'red' ? a : b, rule: 'warning', why: `${(ca === 'red' ? a : b).title} comes from a red warning light; the other from an amber caution light.` };
+  if (go(a, b)) return { first: a, rule: 'link', why: `${a.title} itself sends you to ${b.title} (QRH “Go to” line).` };
+  if (go(b, a)) return { first: b, rule: 'link', why: `${b.title} itself sends you to ${a.title} (QRH “Go to” line).` };
+  return null;
+}
+async function runCombined(cy) {
+  const keys = cy.systems.map(sy => (sy.checklists || []).filter(k => D.refs.checklists[k]?.verified));
+  await Promise.all(cy.systems.flatMap(s => s.items).map(getItem));
+  const pairs = [];
+  for (let t = 0; t < 400 && pairs.length < 8; t++) {
+    const s1 = Math.floor(Math.random() * keys.length); let s2 = Math.floor(Math.random() * keys.length); if (s2 === s1) s2 = (s1 + 1) % keys.length;
+    const a = D.refs.checklists[keys[s1][Math.floor(Math.random() * keys[s1].length)]], b = D.refs.checklists[keys[s2][Math.floor(Math.random() * keys[s2].length)]];
+    if (!a || !b) continue; const d = decide(a, b); if (d && !pairs.some(p => p.a === a && p.b === b)) pairs.push({ a, b, d });
+  }
+  const R = runner(); let i = 0, right = 0;
+  const rulesHTML = D.refs.rules.priority.map(q => `<div class="leaf">${esc(q.text)}<span class="lsrc">${srcChip(q.src)}</span></div>`).join('');
+  const step = () => {
+    R.progress(i / pairs.length);
+    if (i >= pairs.length) { R.show(`<div class="celebrate"><div class="ring">⚖️</div><h1>${right} of ${pairs.length}</h1><p class="muted">Combined failures, ranked by the FCTM priority rules.</p></div>${rulesHTML}`, `<button class="big" id="go">Done</button>`); $('#go').onclick = () => R.close(); return; }
+    const { a, b, d } = pairs[i]; const opts = shuffle([a, b]);
+    R.show(`<div class="k">Combined failure · which checklist first?</div>${opts.map(c => `<div class="leaf"><b>${esc(c.title)}</b> ${srcChip({ manual: 'QRH', ref: c.ref, variant: c.variant })}${c.condition ? `<br><span class="muted">${bul(c.condition)}</span>` : ''}</div>`).join('')}<div class="opts" style="margin-top:12px">${opts.map((c, k) => `<button class="opt" data-k="${k}">${esc(c.title)} first</button>`).join('')}</div><div id="fb"></div>`, `<button class="big" id="go" disabled>Check</button>`);
+    let pick = null, done = false;
+    R.body.querySelectorAll('.opt').forEach(btn => btn.onclick = () => { if (done) return; R.body.querySelectorAll('.opt').forEach(x => x.classList.remove('sel')); btn.classList.add('sel'); pick = +btn.dataset.k; $('#go').disabled = false; });
+    $('#go').onclick = () => {
+      if (!done) {
+        done = true; const ok = opts[pick] === d.first; if (ok) right++;
+        R.body.querySelector(`.opt[data-k="${opts.indexOf(d.first)}"]`).classList.add('ok'); if (!ok) R.body.querySelector(`.opt[data-k="${pick}"]`).classList.add('no');
+        const rule = d.rule === 'memory' ? D.refs.rules.priority[1] : d.rule === 'warning' ? D.refs.rules.priority[2] : null;
+        $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${esc(d.why)}</div>${rule ? `<div class="leaf">${esc(rule.text)}<span class="lsrc">${srcChip(rule.src)}</span></div>` : ''}${d.rule === 'warning' ? D.refs.rules.colours.map(q => `<div class="leaf">${esc(q.text)}<span class="lsrc">${srcChip(q.src)}</span></div>`).join('') : ''}`;
+        $('#go').textContent = 'Continue';
+      } else { i++; step(); }
+    };
+  };
+  if (!pairs.length) { R.show('<p>No pairs could be ranked from the manuals for these systems.</p>', `<button class="big" id="go">Close</button>`); $('#go').onclick = () => R.close(); return; }
+  step();
+}
+
+let QB = null;
+async function runQB(key, title) {
+  QB = QB || await j('data/qb.json'); const qs = shuffle(QB[key] || []).slice(0, 10); if (!qs.length) return;
+  const R = runner(); let i = 0, right = 0;
+  const step = () => {
+    R.progress(i / qs.length);
+    if (i >= qs.length) { R.show(`<div class="celebrate"><div class="ring">📝</div><h1>${right} of ${qs.length}</h1><p class="muted">${esc(title)} · Question Bank practice</p></div>`, `<button class="big" id="go">Done</button>`); $('#go').onclick = () => R.close(); return; }
+    const q = qs[i];
+    mcStep(R, { label: `Question Bank · ${q.src} · not checked against the FCOM`, q: q.t, options: q.o, correct: q.a }, ok => { if (ok) right++; i++; step(); });
+  };
+  step();
+}
 async function openCycle() {
   const cy = D.refs.cycles?.[0]; if (!cy) return;
   await Promise.all(cy.systems.flatMap(s => s.items).map(getItem));
   const s = sheet(`<div class="ph"><h3>${esc(cy.title)}: ${esc(cy.source)}</h3><button class="icon" data-close aria-label="Close">✕</button></div>
   <p class="muted" style="margin:0">Every failure to expect, as QRH checklists, and every light with its mind map. ${cy.variant.toUpperCase()}.</p>
-  ${(() => { const ks = [...new Set(cy.systems.flatMap(sy => (sy.checklists || []).filter(k => { const c = D.refs.checklists[k]; return c.verified && c.lines.some(x => x.immediate); })))]; return ks.length ? `<button class="big" id="cyIA" data-ia="${ks.join(',')}" style="margin:12px 0">🧠 Drill immediate action items (${ks.length} checklists)</button>` : ''; })()}
+  ${(() => { const ks = [...new Set(cy.systems.flatMap(sy => (sy.checklists || []).filter(k => { const c = D.refs.checklists[k]; return c.verified && c.lines.some(x => x.immediate); })))]; return ks.length ? `<button class="big" id="cyIA" data-ia="${ks.join(',')}" style="margin:12px 0 8px">🧠 Drill immediate action items (${ks.length} checklists)</button>` : ''; })()}
+  <button class="ghost" id="cyCF" style="width:100%;margin-bottom:6px">⚖️ Combined failures: which checklist first?</button>
   ${cy.systems.map(sy => `<div class="mm-b b-do"><button aria-expanded="false"><span class="n">${esc(sy.ref.split(' ')[1])}</span>${esc(sy.title)}<span class="c">${(sy.checklists || sy.qrh).length} checklists · ${sy.items.length} maps</span><span class="chev">›</span></button><div class="mm-kids">
     <div class="k" style="margin-top:8px">Failures to expect (QRH)</div>
     ${(sy.checklists || []).map(k => { const c = D.refs.checklists[k]; return `<button class="row" data-qrh="qrh.${c.variant}.${c.ref}" data-only="${k}" style="width:100%;display:flex;gap:10px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0"><span class="src" style="margin:0">QRH ${esc(c.ref)}</span><span><b>${esc(c.title)}</b>${c.lines.some(x => x.immediate) ? ' <span class="src" style="color:var(--amb)">IMMEDIATE ACTIONS</span>' : ''}</span></button>`; }).join('')}
+    <button class="chip" data-qb="${sy.key}" data-qbt="${esc(sy.title)}" style="margin-top:10px">📝 Question Bank practice (10 questions)</button>
     <div class="k" style="margin-top:12px">Lights and indications (mind maps)</div>
     <div class="chips">${sy.items.map(id => `<button class="chip" data-item="${id}">${dots(D.items.get(id)?.colours)} ${esc(D.items.get(id)?.title || id)}</button>`).join('')}</div>
   </div></div>`).join('')}`);
   s.el.querySelectorAll('.mm-b>button').forEach(b => b.onclick = () => { const o = b.parentElement.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
   s.el.querySelectorAll('[data-qrh]').forEach(b => b.onclick = () => openFailure(b.dataset.qrh, b.dataset.only ? [b.dataset.only] : null));
+  s.el.querySelectorAll('[data-qb]').forEach(b => b.onclick = () => runQB(b.dataset.qb, b.dataset.qbt));
+  $('#cyCF', s.el).onclick = () => runCombined(cy);
   const ia = $('#cyIA', s.el); if (ia) ia.onclick = () => runIADrill(ia.dataset.ia.split(','));
 }
 
