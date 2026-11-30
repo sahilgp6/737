@@ -86,7 +86,7 @@ async function streak() {
 
 
 // ---------- mind map ----------
-const ICON = { why: '⚡', auto: '⚙︎', see: '👁', do: '✋', then: '⏭', caution: '⚠︎', related: '🔗' };
+const ICON = { why: '⚡', auto: '⚙︎', see: '👁', do: '✋', then: '⏭', caution: '⚠︎', ground: '🛞', test: '🧪', dispatch: '📋', related: '🔗' };
 function stepHTML(s) {
   const body = (s.text ? `<span>${esc(s.text)}</span>` : '') + (s.control ? `<span class="ctl"><b>${esc(s.control)}</b><span>${esc(s.action)}</span></span>` : '') + (s.then ? `<span class="then">→ ${esc(s.then)}</span>` : '');
   return `<div class="qstep"><span class="sn">${esc(s.n)}</span><span>${body}</span></div>`;

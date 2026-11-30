@@ -315,6 +315,176 @@
     ]
    },
    {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the AUTO FAIL light is extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.17"
+      }
+     },
+     {
+      "text": "Takeoff airport altitude (actually cabin altitude) is fed into the auto controllers at all times when on the ground.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.4"
+      }
+     },
+     {
+      "text": "On the ground and at lower power settings, the cabin is depressurized by driving the outflow valve to the full open position.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.4"
+      }
+     },
+     {
+      "text": "The cabin begins to pressurize on the ground at higher power settings.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.5"
+      }
+     },
+     {
+      "text": "While taxiing in, the controller drives the outflow valve slowly to the full open position depressurizing the cabin.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "2.40.5"
+      }
+     }
+    ]
+   },
+   {
+    "key": "test",
+    "title": "Manual mode test (Supplementary Procedures)",
+    "quotes": [
+     {
+      "text": "Pressurization System Manual Mode Test",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "SP.2.2"
+      }
+     },
+     {
+      "text": "AUTO FAIL and ALTN lights – extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "SP.2.2"
+      }
+     },
+     {
+      "text": "MANUAL light – illuminated.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "SP.2.2"
+      }
+     }
+    ]
+   },
+   {
+    "key": "dispatch",
+    "title": "Dispatch (MEL 21-31)",
+    "quotes": [
+     {
+      "text": "21-31-01-01A One Inoperative",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-31-01-01A"
+      }
+     },
+     {
+      "text": "One automatic mode may be inoperative provided:",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-31-01-01A"
+      }
+     },
+     {
+      "text": "Manual mode operates normally.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-31-01-01A"
+      }
+     },
+     {
+      "text": "Inoperative controller is deactivated.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-31-01-01A"
+      }
+     },
+     {
+      "text": "Set the pressurization mode selector to ALTN prior to dispatch.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-31-01-01A"
+      }
+     },
+     {
+      "text": "For inflight illumination of the AUTO FAIL light, set the pressurization mode selector to MAN and control cabin pressurization manually.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-31-01-01A"
+      }
+     },
+     {
+      "text": "21-31-01-01B Both Inoperative",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-31-01-01B"
+      }
+     },
+     {
+      "text": "Both automatic modes may be inoperative provided:",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-31-01-01B"
+      }
+     },
+     {
+      "text": "Flight is conducted in an unpressurized configuration.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-31-01-01B"
+      }
+     },
+     {
+      "text": "Outflow valve is positioned to full open position.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-31-01-01B"
+      }
+     },
+     {
+      "text": "Recirculation fan(s) operates normally.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-31-01-01B"
+      }
+     }
+    ]
+   },
+   {
     "key": "related",
     "title": "Related",
     "items": [
@@ -417,6 +587,20 @@
     ]
    },
    {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the OFF SCHED DESCENT light is extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.17"
+      }
+     }
+    ]
+   },
+   {
     "key": "related",
     "title": "Related",
     "items": [
@@ -459,6 +643,42 @@
     "items": [
      "item.2.alternate-altn-light",
      "item.2.auto-fail-light"
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Pressurization mode selector – AUTO",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.17"
+      }
+     },
+     {
+      "text": "Verify that the ALTN light is extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.17"
+      }
+     }
+    ]
+   },
+   {
+    "key": "dispatch",
+    "title": "Dispatch (MEL 21-31)",
+    "quotes": [
+     {
+      "text": "Set the pressurization mode selector to ALTN prior to dispatch.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "21-31-01-01A"
+      }
+     }
     ]
    },
    {
@@ -533,6 +753,50 @@
        "manual": "FCOM",
        "variant": "max",
        "ref": "2.40.7"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the MANUAL light is extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.17"
+      }
+     }
+    ]
+   },
+   {
+    "key": "test",
+    "title": "Manual mode test (Supplementary Procedures)",
+    "quotes": [
+     {
+      "text": "Pressurization System Manual Mode Test",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "SP.2.2"
+      }
+     },
+     {
+      "text": "AUTO FAIL and ALTN lights – extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "SP.2.2"
+      }
+     },
+     {
+      "text": "MANUAL light – illuminated.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "SP.2.2"
       }
      }
     ]
