@@ -1,0 +1,386 @@
+[
+ {
+  "id": "item.13.electric-hydraulic-pump-overheat-lights",
+  "kind": "light",
+  "title": "Electric Hydraulic Pump OVERHEAT Lights",
+  "chapter": 13,
+  "module": "G",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – Hydraulic fluid used to cool and lubricate the corresponding electric motor driven pump has overheated or the pump itself has overheated.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "13.10.1"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – Hydraulic fluid used to cool and lubricate the corresponding electric motor driven pump has overheated or the pump itself has overheated.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "13.10.1"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.13.hydraulic-pump-low-pressure-lights",
+  "kind": "light",
+  "title": "Hydraulic Pump LOW PRESSURE Lights",
+  "chapter": 13,
+  "module": "G",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – output pressure of associated pump is low. Note: When an engine fire switch is pulled, the low pressure light is deactivated.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "13.10.1"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – output pressure of associated pump is low. Note: When an engine fire switch is pulled, the low pressure light is deactivated.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "13.10.1"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.13.refill-indication-rf-white",
+  "kind": "indicator",
+  "title": "REFILL Indication (RF) (white)",
+  "chapter": 13,
+  "module": "G",
+  "colours": [
+   "white"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – hydraulic quantity below 76%. Note: Valid only when airplane is on ground with both engines shutdown or after landing with flaps up during taxi–in.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "13.10.3"
+     }
+    }
+   ],
+   "location": "MDS DISPLAY UNIT"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – hydraulic quantity below 76%. Note: Valid only when airplane is on ground with both engines shutdown or after landing with flaps up during taxi–in.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "13.10.2"
+     }
+    }
+   ],
+   "location": "LOWER DISPLAY UNIT"
+  }
+ },
+ {
+  "id": "item.13.flight-control-low-pressure-lights",
+  "kind": "light",
+  "title": "Flight Control LOW PRESSURE Lights",
+  "chapter": 13,
+  "module": "G",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • indicates low hydraulic system (A or B) pressure to ailerons, elevator and rudder • deactivated when associated FLIGHT CONTROL switch is positioned to STBY RUD and standby rudder shutoff valve opens.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "13.10.5"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • indicates low hydraulic system (A or B) pressure to ailerons, elevator and rudder • deactivated when associated FLIGHT CONTROL switch is positioned to STBY RUD and standby rudder shutoff valve opens.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "13.10.4"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.13.standby-hydraulic-low-quantity-light",
+  "kind": "light",
+  "title": "STANDBY HYDRAULIC LOW QUANTITY Light",
+  "chapter": 13,
+  "module": "G",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • indicates low quantity in standby hydraulic reservoir • always armed.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "13.10.5"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • indicates low quantity in standby hydraulic reservoir • always armed.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "13.10.4"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.13.standby-hydraulic-low-pressure-light",
+  "kind": "light",
+  "title": "STANDBY HYDRAULIC LOW PRESSURE Light",
+  "chapter": 13,
+  "module": "G",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • indicates output pressure of standby pump is low • armed only when standby pump operation has been selected or automatic standby function is activated.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "13.10.5"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • indicates output pressure of standby pump is low • armed only when standby pump operation has been selected or automatic standby function is activated.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "13.10.4"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.13.stby-rud-on-light",
+  "kind": "light",
+  "title": "STBY RUD ON Light",
+  "chapter": 13,
+  "module": "G",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) - indicates the electric motor driven standby pump is commanded on to pressurize the standby rudder PCU (Power Control Unit).",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "13.10.5"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) - indicates the standby hydraulic system is commanded on to pressurize the standby rudder power control unit.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "13.10.4"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.13.hydraulic-system-quantity-indications-white",
+  "kind": "indicator",
+  "title": "HYDRAULIC System QUANTITY Indications (white)",
+  "chapter": 13,
+  "module": "G",
+  "colours": [
+   "white"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Indicates digital percentage (0% to 106%) of hydraulic quantity.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "13.10.3"
+     }
+    },
+    {
+     "text": "Note: Quantity also displayed at each reservoir.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "13.10.3"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Indicates digital percentage (0% to 106%) of hydraulic quantity.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "13.10.2"
+     }
+    },
+    {
+     "text": "Note: Quantity also displayed at each reservoir.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "13.10.2"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.13.hydraulic-system-pressure-indications-white",
+  "kind": "indicator",
+  "title": "HYDRAULIC System PRESSURE Indications (white)",
+  "chapter": 13,
+  "module": "G",
+  "colours": [
+   "white"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Indicates system pressure:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "13.10.3"
+     }
+    },
+    {
+     "text": "• Normal pressure – 3000 psi",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "13.10.3"
+     }
+    },
+    {
+     "text": "• Maximum pressure – 3500 psi.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "13.10.3"
+     }
+    },
+    {
+     "text": "Note: When both pumps for a system are OFF, the indication may read hydraulic system reservoir pressure, normally less than 100 psi.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "13.10.3"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Indicates system pressure:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "13.10.2"
+     }
+    },
+    {
+     "text": "• Normal pressure – 3000 psi",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "13.10.2"
+     }
+    },
+    {
+     "text": "• Maximum pressure – 3500 psi.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "13.10.2"
+     }
+    },
+    {
+     "text": "Note: When both pumps for a system are OFF, the indication may read hydraulic system reservoir pressure, normally less than 100 psi.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "13.10.2"
+     }
+    }
+   ]
+  }
+ }
+]

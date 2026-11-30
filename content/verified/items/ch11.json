@@ -1,0 +1,1185 @@
+[
+ {
+  "id": "item.11.fmc-alert-light",
+  "kind": "light",
+  "title": "FMC Alert Light",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • an alerting message exists for both CDUs, or • test switch is in position 1 or 2. • \"USING RSV FUEL\" alerting message displayed on the Engine Display and CDU scratchpads. • \"INSUFFICIENT FUEL\" alerting message displayed on the Engine Display and CDU scratchpads. • \"FUEL DISAGREE\" alerting message displayed on the Engine Display and CDU scratchpads. Push – both pilots’ FMC alert lights extinguish.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.12"
+     }
+    }
+   ],
+   "location": "MAIN PANEL CAPTAIN/FIRST OFFICER"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • an alerting message exists for both CDUs, or • test switch is in position 1 or 2. • when \"INSUFFICIENT FUEL\" alerting message displayed on the CDU scratchpad. Push – both pilots’ FMC alert lights extinguish.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.14"
+     }
+    }
+   ],
+   "location": "RIGHT FORWARD PANEL"
+  }
+ },
+ {
+  "id": "item.11.global-positioning-system-gps-light",
+  "kind": "light",
+  "title": "Global Positioning System (GPS) Light",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • indicates failure of both GPS sensor units • indicates failure of a single GPS sensor unit when either system annunciator panel is pushed to initiate a recall • with single GPS sensor failure, light extinguishes when the system recall is reset.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.12"
+     }
+    }
+   ],
+   "location": "AFT OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • indicates failure of both GPS sensor units • indicates failure of a single GPS sensor unit when either system annunciator panel is pushed to initiate a recall • with single GPS sensor failure, light extinguishes when the system recall is reset.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.15, 11.10.16"
+     }
+    }
+   ],
+   "location": "AFT OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.11.instrument-landing-system-ils-light",
+  "kind": "light",
+  "title": "Instrument Landing System (ILS) Light",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • indicates failure of both ILS sensor units • indicates failure of a single ILS sensor unit when either system annunciator panel is pushed to initiate a recall • with single ILS sensor failure, light extinguishes when the system recall is reset.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.13"
+     }
+    }
+   ],
+   "location": "AFT OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • indicates failure of both ILS sensor units • indicates failure of a single ILS sensor unit when either system annunciator panel is pushed to initiate a recall • with single ILS sensor failure, light extinguishes when the system recall is reset.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.16"
+     }
+    }
+   ],
+   "location": "AFT OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.11.gnss-landing-system-gls-light",
+  "kind": "light",
+  "title": "GNSS Landing System (GLS) Light",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • indicates failure of both GLS sensor units. • indicates failure of a single GLS sensor unit when either system annunciator panel is pushed to initiate a recall. • with single GLS sensor failure, light extinguishes when the system recall is reset.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.13"
+     }
+    }
+   ],
+   "location": "AFT OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • indicates failure of both GLS sensor units. • indicates failure of a single GLS sensor unit when either system annunciator panel is pushed to initiate a recall. • with single GLS sensor failure, light extinguishes when the system recall is reset.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.17"
+     }
+    }
+   ],
+   "location": "AFT OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.11.enter-ent-key",
+  "kind": "indicator",
+  "title": "Enter (ENT) Key",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [
+   "white"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – N, S, E, W, or H entries are being keyed. Push – keyed data is entered into IRS following completion of valid self–test for reasonableness.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.14"
+     }
+    }
+   ],
+   "location": "AFT OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – N, S, E, W, or H entries are being keyed. Push – keyed data is entered into IRS following completion of valid self–test for reasonableness.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.18, 11.10.19"
+     }
+    },
+    {
+     "text": "Illuminated (white) – an ENT attempt has failed (entry not accepted by IRS). Push – clears data display of any data not yet entered or accepted. If illuminated, cue lights extinguish.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.18, 11.10.19"
+     }
+    }
+   ],
+   "location": "AFT OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.11.clear-clr-key",
+  "kind": "indicator",
+  "title": "Clear (CLR) Key",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [
+   "white"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – an ENT attempt has failed (entry not accepted by IRS). Push – clears data display of any data not yet entered or accepted. If illuminated, cue lights extinguish.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.15"
+     }
+    }
+   ],
+   "location": "AFT OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.11.align-light",
+  "kind": "light",
+  "title": "ALIGN Light",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [
+   "white"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – • steady – the related IRS is operating in the ALIGN mode, the initial ATT mode, or the shutdown cycle • flashing – alignment cannot be completed due to IRS detection of: • significant difference between previous and entered positions or an unreasonable present position entry • no present position entry.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.16"
+     }
+    },
+    {
+     "text": "Extinguished – • IRS not in ALIGN mode • with mode selector in NAV, alignment is complete, and all IRS information is available • with mode selector in ATT, attitude information is available. Heading information is available following entry of initial magnetic heading.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.16"
+     }
+    }
+   ],
+   "location": "AFT OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – • steady – the related IRS is operating in the ALIGN mode, the initial ATT mode, or the shutdown cycle • flashing – alignment cannot be completed due to IRS detection of: • significant difference between previous and entered positions or an unreasonable present position entry • no present position entry.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.20"
+     }
+    },
+    {
+     "text": "Extinguished – • IRS not in ALIGN mode • with mode selector in NAV, alignment is complete, and all IRS information is available • with mode selector in ATT, attitude information is available. Heading information is available following entry of initial magnetic heading.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.20"
+     }
+    }
+   ],
+   "location": "AFT OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.11.fault-light",
+  "kind": "light",
+  "title": "FAULT Light",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – a system fault affecting the related IRS ATT and/or NAV modes has been detected.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.16"
+     }
+    }
+   ],
+   "location": "AFT OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – a system fault affecting the related IRS ATT and/or NAV modes has been detected.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.20"
+     }
+    }
+   ],
+   "location": "AFT OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.11.on-dc-light",
+  "kind": "light",
+  "title": "ON DC Light",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • the related IRS is operating on DC power from the switched hot battery bus (AC power not normal) • if on the ground, the ground–call horn in the nose wheel well sounds, providing an alert that a battery drain condition exists • momentary illumination is normal during alignment self–test.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.17"
+     }
+    }
+   ],
+   "location": "AFT OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • the related IRS is operating on DC power from the switched hot battery bus (AC power not normal) • if on the ground, the ground–call horn in the nose wheel well sounds, providing an alert that a battery drain condition exists • momentary illumination is normal during alignment self–test.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.21"
+     }
+    }
+   ],
+   "location": "AFT OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.11.dc-fail-light",
+  "kind": "light",
+  "title": "DC FAIL Light",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • DC power for the related IRS is not normal • if the other lights are extinguished, the IRS is operating normally on AC power.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.17"
+     }
+    }
+   ],
+   "location": "AFT OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • DC power for the related IRS is not normal • if the other lights are extinguished, the IRS is operating normally on AC power.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.21"
+     }
+    }
+   ],
+   "location": "AFT OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.11.message-msg-light",
+  "kind": "light",
+  "title": "Message (MSG) Light",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [
+   "white"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – scratchpad message is shown.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.3"
+     }
+    }
+   ],
+   "location": "FORWARD ELECTRONIC PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – scratchpad message is shown.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.3"
+     }
+    }
+   ],
+   "location": "FORWARD ELECTRONIC PANEL"
+  }
+ },
+ {
+  "id": "item.11.offset-ofst-light",
+  "kind": "light",
+  "title": "Offset (OFST) Light",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [
+   "white"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – LNAV gives guidance for lateral route offset.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.3"
+     }
+    }
+   ],
+   "location": "FORWARD ELECTRONIC PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – LNAV gives guidance for lateral route offset.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.3"
+     }
+    }
+   ],
+   "location": "FORWARD ELECTRONIC PANEL"
+  }
+ },
+ {
+  "id": "item.11.call-light",
+  "kind": "light",
+  "title": "CALL Light",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [
+   "white"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – a subsystem other than the FMC is requesting control of the CDU.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.3"
+     }
+    }
+   ],
+   "location": "FORWARD ELECTRONIC PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – a subsystem other than the FMC is requesting control of the CDU.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.3"
+     }
+    }
+   ],
+   "location": "FORWARD ELECTRONIC PANEL"
+  }
+ },
+ {
+  "id": "item.11.execute-light",
+  "kind": "light",
+  "title": "Execute Light",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [
+   "white"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – active data is modified but not executed.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.4, 11.10.5"
+     }
+    }
+   ],
+   "location": "FORWARD ELECTRONIC PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – active data is modified but not executed.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.4, 11.10.6"
+     }
+    }
+   ],
+   "location": "FORWARD ELECTRONIC PANEL"
+  }
+ },
+ {
+  "id": "item.11.control-display-unit-cdu-display",
+  "kind": "indicator",
+  "title": "Control Display Unit (CDU) Display",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Shows FMS data pages – the entire TCDU is a touchscreen display with no hard buttons.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.11.2"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Shows FMS data pages.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.2"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.11.fail-light",
+  "kind": "light",
+  "title": "FAIL Light",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) for test purposes only. The MCDU FAIL lamp will not illuminate for an FMC failure.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.3"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) for test purposes only. The MCDU FAIL lamp will not illuminate for an FMC failure.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.3"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.11.frequency-indicator",
+  "kind": "indicator",
+  "title": "Frequency Indicator",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Shows the frequency selected with the related frequency selector.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.19"
+     }
+    },
+    {
+     "text": "Shows if the system is in the ADF or antenna (ANT) mode.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.19"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Shows the frequency selected with the related frequency selector.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.22"
+     }
+    },
+    {
+     "text": "Shows if the system is in the ADF or antenna (ANT) mode.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.22"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.11.active-act-mode-and-frequency-indicator",
+  "kind": "indicator",
+  "title": "Active (ACT) Mode and Frequency Indicator",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Indicates the active mode and frequency.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.22"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Indicates the active mode and frequency.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.25"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.11.standby-stby-mode-and-frequency-indicator",
+  "kind": "indicator",
+  "title": "Standby (STBY) Mode and Frequency Indicator",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Indicates the standby mode and frequency.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.22"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Indicates the standby mode and frequency.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.25"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.11.air-traffic-control-atc-code-indicator",
+  "kind": "indicator",
+  "title": "Air Traffic Control (ATC) Code Indicator",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Shows transponder code.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.24"
+     }
+    },
+    {
+     "text": "Shows operating transponder (1 or 2).",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.24"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Shows transponder code.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.28"
+     }
+    },
+    {
+     "text": "Shows operating transponder (1 or 2).",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.28"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.11.transponder-atc-fail-light",
+  "kind": "light",
+  "title": "Transponder (ATC) FAIL Light",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber):",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.25"
+     }
+    },
+    {
+     "text": "• indicates transponder malfunction or",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.25"
+     }
+    },
+    {
+     "text": "• ADS-B inoperative.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.25"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber):",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.29"
+     }
+    },
+    {
+     "text": "• indicates transponder malfunction or",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.29"
+     }
+    },
+    {
+     "text": "• ADS-B (if installed) inoperative.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.29"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.11.transponder-xpndr-fail-light",
+  "kind": "light",
+  "title": "Transponder (XPNDR) FAIL Light",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber):",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.26"
+     }
+    },
+    {
+     "text": "• indicates transponder malfunction or",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.26"
+     }
+    },
+    {
+     "text": "• ADS-B inoperative.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.26"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber):",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.30"
+     }
+    },
+    {
+     "text": "• indicates transponder malfunction or",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.30"
+     }
+    },
+    {
+     "text": "• ADS-B (if installed) inoperative.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.30"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.11.transponder-fault-xpndr-fault-light",
+  "kind": "light",
+  "title": "Transponder Fault (XPNDR FAULT) Light",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber):",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.27"
+     }
+    },
+    {
+     "text": "• indicates transponder malfunction or",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.27"
+     }
+    },
+    {
+     "text": "• ADS-B inoperative.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.27"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.11.acars-uplink-message",
+  "kind": "indicator",
+  "title": "ACARS Uplink Message",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Indicates receipt of an uplinked ACARS message. The uplink is identified by a CDU scratchpad message.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.33.5"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "The •ACARS message is displayed when a displayable ACARS uplink is received by the ACARS.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.33.5"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.11.atc-uplink-message",
+  "kind": "indicator",
+  "title": "ATC Uplink Message",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "An uplinked ATC message will be accompanied by a white •ATC message on the primary engine display and a Hi/Lo chime over the flight deck loudspeaker. ATC MESSAGE will also be displayed in the CDU scratch pad.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.34.2"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "An uplinked ATC message will be accompanied by a white •ATC message on the primary engine display and a Hi/Lo chime over the flight deck loudspeaker. ATC MESSAGE will also be displayed in the CDU scratch pad.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.34.2"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.11.resend-message",
+  "kind": "indicator",
+  "title": "RESEND MESSAGE",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "An FMC downlink message was attempted, but the FMC was unable to deliver the message to the ACARS MU.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.60.28"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "An FMC downlink message was attempted, but the FMC was unable to deliver the message to the ACARS MU.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.60.31"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.11.scratchpad",
+  "kind": "indicator",
+  "title": "Scratchpad",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Shows messages, alpha–numeric entries or line selected data.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.7"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Shows messages, alpha–numeric entries or line selected data.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.8"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.11.data-displays",
+  "kind": "indicator",
+  "title": "Data Displays",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Two windows display data for the IRS selected with the system display selector",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.15"
+     }
+    },
+    {
+     "text": "• type of data displayed is normally determined by the display selector",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.15"
+     }
+    },
+    {
+     "text": "• keyboard entry of present position or magnetic heading overrides the selected display",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.15"
+     }
+    },
+    {
+     "text": "• last digit of each window is for a decimal place (tenths).",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.15"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Two windows display data for the IRS selected with the system display selector",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.18"
+     }
+    },
+    {
+     "text": "• type of data displayed is normally determined by the display selector",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.18"
+     }
+    },
+    {
+     "text": "• keyboard entry of present position or magnetic heading overrides the selected display",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.18"
+     }
+    },
+    {
+     "text": "• last digit of each window is for a decimal place (tenths).",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.18"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.11.marker-beacon-lights",
+  "kind": "light",
+  "title": "Marker Beacon Lights",
+  "chapter": 11,
+  "module": "Q",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "OM (cyan) – illuminates over an outer marker beacon.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.21"
+     }
+    },
+    {
+     "text": "MM (amber) – illuminates over a middle marker beacon.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.21"
+     }
+    },
+    {
+     "text": "IM (white) – illuminates over an inner marker beacon.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "11.10.21"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "OM (cyan) – illuminates over an outer marker beacon.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.24"
+     }
+    },
+    {
+     "text": "MM (amber) – illuminates over a middle marker beacon.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.24"
+     }
+    },
+    {
+     "text": "IM (white) – illuminates over an inner marker beacon.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.24"
+     }
+    },
+    {
+     "text": "FT (white) – illuminates during self-test.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "11.10.24"
+     }
+    }
+   ]
+  }
+ }
+]

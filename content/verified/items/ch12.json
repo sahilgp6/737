@@ -1,0 +1,756 @@
+[
+ {
+  "id": "item.12.engine-valve-closed-eng-valve-closed-and-spar-valve-closed-lights",
+  "kind": "light",
+  "title": "Engine Valve Closed (ENG VALVE CLOSED) and SPAR VALVE CLOSED Lights",
+  "chapter": 12,
+  "module": "F",
+  "colours": [
+   "blue"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Extinguished – related engine or spar fuel shutoff valve is open.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.1"
+     }
+    },
+    {
+     "text": "Illuminated (blue) – • bright – related engine or spar fuel shutoff valve is in transit, or valve position and engine start lever or engine fire switch disagree • dim – related engine or spar fuel shutoff valve is closed",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.1"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Extinguished – related engine or spar fuel shutoff valve is open.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.1"
+     }
+    },
+    {
+     "text": "Illuminated (blue) – • bright – related engine or spar fuel shutoff valve is in transit, or valve position and engine start lever or engine fire switch disagree. • dim – related engine or spar fuel shutoff valve is closed.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.1"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.12.fueling-valve-position-lights",
+  "kind": "light",
+  "title": "Fueling VALVE POSITION LIGHTS",
+  "chapter": 12,
+  "module": "F",
+  "colours": [
+   "blue"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Extinguished – • fueling valve switch is OPEN and related tank is full • fueling valve switch is CLOSED",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.13"
+     }
+    },
+    {
+     "text": "Illuminated (blue) – fueling valve switch is OPEN and related tank is not full.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.13"
+     }
+    }
+   ],
+   "location": "ENGINE DISPLAY"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Extinguished – • fueling valve switch is OPEN and related tank is full • fueling valve switch is CLOSED.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.8, 12.10.9"
+     }
+    },
+    {
+     "text": "Illuminated (blue) – fueling valve switch is OPEN and related tank is not full.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.8, 12.10.9"
+     }
+    }
+   ],
+   "location": "UPPER DISPLAY UNIT"
+  }
+ },
+ {
+  "id": "item.12.crossfeed-valve-open-light",
+  "kind": "light",
+  "title": "Crossfeed VALVE OPEN Light",
+  "chapter": 12,
+  "module": "F",
+  "colours": [
+   "blue"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Extinguished – crossfeed valve is closed.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.2"
+     }
+    },
+    {
+     "text": "Illuminated (blue) – • bright – crossfeed valve is in transit, or valve position and CROSSFEED selector disagree • dim – crossfeed valve is open",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.2"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Extinguished – crossfeed valve is closed.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.2"
+     }
+    },
+    {
+     "text": "Illuminated (blue) – • bright – crossfeed valve is in transit, or valve position and CROSSFEED selector disagree. • dim – crossfeed valve is open.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.2"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.12.filter-bypass-lights",
+  "kind": "light",
+  "title": "FILTER BYPASS Lights",
+  "chapter": 12,
+  "module": "F",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Extinguished – fuel filter operating normally.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.2"
+     }
+    },
+    {
+     "text": "Illuminated (amber) – impending or actual fuel filter bypass due to a contaminated filter. If both lights are illuminated, both lights will remain illuminated until engine shutdown on the ground.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.2"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Extinguished – fuel filter operating normally.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.2"
+     }
+    },
+    {
+     "text": "Illuminated (amber) – impending fuel filter bypass due to a contaminated filter.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.2"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.12.center-tank-fuel-pump-low-pressure-lights",
+  "kind": "light",
+  "title": "Center Tank FUEL PUMP LOW PRESSURE Lights",
+  "chapter": 12,
+  "module": "F",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – fuel pump output pressure is low and FUEL PUMP switch is ON. Note: With the Center (CTR) tank FUEL PUMP switches ON, continuous illumination of one LOW PRESSURE light for 10 seconds illuminates MASTER CAUTION and FUEL system annunciator lights.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.2"
+     }
+    },
+    {
+     "text": "Extinguished – fuel pump output pressure is normal, or FUEL PUMP switch is OFF.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.2"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – fuel pump output pressure is low and FUEL PUMP switch is ON. Note: With the Center (CTR) tank FUEL PUMP switches ON, continuous illumination of one LOW PRESSURE light for 10 seconds illuminates MASTER CAUTION and FUEL system annunciator lights.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.2"
+     }
+    },
+    {
+     "text": "Extinguished – fuel pump output pressure is normal, or FUEL PUMP switch is OFF.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.2"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.12.main-tank-fuel-pump-low-pressure-lights",
+  "kind": "light",
+  "title": "Main Tank FUEL PUMP LOW PRESSURE Lights",
+  "chapter": 12,
+  "module": "F",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – fuel pump output pressure is low, or FUEL PUMP switch is OFF. Note: Two LOW PRESSURE lights illuminated in same tank illuminate MASTER CAUTION and FUEL system annunciator lights. One LOW PRESSURE light causes MASTER CAUTION and FUEL system annunciator lights to illuminate on MASTER CAUTION light recall.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.3"
+     }
+    },
+    {
+     "text": "Extinguished – fuel pump output pressure is normal.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.3"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – fuel pump output pressure is low, or FUEL PUMP switch is OFF. Note: Two LOW PRESSURE lights illuminated in same tank illuminate MASTER CAUTION and FUEL system annunciator lights. One LOW PRESSURE light causes MASTER CAUTION and FUEL system annunciator lights to illuminate on MASTER CAUTION light recall.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.3"
+     }
+    },
+    {
+     "text": "Extinguished – fuel pump output pressure is normal.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.3"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.12.fuel-quantity-indicators",
+  "kind": "indicator",
+  "title": "FUEL Quantity Indicators",
+  "chapter": 12,
+  "module": "F",
+  "colours": [
+   "white"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Displayed (white) – indicates usable fuel in related tank: • available with AC or DC power.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.4"
+     }
+    }
+   ],
+   "location": "ENGINE DISPLAY"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Displayed (white) – indicates usable fuel in related tank: • available with AC or DC power.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.3"
+     }
+    }
+   ],
+   "location": "UPPER DISPLAY UNIT"
+  }
+ },
+ {
+  "id": "item.12.total-fuel-quantity-indicator",
+  "kind": "indicator",
+  "title": "Total Fuel Quantity Indicator",
+  "chapter": 12,
+  "module": "F",
+  "colours": [
+   "white"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Displayed (white) - indicates total useable fuel.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.4"
+     }
+    }
+   ],
+   "location": "ENGINE DISPLAY"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Displayed (white) - indicates total useable fuel.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.3"
+     }
+    }
+   ],
+   "location": "UPPER DISPLAY UNIT"
+  }
+ },
+ {
+  "id": "item.12.fuel-flow-fuel-flow-alert",
+  "kind": "alert",
+  "title": "Fuel Flow (FUEL FLOW) Alert",
+  "chapter": 12,
+  "module": "F",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) - the difference between actual engine fuel flow rate and the FMCS expected fuel flow rate exceeds the MEDB threshold value for five continuous minutes. The message is displayed independently for each engine.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.7"
+     }
+    }
+   ],
+   "location": "ENGINE DISPLAY"
+  }
+ },
+ {
+  "id": "item.12.fuel-low-alert",
+  "kind": "alert",
+  "title": "Fuel LOW Alert",
+  "chapter": 12,
+  "module": "F",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Displayed (amber) – • fuel tank quantity less than 907 kgs in related main tank • display remains until fuel tank quantity is increased to 1134 kgs • fuel tank quantity less than 590 kgs in related main tank • display remains until fuel tank quantity is increased to 737 kgs The fuel quantity arc and digits on tank(s) with low fuel quantity turn amber. The fuel quantity digits on tank(s) with low fuel quantity turn amber.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.8"
+     }
+    }
+   ],
+   "location": "ENGINE DISPLAY"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Displayed (amber) – • fuel tank quantity less than 907 kgs in related main tank • display remains until fuel tank quantity is increased to 1134 kgs The fuel quantity digits on tank(s) with low fuel quantity turn amber.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.4"
+     }
+    }
+   ],
+   "location": "UPPER DISPLAY UNIT"
+  }
+ },
+ {
+  "id": "item.12.fuel-configuration-config-alert",
+  "kind": "alert",
+  "title": "Fuel Configuration (CONFIG) Alert",
+  "chapter": 12,
+  "module": "F",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Displayed (amber) – • either engine running • center fuel tank quantity greater than 726 kgs; and • both center fuel tank pump switches positioned OFF The quantity arc and digits on the center tank fuel quantity indicator turn amber. The quantity digits on the center tank fuel quantity indicator turn amber. Display remains until – • both engines not running, or • center fuel tank quantity less than 363 kgs, or • one center fuel tank pump switch ON The quantity arc and digits on the center tank fuel quantity indicator return to normal.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.8"
+     }
+    }
+   ],
+   "location": "ENGINE DISPLAY"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Displayed (amber) – • either engine running • center fuel tank quantity greater than 726 kgs; and • both center fuel tank pump switches positioned OFF The quantity digits on the center tank fuel quantity indicator turn amber.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.4"
+     }
+    }
+   ],
+   "location": "UPPER DISPLAY UNIT"
+  }
+ },
+ {
+  "id": "item.12.fuel-imbalance-imbal-alert",
+  "kind": "alert",
+  "title": "Fuel Imbalance (IMBAL) Alert",
+  "chapter": 12,
+  "module": "F",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Displayed (amber) – • main tanks differ by more than 453 kgs • displayed below main tank with lower fuel quantity • displayed when airplane is on the ground or in the air • inhibited by fuel LOW indication when both indications exist • displayed until imbalance is reduced to 91 kgs The fuel quantity arc and digits on tank with lower fuel quantity turn amber. The fuel quantity digits on tank with lower fuel quantity turn amber.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.9"
+     }
+    }
+   ],
+   "location": "ENGINE DISPLAY"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Displayed (amber) – • main tanks differ by more than 453 kgs • displayed below main tank with lower fuel quantity • inhibited when airplane is on the ground • displayed when airplane is on the ground or in the air • inhibited by fuel LOW indication when both indications exist • displayed until imbalance is reduced to 91 kgs The fuel quantity digits on tank with lower fuel quantity turn amber.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.5"
+     }
+    }
+   ],
+   "location": "UPPER DISPLAY UNIT"
+  }
+ },
+ {
+  "id": "item.12.fuel-disagree-fuel-disagree-alert",
+  "kind": "alert",
+  "title": "Fuel Disagree (FUEL DISAGREE) Alert",
+  "chapter": 12,
+  "module": "F",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Displayed (amber) - The totalizer fuel quantity and the FMC calculated fuel quantity disagree.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.9"
+     }
+    }
+   ],
+   "location": "ENGINE DISPLAY"
+  }
+ },
+ {
+  "id": "item.12.using-reserve-fuel-using-rsv-fuel-alert",
+  "kind": "alert",
+  "title": "Using Reserve Fuel (USING RSV FUEL) Alert",
+  "chapter": 12,
+  "module": "F",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Displayed (amber) - FMC fuel at the destination is predicted to be less than the entered RESERVES fuel.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.9"
+     }
+    }
+   ],
+   "location": "ENGINE DISPLAY"
+  }
+ },
+ {
+  "id": "item.12.insufficient-fuel-insufficient-fuel-alert",
+  "kind": "alert",
+  "title": "Insufficient Fuel (INSUFFICIENT FUEL) Alert",
+  "chapter": 12,
+  "module": "F",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Displayed (amber) - FMC fuel at the destination is predicted to be less than 907 kilograms.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.9"
+     }
+    }
+   ],
+   "location": "ENGINE DISPLAY"
+  }
+ },
+ {
+  "id": "item.12.closed-lights",
+  "kind": "light",
+  "title": "CLOSED Lights",
+  "chapter": 12,
+  "module": "F",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Extinguished – related engine or spar fuel shutoff valve is open.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.1"
+     }
+    },
+    {
+     "text": "Illuminated (blue) –",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.1"
+     }
+    },
+    {
+     "text": "• bright – related engine or spar fuel shutoff valve is in transit, or valve position and engine start lever or engine fire switch disagree",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.1"
+     }
+    },
+    {
+     "text": "• dim – related engine or spar fuel shutoff valve is closed",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.1"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Extinguished – related engine or spar fuel shutoff valve is open.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.1"
+     }
+    },
+    {
+     "text": "Illuminated (blue) –",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.1"
+     }
+    },
+    {
+     "text": "• bright – related engine or spar fuel shutoff valve is in transit, or valve position and engine start lever or engine fire switch disagree.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.1"
+     }
+    },
+    {
+     "text": "• dim – related engine or spar fuel shutoff valve is closed.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.12.fuel-temperature-temp-indicator",
+  "kind": "indicator",
+  "title": "FUEL Temperature (TEMP) Indicator",
+  "chapter": 12,
+  "module": "F",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Indicates fuel temperature in No. 1 tank.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.1"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Indicates fuel temperature in No. 1 tank.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.12.fuel-quantity-qty-indicators",
+  "kind": "indicator",
+  "title": "FUEL Quantity (QTY) Indicators",
+  "chapter": 12,
+  "module": "F",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Indicates total usable fuel tank quantity in related tank.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.13"
+     }
+    },
+    {
+     "text": "Rotate – sets total fuel quantity desired in related tank.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.13"
+     },
+     "someInstallations": true
+    },
+    {
+     "text": "Nitrogen Generation System (NGS) Nitrogen Generation System OPERATIONAL Serviceable DEGRADED Temporarily Serviceable INOPERATIVE Unserviceable",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.10.13"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Indicates total usable fuel tank quantity in related tank.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.9"
+     }
+    },
+    {
+     "text": "12 Fuel Quantity Selectors Rotate – sets total fuel quantity desired in related tank.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.10.9"
+     },
+     "someInstallations": true
+    }
+   ]
+  }
+ }
+]

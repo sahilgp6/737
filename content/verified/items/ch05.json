@@ -1,0 +1,773 @@
+[
+ {
+  "id": "item.5.flight-deck-call-light",
+  "kind": "light",
+  "title": "Flight Deck CALL Light",
+  "chapter": 5,
+  "module": "R",
+  "colours": [
+   "blue"
+  ],
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (blue) – flight deck is being called by flight attendants or ground crew.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.17"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.5.status-light",
+  "kind": "light",
+  "title": "STATUS Light",
+  "chapter": 5,
+  "module": "R",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (momentary green) – no faults are detected during recorder TEST.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.18"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (momentary green) – no faults are detected during recorder TEST.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.15"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.5.call-light-panel",
+  "kind": "light",
+  "title": "CALL LIGHT PANEL",
+  "chapter": 5,
+  "module": "R",
+  "colours": [],
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated – • Pink – flight deck or other flight attendant station is calling • Blue – a passenger seat call switch is activated • Amber – a lavatory call switch is activated",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.18"
+     }
+    }
+   ],
+   "location": "CALL LIGHT PANEL"
+  }
+ },
+ {
+  "id": "item.5.radio-tuning-light",
+  "kind": "light",
+  "title": "Radio Tuning Light",
+  "chapter": 5,
+  "module": "R",
+  "colours": [
+   "white"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) - indicates the selected radio.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.2"
+     }
+    }
+   ],
+   "location": "AFT ELECTRONIC PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – indicates the selected radio.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.2"
+     }
+    }
+   ],
+   "location": "AFT ELECTRONIC PANEL"
+  }
+ },
+ {
+  "id": "item.5.offside-tuning-light",
+  "kind": "light",
+  "title": "Offside Tuning Light",
+  "chapter": 5,
+  "module": "R",
+  "colours": [
+   "white"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – • the radio normally associated with this panel is being tuned by another radio tuning panel, or • the radio tuning panel is being used to tune a radio not normally associated with this radio tuning panel",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.2"
+     }
+    }
+   ],
+   "location": "AFT ELECTRONIC PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – • the radio normally associated with this panel is being tuned by another radio tuning panel, or • the radio tuning panel is being used to tune a radio not normally associated with this radio tuning panel",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.2"
+     }
+    }
+   ],
+   "location": "AFT ELECTRONIC PANEL"
+  }
+ },
+ {
+  "id": "item.5.pa-in-use-light",
+  "kind": "light",
+  "title": "PA IN USE Light",
+  "chapter": 5,
+  "module": "R",
+  "colours": [
+   "blue"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (blue) - Passenger Address system is in use.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.20"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.5.cabin-ready-light",
+  "kind": "light",
+  "title": "Cabin Ready Light",
+  "chapter": 5,
+  "module": "R",
+  "colours": [
+   "blue"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (blue) - Flight attendant has signaled the cabin is ready. Light is accompanied by single low chime.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.20"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.5.video-on-light",
+  "kind": "light",
+  "title": "VIDEO ON Light",
+  "chapter": 5,
+  "module": "R",
+  "colours": [
+   "white"
+  ],
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – a video system program is being displayed in the passenger cabin.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.20"
+     }
+    }
+   ],
+   "location": "OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.5.passenger-call-light",
+  "kind": "light",
+  "title": "Passenger Call Light",
+  "chapter": 5,
+  "module": "R",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Flashing amber • amber – smoke is detected in a lavatory",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.21"
+     },
+     "someInstallations": true
+    }
+   ],
+   "location": "CALL LIGHT PANEL"
+  }
+ },
+ {
+  "id": "item.5.am-light",
+  "kind": "light",
+  "title": "AM Light",
+  "chapter": 5,
+  "module": "R",
+  "colours": [
+   "white"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – HF AM is selected.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.3"
+     }
+    },
+    {
+     "text": "Extinguished – HF USB is selected.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.3"
+     }
+    }
+   ],
+   "location": "AFT ELECTRONIC PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – HF AM is selected.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.2, 5.10.3"
+     }
+    },
+    {
+     "text": "Extinguished – HF USB is selected.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.2, 5.10.3"
+     }
+    }
+   ],
+   "location": "AFT ELECTRONIC PANEL"
+  }
+ },
+ {
+  "id": "item.5.transmitter-selector-mic-selector-switches",
+  "kind": "indicator",
+  "title": "Transmitter Selector (MIC SELECTOR) Switches",
+  "chapter": 5,
+  "module": "R",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated – related switch is active Push – • selects related communication system for subsequent transmission • only one switch may be selected at a time; pushing a second switch deselects first switch • reception possible over selected system regardless of whether related receiver switch is on CALL (C) Light – Illuminated and accompanied by chime, alerts crew that communication is desired on indicated communication radio. Will automatically reset when microphone is keyed, control wheel mic switch is pressed or R/T-I/C switch is positioned to R/T.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.5"
+     }
+    }
+   ],
+   "location": "AFT ELECTRONIC PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated – related switch is active. Push – • selects related communication system for subsequent transmission • only one switch may be selected at a time; pushing a second switch deselects first switch • reception possible over selected system regardless of whether related receiver switch is on CALL (C) Light – Illuminated and accompanied by chime, alerts crew that communication is desired on indicated communication radio. Will automatically reset when microphone is keyed, control wheel mic switch is pressed or R/T-I/C switch is positioned to R/T. Note: Call light illuminates and indicates call received by SELCAL.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.6"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.5.receiver-switches",
+  "kind": "indicator",
+  "title": "Receiver Switches",
+  "chapter": 5,
+  "module": "R",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated – related switch is active Rotate – adjusts volume Push – • allows reception of related communication system or navigation receiver • multiple switches may be selected Push again – deselects related system or receiver.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.6"
+     }
+    }
+   ],
+   "location": "AFT ELECTRONIC PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated – related switch is active. Rotate – adjusts volume. Push – • allows reception of related communication system or navigation receiver • multiple switches may be selected Push again – deselects related system or receiver.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.6"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.5.speaker-spkr-switch",
+  "kind": "indicator",
+  "title": "Speaker (SPKR) Switch",
+  "chapter": 5,
+  "module": "R",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated – SPKR switch is active. Push – adds or removes communication audio from the flight deck speaker. Rotate – controls the communication audio volume in the flight deck speaker.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.6"
+     }
+    }
+   ],
+   "location": "AFT ELECTRONIC PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated – SPKR switch is active. Push – adds or removes communication audio from the flight deck speaker. Rotate – controls the communication audio volume in the flight deck speaker.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.6"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.5.selcal-light",
+  "kind": "light",
+  "title": "SELCAL Light",
+  "chapter": 5,
+  "module": "R",
+  "colours": [
+   "white"
+  ],
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – alerts crew to incoming communication on indicated radio.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.8"
+     }
+    }
+   ],
+   "location": "AFT ELECTRONIC PANEL"
+  }
+ },
+ {
+  "id": "item.5.message-light",
+  "kind": "light",
+  "title": "Message Light",
+  "chapter": 5,
+  "module": "R",
+  "colours": [
+   "blue"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (blue) • incoming message to printer or • test in progress",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.9"
+     }
+    }
+   ],
+   "location": "AFT ELECTRONIC PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (blue) – • incoming message to printer or • test in progress",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.10"
+     }
+    }
+   ],
+   "location": "AFT ELECTRONIC PANEL"
+  }
+ },
+ {
+  "id": "item.5.paper-light",
+  "kind": "light",
+  "title": "Paper Light",
+  "chapter": 5,
+  "module": "R",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) - paper quantity low.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.9, 5.10.11"
+     }
+    },
+    {
+     "text": "Illuminated – • printer is out of paper or • paper door is open",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.9, 5.10.11"
+     }
+    }
+   ],
+   "location": "AFT ELECTRONIC PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – paper quantity low.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.10"
+     }
+    }
+   ],
+   "location": "AFT ELECTRONIC PANEL"
+  }
+ },
+ {
+  "id": "item.5.fail-light",
+  "kind": "light",
+  "title": "Fail Light",
+  "chapter": 5,
+  "module": "R",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) - printer failure or test in progress.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.9"
+     }
+    }
+   ],
+   "location": "AFT ELECTRONIC PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – printer failure or test in progress.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.10"
+     }
+    }
+   ],
+   "location": "AFT ELECTRONIC PANEL"
+  }
+ },
+ {
+  "id": "item.5.paper-quantity-indicator",
+  "kind": "indicator",
+  "title": "Paper Quantity Indicator",
+  "chapter": 5,
+  "module": "R",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Indicates amount of paper remaining.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.9"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Indicates amount of paper remaining.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.10"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.5.lcd-display",
+  "kind": "indicator",
+  "title": "LCD Display",
+  "chapter": 5,
+  "module": "R",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Displays system status and announcement selection.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.24"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.5.frequency-indicator",
+  "kind": "indicator",
+  "title": "Frequency Indicator",
+  "chapter": 5,
+  "module": "R",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "ACTIVE – displays the tuned frequency of the selected radio.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.1"
+     }
+    },
+    {
+     "text": "STANDBY – displays the preselected or previously tuned frequency of the selected radio",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.1"
+     }
+    },
+    {
+     "text": "• displays DATA if the selected radio is in the data mode",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.1"
+     }
+    },
+    {
+     "text": "• displays six digit frequency in 8.33 KHz spacing",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.1"
+     }
+    },
+    {
+     "text": "Note: Illustration Typical",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.1"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "ACTIVE – displays the tuned frequency of the selected radio.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.1"
+     }
+    },
+    {
+     "text": "STANDBY – displays the preselected or previously tuned frequency of the selected radio.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.1"
+     }
+    },
+    {
+     "text": "• displays DATA if the selected radio is in the data mode",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.1"
+     }
+    },
+    {
+     "text": "• displays six digit frequency in 8.33 KHz spacing",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.5.fault-light",
+  "kind": "light",
+  "title": "FAULT Light",
+  "chapter": 5,
+  "module": "R",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Indicator will light if errors are found during the self-test.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.12"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.5.test-light",
+  "kind": "light",
+  "title": "TEST Light",
+  "chapter": 5,
+  "module": "R",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminates (green) - when the TEST switch is depressed and either an engine is running or the Cockpit Voice Recorder Switch is in the ON position.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.18"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminates (green) – when the TEST switch is depressed and either an engine is running or the Cockpit Voice Recorder Switch is in the ON position.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.16"
+     }
+    },
+    {
+     "text": "Cockpit Voice Recorder Switch",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.10.16"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.5.ready-indicator",
+  "kind": "indicator",
+  "title": "READY Indicator",
+  "chapter": 5,
+  "module": "R",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminates when Flight Pattern Block playback is ready to be started.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "5.10.24"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.5.acars-message",
+  "kind": "indicator",
+  "title": "ACARS Message",
+  "chapter": 5,
+  "module": "R",
+  "colours": [],
+  "ng": {
+   "quotes": [
+    {
+     "text": "The •ACARS messages are displayed below the Crew Alerts on the Upper Display Unit. The •ACARS message can be either a medium level message or a low level message. A medium level •ACARS message is accompanied by a Hi/Lo chime over the flight deck loudspeaker. A low level •ACARS message is not accompanied by a chime and its position on the Upper Display Unit is indented one space to the right of higher level messages.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "5.20.9"
+     }
+    }
+   ]
+  }
+ }
+]

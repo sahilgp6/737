@@ -1,0 +1,325 @@
+[
+ {
+  "id": "item.3.window-overheat-lights",
+  "kind": "light",
+  "title": "Window OVERHEAT Lights",
+  "chapter": 3,
+  "module": "K",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – overheat condition is detected. Note: OVERHEAT light(s) also illuminates if electrical power to window(s) is interrupted.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "3.10.1"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – overheat condition is detected. Note: OVERHEAT light(s) also illuminate if electrical power to window(s) is interrupted.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "3.10.1"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.3.window-heat-on-lights",
+  "kind": "light",
+  "title": "Window Heat ON Lights",
+  "chapter": 3,
+  "module": "K",
+  "colours": [
+   "green"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (green) – window heat is being applied to selected window(s).",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "3.10.1"
+     }
+    },
+    {
+     "text": "Extinguished – • switch is OFF, or • an overheat is detected, or • a system failure has occurred, or • system is at correct temperature",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "3.10.1"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (green) – window heat is being applied to selected window(s).",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "3.10.1"
+     }
+    },
+    {
+     "text": "Extinguished – • switch is OFF, or • an overheat is detected, or • a system failure has occurred, or • system is at correct temperature",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "3.10.1"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.3.probe-heat-lights",
+  "kind": "light",
+  "title": "Probe Heat Lights",
+  "chapter": 3,
+  "module": "K",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – related probe not heated. Note: If operating on standby power, probe heat lights do not indicate system status.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "3.10.3"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – related probe not heated. Note: If operating on standby power, probe heat lights do not indicate system status.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "3.10.3"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.3.eng-anti-ice-lights",
+  "kind": "light",
+  "title": "ENG ANTI-ICE Lights",
+  "chapter": 3,
+  "module": "K",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – indicates cowl thermal anti-ice system has been inhibited due to a system failure or when an engine core anti-ice valve fails closed.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "3.10.4"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.3.cowl-anti-ice-lights",
+  "kind": "light",
+  "title": "COWL ANTI-ICE Lights",
+  "chapter": 3,
+  "module": "K",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – indicates an overpressure condition in duct downstream of engine cowl anti–ice valve.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "3.10.4"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – indicates an overpressure condition in duct downstream of engine cowl anti–ice valve.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "3.10.4"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.3.cowl-valve-lights",
+  "kind": "light",
+  "title": "COWL VALVE Lights",
+  "chapter": 3,
+  "module": "K",
+  "colours": [
+   "amber",
+   "blue"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • momentary – related cowl anti–ice valve is in transit • steady – cowl anti–ice valve position disagrees with related ENGINE ANTI–ICE switch position",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "3.10.4"
+     }
+    },
+    {
+     "text": "Extinguished – related cowl anti–ice valve is closed (switch OFF), or related cowl anti–ice valve is open (switch ON).",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "3.10.4"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (blue) – • bright – related cowl anti–ice valve is in transit, or, cowl anti–ice valve position disagrees with related ENGINE ANTI–ICE switch position • dim – related cowl anti–ice valve is open (switch ON)",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "3.10.4"
+     }
+    },
+    {
+     "text": "Extinguished – related cowl anti–ice valve is closed (switch OFF).",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "3.10.4"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ },
+ {
+  "id": "item.3.thermal-anti-ice-indications",
+  "kind": "indicator",
+  "title": "Thermal Anti-Ice Indications",
+  "chapter": 3,
+  "module": "K",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated – • Green – cowl anti–ice valve(s) is open and related ENG ANTI-ICE switch is positioned ON • Amber – cowl anti–ice valve(s) is not in position indicated by related",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "3.10.5"
+     }
+    }
+   ],
+   "location": "ENGINE DISPLAY"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated – • Green – cowl anti–ice valve(s) is opened and related ENG ANTI-ICE switch is positioned ON • Amber – cowl anti–ice valve(s) is not in position indicated by related",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "3.10.5"
+     }
+    }
+   ],
+   "location": "UPPER DISPLAY UNIT"
+  }
+ },
+ {
+  "id": "item.3.wing-valve-lights",
+  "kind": "light",
+  "title": "Wing VALVE Lights",
+  "chapter": 3,
+  "module": "K",
+  "colours": [
+   "amber",
+   "blue"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • momentary – related wing anti–ice valve is in transit • steady – wing anti–ice valve position disagrees with related WING ANTI–ICE switch position",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "3.10.6"
+     }
+    },
+    {
+     "text": "Extinguished – related wing anti–ice valve is closed (switch OFF), or related wing anti–ice valve is open (switch ON).",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "3.10.6"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (blue) – • bright – related wing anti–ice control valve is in transit, or, related wing anti–ice control valve position disagrees with WING ANTI–ICE switch position • dim – related wing anti–ice control valve is open (switch ON)",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "3.10.5, 3.10.6"
+     }
+    },
+    {
+     "text": "Extinguished – related wing anti–ice control valve is closed (switch OFF).",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "3.10.5, 3.10.6"
+     }
+    }
+   ],
+   "location": "FORWARD OVERHEAD PANEL"
+  }
+ }
+]

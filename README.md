@@ -16,3 +16,9 @@ Live: https://sahilgp6.github.io/737/
 ## Files
 - `index.html`: the whole app (questions, styles and logic in one file)
 - `sw.js`: service worker for offline use
+
+## Flight Deck (in build)
+- `flight-deck/`: the Flight Deck tab (loads in a frame from the QB home screen)
+- `content/verified/`: manual facts (items, ties, QRH, tiles, table pages), checked word for word against the FCOM text
+- `content/teaching/`: lessons and scenarios that refer to verified items by id
+- `tools/build_content.py`: integrity checks and data build; run with `--src DIR` (manual text, not committed) before each commit

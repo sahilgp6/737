@@ -1,0 +1,146 @@
+[
+ {
+  "id": "tile.max.flt-cont",
+  "variant": "max",
+  "name": "FLT CONT",
+  "side": "left",
+  "order": 1
+ },
+ {
+  "id": "tile.max.elec",
+  "variant": "max",
+  "name": "ELEC",
+  "side": "left",
+  "order": 2
+ },
+ {
+  "id": "tile.max.irs",
+  "variant": "max",
+  "name": "IRS",
+  "side": "left",
+  "order": 3
+ },
+ {
+  "id": "tile.max.apu",
+  "variant": "max",
+  "name": "APU",
+  "side": "left",
+  "order": 4
+ },
+ {
+  "id": "tile.max.fuel",
+  "variant": "max",
+  "name": "FUEL",
+  "side": "left",
+  "order": 5
+ },
+ {
+  "id": "tile.max.ovht-det",
+  "variant": "max",
+  "name": "OVHT/DET",
+  "side": "left",
+  "order": 6
+ },
+ {
+  "id": "tile.max.anti-ice",
+  "variant": "max",
+  "name": "ANTI-ICE",
+  "side": "right",
+  "order": 1
+ },
+ {
+  "id": "tile.max.eng",
+  "variant": "max",
+  "name": "ENG",
+  "side": "right",
+  "order": 2
+ },
+ {
+  "id": "tile.max.hyd",
+  "variant": "max",
+  "name": "HYD",
+  "side": "right",
+  "order": 3
+ },
+ {
+  "id": "tile.max.overhead",
+  "variant": "max",
+  "name": "OVERHEAD",
+  "side": "right",
+  "order": 4
+ },
+ {
+  "id": "tile.max.doors",
+  "variant": "max",
+  "name": "DOORS",
+  "side": "right",
+  "order": 5
+ },
+ {
+  "id": "tile.max.air-cond",
+  "variant": "max",
+  "name": "AIR COND",
+  "side": "right",
+  "order": 6
+ },
+ {
+  "id": "tile.ng.air-cond",
+  "variant": "ng",
+  "name": "AIR COND"
+ },
+ {
+  "id": "tile.ng.anti-ice",
+  "variant": "ng",
+  "name": "ANTI-ICE"
+ },
+ {
+  "id": "tile.ng.apu",
+  "variant": "ng",
+  "name": "APU"
+ },
+ {
+  "id": "tile.ng.doors",
+  "variant": "ng",
+  "name": "DOORS"
+ },
+ {
+  "id": "tile.ng.elec",
+  "variant": "ng",
+  "name": "ELEC"
+ },
+ {
+  "id": "tile.ng.eng",
+  "variant": "ng",
+  "name": "ENG"
+ },
+ {
+  "id": "tile.ng.flt-cont",
+  "variant": "ng",
+  "name": "FLT CONT"
+ },
+ {
+  "id": "tile.ng.fuel",
+  "variant": "ng",
+  "name": "FUEL"
+ },
+ {
+  "id": "tile.ng.hyd",
+  "variant": "ng",
+  "name": "HYD"
+ },
+ {
+  "id": "tile.ng.irs",
+  "variant": "ng",
+  "name": "IRS"
+ },
+ {
+  "id": "tile.ng.overhead",
+  "variant": "ng",
+  "name": "OVERHEAD"
+ },
+ {
+  "id": "tile.ng.ovht-det",
+  "variant": "ng",
+  "name": "OVHT/DET"
+ }
+]

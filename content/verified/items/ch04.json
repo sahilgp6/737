@@ -1,0 +1,1394 @@
+[
+ {
+  "id": "item.4.autopilot-a-p-disengage-light",
+  "kind": "light",
+  "title": "Autopilot (A/P) Disengage Light",
+  "chapter": 4,
+  "module": "P",
+  "colours": [
+   "red",
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (red) – • flashes and tone sounds when autopilot has disengaged • flashes and tone sounds when an autopilot engage attempt is made and is unsuccessful • reset by pushing either disengage light or either A/P disengage switch • steady for any of following conditions: • stabilizer out of trim below 800 feet RA on dual channel approach • ALT ACQ mode inhibited during A/P go–around if stabilizer not trimmed for single A/P operation • disengage light test switch held in position 2 • automatic ground system tests fail.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.19"
+     }
+    },
+    {
+     "text": "Illuminated (amber) – • steady – disengage light test switch held in position 1 • flashing – A/P automatically reverts to CWS pitch or roll while in CMD. Resets by pushing either light or selecting another mode • steady – with disengage light test switch not held in position 1, indicates a downgrade in autoland capability.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.19"
+     }
+    }
+   ],
+   "location": "MAIN PANEL - CAPTAIN"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (red) – • flashes and tone sounds when autopilot has disengaged. • flashes and tone sounds when an autopilot engage attempt is made and is unsuccessful. • reset by pushing either disengage light or either A/P disengage switch. • steady for any of following conditions: • stabilizer out of trim below 800 feet RA on dual channel approach • ALT ACQ mode inhibited during A/P go–around if stabilizer not trimmed for single A/P operation • disengage light test switch held in position 2 • automatic ground system tests fail.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.20"
+     }
+    },
+    {
+     "text": "Illuminated (amber) – • steady – disengage light test switch held in position 1. • flashing – A/P automatically reverts to CWS pitch or roll while in CMD. Resets by pushing either light or selecting another mode. • steady – with disengage light test switch not held in position 1, indicates a downgrade in autoland capability.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.20"
+     },
+     "someInstallations": true
+    }
+   ],
+   "location": "LEFT FORWARD PANEL"
+  }
+ },
+ {
+  "id": "item.4.autothrottle-a-t-disengage-light",
+  "kind": "light",
+  "title": "Autothrottle (A/T) Disengage Light",
+  "chapter": 4,
+  "module": "P",
+  "colours": [
+   "red",
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (red) – • flashing – autothrottle has disengaged • steady – disengage light test switch held in position 2.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.19"
+     }
+    },
+    {
+     "text": "Illuminated (amber) – • steady – disengage light test switch held in position 1 • flashing – indicates A/T airspeed error under following conditions: • inflight • flaps not up • airspeed differs from commanded value by +10 or -5 knots and is not approaching commanded value.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.19"
+     }
+    }
+   ],
+   "location": "MAIN PANEL - CAPTAIN"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (red) – • flashing – autothrottle has disengaged • steady – disengage light test switch held in position 2.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.21"
+     }
+    },
+    {
+     "text": "Illuminated (amber) – • steady – disengage light test switch held in position 1 • flashing – indicates A/T airspeed error under following conditions: • inflight • flaps not up • airspeed differs from commanded value by +10 or -5 knots and is not approaching commanded value.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.21"
+     }
+    }
+   ],
+   "location": "LEFT FORWARD PANEL"
+  }
+ },
+ {
+  "id": "item.4.stabilizer-out-of-trim-stab-out-of-trim-light",
+  "kind": "light",
+  "title": "Stabilizer Out Of Trim (STAB OUT OF TRIM) Light",
+  "chapter": 4,
+  "module": "P",
+  "colours": [
+   "amber"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – • In-flight • autopilot is not properly trimming the stabilizer • partial failure of a Flight Control Computer • illuminates only with autopilot engaged. Remains extinguished when the autopilot is not engaged. • On the ground • partial failure of a Flight Control Computer • illuminates after landing when groundspeed is less than 30 knots.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.20"
+     }
+    }
+   ],
+   "location": "MAIN PANEL - CAPTAIN"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (amber) – autopilot not trimming stabilizer properly.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.21"
+     }
+    }
+   ],
+   "location": "LEFT FORWARD PANEL"
+  }
+ },
+ {
+  "id": "item.4.autothrottle-limit-a-t-lim-indication",
+  "kind": "indicator",
+  "title": "Autothrottle Limit (A/T LIM) Indication",
+  "chapter": 4,
+  "module": "P",
+  "colours": [
+   "white"
+  ],
+  "max": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – the autothrottle is engaged and the FMC is not providing the A/T system with N1 limit values. The A/T is following a degraded N1 thrust limit from the related EEC. Replaces thrust mode display annunciation when illuminated.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.21"
+     }
+    }
+   ],
+   "location": "ENGINE DISPLAY"
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Illuminated (white) – the autothrottle is engaged and the FMC is not providing the A/T system with N1 limit values. The A/T is following a degraded N1 thrust limit from the related EEC. Replaces thrust mode display annunciation when illuminated.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.22"
+     }
+    }
+   ],
+   "location": "UPPER DISPLAY UNIT"
+  }
+ },
+ {
+  "id": "item.4.ias-mach-display",
+  "kind": "indicator",
+  "title": "IAS/MACH Display",
+  "chapter": 4,
+  "module": "P",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Displays speed selected by IAS/MACH selector",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• display is blank when:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• VNAV mode engaged",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• A/T engaged in FMC SPD mode",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• during 2 engine AFDS go–around.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• displays 100 knots when power is first applied",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• display range is:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• 100 KIAS – Vmo in 1 knot increments",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• .60M – Mmo in .01M increments.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.2"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Displays speed selected by IAS/MACH selector",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• display is blank when:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• VNAV mode engaged",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• A/T engaged in FMC SPD mode",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• during 2 engine AFDS go–around",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• displays 100 knots when power is first applied",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• display range is:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• 100 KIAS – Vmo in 1 knot increments",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• .60M – Mmo in .01M increments.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.2"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.4.altitude-display",
+  "kind": "indicator",
+  "title": "ALTITUDE Display",
+  "chapter": 4,
+  "module": "P",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Displays selected altitude",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• displayed altitude is reference for altitude alerting and automatic level–offs",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• altitude range is 0 to 50,000 feet in 100 foot increments",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• displays previously selected altitude when power first applied.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.6"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Displays selected altitude",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• displayed altitude is reference for altitude alerting and automatic level–offs",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• altitude range is 0 to 50,000 feet in 100 foot increments",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• displays previously selected altitude when power first applied.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.6"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.4.vertical-speed-vert-speed-display",
+  "kind": "indicator",
+  "title": "Vertical Speed (VERT SPEED) Display",
+  "chapter": 4,
+  "module": "P",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Displays:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• blank when V/S mode not active",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• present V/S when V/S mode is engaged with V/S switch",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• selected V/S when V/S set with thumbwheel",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• range is –7900 to +6000 fpm.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "Display increments are:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• 50 fpm if V/S is less than 1000 fpm",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• 100 fpm if V/S is 1000 fpm or greater.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.6"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Displays:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• blank when V/S mode not active",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• present V/S when V/S mode is engaged with V/S switch",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• selected V/S when V/S set with thumbwheel",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• range is –7900 to +6000 fpm.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "Display increments are:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• 50 fpm if V/S is less than 1000 fpm",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.6"
+     }
+    },
+    {
+     "text": "• 100 fpm if V/S is 1000 fpm or greater.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.6"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.4.course-display",
+  "kind": "indicator",
+  "title": "COURSE Display",
+  "chapter": 4,
+  "module": "P",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Displays course set by course selector.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.10"
+     }
+    },
+    {
+     "text": "Note: Different courses and frequencies on two VHF NAV receivers can cause disagreement between Captain and FO F/D displays and affect A/P operation.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.10"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Displays course set by course selector.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.10"
+     }
+    },
+    {
+     "text": "Note: Different courses and frequencies on two VHF NAV receivers can cause disagreement between Captain and FO F/D displays and affect A/P operation.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.10"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.4.heading-display",
+  "kind": "indicator",
+  "title": "HEADING Display",
+  "chapter": 4,
+  "module": "P",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Displays selected heading.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.10"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Displays selected heading.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.10"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.4.mode-change-highlight-symbol",
+  "kind": "light",
+  "title": "Mode Change Highlight Symbol",
+  "chapter": 4,
+  "module": "P",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "A mode change highlight symbol (rectangle) is drawn around each pitch, roll, A/P status, and thrust engaged mode annunciation for a period of 10 seconds after each engagement. The mode highlight change symbol for CWS Mode annunciations (CWS R and CWS P) will flash for 10 seconds when CWS mode engages.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.23"
+     }
+    },
+    {
+     "text": "CWS Roll Engaged",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.23"
+     }
+    },
+    {
+     "text": "• CWS R (amber)",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.23"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "CWS Roll Engaged",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.24"
+     },
+     "someInstallations": true
+    },
+    {
+     "text": "• CWS R (amber)",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.24"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.4.afds-status-annunciation",
+  "kind": "indicator",
+  "title": "AFDS Status Annunciation",
+  "chapter": 4,
+  "module": "P",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "The following AFDS status annunciations are displayed in the A/P status display located above the attitude indicator on the outboard display unit:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "• CMD (one or both autopilots are engaged)",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "• FD (the flight director is ON and the autopilot is either OFF or engaged in CWS)",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "• CWS P (pitch mode engaged in CWS)",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "• CWS R (roll mode engaged in CWS)",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "• SINGLE CH (for single A/P ILS approach, annunciates after localizer capture and remains on for entire approach. For dual A/P ILS approach, annunciates after localizer capture and extinguishes after pitch monitor confidence test is successfully completed).",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.20.5"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "The following AFDS status annunciations are displayed in the A/P status display located above the attitude indicator on the outboard display unit:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.4"
+     }
+    },
+    {
+     "text": "• CMD (one or both autopilots are engaged)",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.4"
+     }
+    },
+    {
+     "text": "• FD (the flight director is ON and the autopilot is either OFF or engaged in CWS)",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.4"
+     }
+    },
+    {
+     "text": "• CWS P (pitch mode engaged in CWS)",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.4"
+     }
+    },
+    {
+     "text": "• CWS R (roll mode engaged in CWS)",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.4"
+     }
+    },
+    {
+     "text": "• SINGLE CH (for single A/P ILS approach, annunciates after localizer capture and remains on for entire approach. For dual A/P ILS approach, annunciates after localizer capture and extinguishes after pitch monitor confidence test is successfully completed).",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.4"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.4.afds-flight-mode-annunciations",
+  "kind": "light",
+  "title": "AFDS Flight Mode Annunciations",
+  "chapter": 4,
+  "module": "P",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "The flight mode annunciations are displayed just above the attitude indicator on the outboard display unit. The mode annunciations, from left to right, are:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.20.6"
+     }
+    },
+    {
+     "text": "• autothrottle",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.20.6"
+     }
+    },
+    {
+     "text": "• roll",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.20.6"
+     }
+    },
+    {
+     "text": "• pitch.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.20.6"
+     }
+    },
+    {
+     "text": "Engaged or captured modes are shown at the top of the flight mode annunciation boxes in large green letters. Armed modes are shown in smaller white letters at the bottom of the flight mode annunciation boxes.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.20.6"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "The flight mode annunciations are displayed just above the attitude indicator on the outboard display unit. The mode annunciations, from left to right, are:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "• autothrottle",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "• roll",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "• pitch Engaged or captured modes are shown at the top of the flight mode annunciation boxes in large green letters. Armed modes are shown in smaller white letters at the bottom of the flight mode annunciation boxes.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "Autothrottle Modes",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "• N1 – the autothrottle maintains thrust at the selected N1 limit displayed on the thrust mode display, including full go-around N1 limit",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "• GA – the autothrottle maintains thrust at reduced go–around setting",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.5"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.4.mcp-speed-condition-symbols",
+  "kind": "indicator",
+  "title": "MCP Speed Condition Symbols",
+  "chapter": 4,
+  "module": "P",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Overspeed or underspeed limiting symbol appears when commanded speed cannot be reached.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "Underspeed limiting (flashing character “A”) – minimum speed Overspeed limiting (flashing character “8”) –",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• Vmo or Mmo limit",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• landing gear limit",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• flap limit.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.2"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Overspeed or underspeed limiting symbol appears when commanded speed cannot be reached.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "Underspeed limiting (flashing character “A”) – minimum speed Overspeed limiting (flashing character “8”) –",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• Vmo or Mmo limit",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• landing gear limit",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.2"
+     }
+    },
+    {
+     "text": "• flap limit.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.2"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.4.autopilot-disengage-disengage-bar",
+  "kind": "indicator",
+  "title": "Autopilot Disengage (DISENGAGE) Bar",
+  "chapter": 4,
+  "module": "P",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "Pull down –",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.16"
+     }
+    },
+    {
+     "text": "• exposes yellow background",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.16"
+     }
+    },
+    {
+     "text": "• disengages both A/Ps",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.16"
+     }
+    },
+    {
+     "text": "• prevents A/P engagement.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.16"
+     }
+    },
+    {
+     "text": "Lift up –",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.16"
+     }
+    },
+    {
+     "text": "• conceals yellow background",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.16"
+     }
+    },
+    {
+     "text": "• enables A/P engagement.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.16"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "Pull down –",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.17"
+     }
+    },
+    {
+     "text": "• exposes yellow background",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.17"
+     }
+    },
+    {
+     "text": "• disengages both A/Ps",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.17"
+     }
+    },
+    {
+     "text": "• prevents A/P engagement.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.17"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.4.thrust-mode-display",
+  "kind": "indicator",
+  "title": "Thrust Mode Display",
+  "chapter": 4,
+  "module": "P",
+  "colours": [],
+  "max": {
+   "quotes": [
+    {
+     "text": "N1 limit reference is the active N1 limit for autothrottle and manual thrust control.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.20"
+     }
+    },
+    {
+     "text": "N1 limit reference is also displayed by N1 reference bugs with N1 SET control in AUTO position.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.20"
+     }
+    },
+    {
+     "text": "N1 limit reference is normally calculated by the FMC.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.20"
+     }
+    },
+    {
+     "text": "Thrust mode display annunciations are:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.20"
+     }
+    },
+    {
+     "text": "• TO – takeoff",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.20"
+     }
+    },
+    {
+     "text": "• TO 1 – derated takeoff one",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "4.10.20"
+     }
+    }
+   ]
+  },
+  "ng": {
+   "quotes": [
+    {
+     "text": "N1 limit reference is the active N1 limit for autothrottle and manual thrust control.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.22"
+     }
+    },
+    {
+     "text": "N1 limit reference is also displayed by N1 reference bugs with N1 SET control in AUTO position.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.22"
+     }
+    },
+    {
+     "text": "N1 limit reference is normally calculated by the FMC.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.22"
+     }
+    },
+    {
+     "text": "Thrust mode display annunciations are:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.22"
+     }
+    },
+    {
+     "text": "• TO – takeoff",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.22"
+     }
+    },
+    {
+     "text": "• R-TO – reduced takeoff",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.22"
+     }
+    },
+    {
+     "text": "• R-CLB – reduced climb",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.22"
+     }
+    },
+    {
+     "text": "• CLB – climb",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.22"
+     }
+    },
+    {
+     "text": "• CRZ – cruise",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.22"
+     }
+    },
+    {
+     "text": "• G/A – go–around",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.22"
+     }
+    },
+    {
+     "text": "• CON – continuous",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.22"
+     }
+    },
+    {
+     "text": "• ––– – FMC not computing thrust limit.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.22"
+     }
+    },
+    {
+     "text": "Note: R-TO does not indicate the type of reduced takeoff. The N1 limit may be reduced due to the entry of an assumed temperature, a takeoff thrust derate or a combination of both assumed temperature and takeoff thrust derate.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.22"
+     }
+    },
+    {
+     "text": "Note: A difference in N1 value of 0.1% between the CDU and the Upper Display Unit can be expected and is permissible.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.10.22"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "item.4.fail-operational-autoland-status-annunciations",
+  "kind": "indicator",
+  "title": "Fail-Operational Autoland Status Annunciations",
+  "chapter": 4,
+  "module": "P",
+  "colours": [],
+  "ng": {
+   "quotes": [
+    {
+     "text": "The following annunciations provide the flight crew with autoland system mode and status:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "• LAND 3 – two autopilots, three inertial sources, and the associated sensors are operating normally for an automatic landing and rollout.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "• LAND 2 – a failure has occurred above Alert Height and redundancy is reduced; but the autoland system is still capable of making an automatic landing and rollout.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "• NO AUTOLAND – the system is unable to make an automatic landing.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "With a LAND 3 (fail-operational) indication, the autoland system level of redundancy is such that a single fault cannot prevent the autopilot system from making an automatic landing.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "With a LAND 2 (fail passive) indication, the level of redundancy is such that a single fault cannot cause a significant deviation from the flight path.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "The NO AUTOLAND status is annunciated if a system failure has occurred.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "FLARE and ROLLOUT will not arm when NO AUTOLAND is annunciated.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "An advisory message is displayed on the Engine Display for any fault which limits the capability of the automatic landing system. NO LAND 3 indicates the autoland system does not have the required redundancy for LAND 3 operations. NO AUTOLAND indicates autoland is not available.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.5"
+     }
+    },
+    {
+     "text": "Should any single failure occur below Alert Height and the system is still capable of continuing the autoland and rollout, LAND 3 will remain displayed and the airplane will land and roll out normally without failure annunciation. Failure or autoland downgrade annunciations will then be displayed when the airplane has decelerated below 40 kts and the autopilots have been disengaged.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "4.20.5"
+     }
+    }
+   ]
+  }
+ }
+]

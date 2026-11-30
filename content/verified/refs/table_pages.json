@@ -1,0 +1,654 @@
+{
+ "Flight mode annunciations (FMA)": {
+  "max": {
+   "from": "4.10.21",
+   "to": "4.20.1",
+   "pages": [
+    {
+     "ref": "4.10.21",
+     "pdf": 2595,
+     "img": "assets/fcom/max_2595.jpg"
+    },
+    {
+     "ref": "4.10.22",
+     "pdf": 2596,
+     "img": "assets/fcom/max_2596.jpg"
+    },
+    {
+     "ref": "4.10.23",
+     "pdf": 2597,
+     "img": "assets/fcom/max_2597.jpg"
+    },
+    {
+     "ref": "4.10.24",
+     "pdf": 2598,
+     "img": "assets/fcom/max_2598.jpg"
+    }
+   ]
+  },
+  "ng": {
+   "from": "4.10.23",
+   "to": "4.20.1",
+   "pages": [
+    {
+     "ref": "4.10.23",
+     "pdf": 1011,
+     "img": "assets/fcom/ng_1011.jpg"
+    },
+    {
+     "ref": "4.10.24",
+     "pdf": 1012,
+     "img": "assets/fcom/ng_1012.jpg"
+    },
+    {
+     "ref": "4.10.25",
+     "pdf": 1013,
+     "img": "assets/fcom/ng_1013.jpg"
+    },
+    {
+     "ref": "4.10.26",
+     "pdf": 1014,
+     "img": "assets/fcom/ng_1014.jpg"
+    }
+   ]
+  }
+ },
+ "AFDS mode annunciations and autoland status": {
+  "max": {
+   "from": "4.20.6",
+   "to": "4.20.10",
+   "pages": [
+    {
+     "ref": "4.20.6",
+     "pdf": 2604,
+     "img": "assets/fcom/max_2604.jpg"
+    },
+    {
+     "ref": "4.20.7",
+     "pdf": 2605,
+     "img": "assets/fcom/max_2605.jpg"
+    },
+    {
+     "ref": "4.20.8",
+     "pdf": 2606,
+     "img": "assets/fcom/max_2606.jpg"
+    },
+    {
+     "ref": "4.20.9",
+     "pdf": 2607,
+     "img": "assets/fcom/max_2607.jpg"
+    }
+   ]
+  },
+  "ng": {
+   "from": "4.20.5",
+   "to": "4.20.8",
+   "pages": [
+    {
+     "ref": "4.20.5",
+     "pdf": 1019,
+     "img": "assets/fcom/ng_1019.jpg"
+    },
+    {
+     "ref": "4.20.6",
+     "pdf": 1020,
+     "img": "assets/fcom/ng_1020.jpg"
+    },
+    {
+     "ref": "4.20.7",
+     "pdf": 1021,
+     "img": "assets/fcom/ng_1021.jpg"
+    }
+   ]
+  }
+ },
+ "PFD failure flags": {
+  "max": {
+   "from": "10.10.44",
+   "to": "10.10.49",
+   "pages": [
+    {
+     "ref": "10.10.44",
+     "pdf": 2890,
+     "img": "assets/fcom/max_2890.jpg"
+    },
+    {
+     "ref": "10.10.45",
+     "pdf": 2891,
+     "img": "assets/fcom/max_2891.jpg"
+    },
+    {
+     "ref": "10.10.46",
+     "pdf": 2892,
+     "img": "assets/fcom/max_2892.jpg"
+    },
+    {
+     "ref": "10.10.47",
+     "pdf": 2893,
+     "img": "assets/fcom/max_2893.jpg"
+    },
+    {
+     "ref": "10.10.48",
+     "pdf": 2894,
+     "img": "assets/fcom/max_2894.jpg"
+    }
+   ]
+  },
+  "ng": {
+   "from": "10.11.34",
+   "to": "10.11.38",
+   "pages": [
+    {
+     "ref": "10.11.34",
+     "pdf": 1274,
+     "img": "assets/fcom/ng_1274.jpg"
+    },
+    {
+     "ref": "10.11.35",
+     "pdf": 1275,
+     "img": "assets/fcom/ng_1275.jpg"
+    },
+    {
+     "ref": "10.11.36",
+     "pdf": 1276,
+     "img": "assets/fcom/ng_1276.jpg"
+    },
+    {
+     "ref": "10.11.37",
+     "pdf": 1277,
+     "img": "assets/fcom/ng_1277.jpg"
+    }
+   ]
+  }
+ },
+ "Display system alerts": {
+  "max": {
+   "from": "10.10.50",
+   "to": "10.10.51",
+   "pages": [
+    {
+     "ref": "10.10.50",
+     "pdf": 2896,
+     "img": "assets/fcom/max_2896.jpg"
+    }
+   ]
+  },
+  "ng": {
+   "from": "10.11.39",
+   "to": "10.11.40",
+   "pages": [
+    {
+     "ref": "10.11.39",
+     "pdf": 1279,
+     "img": "assets/fcom/ng_1279.jpg"
+    }
+   ]
+  }
+ },
+ "TCAS indications on the PFD": {
+  "max": {
+   "from": "10.10.25",
+   "to": "10.10.26",
+   "pages": [
+    {
+     "ref": "10.10.25",
+     "pdf": 2871,
+     "img": "assets/fcom/max_2871.jpg"
+    }
+   ]
+  },
+  "ng": {
+   "from": "10.11.25",
+   "to": "10.11.26",
+   "pages": [
+    {
+     "ref": "10.11.25",
+     "pdf": 1265,
+     "img": "assets/fcom/ng_1265.jpg"
+    }
+   ]
+  }
+ },
+ "ND alerts and advisory messages": {
+  "max": {
+   "from": "10.10.73",
+   "to": "10.10.81",
+   "pages": [
+    {
+     "ref": "10.10.73",
+     "pdf": 2919,
+     "img": "assets/fcom/max_2919.jpg"
+    },
+    {
+     "ref": "10.10.74",
+     "pdf": 2920,
+     "img": "assets/fcom/max_2920.jpg"
+    },
+    {
+     "ref": "10.10.75",
+     "pdf": 2921,
+     "img": "assets/fcom/max_2921.jpg"
+    },
+    {
+     "ref": "10.10.76",
+     "pdf": 2922,
+     "img": "assets/fcom/max_2922.jpg"
+    },
+    {
+     "ref": "10.10.77",
+     "pdf": 2923,
+     "img": "assets/fcom/max_2923.jpg"
+    },
+    {
+     "ref": "10.10.78",
+     "pdf": 2924,
+     "img": "assets/fcom/max_2924.jpg"
+    },
+    {
+     "ref": "10.10.79",
+     "pdf": 2925,
+     "img": "assets/fcom/max_2925.jpg"
+    },
+    {
+     "ref": "10.10.80",
+     "pdf": 2926,
+     "img": "assets/fcom/max_2926.jpg"
+    }
+   ]
+  },
+  "ng": {
+   "from": "10.11.57",
+   "to": "10.11.62",
+   "pages": [
+    {
+     "ref": "10.11.57",
+     "pdf": 1297,
+     "img": "assets/fcom/ng_1297.jpg"
+    },
+    {
+     "ref": "10.11.58",
+     "pdf": 1298,
+     "img": "assets/fcom/ng_1298.jpg"
+    },
+    {
+     "ref": "10.11.59",
+     "pdf": 1299,
+     "img": "assets/fcom/ng_1299.jpg"
+    },
+    {
+     "ref": "10.11.60",
+     "pdf": 1300,
+     "img": "assets/fcom/ng_1300.jpg"
+    },
+    {
+     "ref": "10.11.61",
+     "pdf": 1301,
+     "img": "assets/fcom/ng_1301.jpg"
+    }
+   ]
+  }
+ },
+ "ND failure indications and flags": {
+  "max": {
+   "from": "10.10.81",
+   "to": "10.10.86",
+   "pages": [
+    {
+     "ref": "10.10.81",
+     "pdf": 2927,
+     "img": "assets/fcom/max_2927.jpg"
+    },
+    {
+     "ref": "10.10.82",
+     "pdf": 2928,
+     "img": "assets/fcom/max_2928.jpg"
+    },
+    {
+     "ref": "10.10.83",
+     "pdf": 2929,
+     "img": "assets/fcom/max_2929.jpg"
+    },
+    {
+     "ref": "10.10.84",
+     "pdf": 2930,
+     "img": "assets/fcom/max_2930.jpg"
+    },
+    {
+     "ref": "10.10.85",
+     "pdf": 2931,
+     "img": "assets/fcom/max_2931.jpg"
+    }
+   ]
+  },
+  "ng": {
+   "from": "10.11.62",
+   "to": "10.11.66",
+   "pages": [
+    {
+     "ref": "10.11.62",
+     "pdf": 1302,
+     "img": "assets/fcom/ng_1302.jpg"
+    },
+    {
+     "ref": "10.11.63",
+     "pdf": 1303,
+     "img": "assets/fcom/ng_1303.jpg"
+    },
+    {
+     "ref": "10.11.64",
+     "pdf": 1304,
+     "img": "assets/fcom/ng_1304.jpg"
+    },
+    {
+     "ref": "10.11.65",
+     "pdf": 1305,
+     "img": "assets/fcom/ng_1305.jpg"
+    }
+   ]
+  }
+ },
+ "Warning systems: all aural and visual alerts": {
+  "max": {
+   "from": "15.20.5",
+   "to": "15.20.40",
+   "pages": [
+    {
+     "ref": "15.20.5",
+     "pdf": 3685,
+     "img": "assets/fcom/max_3685.jpg"
+    },
+    {
+     "ref": "15.20.6",
+     "pdf": 3686,
+     "img": "assets/fcom/max_3686.jpg"
+    },
+    {
+     "ref": "15.20.7",
+     "pdf": 3687,
+     "img": "assets/fcom/max_3687.jpg"
+    },
+    {
+     "ref": "15.20.8",
+     "pdf": 3688,
+     "img": "assets/fcom/max_3688.jpg"
+    },
+    {
+     "ref": "15.20.9",
+     "pdf": 3689,
+     "img": "assets/fcom/max_3689.jpg"
+    },
+    {
+     "ref": "15.20.10",
+     "pdf": 3690,
+     "img": "assets/fcom/max_3690.jpg"
+    },
+    {
+     "ref": "15.20.11",
+     "pdf": 3691,
+     "img": "assets/fcom/max_3691.jpg"
+    },
+    {
+     "ref": "15.20.12",
+     "pdf": 3692,
+     "img": "assets/fcom/max_3692.jpg"
+    },
+    {
+     "ref": "15.20.13",
+     "pdf": 3693,
+     "img": "assets/fcom/max_3693.jpg"
+    },
+    {
+     "ref": "15.20.14",
+     "pdf": 3694,
+     "img": "assets/fcom/max_3694.jpg"
+    },
+    {
+     "ref": "15.20.15",
+     "pdf": 3695,
+     "img": "assets/fcom/max_3695.jpg"
+    },
+    {
+     "ref": "15.20.16",
+     "pdf": 3696,
+     "img": "assets/fcom/max_3696.jpg"
+    },
+    {
+     "ref": "15.20.17",
+     "pdf": 3697,
+     "img": "assets/fcom/max_3697.jpg"
+    },
+    {
+     "ref": "15.20.18",
+     "pdf": 3698,
+     "img": "assets/fcom/max_3698.jpg"
+    },
+    {
+     "ref": "15.20.19",
+     "pdf": 3699,
+     "img": "assets/fcom/max_3699.jpg"
+    },
+    {
+     "ref": "15.20.20",
+     "pdf": 3700,
+     "img": "assets/fcom/max_3700.jpg"
+    },
+    {
+     "ref": "15.20.21",
+     "pdf": 3701,
+     "img": "assets/fcom/max_3701.jpg"
+    },
+    {
+     "ref": "15.20.22",
+     "pdf": 3702,
+     "img": "assets/fcom/max_3702.jpg"
+    },
+    {
+     "ref": "15.20.23",
+     "pdf": 3703,
+     "img": "assets/fcom/max_3703.jpg"
+    },
+    {
+     "ref": "15.20.24",
+     "pdf": 3704,
+     "img": "assets/fcom/max_3704.jpg"
+    },
+    {
+     "ref": "15.20.25",
+     "pdf": 3705,
+     "img": "assets/fcom/max_3705.jpg"
+    },
+    {
+     "ref": "15.20.26",
+     "pdf": 3706,
+     "img": "assets/fcom/max_3706.jpg"
+    },
+    {
+     "ref": "15.20.27",
+     "pdf": 3707,
+     "img": "assets/fcom/max_3707.jpg"
+    },
+    {
+     "ref": "15.20.28",
+     "pdf": 3708,
+     "img": "assets/fcom/max_3708.jpg"
+    },
+    {
+     "ref": "15.20.29",
+     "pdf": 3709,
+     "img": "assets/fcom/max_3709.jpg"
+    },
+    {
+     "ref": "15.20.30",
+     "pdf": 3710,
+     "img": "assets/fcom/max_3710.jpg"
+    },
+    {
+     "ref": "15.20.31",
+     "pdf": 3711,
+     "img": "assets/fcom/max_3711.jpg"
+    },
+    {
+     "ref": "15.20.32",
+     "pdf": 3712,
+     "img": "assets/fcom/max_3712.jpg"
+    },
+    {
+     "ref": "15.20.33",
+     "pdf": 3713,
+     "img": "assets/fcom/max_3713.jpg"
+    },
+    {
+     "ref": "15.20.34",
+     "pdf": 3714,
+     "img": "assets/fcom/max_3714.jpg"
+    },
+    {
+     "ref": "15.20.35",
+     "pdf": 3715,
+     "img": "assets/fcom/max_3715.jpg"
+    },
+    {
+     "ref": "15.20.36",
+     "pdf": 3716,
+     "img": "assets/fcom/max_3716.jpg"
+    },
+    {
+     "ref": "15.20.37",
+     "pdf": 3717,
+     "img": "assets/fcom/max_3717.jpg"
+    },
+    {
+     "ref": "15.20.38",
+     "pdf": 3718,
+     "img": "assets/fcom/max_3718.jpg"
+    },
+    {
+     "ref": "15.20.39",
+     "pdf": 3719,
+     "img": "assets/fcom/max_3719.jpg"
+    }
+   ]
+  },
+  "ng": {
+   "from": "15.20.5",
+   "to": "15.20.28",
+   "pages": [
+    {
+     "ref": "15.20.5",
+     "pdf": 2019,
+     "img": "assets/fcom/ng_2019.jpg"
+    },
+    {
+     "ref": "15.20.6",
+     "pdf": 2020,
+     "img": "assets/fcom/ng_2020.jpg"
+    },
+    {
+     "ref": "15.20.7",
+     "pdf": 2021,
+     "img": "assets/fcom/ng_2021.jpg"
+    },
+    {
+     "ref": "15.20.8",
+     "pdf": 2022,
+     "img": "assets/fcom/ng_2022.jpg"
+    },
+    {
+     "ref": "15.20.9",
+     "pdf": 2023,
+     "img": "assets/fcom/ng_2023.jpg"
+    },
+    {
+     "ref": "15.20.10",
+     "pdf": 2024,
+     "img": "assets/fcom/ng_2024.jpg"
+    },
+    {
+     "ref": "15.20.11",
+     "pdf": 2025,
+     "img": "assets/fcom/ng_2025.jpg"
+    },
+    {
+     "ref": "15.20.12",
+     "pdf": 2026,
+     "img": "assets/fcom/ng_2026.jpg"
+    },
+    {
+     "ref": "15.20.13",
+     "pdf": 2027,
+     "img": "assets/fcom/ng_2027.jpg"
+    },
+    {
+     "ref": "15.20.14",
+     "pdf": 2028,
+     "img": "assets/fcom/ng_2028.jpg"
+    },
+    {
+     "ref": "15.20.15",
+     "pdf": 2029,
+     "img": "assets/fcom/ng_2029.jpg"
+    },
+    {
+     "ref": "15.20.16",
+     "pdf": 2030,
+     "img": "assets/fcom/ng_2030.jpg"
+    },
+    {
+     "ref": "15.20.17",
+     "pdf": 2031,
+     "img": "assets/fcom/ng_2031.jpg"
+    },
+    {
+     "ref": "15.20.18",
+     "pdf": 2032,
+     "img": "assets/fcom/ng_2032.jpg"
+    },
+    {
+     "ref": "15.20.19",
+     "pdf": 2033,
+     "img": "assets/fcom/ng_2033.jpg"
+    },
+    {
+     "ref": "15.20.20",
+     "pdf": 2034,
+     "img": "assets/fcom/ng_2034.jpg"
+    },
+    {
+     "ref": "15.20.21",
+     "pdf": 2035,
+     "img": "assets/fcom/ng_2035.jpg"
+    },
+    {
+     "ref": "15.20.22",
+     "pdf": 2036,
+     "img": "assets/fcom/ng_2036.jpg"
+    },
+    {
+     "ref": "15.20.23",
+     "pdf": 2037,
+     "img": "assets/fcom/ng_2037.jpg"
+    },
+    {
+     "ref": "15.20.24",
+     "pdf": 2038,
+     "img": "assets/fcom/ng_2038.jpg"
+    },
+    {
+     "ref": "15.20.25",
+     "pdf": 2039,
+     "img": "assets/fcom/ng_2039.jpg"
+    },
+    {
+     "ref": "15.20.26",
+     "pdf": 2040,
+     "img": "assets/fcom/ng_2040.jpg"
+    },
+    {
+     "ref": "15.20.27",
+     "pdf": 2041,
+     "img": "assets/fcom/ng_2041.jpg"
+    }
+   ]
+  }
+ }
+}

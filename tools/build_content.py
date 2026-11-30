@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Check content integrity and build app data bundles.
+
+Usage:
+  python3 tools/build_content.py                 # integrity checks + build
+  python3 tools/build_content.py --src DIR       # also check every quote against manual text in DIR
+
+DIR holds the manual text extractions (pdftotext): MAX_FCOM_sys_raw.txt, NG_FCOM_raw.txt, ...
+Manual text is never committed. Any error stops the build.
+"""
+import json, glob, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+C = os.path.join(ROOT, 'content')
+OUT = os.path.join(ROOT, 'flight-deck', 'data')
+SRC_FILES = {('FCOM', 'max'): ['MAX_FCOM_sys_raw.txt', 'MAX_FCOM.txt'],
+             ('FCOM', 'ng'): ['NG_FCOM_raw.txt', 'NG_FCOM.txt']}
+errors = []
+
+def load(p): return json.load(open(p, encoding='utf-8'))
+def err(m): errors.append(m)
+
+items = [it for f in sorted(glob.glob(f'{C}/verified/items/*.json')) for it in load(f)]
+ties = load(f'{C}/verified/ties.json')
+qrh = load(f'{C}/verified/refs/qrh.json')
+tiles = load(f'{C}/verified/refs/tiles.json')
+tables = load(f'{C}/verified/refs/table_pages.json')
+lessons = [l for f in sorted(glob.glob(f'{C}/teaching/lessons/*.json')) for l in load(f)]
+
+# 1. schema and unique ids
+ids = {}
+KINDS = {'light', 'indicator', 'alert', 'switch', 'limit', 'aural', 'flag'}
+for it in items:
+    if it['id'] in ids: err(f"duplicate id {it['id']}")
+    ids[it['id']] = it
+    if it.get('kind') not in KINDS: err(f"{it['id']}: bad kind")
+    if not (it.get('max') or it.get('ng')): err(f"{it['id']}: no variant text")
+    for v in ('max', 'ng'):
+        for q in (it.get(v) or {}).get('quotes', []):
+            if not q.get('text') or not q.get('src', {}).get('ref'): err(f"{it['id']}: quote without text or ref")
+            if '—' in q['text']: pass  # verbatim text may hold any dash
+for x in qrh + tiles: ids[x['id']] = x
+for l in lessons:
+    if l['id'] in ids: err(f"duplicate id {l['id']}")
+    ids[l['id']] = l
+
+# 2. ties resolve
+for t in ties:
+    for k in ('from', 'to'):
+        if t[k] not in ids: err(f"tie {t['from']} -> {t['to']}: {t[k]} not found")
+for l in lessons:
+    for r in l.get('ties', []) + (l.get('hook', {}).get('answerItemIds') or []):
+        if r not in ids: err(f"lesson {l['id']}: {r} not found")
+
+# 3. table images exist
+for n, vv in tables.items():
+    for v, x in vv.items():
+        for p in x['pages']:
+            if not os.path.exists(os.path.join(ROOT, 'flight-deck', p['img'])): err(f"missing image {p['img']}")
+
+# 4. quotes against manual text (only when --src given)
+if '--src' in sys.argv:
+    d = sys.argv[sys.argv.index('--src') + 1]
+    norm = lambda s: re.sub(r'\s+', ' ', s).strip()
+    cache = {}
+    def text(m, v):
+        k = (m, v)
+        if k not in cache:
+            raw = ''
+            for f in SRC_FILES.get(k, []):
+                p = os.path.join(d, f)
+                if os.path.exists(p): raw += open(p, encoding='utf-8', errors='ignore').read() + '\n'
+            raw = re.sub(r'(Boeing Proprietary\. Copyright © Boeing\. ECCN: 9E991\. See title page for details\.|D6-27370-\S+|[A-Z][a-z]+ \d{1,2}, \d{4}|737 Flight Crew Operations Manual|^\s*\d{1,2}\.\d{2}\.\d{1,3}\s*$)', ' ', raw, flags=re.M)
+            stripped = '\n'.join(l for l in raw.split('\n') if not re.search(r'VT-[A-Z]{3}|\b\d{5}\b', l))  # registration effectivity lines
+            cache[k] = (norm(raw) + ' ' + norm(stripped), raw and True)
+        return cache[k]
+    n = 0
+    def check(q, where):
+        global n
+        s = q['src']; t, ok = text(s['manual'], s.get('variant'))
+        if not ok: err(f"{where}: no source text for {s['manual']} {s.get('variant')}"); return
+        n += 1
+        if norm(q['text']) not in t: err(f"{where}: quote not found in {s['manual']} {s.get('variant')} {s['ref']}: {q['text'][:80]}")
+    for it in items:
+        for v in ('max', 'ng'):
+            for q in (it.get(v) or {}).get('quotes', []): check(q, it['id'])
+    for l in lessons:
+        for part in ('teach', 'diff'):
+            for q in (l.get(part) or {}).get('quotes', []): check(q, l['id'])
+    print(f'quotes checked: {n}')
+
+if errors:
+    print(f'{len(errors)} error(s):'); [print(' -', e) for e in errors[:50]]; sys.exit(1)
+
+# build: one bundle per chapter, search index, refs
+os.makedirs(OUT, exist_ok=True)
+rev = {}
+for t in ties: rev.setdefault(t['to'], []).append(t['from'])
+by = {}
+for it in items: by.setdefault(it['chapter'], []).append(it)
+for ch, arr in by.items():
+    json.dump(arr, open(f'{OUT}/items-ch{ch:02d}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'ties': ties, 'reverse': rev, 'qrh': qrh, 'tiles': tiles, 'tables': tables},
+          open(f'{OUT}/refs.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+idx = [[it['id'], it['title'], it['chapter'], it['module'], 'm' if it.get('max') else '', 'n' if it.get('ng') else ''] for it in items]
+idx += [[q['id'], ' / '.join(q['titles']), 0, 'QRH', q['variant'], ''] for q in qrh]
+json.dump(idx, open(f'{OUT}/search.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+if lessons: json.dump(lessons, open(f'{OUT}/lessons.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print(f'ok: {len(items)} items, {len(ties)} ties, {len(qrh)} QRH refs, {len(lessons)} lessons')

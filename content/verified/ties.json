@@ -1,0 +1,1808 @@
+[
+ {
+  "from": "item.1.emergency-locator-transmitter-light",
+  "to": "tile.max.overhead",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.1.emergency-locator-transmitter-light",
+  "to": "qrh.max.1.4",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.1.emergency-locator-transmitter-light",
+  "to": "tile.ng.overhead",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.1.emergency-locator-transmitter-light",
+  "to": "qrh.ng.1.4",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.1.emergency-locator-transmitter-on-light",
+  "to": "tile.max.overhead",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.1.emergency-locator-transmitter-on-light",
+  "to": "qrh.max.1.4",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.1.lock-fail-light",
+  "to": "qrh.max.1.10",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.1.lock-fail-light",
+  "to": "qrh.ng.1.10",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.1.auto-unlock-unlk-light",
+  "to": "qrh.max.1.1",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.1.auto-unlock-unlk-light",
+  "to": "qrh.ng.1.1",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.1.exterior-door-annunciations",
+  "to": "tile.max.doors",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.1.exterior-door-annunciations",
+  "to": "qrh.max.1.6",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.1.exterior-door-annunciations",
+  "to": "qrh.max.1.12",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.1.exterior-door-annunciations",
+  "to": "qrh.max.1.2",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.1.exterior-door-annunciations",
+  "to": "qrh.max.1.7",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.1.exterior-door-annunciations",
+  "to": "tile.ng.doors",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.1.exterior-door-annunciations",
+  "to": "qrh.ng.1.6",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.1.exterior-door-annunciations",
+  "to": "qrh.ng.1.12",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.1.exterior-door-annunciations",
+  "to": "qrh.ng.1.2",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.1.exterior-door-annunciations",
+  "to": "qrh.ng.1.7",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.1.overwing-exit-annunciations",
+  "to": "tile.max.doors",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.1.overwing-exit-annunciations",
+  "to": "qrh.max.1.10",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.1.overwing-exit-annunciations",
+  "to": "tile.ng.doors",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.1.overwing-exit-annunciations",
+  "to": "qrh.ng.1.10",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.1.passenger-oxygen-on-light",
+  "to": "tile.max.overhead",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.1.passenger-oxygen-on-light",
+  "to": "qrh.max.1.11",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.1.passenger-oxygen-on-light",
+  "to": "tile.ng.overhead",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.1.passenger-oxygen-on-light",
+  "to": "qrh.ng.1.11",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.1.emergency-emer-exit-lights-not-armed-light",
+  "to": "tile.max.overhead",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.1.emergency-emer-exit-lights-not-armed-light",
+  "to": "qrh.max.1.5",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.1.emergency-emer-exit-lights-not-armed-light",
+  "to": "tile.ng.overhead",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.1.emergency-emer-exit-lights-not-armed-light",
+  "to": "qrh.ng.1.5",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.equipment-cooling-supply-off-light",
+  "to": "tile.max.overhead",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.equipment-cooling-supply-off-light",
+  "to": "qrh.max.2.37",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.equipment-cooling-supply-off-light",
+  "to": "tile.ng.overhead",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.equipment-cooling-supply-off-light",
+  "to": "qrh.ng.2.14",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.equipment-cooling-exhaust-off-light",
+  "to": "tile.max.overhead",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.equipment-cooling-exhaust-off-light",
+  "to": "qrh.max.2.37",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.equipment-cooling-exhaust-off-light",
+  "to": "tile.ng.overhead",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.equipment-cooling-exhaust-off-light",
+  "to": "qrh.ng.2.14",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.equipment-cooling-equip-smoke-light-amber",
+  "to": "tile.max.overhead",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.equipment-cooling-equip-smoke-light-amber",
+  "to": "qrh.max.8.22",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.auto-fail-light",
+  "to": "tile.max.air-cond",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.auto-fail-light",
+  "to": "qrh.max.2.4",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.auto-fail-light",
+  "to": "tile.ng.air-cond",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.auto-fail-light",
+  "to": "qrh.ng.2.4",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.off-schedule-sched-descent-light",
+  "to": "tile.max.air-cond",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.off-schedule-sched-descent-light",
+  "to": "qrh.max.2.42",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.off-schedule-sched-descent-light",
+  "to": "tile.ng.air-cond",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.off-schedule-sched-descent-light",
+  "to": "qrh.ng.2.14",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.dual-bleed-light",
+  "to": "tile.max.air-cond",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.dual-bleed-light",
+  "to": "qrh.max.2.36",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.dual-bleed-light",
+  "to": "tile.ng.air-cond",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.dual-bleed-light",
+  "to": "qrh.ng.2.13",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.bleed-trip-off-light",
+  "to": "tile.ng.air-cond",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.bleed-trip-off-light",
+  "to": "qrh.ng.2.8",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.wing-body-overheat-light",
+  "to": "tile.max.air-cond",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.wing-body-overheat-light",
+  "to": "qrh.max.2.48",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.wing-body-overheat-light",
+  "to": "tile.ng.air-cond",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.wing-body-overheat-light",
+  "to": "qrh.ng.2.20",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.bleed-light",
+  "to": "tile.max.air-cond",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.bleed-light",
+  "to": "qrh.max.2.8",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.zone-temp-lights",
+  "to": "tile.max.air-cond",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.zone-temp-lights",
+  "to": "qrh.max.2.54",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.zone-temp-lights",
+  "to": "tile.ng.air-cond",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.zone-temp-lights",
+  "to": "qrh.ng.2.26",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.pack-light",
+  "to": "tile.max.air-cond",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.pack-light",
+  "to": "qrh.max.2.43",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.2.pack-light",
+  "to": "tile.ng.air-cond",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.2.pack-light",
+  "to": "qrh.ng.2.16",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.3.window-overheat-lights",
+  "to": "tile.max.anti-ice",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.3.window-overheat-lights",
+  "to": "qrh.max.3.8",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.3.window-overheat-lights",
+  "to": "tile.ng.anti-ice",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.3.window-overheat-lights",
+  "to": "qrh.ng.3.6",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.3.probe-heat-lights",
+  "to": "tile.max.anti-ice",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.3.probe-heat-lights",
+  "to": "qrh.max.3.7",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.3.probe-heat-lights",
+  "to": "tile.ng.anti-ice",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.3.probe-heat-lights",
+  "to": "qrh.ng.3.6",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.3.eng-anti-ice-lights",
+  "to": "tile.max.anti-ice",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.3.eng-anti-ice-lights",
+  "to": "qrh.max.3.3",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.3.cowl-anti-ice-lights",
+  "to": "tile.max.anti-ice",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.3.cowl-anti-ice-lights",
+  "to": "qrh.max.3.1",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.3.cowl-anti-ice-lights",
+  "to": "tile.ng.anti-ice",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.3.cowl-anti-ice-lights",
+  "to": "qrh.ng.3.1",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.3.cowl-valve-lights",
+  "to": "tile.max.anti-ice",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.3.cowl-valve-lights",
+  "to": "qrh.max.3.2",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.3.cowl-valve-lights",
+  "to": "tile.ng.anti-ice",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.3.wing-valve-lights",
+  "to": "tile.max.anti-ice",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.3.wing-valve-lights",
+  "to": "qrh.max.3.10",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.3.wing-valve-lights",
+  "to": "tile.ng.anti-ice",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.3.wing-valve-lights",
+  "to": "qrh.ng.3.8",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.4.autopilot-a-p-disengage-light",
+  "to": "qrh.max.4.1",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.4.autopilot-a-p-disengage-light",
+  "to": "qrh.ng.4.1",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.4.autothrottle-a-t-disengage-light",
+  "to": "qrh.max.4.1",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.4.autothrottle-a-t-disengage-light",
+  "to": "qrh.ng.4.1",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.4.stabilizer-out-of-trim-stab-out-of-trim-light",
+  "to": "qrh.max.9.24",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.4.stabilizer-out-of-trim-stab-out-of-trim-light",
+  "to": "qrh.ng.9.20",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.6.battery-discharge-bat-discharge-light",
+  "to": "tile.max.elec",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.6.battery-discharge-bat-discharge-light",
+  "to": "qrh.max.6.1",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.6.battery-discharge-bat-discharge-light",
+  "to": "tile.ng.elec",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.6.battery-discharge-bat-discharge-light",
+  "to": "qrh.ng.6.1",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.6.tr-unit-light",
+  "to": "tile.max.elec",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.6.tr-unit-light",
+  "to": "qrh.max.6.14",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.6.tr-unit-light",
+  "to": "tile.ng.elec",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.6.tr-unit-light",
+  "to": "qrh.ng.6.14",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.6.electrical-elec-light",
+  "to": "tile.max.elec",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.6.electrical-elec-light",
+  "to": "qrh.max.6.3",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.6.electrical-elec-light",
+  "to": "tile.ng.elec",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.6.electrical-elec-light",
+  "to": "qrh.ng.6.3",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.6.generator-drive-drive-lights",
+  "to": "tile.max.elec",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.6.generator-drive-drive-lights",
+  "to": "qrh.max.6.2",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.6.generator-drive-drive-lights",
+  "to": "tile.ng.elec",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.6.generator-drive-drive-lights",
+  "to": "qrh.ng.6.2",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.6.standby-power-off-pwr-off-light",
+  "to": "tile.max.elec",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.6.standby-power-off-pwr-off-light",
+  "to": "qrh.max.6.14",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.6.standby-power-off-pwr-off-light",
+  "to": "tile.ng.elec",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.6.standby-power-off-pwr-off-light",
+  "to": "qrh.ng.6.14",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.6.transfer-bus-off-lights",
+  "to": "tile.max.elec",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.6.transfer-bus-off-lights",
+  "to": "qrh.max.6.16",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.6.transfer-bus-off-lights",
+  "to": "tile.ng.elec",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.6.transfer-bus-off-lights",
+  "to": "qrh.ng.6.16",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.6.source-off-lights",
+  "to": "tile.max.elec",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.6.source-off-lights",
+  "to": "qrh.max.6.12",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.6.source-off-lights",
+  "to": "tile.ng.elec",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.6.source-off-lights",
+  "to": "qrh.ng.6.12",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.7.start-valve-open-alert",
+  "to": "qrh.max.7.48",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.start-valve-open-alert",
+  "to": "qrh.ng.7.38",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.7.low-oil-pressure-alert",
+  "to": "qrh.max.7.33",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.low-oil-pressure-alert",
+  "to": "qrh.ng.7.28",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.7.oil-filter-bypass-alert",
+  "to": "qrh.max.7.34",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.oil-filter-bypass-alert",
+  "to": "qrh.ng.7.30",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.7.thrust-alert",
+  "to": "qrh.max.7.35",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.reverser-command-light",
+  "to": "tile.max.eng",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.reverser-command-light",
+  "to": "qrh.max.7.45",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.reverser-air-grd-light",
+  "to": "tile.max.eng",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.reverser-air-grd-light",
+  "to": "qrh.max.7.45",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.reverser-limited-lights",
+  "to": "tile.max.eng",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.reverser-limited-lights",
+  "to": "qrh.max.7.45",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.engine-control-lights",
+  "to": "tile.max.eng",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.engine-control-lights",
+  "to": "qrh.max.7.17",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.engine-control-lights",
+  "to": "tile.ng.eng",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.7.engine-control-lights",
+  "to": "qrh.ng.7.15",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.7.apu-door-door-light",
+  "to": "tile.max.apu",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.apu-door-door-light",
+  "to": "qrh.max.7.14",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.apu-overspeed-light",
+  "to": "tile.max.apu",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.apu-overspeed-light",
+  "to": "qrh.max.7.15",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.apu-overspeed-light",
+  "to": "tile.ng.apu",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.7.apu-overspeed-light",
+  "to": "qrh.ng.7.12",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.7.apu-fault-light",
+  "to": "tile.max.apu",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.apu-fault-light",
+  "to": "qrh.max.7.14",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.apu-fault-light",
+  "to": "tile.ng.apu",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.7.apu-fault-light",
+  "to": "qrh.ng.7.11",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.7.apu-low-oil-pressure-light",
+  "to": "tile.max.apu",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.apu-low-oil-pressure-light",
+  "to": "qrh.max.7.15",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.7.apu-low-oil-pressure-light",
+  "to": "tile.ng.apu",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.7.apu-low-oil-pressure-light",
+  "to": "qrh.ng.7.12",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.7.reverser-lights",
+  "to": "tile.ng.eng",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.7.reverser-lights",
+  "to": "qrh.ng.7.36",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.8.lavatory-smoke-light",
+  "to": "tile.max.overhead",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.8.lavatory-smoke-light",
+  "to": "qrh.max.8.23",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.8.apu-fire-switch",
+  "to": "qrh.max.8.1",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.8.apu-fire-switch",
+  "to": "qrh.ng.8.1",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.8.engine-fire-switch",
+  "to": "qrh.max.8.2",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.8.engine-fire-switch",
+  "to": "qrh.ng.8.2",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.8.engine-eng-overheat-light",
+  "to": "tile.max.ovht-det",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.8.engine-eng-overheat-light",
+  "to": "qrh.max.8.8",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.8.engine-eng-overheat-light",
+  "to": "tile.ng.ovht-det",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.8.engine-eng-overheat-light",
+  "to": "qrh.ng.8.6",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.8.fault-light",
+  "to": "qrh.max.8.22",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.8.fault-light",
+  "to": "qrh.ng.8.18",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.8.wheel-well-fire-warning-light",
+  "to": "qrh.max.8.28",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.8.wheel-well-fire-warning-light",
+  "to": "qrh.ng.8.24",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.8.engine-bottle-discharged-light",
+  "to": "qrh.max.8.23",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.8.engine-bottle-discharged-light",
+  "to": "qrh.ng.8.18",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.8.apu-detector-inoperative-det-inop-light",
+  "to": "tile.max.ovht-det",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.8.apu-detector-inoperative-det-inop-light",
+  "to": "qrh.max.8.17",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.8.apu-detector-inoperative-det-inop-light",
+  "to": "tile.ng.ovht-det",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.8.apu-detector-inoperative-det-inop-light",
+  "to": "qrh.ng.8.14",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.8.apu-bottle-discharged-light",
+  "to": "qrh.max.8.16",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.8.apu-bottle-discharged-light",
+  "to": "qrh.ng.8.14",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.8.detector-fault-light",
+  "to": "qrh.max.8.21",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.8.cargo-fire-fwd-aft-warning-lights",
+  "to": "qrh.max.8.18",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.8.cargo-fire-fwd-aft-warning-lights",
+  "to": "qrh.ng.8.15",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.speedbrakes-extended-light",
+  "to": "qrh.max.9.22",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.speedbrakes-extended-light",
+  "to": "qrh.ng.9.18",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.flap-load-relief-light",
+  "to": "qrh.max.9.8",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.leading-edge-flaps-le-flaps-transit-light",
+  "to": "qrh.max.9.16",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.leading-edge-flaps-le-flaps-transit-light",
+  "to": "qrh.ng.9.12",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.flight-control-low-pressure-lights",
+  "to": "tile.max.flt-cont",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.flight-control-low-pressure-lights",
+  "to": "qrh.max.9.9",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.flight-control-low-pressure-lights",
+  "to": "tile.ng.flt-cont",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.flight-control-low-pressure-lights",
+  "to": "qrh.ng.9.7",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.yaw-damper-light",
+  "to": "tile.max.flt-cont",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.yaw-damper-light",
+  "to": "qrh.max.9.50",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.yaw-damper-light",
+  "to": "tile.ng.flt-cont",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.yaw-damper-light",
+  "to": "qrh.ng.9.44",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.standby-hydraulic-low-quantity-light",
+  "to": "tile.max.flt-cont",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.standby-hydraulic-low-quantity-light",
+  "to": "qrh.max.13.21",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.standby-hydraulic-low-quantity-light",
+  "to": "tile.ng.flt-cont",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.standby-hydraulic-low-quantity-light",
+  "to": "qrh.ng.13.18",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.standby-hydraulic-low-pressure-light",
+  "to": "tile.max.flt-cont",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.standby-hydraulic-low-pressure-light",
+  "to": "qrh.max.13.20",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.standby-hydraulic-low-pressure-light",
+  "to": "tile.ng.flt-cont",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.standby-hydraulic-low-pressure-light",
+  "to": "qrh.ng.13.18",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.stby-rud-on-light",
+  "to": "tile.max.flt-cont",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.stby-rud-on-light",
+  "to": "qrh.max.9.29",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.stby-rud-on-light",
+  "to": "tile.ng.flt-cont",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.stby-rud-on-light",
+  "to": "qrh.ng.9.26",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.feel-differential-pressure-feel-diff-press-light",
+  "to": "tile.max.flt-cont",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.feel-differential-pressure-feel-diff-press-light",
+  "to": "qrh.max.9.8",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.feel-differential-pressure-feel-diff-press-light",
+  "to": "tile.ng.flt-cont",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.feel-differential-pressure-feel-diff-press-light",
+  "to": "qrh.ng.9.7",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.speed-trim-failure-speed-trim-fail-light",
+  "to": "tile.max.flt-cont",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.speed-trim-failure-speed-trim-fail-light",
+  "to": "qrh.max.9.21",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.speed-trim-failure-speed-trim-fail-light",
+  "to": "tile.ng.flt-cont",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.speed-trim-failure-speed-trim-fail-light",
+  "to": "qrh.ng.9.17",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.mach-trim-failure-mach-trim-fail-light",
+  "to": "tile.max.flt-cont",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.mach-trim-failure-mach-trim-fail-light",
+  "to": "qrh.max.9.20",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.mach-trim-failure-mach-trim-fail-light",
+  "to": "tile.ng.flt-cont",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.mach-trim-failure-mach-trim-fail-light",
+  "to": "qrh.ng.9.16",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.automatic-slat-failure-auto-slat-fail-light",
+  "to": "tile.max.flt-cont",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.automatic-slat-failure-auto-slat-fail-light",
+  "to": "qrh.max.9.6",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.automatic-slat-failure-auto-slat-fail-light",
+  "to": "tile.ng.flt-cont",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.automatic-slat-failure-auto-slat-fail-light",
+  "to": "qrh.ng.9.6",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.9.spoilers-light",
+  "to": "tile.max.flt-cont",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.spoilers-light",
+  "to": "qrh.max.9.23",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.assist-on-light",
+  "to": "tile.max.flt-cont",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.assist-on-light",
+  "to": "qrh.max.9.6",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.speed-brake-do-not-arm-light",
+  "to": "qrh.max.9.20",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.9.speed-brake-do-not-arm-light",
+  "to": "qrh.ng.9.16",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.11.fmc-alert-light",
+  "to": "qrh.max.11.6",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.11.fmc-alert-light",
+  "to": "qrh.ng.11.6",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.11.global-positioning-system-gps-light",
+  "to": "tile.max.irs",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.11.global-positioning-system-gps-light",
+  "to": "qrh.max.11.7",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.11.global-positioning-system-gps-light",
+  "to": "tile.ng.irs",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.11.global-positioning-system-gps-light",
+  "to": "qrh.ng.11.7",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.11.instrument-landing-system-ils-light",
+  "to": "tile.max.irs",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.11.instrument-landing-system-ils-light",
+  "to": "qrh.max.11.11",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.11.instrument-landing-system-ils-light",
+  "to": "tile.ng.irs",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.11.instrument-landing-system-ils-light",
+  "to": "qrh.ng.11.11",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.11.gnss-landing-system-gls-light",
+  "to": "tile.max.irs",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.11.gnss-landing-system-gls-light",
+  "to": "qrh.max.11.7",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.11.gnss-landing-system-gls-light",
+  "to": "tile.ng.irs",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.11.gnss-landing-system-gls-light",
+  "to": "qrh.ng.11.7",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.11.fault-light",
+  "to": "tile.max.irs",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.11.fault-light",
+  "to": "qrh.max.11.14",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.11.fault-light",
+  "to": "tile.ng.irs",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.11.fault-light",
+  "to": "qrh.ng.11.13",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.11.on-dc-light",
+  "to": "tile.max.irs",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.11.on-dc-light",
+  "to": "qrh.max.11.21",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.11.on-dc-light",
+  "to": "tile.ng.irs",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.11.on-dc-light",
+  "to": "qrh.ng.11.15",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.11.dc-fail-light",
+  "to": "tile.max.irs",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.11.dc-fail-light",
+  "to": "qrh.max.11.12",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.11.dc-fail-light",
+  "to": "tile.ng.irs",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.11.dc-fail-light",
+  "to": "qrh.ng.11.12",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.12.filter-bypass-lights",
+  "to": "tile.max.fuel",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.12.filter-bypass-lights",
+  "to": "qrh.max.12.6",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.12.filter-bypass-lights",
+  "to": "tile.ng.fuel",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.12.filter-bypass-lights",
+  "to": "qrh.ng.12.5",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.12.center-tank-fuel-pump-low-pressure-lights",
+  "to": "tile.max.fuel",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.12.center-tank-fuel-pump-low-pressure-lights",
+  "to": "qrh.max.12.14",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.12.center-tank-fuel-pump-low-pressure-lights",
+  "to": "tile.ng.fuel",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.12.center-tank-fuel-pump-low-pressure-lights",
+  "to": "qrh.ng.12.12",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.12.main-tank-fuel-pump-low-pressure-lights",
+  "to": "tile.max.fuel",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.12.main-tank-fuel-pump-low-pressure-lights",
+  "to": "qrh.max.12.14",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.12.main-tank-fuel-pump-low-pressure-lights",
+  "to": "tile.ng.fuel",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.12.main-tank-fuel-pump-low-pressure-lights",
+  "to": "qrh.ng.12.12",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.12.fuel-flow-fuel-flow-alert",
+  "to": "qrh.max.12.6",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.12.fuel-low-alert",
+  "to": "qrh.max.12.22",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.12.fuel-low-alert",
+  "to": "qrh.ng.12.18",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.12.fuel-configuration-config-alert",
+  "to": "qrh.max.12.1",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.12.fuel-configuration-config-alert",
+  "to": "qrh.ng.12.1",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.12.fuel-imbalance-imbal-alert",
+  "to": "qrh.max.12.17",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.12.fuel-imbalance-imbal-alert",
+  "to": "qrh.ng.12.15",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.12.fuel-disagree-fuel-disagree-alert",
+  "to": "qrh.max.12.4",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.12.using-reserve-fuel-using-rsv-fuel-alert",
+  "to": "qrh.max.12.24",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.12.insufficient-fuel-insufficient-fuel-alert",
+  "to": "qrh.max.12.20",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.13.electric-hydraulic-pump-overheat-lights",
+  "to": "tile.max.hyd",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.13.electric-hydraulic-pump-overheat-lights",
+  "to": "qrh.max.13.2",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.13.electric-hydraulic-pump-overheat-lights",
+  "to": "tile.ng.hyd",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.13.electric-hydraulic-pump-overheat-lights",
+  "to": "qrh.ng.13.2",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.13.hydraulic-pump-low-pressure-lights",
+  "to": "tile.max.hyd",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.13.hydraulic-pump-low-pressure-lights",
+  "to": "qrh.max.13.1",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.13.hydraulic-pump-low-pressure-lights",
+  "to": "tile.ng.hyd",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.13.hydraulic-pump-low-pressure-lights",
+  "to": "qrh.ng.13.1",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.14.auto-brake-disarm-light",
+  "to": "qrh.max.14.3",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.14.auto-brake-disarm-light",
+  "to": "qrh.ng.14.3",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.14.antiskid-inoperative-antiskid-inop-light",
+  "to": "qrh.max.14.1",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.14.antiskid-inoperative-antiskid-inop-light",
+  "to": "qrh.ng.14.1",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.14.brake-temperature-brake-temp-light",
+  "to": "qrh.max.14.6",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.14.brake-temperature-brake-temp-light",
+  "to": "qrh.ng.14.6",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.14.tire-pressure-tire-pressure-light",
+  "to": "qrh.max.14.19",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.15.maintenance-maint-light",
+  "to": "tile.max.overhead",
+  "type": "annunciator",
+  "variant": "max"
+ },
+ {
+  "from": "item.15.maintenance-maint-light",
+  "to": "qrh.max.15.3",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.15.proximity-switch-electronic-unit-pseu-light",
+  "to": "tile.ng.overhead",
+  "type": "annunciator",
+  "variant": "ng"
+ },
+ {
+  "from": "item.15.proximity-switch-electronic-unit-pseu-light",
+  "to": "qrh.ng.15.4",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.15.takeoff-configuration-warning-light",
+  "to": "qrh.max.15.1",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.15.takeoff-configuration-warning-light",
+  "to": "qrh.ng.15.1",
+  "type": "qrh",
+  "variant": "ng"
+ },
+ {
+  "from": "item.15.cabin-altitude-warning-light",
+  "to": "qrh.max.2.1",
+  "type": "qrh",
+  "variant": "max"
+ },
+ {
+  "from": "item.15.cabin-altitude-warning-light",
+  "to": "qrh.ng.2.1",
+  "type": "qrh",
+  "variant": "ng"
+ }
+]
