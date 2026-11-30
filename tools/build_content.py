@@ -25,6 +25,7 @@ ties = load(f'{C}/verified/ties.json')
 qrh = load(f'{C}/verified/refs/qrh.json')
 tiles = load(f'{C}/verified/refs/tiles.json')
 tables = load(f'{C}/verified/refs/table_pages.json')
+panels = [load(f) for f in sorted(glob.glob(f'{C}/panels/*.json'))]
 lessons = [l for f in sorted(glob.glob(f'{C}/teaching/lessons/*.json')) for l in load(f)]
 
 # 1. schema and unique ids
@@ -51,6 +52,12 @@ for t in ties:
 for l in lessons:
     for r in l.get('ties', []) + (l.get('hook', {}).get('answerItemIds') or []):
         if r not in ids: err(f"lesson {l['id']}: {r} not found")
+
+for pn in panels:
+    for r in pn['items']+pn.get('lessons',[]):
+        if r not in ids: err(f"panel {pn['id']}: {r} not found")
+    for p in pn['pages']:
+        if not os.path.exists(os.path.join(ROOT, 'flight-deck', p['img'])): err(f"missing image {p['img']}")
 
 # 3. table images exist
 for n, vv in tables.items():
@@ -105,5 +112,6 @@ json.dump({'ties': ties, 'reverse': rev, 'qrh': qrh, 'tiles': tiles, 'tables': t
 idx = [[it['id'], it['title'], it['chapter'], it['module'], 'm' if it.get('max') else '', 'n' if it.get('ng') else ''] for it in items]
 idx += [[q['id'], ' / '.join(q['titles']), 0, 'QRH', q['variant'], ''] for q in qrh]
 json.dump(idx, open(f'{OUT}/search.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+json.dump(panels, open(f'{OUT}/panels.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 if lessons: json.dump(lessons, open(f'{OUT}/lessons.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(f'ok: {len(items)} items, {len(ties)} ties, {len(qrh)} QRH refs, {len(lessons)} lessons')

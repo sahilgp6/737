@@ -1,0 +1,299 @@
+// Flight Deck: lesson card chain, spaced reviews (FSRS), cockpit panels, search.
+// All manual text comes from data/ (built and checked by tools/build_content.py).
+import Dexie from './vendor/dexie.mjs';
+import { fsrs, generatorParameters, createEmptyCard, Rating } from './vendor/ts-fsrs.mjs';
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// ---------- storage ----------
+const db = new Dexie('flightdeck');
+db.version(1).stores({ cardStates: 'cardId,due', reviewLogs: '++id,cardId,at', lessonProgress: 'lessonId', settings: 'key' });
+const F = fsrs(generatorParameters({ enable_fuzz: true }));
+const getSetting = async (k, d) => (await db.settings.get(k))?.value ?? d;
+const setSetting = (k, v) => db.settings.put({ key: k, value: v });
+
+// ---------- data ----------
+const D = { search: [], refs: null, lessons: [], panels: [], items: new Map(), chapters: new Map() };
+const j = p => fetch(p).then(r => { if (!r.ok) throw new Error(p); return r.json(); });
+async function loadChapter(ch) {
+  if (!D.chapters.has(ch)) D.chapters.set(ch, j(`data/items-ch${String(ch).padStart(2, '0')}.json`).then(arr => { arr.forEach(it => D.items.set(it.id, it)); return arr; }));
+  return D.chapters.get(ch);
+}
+async function getItem(id) {
+  if (!D.items.has(id)) { const ch = +id.split('.')[1]; await loadChapter(ch); }
+  return D.items.get(id);
+}
+let V = 'max';
+const VV = () => V.toUpperCase();
+const other = v => v === 'max' ? 'ng' : 'max';
+
+// ---------- small renderers ----------
+const srcChip = s => `<span class="src">${esc(s.manual)} ${esc(s.ref)}${s.variant ? ' · ' + s.variant.toUpperCase() : ''}</span>`;
+const quoteHTML = q => `<div class="quote">${q.someInstallations ? '<span class="si">SOME INSTALLATIONS</span>' : ''}${esc(q.text)}<br>${srcChip(q.src)}</div>`;
+const dots = cs => (cs || []).map(c => `<span class="dot d-${c}" aria-hidden="true"></span>`).join('');
+function firstCondition(it, v) { const x = it[v] || it[other(v)]; return x?.quotes?.[0]?.text || ''; }
+
+// ---------- cards ----------
+// Card ids are stable: type:itemId:variant or chk:lessonId:index
+function cardsForLesson(lesson) {
+  const ids = [];
+  for (const t of lesson.ties) if (t.startsWith('item.')) { ids.push(`c2i:${t}:${V}`, `i2c:${t}:${V}`); }
+  (lesson.check || []).forEach((_, i) => ids.push(`chk:${lesson.id}:${i}`));
+  return ids;
+}
+async function addCards(ids) {
+  let n = 0;
+  for (const id of ids) {
+    if (id.startsWith('c2i:') || id.startsWith('i2c:')) { const [, iid, v] = id.split(':'); const it = await getItem(iid); if (!it?.[v]) continue; }
+    if (!(await db.cardStates.get(id))) { await db.cardStates.put({ cardId: id, ...createEmptyCard(new Date()) }); n++; }
+  }
+  return n;
+}
+async function buildPrompt(cardId) {
+  const [type, a, b] = cardId.split(':');
+  if (type === 'chk') {
+    const l = D.lessons.find(x => x.id === a); const c = l?.check?.[+b]; if (!c) return null;
+    return { kind: 'mc', q: c.prompt, options: c.options, correct: c.correct, src: l.builtFrom?.[0], lesson: l.id };
+  }
+  const it = await getItem(a); if (!it || !it[b]) return null;
+  if (type === 'c2i') {
+    const pool = (await loadChapter(it.chapter)).filter(o => o.id !== it.id && o[b] && o.title !== it.title);
+    const opts = shuffle([it, ...shuffle(pool).slice(0, 3)]);
+    const q0 = it[b].quotes[0];
+    return { kind: 'mc', label: 'Which light or indication is this?', q: `“${q0.text}”`, options: opts.map(o => o.title), correct: opts.indexOf(it), src: q0.src, itemId: it.id };
+  }
+  return { kind: 'recall', label: 'Recall every condition', q: it.title, item: it, v: b };
+}
+async function grade(cardId, rating) {
+  const st = await db.cardStates.get(cardId); if (!st) return;
+  const { card } = F.next(st, new Date(), rating);
+  await db.cardStates.put({ cardId, ...card });
+  await db.reviewLogs.add({ cardId, at: Date.now(), rating });
+}
+async function dueCards() {
+  const now = new Date(); const all = await db.cardStates.where('due').belowOrEqual(now).toArray();
+  return shuffle(all.filter(c => c.cardId.startsWith('chk:') || c.cardId.endsWith(':' + V)).map(c => c.cardId));
+}
+async function streak() {
+  const logs = await db.reviewLogs.toArray(); const lp = await db.lessonProgress.toArray();
+  const days = new Set([...logs.map(l => l.at), ...lp.filter(x => x.completedAt).map(x => x.completedAt)].map(t => new Date(t).toDateString()));
+  let n = 0; const d = new Date(); if (!days.has(d.toDateString())) d.setDate(d.getDate() - 1);
+  while (days.has(d.toDateString())) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+// ---------- item sheet ----------
+async function openItem(id) {
+  const it = await getItem(id); if (!it) return;
+  const x = it[V], o = it[other(V)];
+  const norm = a => (a || []).map(q => q.text.replace(/[.\s]+/g, ' ').trim()).join('|');
+  const ties = D.refs.ties.filter(t => t.from === id && (!t.variant || t.variant === V));
+  const tile = ties.filter(t => t.type === 'annunciator').map(t => D.refs.tiles.find(z => z.id === t.to)?.name).filter(Boolean);
+  const qrh = ties.filter(t => t.type === 'qrh').map(t => D.refs.qrh.find(z => z.id === t.to)).filter(Boolean);
+  const lessons = D.lessons.filter(l => l.ties.includes(id));
+  sheet(`<div class="ph"><h3>${dots(it.colours)} ${esc(it.title)}</h3><button class="icon" data-close aria-label="Close">✕</button></div>
+  <p class="muted" style="margin:0 0 6px">${esc((x || o)?.location || '')}</p>
+  ${x ? x.quotes.map(quoteHTML).join('') : `<p class="diffnote">Not described under this name in the ${VV()} FCOM.</p>`}
+  ${o ? (x && norm(o.quotes) === norm(x.quotes) ? `<p class="diffnote">${other(V).toUpperCase()} FCOM: same words.</p>` : `<p class="diffnote">${other(V).toUpperCase()} FCOM${x ? ' words differ' : ''}:</p>${o.quotes.map(quoteHTML).join('')}`) : `<p class="diffnote">Not described under this name in the ${other(V).toUpperCase()} FCOM.</p>`}
+  <h2>How it ties together</h2>
+  ${tile.length ? `<div class="card">Lights <b>MASTER CAUTION</b> and the <b>${tile.map(esc).join(', ')}</b> system annunciator ${srcChip({ manual: 'FCOM', ref: '15.20.2', variant: V })}</div>` : ''}
+  ${qrh.length ? qrh.map(q => `<div class="card">QRH <b>${esc(q.titles.join(' / '))}</b> ${srcChip({ manual: 'QRH', ref: q.ref, variant: q.variant })}</div>`).join('') : `<div class="card muted">No checklist under this name in the ${VV()} QRH index.</div>`}
+  ${lessons.length ? `<div class="chips">${lessons.map(l => `<button class="chip" data-lesson="${l.id}">Lesson ${l.id}: ${esc(l.title)}</button>`).join('')}</div>` : ''}`);
+}
+function sheet(html) {
+  const s = document.createElement('div'); s.className = 'sheet'; s.innerHTML = `<div class="pane" role="dialog" aria-modal="true">${html}</div>`;
+  const prev = document.activeElement;
+  const close = () => { s.remove(); prev?.focus?.(); };
+  s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) close(); const l = e.target.closest('[data-lesson]'); if (l) { close(); runLesson(l.dataset.lesson); } const i = e.target.closest('[data-item]'); if (i) { close(); openItem(i.dataset.item); } });
+  s.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  document.body.append(s); s.querySelector('button')?.focus();
+  return { el: s, close };
+}
+
+// ---------- runner (lesson chain and reviews share it) ----------
+function runner() {
+  const r = document.createElement('div'); r.className = 'runner';
+  r.innerHTML = `<div class="rtop"><button class="icon" data-x aria-label="Close">✕</button><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i style="width:0%"></i></div></div><div class="rbody"></div><div class="rfoot"></div>`;
+  document.body.append(r);
+  const api = {
+    el: r, body: $('.rbody', r), foot: $('.rfoot', r),
+    progress(p) { $('.bar i', r).style.width = Math.round(p * 100) + '%'; $('.bar', r).setAttribute('aria-valuenow', Math.round(p * 100)); },
+    show(html, foot) { api.body.innerHTML = `<div class="step">${html}</div>`; api.foot.innerHTML = foot || ''; api.body.scrollTop = 0; api.body.querySelector('button,[tabindex]')?.focus?.({ preventScroll: true }); },
+    close() { r.remove(); render(); }
+  };
+  $('[data-x]', r).onclick = () => api.close();
+  r.addEventListener('click', e => { const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item); });
+  return api;
+}
+function mcStep(R, { label, q, options, correct, src }, onDone) {
+  R.show(`${label ? `<div class="k">${esc(label)}</div>` : ''}<div class="q">${esc(q)}</div><div class="opts">${options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div id="fb"></div>`, `<button class="big" id="go" disabled>Check</button>`);
+  let pick = null, answered = false;
+  R.body.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (answered) return; R.body.querySelectorAll('.opt').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); pick = +b.dataset.i; $('#go').disabled = false; });
+  $('#go').onclick = () => {
+    if (!answered) {
+      answered = true; const ok = pick === correct;
+      R.body.querySelector(`.opt[data-i="${correct}"]`).classList.add('ok'); if (!ok) R.body.querySelector(`.opt[data-i="${pick}"]`).classList.add('no');
+      $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? 'Correct.' : 'Not quite. The answer is highlighted.'}${src ? '<br>' + srcChip(src) : ''}</div>`;
+      $('#go').textContent = 'Continue';
+      R._ok = ok;
+    } else onDone(R._ok);
+  };
+}
+
+async function runLesson(id) {
+  const l = D.lessons.find(x => x.id === id); if (!l) return;
+  await Promise.all(l.ties.filter(t => t.startsWith('item.')).map(getItem));
+  const R = runner();
+  const steps = [];
+  steps.push({ t: 'hook' });
+  steps.push({ t: 'teach' });
+  if (l.diff) steps.push({ t: 'diff' });
+  if (l.ties.length) steps.push({ t: 'ties' });
+  if (l.memoryAid) steps.push({ t: 'aid' });
+  steps.push({ t: 'take' });
+  const checks = (l.check || []).map((c, i) => ({ t: 'check', i }));
+  let queue = [...steps, ...checks], done = 0, total = queue.length, score = 0, firstTry = new Set();
+  const next = () => {
+    R.progress(done / total);
+    const s = queue.shift(); if (!s) return finish();
+    const cont = (extra) => { done++; next(); };
+    if (s.t === 'hook') return mcStep(R, { label: 'Before you start: your best guess', q: l.hook.question, options: l.hook.options, correct: l.hook.correct }, ok => { R._hook = ok; cont(); });
+    if (s.t === 'teach') return R.show(`<div class="k">Lesson ${esc(l.id)}</div><h1>${esc(l.title)}</h1><p>${esc(l.teach.prose)}</p>${l.teach.quotes.map(quoteHTML).join('')}${V === 'ng' ? `<p class="diffnote">Quoted from the MAX FCOM. NG wording is shown on each item card.</p>` : ''}${l.teach.focus?.length ? `<div class="chips">${l.teach.focus.map(f => `<button class="chip" data-item="${f}">${dots(D.items.get(f)?.colours)} ${esc(D.items.get(f)?.title || f)}</button>`).join('')}</div>` : ''}`, `<button class="big" id="go">Continue</button>`), $('#go').onclick = cont;
+    if (s.t === 'diff') return R.show(`<div class="k">NG and MAX</div><p>${esc(l.diff.note)}</p>${l.diff.quotes.map(quoteHTML).join('')}`, `<button class="big" id="go">Continue</button>`), $('#go').onclick = cont;
+    if (s.t === 'ties') return R.show(`<div class="k">The tie</div><h1>Where this connects</h1><p class="muted">Tap any item to see its exact FCOM conditions, annunciator and QRH checklist.</p><div class="chips">${l.ties.map(t => `<button class="chip" data-item="${t}">${dots(D.items.get(t)?.colours)} ${esc(D.items.get(t)?.title || t)}</button>`).join('')}</div>`, `<button class="big" id="go">Continue</button>`), $('#go').onclick = cont;
+    if (s.t === 'aid') return R.show(`<div class="k">Remember it</div><div class="aid"><div class="tag">MEMORY AID · NOT MANUAL TEXT</div><p style="font-size:19px;font-weight:700;margin:8px 0 0">${esc(l.memoryAid.text)}</p></div>`, `<button class="big" id="go">Continue</button>`), $('#go').onclick = cont;
+    if (s.t === 'take') return R.show(`<div class="k">Takeaways</div>${l.takeaways.map(t => `<div class="card">✔︎ ${esc(t)}</div>`).join('')}`, `<button class="big" id="go">${checks.length ? 'Check yourself' : 'Finish'}</button>`), $('#go').onclick = cont;
+    if (s.t === 'check') {
+      const c = l.check[s.i];
+      return mcStep(R, { label: 'Check', q: c.prompt, options: c.options, correct: c.correct, src: l.builtFrom?.[0] }, ok => {
+        if (ok) { if (!firstTry.has(s.i)) score++; done++; next(); }
+        else { firstTry.add(s.i); queue.unshift({ t: 'teach' }, s); total += 1; next(); }
+      });
+    }
+  };
+  async function finish() {
+    R.progress(1);
+    const added = await addCards(cardsForLesson(l));
+    const prevP = await db.lessonProgress.get(l.id);
+    await db.lessonProgress.put({ lessonId: l.id, startedAt: prevP?.startedAt || Date.now(), completedAt: Date.now(), pretestCorrect: !!R._hook, checkScore: checks.length ? score / checks.length : 1 });
+    R.show(`<div class="celebrate"><div class="ring">🎯</div><h1>Lesson ${esc(l.id)} complete</h1><p class="muted">${checks.length ? `Checks right first time: ${score} of ${checks.length}. ` : ''}${added} new cards added to your reviews.</p></div>`, `<button class="big" id="go">Done</button>`);
+    $('#go').onclick = () => R.close();
+  }
+  next();
+}
+
+async function runReview() {
+  const ids = (await dueCards()).slice(0, 20); if (!ids.length) return;
+  const R = runner(); let i = 0, right = 0;
+  const step = async () => {
+    R.progress(i / ids.length);
+    if (i >= ids.length) { R.show(`<div class="celebrate"><div class="ring">✅</div><h1>Reviews done</h1><p class="muted">${right} of ${ids.length} right.</p></div>`, `<button class="big" id="go">Done</button>`); $('#go').onclick = () => R.close(); return; }
+    const id = ids[i]; const p = await buildPrompt(id); if (!p) { i++; return step(); }
+    if (p.kind === 'mc') {
+      mcStep(R, p, ok => {
+        if (!ok) { grade(id, Rating.Again).then(() => { i++; step(); }); return; }
+        right++;
+        R.show(`<div class="k">How sure were you?</div><div class="q">${esc(p.options[p.correct])}</div>`, `<div class="grades"><button data-g="${Rating.Hard}">Guessed</button><button data-g="${Rating.Good}">Sure</button><button data-g="${Rating.Easy}">Instant</button></div>`);
+        R.foot.querySelectorAll('[data-g]').forEach(b => b.onclick = () => grade(id, +b.dataset.g).then(() => { i++; step(); }));
+      });
+    } else {
+      R.show(`<div class="k">${esc(p.label)}</div><div class="q">${dots(p.item.colours)} ${esc(p.q)}</div><p class="muted">Say every condition out loud, then reveal.</p>`, `<button class="big" id="go">Show answer</button>`);
+      $('#go').onclick = () => {
+        R.show(`<div class="k">${esc(p.label)}</div><div class="q">${esc(p.q)}</div>${p.item[p.v].quotes.map(quoteHTML).join('')}`, `<div class="grades four"><button data-g="${Rating.Again}">Missed</button><button data-g="${Rating.Hard}">Hard</button><button data-g="${Rating.Good}">Good</button><button data-g="${Rating.Easy}">Easy</button></div>`);
+        R.foot.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { if (+b.dataset.g !== Rating.Again) right++; grade(id, +b.dataset.g).then(() => { i++; step(); }); });
+      };
+    }
+  };
+  step();
+}
+
+// ---------- screens ----------
+let TAB = 'today';
+async function render() {
+  const v = $('#view');
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === TAB));
+  $('#btnVar').textContent = VV();
+  if (TAB === 'today') {
+    const due = (await dueCards()).length, st = await streak();
+    const lp = await db.lessonProgress.toArray(); const doneIds = new Set(lp.filter(x => x.completedAt).map(x => x.lessonId));
+    const nextL = D.lessons.find(l => !doneIds.has(l.id));
+    v.innerHTML = `<div class="k">Today</div><h1>Keep the flight deck in your head</h1>
+    <div class="stats"><div class="stat"><b>${due}</b><span>reviews due</span></div><div class="stat"><b>${st}</b><span>day streak</span></div><div class="stat"><b>${doneIds.size}</b><span>lessons done</span></div></div>
+    <div class="card"><div class="k">Reviews</div><p>${due ? `${Math.min(due, 20)} cards, mixed across systems.` : 'Nothing due. Finish a lesson to add cards.'}</p><button class="big" id="rev" ${due ? '' : 'disabled'}>Start reviews</button></div>
+    ${nextL ? `<div class="card"><div class="k">Next lesson</div><h2 style="margin:6px 0">${esc(nextL.id)} · ${esc(nextL.title)}</h2><p class="muted">About 5 minutes.</p><button class="big" id="nl">Start lesson</button></div>` : `<div class="card"><p>All available lessons done. More modules arrive as they are built.</p></div>`}`;
+    $('#rev') && ($('#rev').onclick = runReview); $('#nl') && ($('#nl').onclick = () => runLesson(nextL.id));
+  }
+  if (TAB === 'learn') {
+    const lp = await db.lessonProgress.toArray(); const doneIds = new Set(lp.filter(x => x.completedAt).map(x => x.lessonId));
+    const mods = [...new Set(D.lessons.map(l => l.module))];
+    v.innerHTML = `<div class="k">Learn</div><h1>Your path</h1>` + mods.map(m => {
+      const ls = D.lessons.filter(l => l.module === m).sort((a, b) => a.order - b.order);
+      let openFound = false;
+      return `<div class="card mod"><div class="badge">${esc(m)}</div><div><b>Module ${esc(m)}: Pressurization</b><div class="muted" style="font-size:14px">${ls.filter(l => doneIds.has(l.id)).length} of ${ls.length} lessons</div></div></div>
+      <div class="path">${ls.map(l => { const d = doneIds.has(l.id); const o = !d && !openFound; if (o) openFound = true; return `<button class="node ${d ? 'done' : o ? 'open' : ''}" data-l="${l.id}" ${d || o ? '' : 'aria-disabled="true"'} aria-label="Lesson ${l.id}: ${esc(l.title)}${d ? ', done' : o ? ', next' : ', locked'}">${d ? '✓' : esc(l.id)}</button><div class="nlab">${esc(l.title)}</div>`; }).join('')}</div>`;
+    }).join('') + `<p class="muted">More modules arrive as they are built, in curriculum order.</p>`;
+    v.querySelectorAll('.node').forEach(b => b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return; runLesson(b.dataset.l); });
+  }
+  if (TAB === 'cockpit') {
+    v.innerHTML = `<div class="k">Cockpit</div><h1>Panels</h1><div class="list">${D.panels.map(p => `<button class="row" data-p="${p.id}"><span style="font-size:22px">🎛️</span><span><b>${esc(p.title)}</b><br><span class="muted" style="font-size:14px">${esc(p.location)} · ${p.items.length} items</span></span></button>`).join('')}</div><p class="muted">More panels arrive with each module. Use search to open any of the 445 lights and indicators.</p>`;
+    v.querySelectorAll('[data-p]').forEach(b => b.onclick = () => openPanel(b.dataset.p));
+  }
+  if (TAB === 'scen') {
+    v.innerHTML = `<div class="k">Scenarios</div><h1>Scenarios</h1>
+    <div class="card"><b>AC1 · Cabin altitude warning at cruise</b><p class="muted">Scroll film with the five-manual fan and drill. Being moved into the app next.</p></div>
+    <div class="card"><b>Multiple failures: which checklist first</b><p class="muted">Combined failures ranked by the FCTM priority rules and QRH cross-references. In build.</p></div>
+    <div class="card"><b>FSTD cycle prep</b><p class="muted">Pick this cycle's systems; get every failure, memory item and combination to prepare. In build.</p></div>`;
+  }
+}
+async function openPanel(pid) {
+  const p = D.panels.find(x => x.id === pid);
+  await Promise.all(p.items.map(getItem));
+  const s = sheet(`<div class="ph"><h3>${esc(p.title)}</h3><button class="icon" data-close aria-label="Close">✕</button></div>
+  <p class="muted" style="margin:0">${esc(p.location)} · FCOM figures as printed (${p.variant.toUpperCase()})</p>
+  <h2>Items</h2><div class="list">${p.items.map(id => { const it = D.items.get(id); return `<button class="row" data-item="${id}">${dots(it.colours)}<span><b>${esc(it.title)}</b><br><span class="muted" style="font-size:13px">${esc(firstCondition(it, V)).slice(0, 90)}…</span></span></button>`; }).join('')}</div>
+  <h2>Lessons</h2><div class="chips">${p.lessons.map(l => `<button class="chip" data-lesson="${l}">${l} · ${esc(D.lessons.find(x => x.id === l)?.title)}</button>`).join('')}</div>
+  <h2>FCOM pages</h2>${p.pages.map(pg => `<img class="page" loading="lazy" src="${pg.img}" alt="FCOM ${esc(pg.ref)}, ${esc(p.title)}">${srcChip({ manual: 'FCOM', ref: pg.ref, variant: p.variant })}`).join('')}`);
+}
+async function openSearch() {
+  const s = sheet(`<div class="ph"><h3>Search</h3><button class="icon" data-close aria-label="Close">✕</button></div><input class="search" id="sq" placeholder="A light, indicator or QRH checklist" aria-label="Search"><div class="list" id="sr"></div>`);
+  const inp = $('#sq', s.el); inp.focus();
+  inp.oninput = () => {
+    const q = inp.value.trim().toLowerCase(); if (q.length < 2) { $('#sr', s.el).innerHTML = ''; return; }
+    const hits = D.search.filter(r => r[1].toLowerCase().includes(q)).slice(0, 40);
+    $('#sr', s.el).innerHTML = hits.map(r => r[3] === 'QRH' ? `<div class="card" style="margin:8px 0"><b>${esc(r[1])}</b><br>${srcChip({ manual: 'QRH', ref: r[0].split('.').slice(2).join('.'), variant: r[4] })}</div>` : `<button class="row" data-item="${r[0]}"><span><b>${esc(r[1])}</b><br><span class="muted" style="font-size:13px">FCOM chapter ${r[2]} · module ${esc(r[3])} · ${[r[4] && 'MAX', r[5] && 'NG'].filter(Boolean).join(', ')}</span></span></button>`).join('') || '<p class="muted">No match.</p>';
+  };
+}
+async function openSettings() {
+  const s = sheet(`<div class="ph"><h3>Settings</h3><button class="icon" data-close aria-label="Close">✕</button></div>
+  <div class="card"><b>Variant</b><p class="muted">Reviews and item cards follow the selected aircraft.</p><div class="chips"><button class="chip" data-v="max">MAX</button><button class="chip" data-v="ng">NG</button></div></div>
+  <div class="card"><b>Backup</b><p class="muted">Progress is stored on this device only. Export a backup now and then.</p><div class="chips"><button class="chip" id="ex">Export</button><label class="chip" style="cursor:pointer">Import<input type="file" id="im" accept="application/json" hidden></label></div><p id="bk" class="muted"></p></div>`);
+  s.el.querySelectorAll('[data-v]').forEach(b => b.onclick = async () => { V = b.dataset.v; await setSetting('variant', V); s.close(); render(); });
+  $('#ex', s.el).onclick = async () => {
+    const data = { schema: 1, exportedAt: new Date().toISOString(), cardStates: await db.cardStates.toArray(), reviewLogs: await db.reviewLogs.toArray(), lessonProgress: await db.lessonProgress.toArray(), settings: await db.settings.toArray() };
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })); a.download = `flight-deck-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+  };
+  $('#im', s.el).onchange = async e => {
+    try {
+      const d = JSON.parse(await e.target.files[0].text()); if (d.schema !== 1) throw new Error('Unknown backup format');
+      await db.transaction('rw', db.cardStates, db.reviewLogs, db.lessonProgress, db.settings, async () => {
+        for (const t of ['cardStates', 'reviewLogs', 'lessonProgress', 'settings']) { await db[t].clear(); await db[t].bulkPut((d[t] || []).map(r => ({ ...r, due: r.due ? new Date(r.due) : r.due, last_review: r.last_review ? new Date(r.last_review) : r.last_review }))); }
+      });
+      $('#bk', s.el).textContent = 'Backup restored.'; V = await getSetting('variant', 'max'); render();
+    } catch (err) { $('#bk', s.el).textContent = 'Could not import: ' + err.message; }
+  };
+}
+
+// ---------- boot ----------
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.tab; render(); window.scrollTo(0, 0); });
+$('#btnVar').onclick = async () => { V = other(V); await setSetting('variant', V); render(); };
+$('#btnSearch').onclick = openSearch;
+$('#btnSet').onclick = openSettings;
+(async () => {
+  try {
+    [D.search, D.refs, D.lessons, D.panels] = await Promise.all([j('data/search.json'), j('data/refs.json'), j('data/lessons.json'), j('data/panels.json')]);
+    V = await getSetting('variant', 'max');
+    render();
+  } catch (e) { $('#view').innerHTML = `<div class="card">Could not load Flight Deck data (${esc(e.message)}). Open the app once online.</div>`; }
+})();

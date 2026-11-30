@@ -2,30 +2,105 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Flight Deck</title>
 <style>
-:root{color-scheme:dark;--bg:#0b0f14;--card:#141a21;--line:#26303b;--ink:#eef1f4;--mute:#97a3b1;--amb:#ffb21e}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
-.k{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-h1{font-size:32px;margin:6px 0 10px;text-align:center}
-p{color:#c3ccd6;max-width:34ch;text-align:center;margin:0 0 22px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(360px,100%)}
-.t{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-weight:700}
-.t span{display:block;font-weight:400;font-size:13px;color:var(--mute)}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amb);box-shadow:0 0 8px var(--amb);margin-right:6px}
+:root{color-scheme:dark;--bg:#0b0f14;--bg2:#10161c;--card:#151c24;--line:#26303b;--ink:#eef1f4;--mute:#97a3b1;--soft:#c3ccd6;--amb:#ffb21e;--red:#ff4a3d;--grn:#3ee07a;--blu:#5fb4ff;--acc:#ffb21e;--r:16px;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;display:flex;gap:8px;align-items:center;padding:10px 14px;background:rgba(11,15,20,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .brand{font-weight:800;letter-spacing:.02em;flex:1}
+.pill{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #3a4756;background:var(--bg2);font-weight:700;font-size:13px}
+.icon{min-width:40px;min-height:40px;border-radius:12px;border:1px solid #3a4756;background:var(--bg2);font-size:17px}
+main{padding:16px 14px calc(90px + env(safe-area-inset-bottom));max-width:680px;margin:0 auto}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:rgba(16,22,28,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;min-height:58px;border:0;background:none;color:var(--mute);font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabs button .ti{font-size:19px;line-height:1}
+.tabs button[aria-selected="true"]{color:var(--acc)}
+h1{font-size:26px;line-height:1.15;margin:4px 0 6px}
+h2{font-size:19px;margin:22px 0 10px}
+.k{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.muted{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:10px 0}
+.big{width:100%;min-height:56px;border-radius:14px;border:0;background:var(--acc);color:#1a1200;font-weight:800;font-size:17px;box-shadow:0 4px 0 #b37a00;transition:transform .08s}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #b37a00}
+.big[disabled]{background:#2a333d;color:var(--mute);box-shadow:none}
+.ghost{min-height:48px;border-radius:14px;border:1px solid #3a4756;background:var(--bg2);font-weight:700;padding:0 16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--mute)}
+.path{display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0 20px}
+.node{width:76px;height:76px;border-radius:50%;border:0;font-weight:800;font-size:20px;background:#2a333d;color:var(--mute);box-shadow:0 5px 0 #1a2128;position:relative}
+.node.open{background:var(--acc);color:#1a1200;box-shadow:0 5px 0 #b37a00}
+.node.done{background:var(--grn);color:#062010;box-shadow:0 5px 0 #1f8a47}
+.node:nth-child(4n+2){transform:translateX(52px)}.node:nth-child(4n){transform:translateX(-52px)}
+.nlab{font-size:13px;color:var(--soft);margin-top:-6px;text-align:center;max-width:220px}
+.mod{display:flex;gap:12px;align-items:center}
+.mod .badge{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:#25303b;flex:none}
+.mod.locked{opacity:.45}
+.list button.row{display:flex;width:100%;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;min-height:52px}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+.d-red{background:var(--red);box-shadow:0 0 7px var(--red)}.d-amber{background:var(--amb);box-shadow:0 0 7px var(--amb)}.d-blue{background:var(--blu);box-shadow:0 0 7px var(--blu)}.d-green{background:var(--grn);box-shadow:0 0 7px var(--grn)}.d-white{background:#e9edf2}.d-magenta{background:#ff3fd0}.d-cyan{background:#2fe0ff}
+.src{display:inline-block;font:600 11px var(--mono);color:#ffcf72;border:1px solid #5a3f0c;border-radius:999px;padding:1px 8px;margin-top:6px}
+.quote{border-left:3px solid var(--amb);background:#0d1218;border-radius:0 12px 12px 0;padding:10px 12px;margin:10px 0;font-size:15px}
+.quote .si{display:inline-block;font:700 10px var(--mono);color:#cdb8ff;border:1px solid #5b3a99;border-radius:999px;padding:0 6px;margin-right:6px}
+.aid{border:1px dashed #6a5a2a;background:#17140c;border-radius:12px;padding:12px}
+.aid .tag{font:700 11px var(--mono);color:var(--amb);letter-spacing:.08em}
+/* runner */
+.runner{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column}
+.rtop{display:flex;align-items:center;gap:12px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top))}
+.bar{flex:1;height:12px;border-radius:99px;background:#222b35;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--grn);border-radius:99px;transition:width .35s ease}
+.rbody{flex:1;overflow:auto;padding:8px 16px 16px;max-width:640px;width:100%;margin:0 auto}
+.rfoot{padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);max-width:640px;width:100%;margin:0 auto}
+.step{animation:in .28s ease both}
+@keyframes in{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+.q{font-size:21px;font-weight:700;line-height:1.3;margin:6px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{min-height:56px;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid #34404c;background:var(--card);font-size:16px;font-weight:600;box-shadow:0 3px 0 #1e262f}
+.opt.sel{border-color:var(--blu)}
+.opt.ok{border-color:var(--grn);background:#0f2a1a;animation:pop .3s ease}
+.opt.no{border-color:var(--red);background:#2a1212;animation:shake .3s ease}
+@keyframes pop{50%{transform:scale(1.03)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:600}
+.fb.ok{background:#0f2a1a;color:#8ff0b4}.fb.no{background:#2a1212;color:#ffb0a8}
+.grades{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grades.four{grid-template-columns:repeat(4,1fr)}
+.grades button{min-height:52px;border-radius:12px;border:1px solid #3a4756;background:var(--bg2);font-weight:700;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid #3a4756;background:var(--bg2);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(3,5,8,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet .pane{width:min(720px,100%);max-height:90vh;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:6px 16px calc(24px + env(safe-area-inset-bottom));animation:up .25s ease both}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet .ph{display:flex;align-items:flex-start;gap:10px;position:sticky;top:0;background:var(--bg2);padding:12px 0 8px;z-index:2}
+.sheet .ph h3{flex:1;margin:0;font-size:20px;line-height:1.25}
+.diffnote{font-size:14px;color:#cdb8ff;margin:6px 0}
+input.search{width:100%;min-height:48px;border-radius:14px;border:1px solid #3a4756;background:#0d1218;color:var(--ink);padding:0 14px;font-size:16px}
+img.page{width:100%;height:auto;border-radius:10px;background:#fff;display:block;margin:10px 0 4px}
+.celebrate{text-align:center;padding:30px 0}
+.celebrate .ring{font-size:64px;animation:pop .6s ease}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="k"><span class="dot"></span>In build</div>
-<h1>Flight Deck</h1>
-<p>Your 737 NG/MAX type study: lessons, cockpit, reviews and scenarios, built from the manuals.</p>
-<div class="grid">
-<div class="t">Today<span>Reviews and one new unit</span></div>
-<div class="t">Learn<span>The curriculum path</span></div>
-<div class="t">Cockpit<span>Explore every panel</span></div>
-<div class="t">Scenarios<span>Failures and priorities</span></div>
-</div>
+<header class="top">
+  <span class="brand">✈️ Flight Deck</span>
+  <button class="icon" id="btnSearch" aria-label="Search">🔍</button>
+  <button class="pill" id="btnVar" aria-label="Aircraft variant">MAX</button>
+  <button class="icon" id="btnSet" aria-label="Settings">⚙︎</button>
+</header>
+<main id="view" aria-live="polite"></main>
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" data-tab="today" aria-selected="true"><span class="ti" aria-hidden="true">☀️</span>Today</button>
+  <button role="tab" data-tab="learn" aria-selected="false"><span class="ti" aria-hidden="true">🧭</span>Learn</button>
+  <button role="tab" data-tab="cockpit" aria-selected="false"><span class="ti" aria-hidden="true">🎛️</span>Cockpit</button>
+  <button role="tab" data-tab="scen" aria-selected="false"><span class="ti" aria-hidden="true">🎬</span>Scenarios</button>
+</nav>
+<script type="module" src="app.js"></script>
 </body>
 </html>
