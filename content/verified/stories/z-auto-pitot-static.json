@@ -6,8 +6,18 @@
   "auto": true,
   "branches": [
    {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.3.probe-heat-lights"
+    ],
+    "tiles": [
+     "tile.max.anti-ice"
+    ]
+   },
+   {
     "key": "why",
-    "title": "Why it lights, from the system description",
+    "title": "Why it comes on",
     "quotes": [
      {
       "text": "When operating on standby power, only the captain’s pitot probe is heated, however, the CAPT PITOT light does not illuminate for a failure.",
@@ -17,16 +27,6 @@
        "ref": "3.20.4"
       }
      }
-    ]
-   },
-   {
-    "key": "see",
-    "title": "What you see",
-    "items": [
-     "item.3.probe-heat-lights"
-    ],
-    "tiles": [
-     "tile.max.anti-ice"
     ]
    },
    {
@@ -51,152 +51,8 @@
       "img": "assets/qrh/max_129.jpg"
      }
     ]
-   },
-   {
-    "key": "dispatch",
-    "title": "Dispatch (MEL)",
-    "quotes": [
-     {
-      "text": "30-31-07-01 AUTO Activation",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "30-31-07-01"
-      }
-     },
-     {
-      "text": "May be inoperative provided probe heat lights are not illuminated when PROBE HEAT A and B switches are in the ON position.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "30-31-07-01"
-      }
-     },
-     {
-      "text": "OPERATIONS (O): Manually position PROBE HEAT A and B switches to ON position.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "30-31-07-01"
-      }
-     }
-    ]
    }
-  ]
- },
- {
-  "id": "story.auto.item.10.aoa-disagree-alert-amber",
-  "item": "item.10.aoa-disagree-alert-amber",
-  "variant": "max",
-  "auto": true,
-  "branches": [
-   {
-    "key": "see",
-    "title": "What you see",
-    "items": [
-     "item.10.aoa-disagree-alert-amber"
-    ],
-    "tiles": []
-   },
-   {
-    "key": "do",
-    "title": "What you do",
-    "qrh": "qrh.max.10.17",
-    "checklist": "AOA DISAGREE",
-    "steps": [],
-    "pages": [
-     {
-      "ref": "10.17",
-      "img": "assets/qrh/max_319.jpg"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "story.auto.item.10.ias-disagree-alert-amber",
-  "item": "item.10.ias-disagree-alert-amber",
-  "variant": "max",
-  "auto": true,
-  "branches": [
-   {
-    "key": "see",
-    "title": "What you see",
-    "items": [
-     "item.10.ias-disagree-alert-amber"
-    ],
-    "tiles": []
-   },
-   {
-    "key": "do",
-    "title": "What you do",
-    "qrh": "qrh.max.10.22",
-    "checklist": "IAS DISAGREE / FLIGHT RECORDER OFF",
-    "steps": [
-     {
-      "n": "Condition",
-      "text": "The flight recorder is off.",
-      "src": {
-       "manual": "QRH",
-       "variant": "max",
-       "ref": "10.22"
-      }
-     }
-    ],
-    "pages": [
-     {
-      "ref": "10.22",
-      "img": "assets/qrh/max_324.jpg"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "story.auto.item.10.alt-disagree-alert-amber",
-  "item": "item.10.alt-disagree-alert-amber",
-  "variant": "max",
-  "auto": true,
-  "branches": [
-   {
-    "key": "see",
-    "title": "What you see",
-    "items": [
-     "item.10.alt-disagree-alert-amber"
-    ],
-    "tiles": []
-   },
-   {
-    "key": "do",
-    "title": "What you do",
-    "qrh": "qrh.max.10.14",
-    "checklist": "ALT DISAGREE",
-    "steps": [
-     {
-      "n": "Condition",
-      "text": "The ALT DISAGREE alert indicates the captain’s and first officer’s altitude indications disagree.",
-      "src": {
-       "manual": "QRH",
-       "variant": "max",
-       "ref": "10.14"
-      }
-     }
-    ],
-    "pages": [
-     {
-      "ref": "10.14",
-      "img": "assets/qrh/max_316.jpg"
-     },
-     {
-      "ref": "10.14",
-      "img": "assets/qrh/max_317.jpg"
-     },
-     {
-      "ref": "10.14",
-      "img": "assets/qrh/max_318.jpg"
-     }
-    ]
-   }
-  ]
+  ],
+  "reviewed": true
  }
 ]

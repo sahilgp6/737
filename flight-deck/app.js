@@ -45,7 +45,7 @@ const itemsFor = c => c.see || [];
 const CY = () => D.refs.cycles.find(c => c.variant === V) || D.refs.cycles[0];
 const COURSE = () => D.course.filter(c => c.variant === V);
 const varSeg = () => `<div class="seg" role="group" aria-label="Aircraft" style="max-width:160px;margin:0">${['max', 'ng'].map(v => `<button data-var="${v}" aria-pressed="${v === V}">${v.toUpperCase()}</button>`).join('')}</div>`;
-const storyFor = id => D.stories.find(s => s.item === id && s.variant === V) || D.stories.find(s => s.item === id);
+const storyFor = id => D.stories.find(s => s.item === id && s.variant === V);  // MAX maps use MAX FCOM and MEL text, so they are not shown on the NG
 const srcTag = s => `<span class="tag amb">${esc(s.manual)} ${esc(s.ref)}${s.variant ? ' · ' + s.variant.toUpperCase() : ''}</span>`;
 const conds = it => ((it?.[V] || it?.max || it?.ng)?.quotes || []);
 const lampColour = it => (it?.colours || []).find(c => ['red', 'amber', 'green', 'blue'].includes(c)) || 'amber';

@@ -1,0 +1,1544 @@
+[
+ {
+  "id": "story.item.2.auto-fail-light.ng",
+  "item": "item.2.auto-fail-light",
+  "variant": "ng",
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights",
+    "intro": {
+     "text": "An amber AUTO FAIL light illuminates if any of the following conditions occurs:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.40.5"
+     }
+    },
+    "quotes": [
+     {
+      "text": "Loss of DC power",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.5"
+      }
+     },
+     {
+      "text": "Controller fault",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.5"
+      }
+     },
+     {
+      "text": "Outflow valve control fault",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.5"
+      }
+     },
+     {
+      "text": "Excessive differential pressure (> 8.75 psi)*",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.6"
+      }
+     },
+     {
+      "text": "Excessive rate of cabin pressure change (±2000 sea level feet/minute)*",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.6"
+      }
+     },
+     {
+      "text": "High cabin altitude (above 15,800 feet)*",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.6"
+      }
+     },
+     {
+      "text": "*If controller is not responding properly",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.6"
+      }
+     }
+    ]
+   },
+   {
+    "key": "auto",
+    "title": "What the system does",
+    "quotes": [
+     {
+      "text": "With illumination of the AUTO FAIL light, the pressure control automatically transfers to the other auto controller (ALTN mode).",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.6"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.auto-fail-light",
+     "item.2.alternate-altn-light"
+    ],
+    "tiles": [
+     "tile.max.air-cond"
+    ],
+    "quotes": [
+     {
+      "text": "Moving the pressurization mode selector to the ALTN position extinguishes the AUTO FAIL light, however the ALTN light remains illuminated to indicate single channel operation.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.6"
+      }
+     }
+    ]
+   },
+   {
+    "key": "then",
+    "title": "Then (deferred items)",
+    "steps": [
+     {
+      "n": "Descent",
+      "control": "Pressurization",
+      "action": "Move outflow VALVE switch to OPEN or CLOSE as needed to control cabin altitude and rate",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     },
+     {
+      "n": "Pattern altitude",
+      "control": "Outflow VALVE switch",
+      "action": "Move to OPEN until the outflow VALVE indication shows fully open to depressurize the airplane",
+      "src": {
+       "manual": "QRH",
+       "variant": "max",
+       "ref": "2.4"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the AUTO FAIL light is extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "NP.21.17"
+      }
+     },
+     {
+      "text": "Takeoff airport altitude (actually cabin altitude) is fed into the auto controllers at all times when on the ground.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.4"
+      }
+     },
+     {
+      "text": "On the ground and at lower power settings, the cabin is depressurized by driving the outflow valve to the full open position.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.4"
+      }
+     },
+     {
+      "text": "The cabin begins to pressurize on the ground at higher power settings.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.5"
+      }
+     },
+     {
+      "text": "While taxiing in, the controller drives the outflow valve slowly to the full open position depressurizing the cabin.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.5"
+      }
+     }
+    ]
+   },
+   {
+    "key": "test",
+    "title": "Manual mode test (Supplementary Procedures)",
+    "quotes": [
+     {
+      "text": "Pressurization System Manual Mode Test",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "SP.2.2"
+      }
+     },
+     {
+      "text": "AUTO FAIL and ALTN lights – extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "SP.2.2"
+      }
+     },
+     {
+      "text": "MANUAL light – illuminated.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "SP.2.2"
+      }
+     }
+    ]
+   },
+   {
+    "key": "related",
+    "title": "Related",
+    "items": [
+     "item.2.alternate-altn-light",
+     "item.2.manual-light",
+     "item.2.outflow-valve-position-indicator",
+     "item.2.cabin-rate-of-climb-indicator",
+     "item.15.cabin-altitude-warning-light"
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.item.2.off-schedule-sched-descent-light.ng",
+  "item": "item.2.off-schedule-sched-descent-light",
+  "variant": "ng",
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights",
+    "quotes": [
+     {
+      "text": "An amber OFF SCHED DESCENT light illuminates if the airplane begins to descend without having reached the preset cruise altitude; for example, a flight aborted in climb and returning to the takeoff airport.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.5"
+      }
+     }
+    ]
+   },
+   {
+    "key": "auto",
+    "title": "What the system does",
+    "quotes": [
+     {
+      "text": "The controller programs the cabin to land at the takeoff field elevation without further pilot inputs.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.5"
+      }
+     },
+     {
+      "text": "If the FLT ALT indicator is changed, the automatic abort capability to the original takeoff field elevation is lost.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.5"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.off-schedule-sched-descent-light"
+    ],
+    "tiles": [
+     "tile.max.air-cond"
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the OFF SCHED DESCENT light is extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "NP.21.17"
+      }
+     }
+    ]
+   },
+   {
+    "key": "related",
+    "title": "Related",
+    "items": [
+     "item.2.flight-altitude-flt-alt-indicator",
+     "item.2.landing-altitude-land-alt-indicator"
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.item.2.alternate-altn-light.ng",
+  "item": "item.2.alternate-altn-light",
+  "variant": "ng",
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights",
+    "quotes": [
+     {
+      "text": "With illumination of the AUTO FAIL light, the pressure control automatically transfers to the other auto controller (ALTN mode).",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.6"
+      }
+     },
+     {
+      "text": "Moving the pressurization mode selector to the ALTN position extinguishes the AUTO FAIL light, however the ALTN light remains illuminated to indicate single channel operation.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.6"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.alternate-altn-light",
+     "item.2.auto-fail-light"
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Pressurization mode selector – AUTO",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "NP.21.17"
+      }
+     },
+     {
+      "text": "Verify that the ALTN light is extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "NP.21.17"
+      }
+     }
+    ]
+   },
+   {
+    "key": "related",
+    "title": "Related",
+    "items": [
+     "item.2.auto-fail-light",
+     "item.2.manual-light"
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.item.2.manual-light.ng",
+  "item": "item.2.manual-light",
+  "variant": "ng",
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights",
+    "quotes": [
+     {
+      "text": "A green MANUAL Light illuminates with the pressurization mode selector in the MAN position.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.6"
+      }
+     }
+    ]
+   },
+   {
+    "key": "auto",
+    "title": "What the system does",
+    "quotes": [
+     {
+      "text": "In MAN mode, a separate DC motor, powered by the DC standby system, drives the outflow valve at a faster rate than during AUTO or ALTN modes. In MAN mode, the outflow valve full range of motion takes up to 20 seconds.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.7"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.manual-light",
+     "item.2.outflow-valve-position-indicator",
+     "item.2.cabin-rate-of-climb-indicator"
+    ],
+    "quotes": [
+     {
+      "text": "The Flight Crew verifies position of the outflow valve by monitoring the cabin altitude panel and valve position on the outflow valve position indicator.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.7"
+      }
+     }
+    ]
+   },
+   {
+    "key": "caution",
+    "title": "Caution",
+    "quotes": [
+     {
+      "text": "CAUTION: A small movement of the outflow valve can cause a large change in cabin rate of climb or descent.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.40.7"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the MANUAL light is extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "NP.21.17"
+      }
+     }
+    ]
+   },
+   {
+    "key": "test",
+    "title": "Manual mode test (Supplementary Procedures)",
+    "quotes": [
+     {
+      "text": "Pressurization System Manual Mode Test",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "SP.2.2"
+      }
+     },
+     {
+      "text": "AUTO FAIL and ALTN lights – extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "SP.2.2"
+      }
+     },
+     {
+      "text": "MANUAL light – illuminated.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "SP.2.2"
+      }
+     }
+    ]
+   },
+   {
+    "key": "related",
+    "title": "Related",
+    "items": [
+     "item.2.auto-fail-light",
+     "item.2.alternate-altn-light"
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.item.15.cabin-altitude-warning-light.ng",
+  "item": "item.15.cabin-altitude-warning-light",
+  "variant": "ng",
+  "branches": [
+   {
+    "key": "why",
+    "title": "Why it lights",
+    "quotes": [
+     {
+      "text": "Cabin altitude warning activates when cabin altitude exceeds 10,000 feet.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "15.20.6"
+      }
+     }
+    ]
+   },
+   {
+    "key": "see",
+    "title": "What you see and hear",
+    "items": [
+     "item.15.cabin-altitude-warning-light"
+    ],
+    "quotes": [
+     {
+      "text": "An intermittent warning horn sounds and the CABIN ALTITUDE warning light illuminates.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "15.20.6"
+      }
+     },
+     {
+      "text": "The warning horn may be silenced by momentarily pressing the ALT HORN CUTOUT switch on the Cabin Altitude Panel.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "15.20.6"
+      }
+     },
+     {
+      "text": "The warning light remains illuminated until the cabin altitude pressure switch deactivates.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "15.20.6"
+      }
+     },
+     {
+      "text": "The cabin altitude pressure switch will deactivate between 500 feet and 1,500 feet below the activation altitude.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "15.20.6"
+      }
+     },
+     {
+      "text": "WARNING: The Cabin Altitude and Takeoff Configuration Warnings use the same intermittent tone when activated.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "15.20.6"
+      }
+     }
+    ]
+   },
+   {
+    "key": "related",
+    "title": "Related",
+    "items": [
+     "item.2.manual-light",
+     "item.2.outflow-valve-position-indicator",
+     "item.2.auto-fail-light"
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.7.low-oil-pressure-alert.ng",
+  "item": "item.7.low-oil-pressure-alert",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.7.low-oil-pressure-alert"
+    ],
+    "tiles": []
+   },
+   {
+    "key": "why",
+    "title": "Why it lights, from the system description",
+    "quotes": [
+     {
+      "text": "The oil quantity indicator, oil temperature indicator, oil pressure indicator and LOW OIL PRESSURE alert are all located on the display unit.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "7.20.7"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.7.engine-control-lights.ng",
+  "item": "item.7.engine-control-lights",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.7.engine-control-lights"
+    ],
+    "tiles": [
+     "tile.max.eng"
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the ENGINE CONTROL lights are extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "NP.21.3"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.7.apu-overspeed-light.ng",
+  "item": "item.7.apu-overspeed-light",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.7.apu-overspeed-light"
+    ],
+    "tiles": [
+     "tile.max.apu"
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the APU OVERSPEED light is extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "SP.6.3"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.7.apu-fault-light.ng",
+  "item": "item.7.apu-fault-light",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.7.apu-fault-light"
+    ],
+    "tiles": [
+     "tile.max.apu"
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the APU FAULT light is extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "SP.6.3"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.7.apu-low-oil-pressure-light.ng",
+  "item": "item.7.apu-low-oil-pressure-light",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.7.apu-low-oil-pressure-light"
+    ],
+    "tiles": [
+     "tile.max.apu"
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the APU LOW OIL PRESSURE light is extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "SP.6.3"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.8.engine-fire-switch.ng",
+  "item": "item.8.engine-fire-switch",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.8.engine-fire-switch"
+    ],
+    "tiles": []
+   },
+   {
+    "key": "auto",
+    "title": "What the system does",
+    "quotes": [
+     {
+      "text": "Illumination of an engine fire switch or ENG OVERHEAT light unlocks the engine fire switch.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "8.20.2"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.8.engine-eng-overheat-light.ng",
+  "item": "item.8.engine-eng-overheat-light",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.8.engine-eng-overheat-light"
+    ],
+    "tiles": [
+     "tile.max.ovht-det"
+    ]
+   },
+   {
+    "key": "auto",
+    "title": "What happens automatically",
+    "quotes": [
+     {
+      "text": "Normally, both detector loops must sense a fire or overheat condition to cause an engine overheat or fire alert.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "8.20.1"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.8.fault-light.ng",
+  "item": "item.8.fault-light",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.8.fault-light"
+    ],
+    "tiles": []
+   },
+   {
+    "key": "why",
+    "title": "Why it lights, from the system description",
+    "quotes": [
+     {
+      "text": "If both loops fail on an engine, the FAULT light illuminates and the system is inoperative.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "8.20.1"
+      }
+     },
+     {
+      "text": "If the selected loop fails, the FAULT light illuminates and the system is inoperative.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "8.20.1"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the FAULT light is illuminated.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "NP.21.14"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.8.engine-bottle-discharged-light.ng",
+  "item": "item.8.engine-bottle-discharged-light",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.8.engine-bottle-discharged-light"
+    ],
+    "tiles": []
+   },
+   {
+    "key": "why",
+    "title": "Why it lights, from the system description",
+    "quotes": [
+     {
+      "text": "The L or R BOTTLE DISCHARGED light illuminates a few seconds after the engine fire switch is rotated, indicating the bottle has discharged or pressure is low.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "8.20.2"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.12.engine-valve-closed-eng-valve-closed-and-spar-valve-closed-lights.ng",
+  "item": "item.12.engine-valve-closed-eng-valve-closed-and-spar-valve-closed-lights",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.12.engine-valve-closed-eng-valve-closed-and-spar-valve-closed-lights"
+    ],
+    "tiles": []
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the SPAR VALVE CLOSED lights are illuminated dim.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "NP.21.12"
+      }
+     },
+     {
+      "text": "Verify that the ENG VALVE CLOSED lights are illuminated dim.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "NP.21.12"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.12.filter-bypass-lights.ng",
+  "item": "item.12.filter-bypass-lights",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.12.filter-bypass-lights"
+    ],
+    "tiles": [
+     "tile.max.fuel"
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the FILTER BYPASS lights are extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "NP.21.12"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.12.center-tank-fuel-pump-low-pressure-lights.ng",
+  "item": "item.12.center-tank-fuel-pump-low-pressure-lights",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.12.center-tank-fuel-pump-low-pressure-lights"
+    ],
+    "tiles": [
+     "tile.max.fuel"
+    ]
+   },
+   {
+    "key": "auto",
+    "title": "What the system does",
+    "quotes": [
+     {
+      "text": "Center tank fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in cruise.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "12.20.2"
+      }
+     },
+     {
+      "text": "Each center tank pump will automatically shut off, after a short delay, when that pump’s sensor detects low output pressure.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "12.20.2"
+      }
+     },
+     {
+      "text": "Fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in a climb, descent, or on the ground with a nose-down attitude.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "12.20.2"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.12.main-tank-fuel-pump-low-pressure-lights.ng",
+  "item": "item.12.main-tank-fuel-pump-low-pressure-lights",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.12.main-tank-fuel-pump-low-pressure-lights"
+    ],
+    "tiles": [
+     "tile.max.fuel"
+    ]
+   },
+   {
+    "key": "auto",
+    "title": "What happens automatically",
+    "quotes": [
+     {
+      "text": "Fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in a climb, descent, or on the ground with a nose-down attitude.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "12.20.2"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.3.probe-heat-lights.ng",
+  "item": "item.3.probe-heat-lights",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.3.probe-heat-lights"
+    ],
+    "tiles": [
+     "tile.max.anti-ice"
+    ]
+   },
+   {
+    "key": "why",
+    "title": "Why it comes on",
+    "quotes": [
+     {
+      "text": "When operating on standby power, only the captain’s pitot probe is heated, however, the CAPT PITOT light does not illuminate for a failure.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "3.20.6"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.2.dual-bleed-light.ng",
+  "item": "item.2.dual-bleed-light",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.dual-bleed-light"
+    ],
+    "tiles": [
+     "tile.max.air-cond"
+    ]
+   },
+   {
+    "key": "why",
+    "title": "Why it lights, from the system description",
+    "quotes": [
+     {
+      "text": "The DUAL BLEED light illuminates whenever the APU bleed air valve is open and the position of the engine BLEED air switches and isolation valve would permit possible backpressure of the APU.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.20.2"
+      }
+     },
+     {
+      "text": "Therefore, thrust must be limited to idle with the DUAL BLEED light illuminated.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.20.2"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the DUAL BLEED light is illuminated.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "NP.21.16"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.2.wing-body-overheat-light.ng",
+  "item": "item.2.wing-body-overheat-light",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.wing-body-overheat-light"
+    ],
+    "tiles": [
+     "tile.max.air-cond"
+    ]
+   },
+   {
+    "key": "why",
+    "title": "Why it comes on",
+    "quotes": [
+     {
+      "text": "A wing-body overheat condition is caused by a bleed air duct leak.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.20.5"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.2.zone-temp-lights.ng",
+  "item": "item.2.zone-temp-lights",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.zone-temp-lights"
+    ],
+    "tiles": [
+     "tile.max.air-cond"
+    ]
+   },
+   {
+    "key": "why",
+    "title": "Why it lights, from the system description",
+    "quotes": [
+     {
+      "text": "If air in a zone supply duct overheats, the associated amber ZONE TEMP light illuminates, and the associated trim air modulating valve closes.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.31.5"
+      }
+     },
+     {
+      "text": "An overheat condition causes the appropriate trim air modulating valve to close and the ZONE TEMP light to illuminate.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.31.6"
+      }
+     },
+     {
+      "text": "Failure of the primary flight deck temperature control will cause an automatic switch to the back up control and will illuminate the CONT CAB amber ZONE TEMP light upon Master Caution Recall.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.31.5"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the ZONE TEMP lights are extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "NP.21.16"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.auto.item.2.pack-light.ng",
+  "item": "item.2.pack-light",
+  "variant": "ng",
+  "auto": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.pack-light"
+    ],
+    "tiles": [
+     "tile.max.air-cond"
+    ]
+   },
+   {
+    "key": "why",
+    "title": "Why it lights, from the system description",
+    "quotes": [
+     {
+      "text": "An overheat condition causes the pack valve to close and the PACK light to illuminate.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.31.2"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the PACK lights are extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "NP.21.16"
+      }
+     }
+    ]
+   }
+  ],
+  "reviewed": true
+ },
+ {
+  "id": "story.ng.item.2.bleed-trip-off-light",
+  "item": "item.2.bleed-trip-off-light",
+  "variant": "ng",
+  "auto": true,
+  "reviewed": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.bleed-trip-off-light"
+    ],
+    "tiles": []
+   },
+   {
+    "key": "why",
+    "title": "Why it comes on",
+    "quotes": [
+     {
+      "text": "Bleed trip sensors illuminate the respective BLEED TRIP OFF light when engine bleed air temperature or pressure exceeds a predetermined limit.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.20.1"
+      }
+     },
+     {
+      "text": "The respective engine bleed air valve closes automatically.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.20.1"
+      }
+     }
+    ]
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the BLEED TRIP OFF lights are extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "NP.21.16"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.ng.item.7.reverser-lights",
+  "item": "item.7.reverser-lights",
+  "variant": "ng",
+  "auto": true,
+  "reviewed": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.7.reverser-lights"
+    ],
+    "tiles": []
+   },
+   {
+    "key": "ground",
+    "title": "On the ground",
+    "quotes": [
+     {
+      "text": "Verify that the REVERSER lights are extinguished.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "NP.21.3"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.ng.item.2.ram-door-full-open-light",
+  "item": "item.2.ram-door-full-open-light",
+  "variant": "ng",
+  "auto": true,
+  "reviewed": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.ram-door-full-open-light"
+    ],
+    "tiles": []
+   },
+   {
+    "key": "why",
+    "title": "Why it comes on",
+    "quotes": [
+     {
+      "text": "A RAM DOOR FULL OPEN light illuminates whenever a ram door is fully open.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.31.2"
+      }
+     },
+     {
+      "text": "On the ground, or during slow flight with the flaps not fully retracted, the ram air inlet doors move to the full open position for maximum cooling.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.31.2"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.ng.item.2.equipment-cooling-supply-off-light",
+  "item": "item.2.equipment-cooling-supply-off-light",
+  "variant": "ng",
+  "auto": true,
+  "reviewed": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.equipment-cooling-supply-off-light"
+    ],
+    "tiles": []
+   },
+   {
+    "key": "why",
+    "title": "Why it comes on",
+    "quotes": [
+     {
+      "text": "Loss of airflow due to failure of an equipment cooling fan results in illumination of the related EQUIPMENT COOLING SUPPLY/EXHAUST OFF light.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.31.7"
+      }
+     }
+    ]
+   },
+   {
+    "key": "auto",
+    "title": "What you can do",
+    "quotes": [
+     {
+      "text": "Selecting the alternate fan should restore airflow and extinguish the OFF light within approximately 5 seconds.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.31.7"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.ng.item.2.equipment-cooling-exhaust-off-light",
+  "item": "item.2.equipment-cooling-exhaust-off-light",
+  "variant": "ng",
+  "auto": true,
+  "reviewed": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.2.equipment-cooling-exhaust-off-light"
+    ],
+    "tiles": []
+   },
+   {
+    "key": "why",
+    "title": "Why it comes on",
+    "quotes": [
+     {
+      "text": "Loss of airflow due to failure of an equipment cooling fan results in illumination of the related EQUIPMENT COOLING SUPPLY/EXHAUST OFF light.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.31.7"
+      }
+     }
+    ]
+   },
+   {
+    "key": "auto",
+    "title": "What you can do",
+    "quotes": [
+     {
+      "text": "Selecting the alternate fan should restore airflow and extinguish the OFF light within approximately 5 seconds.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "2.31.7"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.ng.item.7.start-valve-open-alert",
+  "item": "item.7.start-valve-open-alert",
+  "variant": "ng",
+  "auto": true,
+  "reviewed": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.7.start-valve-open-alert"
+    ],
+    "tiles": []
+   },
+   {
+    "key": "auto",
+    "title": "What happens automatically",
+    "quotes": [
+     {
+      "text": "When the start valve opens, an amber START VALVE OPEN alert is provided on the upper display unit.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "7.20.9"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "story.ng.item.7.engine-fail-eng-fail-alert",
+  "item": "item.7.engine-fail-eng-fail-alert",
+  "variant": "ng",
+  "auto": true,
+  "reviewed": true,
+  "branches": [
+   {
+    "key": "see",
+    "title": "What you see",
+    "items": [
+     "item.7.engine-fail-eng-fail-alert"
+    ],
+    "tiles": []
+   },
+   {
+    "key": "why",
+    "title": "Why it comes on",
+    "quotes": [
+     {
+      "text": "An engine failure alert indication (ENG FAIL) is displayed in amber on the EGT indicator when the respective engine is operating at a condition below sustainable idle (50% N2) and the engine start lever is in the IDLE position.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "ng",
+       "ref": "7.20.2"
+      }
+     }
+    ]
+   }
+  ]
+ }
+]

@@ -24,6 +24,14 @@
        "variant": "max",
        "ref": "NP.21.13"
       }
+     },
+     {
+      "text": "Verify that the ENG VALVE CLOSED lights are illuminated dim.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "NP.21.13"
+      }
      }
     ]
    },
@@ -46,10 +54,27 @@
        "variant": "max",
        "ref": "28-22-06"
       }
+     },
+     {
+      "text": "73-30-01 Fuel Control ENG VALVE CLOSED Indicating System",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "73-30-01"
+      }
+     },
+     {
+      "text": "May be inoperative provided associated valve is verified to operate normally.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "73-30-01"
+      }
      }
     ]
    }
-  ]
+  ],
+  "reviewed": true
  },
  {
   "id": "story.auto.item.12.crossfeed-valve-open-light",
@@ -64,20 +89,6 @@
      "item.12.crossfeed-valve-open-light"
     ],
     "tiles": []
-   },
-   {
-    "key": "ground",
-    "title": "On the ground",
-    "quotes": [
-     {
-      "text": "Verify that the VALVE OPEN light is extinguished.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "NP.21.13"
-      }
-     }
-    ]
    },
    {
     "key": "dispatch",
@@ -98,34 +109,11 @@
        "variant": "max",
        "ref": "28-22-05"
       }
-     },
-     {
-      "text": "80-11-03 Engine Start Valves",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "80-11-03"
-      }
-     },
-     {
-      "text": "Except for ETOPS, may be inoperative provided: a. Associated START VALVE OPEN alert operates normally. b. Alternate start procedures established are used.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "80-11-03"
-      }
-     },
-     {
-      "text": "OPERATIONS (O) To start the selected engine, perform steps for option 1 if using APU bleed air, or option 2 if using ground air source or engine cross bleed start: 1. If bleed air for engine start is supplied by APU, use normal engine start procedures with the following modifications: A. Start the selected engine. B. When setting selected ENGINE START switch to GRD, instruct ground crew to open the start valve. C. Inform ground crew when N2 is rotating. D. Instruct ground crew to close the start valve when N2 is 63%. E. Without automatic ignition: Verify that the ENGINE START switch moves to OFF.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "80-11-03"
-      }
      }
     ]
    }
-  ]
+  ],
+  "reviewed": true
  },
  {
   "id": "story.auto.item.12.filter-bypass-lights",
@@ -179,30 +167,9 @@
       }
      }
     ]
-   },
-   {
-    "key": "dispatch",
-    "title": "Dispatch (MEL)",
-    "quotes": [
-     {
-      "text": "79-35-01 Oil Filter Bypass Warning Systems",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "79-35-01"
-      }
-     },
-     {
-      "text": "May be inoperative provided associated engine ODMS, including ODMS sensor, operates normally. NOTE: An inoperative oil filter bypass warning system is indicated by status message ENG 1 OIL FILTER SENSOR or ENG 2 OIL FILTER SENSOR for the associated engine. NOTE 1: If status messages ENG 1 OIL DEBRIS SENSOR and/or ENG 1 OIL DEBRIS are displayed together with ENG 1 OIL FILTER SENSOR, the associated engine ODMS is not operating normally and dispatch is not allowed. NOTE 2: If status messages ENG 2 OIL DEBRIS SENSOR and/or ENG 2 OIL DEBRIS are displayed together with ENG 2 OIL FILTER SENSOR, the associated engine ODMS is not operating normally and dispatch is not allowed. NOTE 3: Illumination of the engine OIL FILTER BYPASS light during the previous flight indicates the oil filter is collecting contamination and dispatch is not allowed. Accomplish inspections per the Fault Isolation Manual a",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "79-35-01"
-      }
-     }
-    ]
    }
-  ]
+  ],
+  "reviewed": true
  },
  {
   "id": "story.auto.item.12.center-tank-fuel-pump-low-pressure-lights",
@@ -210,28 +177,6 @@
   "variant": "max",
   "auto": true,
   "branches": [
-   {
-    "key": "auto",
-    "title": "What the system does",
-    "quotes": [
-     {
-      "text": "Fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in a climb, descent, or on the ground with a nose-down attitude.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.2"
-      }
-     },
-     {
-      "text": "Center tank fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in cruise.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.2"
-      }
-     }
-    ]
-   },
    {
     "key": "see",
     "title": "What you see",
@@ -243,6 +188,36 @@
     ]
    },
    {
+    "key": "auto",
+    "title": "What the system does",
+    "quotes": [
+     {
+      "text": "Center tank fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in cruise.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "12.20.2"
+      }
+     },
+     {
+      "text": "Each center tank pump will automatically shut off, after a short delay, when that pump’s sensor detects low output pressure.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "12.20.2"
+      }
+     },
+     {
+      "text": "Fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in a climb, descent, or on the ground with a nose-down attitude.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "12.20.2"
+      }
+     }
+    ]
+   },
+   {
     "key": "do",
     "title": "What you do",
     "qrh": "qrh.max.12.14",
@@ -264,8 +239,39 @@
       "img": "assets/qrh/max_366.jpg"
      }
     ]
+   },
+   {
+    "key": "dispatch",
+    "title": "Dispatch (MEL)",
+    "quotes": [
+     {
+      "text": "28-42-02 Center Tank LOW PRESSURE Light Systems",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "28-42-02"
+      }
+     },
+     {
+      "text": "May be inoperative provided associated pump is considered inoperative.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "28-42-02"
+      }
+     },
+     {
+      "text": "Airplane must also be dispatched using MEL item 28-22-02.",
+      "src": {
+       "manual": "MEL",
+       "variant": "max",
+       "ref": "28-42-02"
+      }
+     }
+    ]
    }
-  ]
+  ],
+  "reviewed": true
  },
  {
   "id": "story.auto.item.12.main-tank-fuel-pump-low-pressure-lights",
@@ -273,28 +279,6 @@
   "variant": "max",
   "auto": true,
   "branches": [
-   {
-    "key": "auto",
-    "title": "What the system does",
-    "quotes": [
-     {
-      "text": "Fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in a climb, descent, or on the ground with a nose-down attitude.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.2"
-      }
-     },
-     {
-      "text": "Center tank fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in cruise.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.2"
-      }
-     }
-    ]
-   },
    {
     "key": "see",
     "title": "What you see",
@@ -306,6 +290,20 @@
     ]
    },
    {
+    "key": "auto",
+    "title": "What happens automatically",
+    "quotes": [
+     {
+      "text": "Fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in a climb, descent, or on the ground with a nose-down attitude.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "12.20.2"
+      }
+     }
+    ]
+   },
+   {
     "key": "do",
     "title": "What you do",
     "qrh": "qrh.max.12.14",
@@ -327,390 +325,11 @@
       "img": "assets/qrh/max_366.jpg"
      }
     ]
-   }
-  ]
- },
- {
-  "id": "story.auto.item.12.fuel-quantity-indicators",
-  "item": "item.12.fuel-quantity-indicators",
-  "variant": "max",
-  "auto": true,
-  "branches": [
-   {
-    "key": "why",
-    "title": "Why it lights, from the system description",
-    "quotes": [
-     {
-      "text": "Low pressure light flickering can continue for as long as 5 minutes before the Fuel System Annunciator light and the Master Caution lights are illuminated for the associated center tank pump.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.2"
-      }
-     },
-     {
-      "text": "Fuel Quantity Indication The fuel quantity indicating system calculates the usable fuel quantity in each tank.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.3"
-      }
-     }
-    ]
-   },
-   {
-    "key": "auto",
-    "title": "What the system does",
-    "quotes": [
-     {
-      "text": "Fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in a climb, descent, or on the ground with a nose-down attitude.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.2"
-      }
-     },
-     {
-      "text": "Center tank fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in cruise.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.2"
-      }
-     }
-    ]
-   },
-   {
-    "key": "see",
-    "title": "What you see",
-    "items": [
-     "item.12.fuel-quantity-indicators"
-    ],
-    "tiles": []
    },
    {
     "key": "dispatch",
     "title": "Dispatch (MEL)",
     "quotes": [
-     {
-      "text": "28-41-01-02A Center Tank Remains Empty",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-41-01-02A"
-      }
-     },
-     {
-      "text": "May be inoperative provided: a. Center tank remains empty. b. Both main tank fuel quantity indication systems operate normally. NOTE: Inoperative flight deck fuel quantity indications can affect refuel panel fuel quantity indications. See MEL item 28-21-01-01.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-41-01-02A"
-      }
-     },
-     {
-      "text": "OPERATIONS (O) NOTE 1: Total fuel quantity indication may be blank or show incorrect values. NOTE 2: The FUEL DISAGREE alert may be inoperative. NOTE 3: The fuel CONFIG alert may not be displayed when appropriate. 1. Select FMC CALCULATED fuel quantity on CDU FUEL PROGRESS page 5/5.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-41-01-02A"
-      }
-     },
-     {
-      "text": "28-42-01-01 LOW PRESSURE Lights",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-01-01"
-      }
-     },
-     {
-      "text": "May be inoperative provided: a. MASTER CAUTION lights and FUEL system annunciator light are verified to operate normally. b. Both pumps in the associated tank operate normally.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-01-01"
-      }
-     },
-     {
-      "text": "28-42-02-01 LOW PRESSURE Lights",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-02-01"
-      }
-     },
-     {
-      "text": "May be inoperative provided: a. MASTER CAUTION lights and FUEL system annunciator light are verified to operate normally. b. Both center tank pumps operate normally.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-02-01"
-      }
-     },
-     {
-      "text": "28-42-02-01 LOW PRESSURE Lights",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-02-01"
-      }
-     },
-     {
-      "text": "E. Set the FUEL PUMPS CTR L switch to the ON position. NOTE: There will be a delay of approximately 10 seconds before the lights come on. F. Verify the MASTER CAUTION lights and FUEL system annunciator panel light illuminate. G. Set the FUEL PUMPS CTR L switch to the OFF position. H. Close P91 panel FUEL BOOST PUMP CTR TANK LEFT circuit breaker. 5. For an inoperative right center tank fuel boost pump LOW PRESSURE light: A. Open and collar the P92 panel FUEL BOOST PUMP CTR TANK RIGHT circuit breaker. B. Reset the MASTER CAUTION lights by pressing either MASTER CAUTION light. C. Verify that the Captain's and First Officer's MASTER CAUTION lights go off. D. Verify that the FUEL annunciator light goes off on the Captain's system annunciator light panel. E. Set the FUEL PUMPS CTR R switch to the ON position. F. There will be a delay of approximately 10 seconds before the lights come on. G. Ve",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-02-01"
-      }
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "story.auto.item.12.fuel-flow-fuel-flow-alert",
-  "item": "item.12.fuel-flow-fuel-flow-alert",
-  "variant": "max",
-  "auto": true,
-  "branches": [
-   {
-    "key": "see",
-    "title": "What you see",
-    "items": [
-     "item.12.fuel-flow-fuel-flow-alert"
-    ],
-    "tiles": []
-   },
-   {
-    "key": "do",
-    "title": "What you do",
-    "qrh": "qrh.max.12.6",
-    "checklist": "FILTER BYPASS / FUEL FLOW / FUEL FILTER BYPASS",
-    "steps": [
-     {
-      "n": "Condition",
-      "text": "Fuel contamination can cause fuel to bypass the engine fuel filter or heat exchanger.",
-      "src": {
-       "manual": "QRH",
-       "variant": "max",
-       "ref": "12.6"
-      }
-     }
-    ],
-    "pages": [
-     {
-      "ref": "12.6",
-      "img": "assets/qrh/max_358.jpg"
-     }
-    ]
-   },
-   {
-    "key": "ground",
-    "title": "On the ground",
-    "quotes": [
-     {
-      "text": "Verify that the FILTER BYPASS lights are extinguished.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "NP.21.13"
-      }
-     }
-    ]
-   },
-   {
-    "key": "dispatch",
-    "title": "Dispatch (MEL)",
-    "quotes": [
-     {
-      "text": "79-35-01 Oil Filter Bypass Warning Systems",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "79-35-01"
-      }
-     },
-     {
-      "text": "May be inoperative provided associated engine ODMS, including ODMS sensor, operates normally. NOTE: An inoperative oil filter bypass warning system is indicated by status message ENG 1 OIL FILTER SENSOR or ENG 2 OIL FILTER SENSOR for the associated engine. NOTE 1: If status messages ENG 1 OIL DEBRIS SENSOR and/or ENG 1 OIL DEBRIS are displayed together with ENG 1 OIL FILTER SENSOR, the associated engine ODMS is not operating normally and dispatch is not allowed. NOTE 2: If status messages ENG 2 OIL DEBRIS SENSOR and/or ENG 2 OIL DEBRIS are displayed together with ENG 2 OIL FILTER SENSOR, the associated engine ODMS is not operating normally and dispatch is not allowed. NOTE 3: Illumination of the engine OIL FILTER BYPASS light during the previous flight indicates the oil filter is collecting contamination and dispatch is not allowed. Accomplish inspections per the Fault Isolation Manual a",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "79-35-01"
-      }
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "story.auto.item.12.fuel-low-alert",
-  "item": "item.12.fuel-low-alert",
-  "variant": "max",
-  "auto": true,
-  "branches": [
-   {
-    "key": "why",
-    "title": "Why it lights, from the system description",
-    "quotes": [
-     {
-      "text": "Low pressure indication may occur after center tank quantity reads zero.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.2"
-      }
-     },
-     {
-      "text": "Low pressure light flickering can continue for as long as 5 minutes before the Fuel System Annunciator light and the Master Caution lights are illuminated for the associated center tank pump.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.2"
-      }
-     }
-    ]
-   },
-   {
-    "key": "auto",
-    "title": "What the system does",
-    "quotes": [
-     {
-      "text": "Fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in a climb, descent, or on the ground with a nose-down attitude.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.2"
-      }
-     },
-     {
-      "text": "Center tank fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in cruise.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.2"
-      }
-     }
-    ]
-   },
-   {
-    "key": "see",
-    "title": "What you see",
-    "items": [
-     "item.12.fuel-low-alert"
-    ],
-    "tiles": []
-   },
-   {
-    "key": "do",
-    "title": "What you do",
-    "qrh": "qrh.max.12.22",
-    "checklist": "LOW",
-    "steps": [
-     {
-      "n": "Condition",
-      "text": "The fuel quantity is low in a main tank.",
-      "src": {
-       "manual": "QRH",
-       "variant": "max",
-       "ref": "12.22"
-      }
-     },
-     {
-      "n": "Objective",
-      "text": "To decide if a fuel leak is suspected. To ensure that all fuel is available for use.",
-      "src": {
-       "manual": "QRH",
-       "variant": "max",
-       "ref": "12.22"
-      }
-     }
-    ],
-    "pages": [
-     {
-      "ref": "12.22",
-      "img": "assets/qrh/max_374.jpg"
-     },
-     {
-      "ref": "12.22",
-      "img": "assets/qrh/max_375.jpg"
-     }
-    ]
-   },
-   {
-    "key": "ground",
-    "title": "On the ground",
-    "quotes": [
-     {
-      "text": "Verify that the APU LOW OIL PRESSURE light is extinguished.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "NP.21.16"
-      }
-     },
-     {
-      "text": "Verify that the LOW PRESSURE lights are illuminated.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "NP.21.17"
-      }
-     },
-     {
-      "text": "Verify that the LOW PRESSURE lights are illuminated.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "NP.21.17"
-      }
-     },
-     {
-      "text": "Verify that the LOW PRESSURE lights are extinguished.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "NP.21.28"
-      }
-     }
-    ]
-   },
-   {
-    "key": "dispatch",
-    "title": "Dispatch (MEL)",
-    "quotes": [
-     {
-      "text": "29-33-03 Hydraulic Reservoir Wheel Well Quantity Indicators            29.8",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "29-33-03"
-      }
-     },
-     {
-      "text": "Engine Driven Hydraulic Pump Low Pressure Indication",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "29-33-03"
-      }
-     },
-     {
-      "text": "28-22-03C Center Tank Fuel Used",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-22-03C"
-      }
-     },
-     {
-      "text": "May be inoperative with center tank fueled provided: a. Both center tank pump LOW PRESSURE light systems operate normally. b. The center tank fuel quantity indication system operates normally. c. Center tank boost pumps are not ON unless personnel are available in flight deck to monitor LOW PRESSURE lights. d. For ground operations, center tank boost pump switches are not ON unless center tank fuel quantity exceeds 1,000 lb (453 kg), except when defueling or transferring fuel. e. Center tank boost pumps are OFF for takeoff if center tank fuel is less than 5,000 lb (2,300 kg) with airplane readied for initial taxi. f. Center tank fuel pumps may be repositioned ON when established in cruise flight if more than 1,000 lb (453 kg) of fuel remain in center tank. g. Both center tank boost pumps are selected OFF when center tank fuel quantity reaches 1,000 lb (453 kg) of fuel during climb or cru",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-22-03C"
-      }
-     },
      {
       "text": "28-42-01 Main Tank LOW PRESSURE Light Systems",
       "src": {
@@ -720,7 +339,7 @@
       }
      },
      {
-      "text": "May be inoperative provided associated pump is considered inoperative. NOTE: Airplane must also be dispatched using MEL item 28-22-01.",
+      "text": "May be inoperative provided associated pump is considered inoperative.",
       "src": {
        "manual": "MEL",
        "variant": "max",
@@ -728,125 +347,24 @@
       }
      },
      {
-      "text": "28-42-01-01 LOW PRESSURE Lights",
+      "text": "Airplane must also be dispatched using MEL item 28-22-01.",
       "src": {
        "manual": "MEL",
        "variant": "max",
-       "ref": "28-42-01-01"
-      }
-     },
-     {
-      "text": "May be inoperative provided: a. MASTER CAUTION lights and FUEL system annunciator light are verified to operate normally. b. Both pumps in the associated tank operate normally.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-01-01"
+       "ref": "28-42-01"
       }
      }
     ]
    }
-  ]
- },
- {
-  "id": "story.auto.item.12.fuel-configuration-config-alert",
-  "item": "item.12.fuel-configuration-config-alert",
-  "variant": "max",
-  "auto": true,
-  "branches": [
-   {
-    "key": "see",
-    "title": "What you see",
-    "items": [
-     "item.12.fuel-configuration-config-alert"
-    ],
-    "tiles": []
-   },
-   {
-    "key": "do",
-    "title": "What you do",
-    "qrh": "qrh.max.12.1",
-    "checklist": "CONFIG",
-    "steps": [
-     {
-      "n": "Condition",
-      "text": "All of these occur: •Both center tank fuel pump switches are off •There is more than 726 kgs of fuel in the center tank •An engine is running.",
-      "src": {
-       "manual": "QRH",
-       "variant": "max",
-       "ref": "12.1"
-      }
-     }
-    ],
-    "pages": [
-     {
-      "ref": "12.1",
-      "img": "assets/qrh/max_353.jpg"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "story.auto.item.12.fuel-imbalance-imbal-alert",
-  "item": "item.12.fuel-imbalance-imbal-alert",
-  "variant": "max",
-  "auto": true,
-  "branches": [
-   {
-    "key": "see",
-    "title": "What you see",
-    "items": [
-     "item.12.fuel-imbalance-imbal-alert"
-    ],
-    "tiles": []
-   },
-   {
-    "key": "do",
-    "title": "What you do",
-    "qrh": "qrh.max.12.17",
-    "checklist": "IMBAL",
-    "steps": [
-     {
-      "n": "Condition",
-      "text": "There is a fuel imbalance between the main tanks.",
-      "src": {
-       "manual": "QRH",
-       "variant": "max",
-       "ref": "12.17"
-      }
-     },
-     {
-      "n": "Objective",
-      "text": "To decide if a fuel leak is suspected. To bal- ance fuel if a fuel leak is not suspected.",
-      "src": {
-       "manual": "QRH",
-       "variant": "max",
-       "ref": "12.17"
-      }
-     }
-    ],
-    "pages": [
-     {
-      "ref": "12.17",
-      "img": "assets/qrh/max_369.jpg"
-     },
-     {
-      "ref": "12.17",
-      "img": "assets/qrh/max_370.jpg"
-     },
-     {
-      "ref": "12.17",
-      "img": "assets/qrh/max_371.jpg"
-     }
-    ]
-   }
-  ]
+  ],
+  "reviewed": true
  },
  {
   "id": "story.auto.item.12.fuel-disagree-fuel-disagree-alert",
   "item": "item.12.fuel-disagree-fuel-disagree-alert",
   "variant": "max",
   "auto": true,
+  "reviewed": true,
   "branches": [
    {
     "key": "see",
@@ -857,92 +375,31 @@
     "tiles": []
    },
    {
-    "key": "do",
-    "title": "What you do",
-    "qrh": "qrh.max.12.4",
-    "checklist": "FUEL DISAGREE",
-    "steps": [
+    "key": "why",
+    "title": "Why it comes on",
+    "quotes": [
      {
-      "n": "Condition",
-      "text": "The totalizer fuel quantity and the FMC calculated fuel quantity disagree.",
+      "text": "The Engine Display advisory message FUEL DISAGREE is displayed if the FMC determines a difference (exceeds the MEDB specified value for more than 5 continuous minutes) between the total sensed fuel quantity and calculated fuel quantity values.",
       "src": {
-       "manual": "QRH",
+       "manual": "FCOM",
        "variant": "max",
-       "ref": "12.4"
+       "ref": "11.32.5"
       }
      },
      {
-      "n": "Objective",
-      "text": "To decide if a fuel leak is suspected. To select the most accurate fuel value if a fuel leak is not suspected.",
+      "text": "The FUEL DISAGREE, INSUFFICIENT FUEL and USING RESERVE FUEL messages will also show in the CDU scratchpad, illuminate the FMC light as well as appearing on the Engine Display.",
       "src": {
-       "manual": "QRH",
+       "manual": "FCOM",
        "variant": "max",
-       "ref": "12.4"
+       "ref": "11.32.6"
       }
-     }
-    ],
-    "pages": [
-     {
-      "ref": "12.4",
-      "img": "assets/qrh/max_356.jpg"
-     },
-     {
-      "ref": "12.4",
-      "img": "assets/qrh/max_357.jpg"
      }
     ]
-   }
-  ]
- },
- {
-  "id": "story.auto.item.12.using-reserve-fuel-using-rsv-fuel-alert",
-  "item": "item.12.using-reserve-fuel-using-rsv-fuel-alert",
-  "variant": "max",
-  "auto": true,
-  "branches": [
-   {
-    "key": "see",
-    "title": "What you see",
-    "items": [
-     "item.12.using-reserve-fuel-using-rsv-fuel-alert"
-    ],
-    "tiles": []
    },
    {
     "key": "do",
     "title": "What you do",
-    "qrh": "qrh.max.12.24",
-    "checklist": "USING RSV FUEL",
-    "steps": [
-     {
-      "n": "Condition",
-      "text": "FMC fuel at the destination is predicted to be less than the entered RESERVES fuel.",
-      "src": {
-       "manual": "QRH",
-       "variant": "max",
-       "ref": "12.24"
-      }
-     },
-     {
-      "n": "Objective",
-      "text": "To decide if a fuel leak is suspected. If a fuel leak is not suspected, verify FMC data is correct.",
-      "src": {
-       "manual": "QRH",
-       "variant": "max",
-       "ref": "12.24"
-      }
-     }
-    ],
-    "pages": [
-     {
-      "ref": "12.24",
-      "img": "assets/qrh/max_376.jpg"
-     },
-     {
-      "ref": "12.24",
-      "img": "assets/qrh/max_377.jpg"
-     }
-    ]
+    "qrh": "qrh.max.12.4"
    }
   ]
  },
@@ -951,6 +408,7 @@
   "item": "item.12.insufficient-fuel-insufficient-fuel-alert",
   "variant": "max",
   "auto": true,
+  "reviewed": true,
   "branches": [
    {
     "key": "see",
@@ -961,408 +419,111 @@
     "tiles": []
    },
    {
+    "key": "why",
+    "title": "Why it comes on",
+    "quotes": [
+     {
+      "text": "The Engine Display advisory message INSUFFICIENT FUEL is displayed if the fuel remaining at destination is less than 907 kg.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "11.32.6"
+      }
+     },
+     {
+      "text": "The FUEL DISAGREE, INSUFFICIENT FUEL and USING RESERVE FUEL messages will also show in the CDU scratchpad, illuminate the FMC light as well as appearing on the Engine Display.",
+      "src": {
+       "manual": "FCOM",
+       "variant": "max",
+       "ref": "11.32.6"
+      }
+     }
+    ]
+   },
+   {
     "key": "do",
     "title": "What you do",
-    "qrh": "qrh.max.12.20",
-    "checklist": "INSUFFICIENT FUEL",
-    "steps": [
-     {
-      "n": "Condition",
-      "text": "FMC fuel at the destination is predicted to be less than 907 kgs.",
-      "src": {
-       "manual": "QRH",
-       "variant": "max",
-       "ref": "12.20"
-      }
-     },
-     {
-      "n": "Objective",
-      "text": "To decide if a fuel leak is suspected. If a fuel leak is not suspected, verify FMC data is correct.",
-      "src": {
-       "manual": "QRH",
-       "variant": "max",
-       "ref": "12.20"
-      }
-     }
-    ],
-    "pages": [
-     {
-      "ref": "12.20",
-      "img": "assets/qrh/max_372.jpg"
-     },
-     {
-      "ref": "12.20",
-      "img": "assets/qrh/max_373.jpg"
-     }
-    ]
+    "qrh": "qrh.max.12.20"
    }
   ]
  },
  {
-  "id": "story.auto.item.12.closed-lights",
-  "item": "item.12.closed-lights",
+  "id": "story.auto.item.12.using-reserve-fuel-using-rsv-fuel-alert",
+  "item": "item.12.using-reserve-fuel-using-rsv-fuel-alert",
   "variant": "max",
   "auto": true,
+  "reviewed": true,
   "branches": [
    {
     "key": "see",
     "title": "What you see",
     "items": [
-     "item.12.closed-lights"
+     "item.12.using-reserve-fuel-using-rsv-fuel-alert"
     ],
     "tiles": []
    },
-   {
-    "key": "ground",
-    "title": "On the ground",
-    "quotes": [
-     {
-      "text": "Verify that the ENG VALVE CLOSED lights are illuminated dim.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "NP.21.13"
-      }
-     },
-     {
-      "text": "Verify that the SPAR VALVE CLOSED lights are illuminated dim.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "NP.21.13"
-      }
-     }
-    ]
-   },
-   {
-    "key": "dispatch",
-    "title": "Dispatch (MEL)",
-    "quotes": [
-     {
-      "text": "21-61-01B Trim Air Modulating Valve Deactivated CLOSED",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "21-61-01B"
-      }
-     },
-     {
-      "text": "May be inoperative provided associated trim air modulating valve is deactivated CLOSED.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "21-61-01B"
-      }
-     },
-     {
-      "text": "28-22-06 SPAR VALVE CLOSED Lights",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-22-06"
-      }
-     },
-     {
-      "text": "May be inoperative provided associated valve is verified to operate normally once each flight day.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-22-06"
-      }
-     },
-     {
-      "text": "73-30-01 Fuel Control ENG VALVE CLOSED Indicating System",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "73-30-01"
-      }
-     },
-     {
-      "text": "May be inoperative provided associated valve is verified to operate normally.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "73-30-01"
-      }
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "story.auto.item.12.fuel-temperature-temp-indicator",
-  "item": "item.12.fuel-temperature-temp-indicator",
-  "variant": "max",
-  "auto": true,
-  "branches": [
    {
     "key": "why",
-    "title": "Why it lights, from the system description",
+    "title": "Why it comes on",
     "quotes": [
      {
-      "text": "Low pressure light flickering can continue for as long as 5 minutes before the Fuel System Annunciator light and the Master Caution lights are illuminated for the associated center tank pump.",
+      "text": "The USING RESERVE FUEL Engine Display Advisory message is displayed when a change in flight conditions or route causes the predicted fuel remaining at the destination to be less than the crew entered reserves for the active flight plan.",
       "src": {
        "manual": "FCOM",
        "variant": "max",
-       "ref": "12.20.2"
+       "ref": "11.32.6"
       }
      },
      {
-      "text": "Fuel Quantity Indication The fuel quantity indicating system calculates the usable fuel quantity in each tank.",
+      "text": "The FUEL DISAGREE, INSUFFICIENT FUEL and USING RESERVE FUEL messages will also show in the CDU scratchpad, illuminate the FMC light as well as appearing on the Engine Display.",
       "src": {
        "manual": "FCOM",
        "variant": "max",
-       "ref": "12.20.3"
+       "ref": "11.32.6"
       }
      }
     ]
    },
    {
-    "key": "auto",
-    "title": "What the system does",
-    "quotes": [
-     {
-      "text": "Fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in a climb, descent, or on the ground with a nose-down attitude.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.2"
-      }
-     },
-     {
-      "text": "Center tank fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in cruise.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.2"
-      }
-     }
-    ]
-   },
-   {
-    "key": "see",
-    "title": "What you see",
-    "items": [
-     "item.12.fuel-temperature-temp-indicator"
-    ],
-    "tiles": []
-   },
-   {
-    "key": "dispatch",
-    "title": "Dispatch (MEL)",
-    "quotes": [
-     {
-      "text": "28-41-01-02A Center Tank Remains Empty",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-41-01-02A"
-      }
-     },
-     {
-      "text": "May be inoperative provided: a. Center tank remains empty. b. Both main tank fuel quantity indication systems operate normally. NOTE: Inoperative flight deck fuel quantity indications can affect refuel panel fuel quantity indications. See MEL item 28-21-01-01.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-41-01-02A"
-      }
-     },
-     {
-      "text": "OPERATIONS (O) NOTE 1: Total fuel quantity indication may be blank or show incorrect values. NOTE 2: The FUEL DISAGREE alert may be inoperative. NOTE 3: The fuel CONFIG alert may not be displayed when appropriate. 1. Select FMC CALCULATED fuel quantity on CDU FUEL PROGRESS page 5/5.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-41-01-02A"
-      }
-     },
-     {
-      "text": "28-42-01-01 LOW PRESSURE Lights",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-01-01"
-      }
-     },
-     {
-      "text": "May be inoperative provided: a. MASTER CAUTION lights and FUEL system annunciator light are verified to operate normally. b. Both pumps in the associated tank operate normally.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-01-01"
-      }
-     },
-     {
-      "text": "28-42-02-01 LOW PRESSURE Lights",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-02-01"
-      }
-     },
-     {
-      "text": "May be inoperative provided: a. MASTER CAUTION lights and FUEL system annunciator light are verified to operate normally. b. Both center tank pumps operate normally.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-02-01"
-      }
-     },
-     {
-      "text": "28-42-02-01 LOW PRESSURE Lights",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-02-01"
-      }
-     },
-     {
-      "text": "E. Set the FUEL PUMPS CTR L switch to the ON position. NOTE: There will be a delay of approximately 10 seconds before the lights come on. F. Verify the MASTER CAUTION lights and FUEL system annunciator panel light illuminate. G. Set the FUEL PUMPS CTR L switch to the OFF position. H. Close P91 panel FUEL BOOST PUMP CTR TANK LEFT circuit breaker. 5. For an inoperative right center tank fuel boost pump LOW PRESSURE light: A. Open and collar the P92 panel FUEL BOOST PUMP CTR TANK RIGHT circuit breaker. B. Reset the MASTER CAUTION lights by pressing either MASTER CAUTION light. C. Verify that the Captain's and First Officer's MASTER CAUTION lights go off. D. Verify that the FUEL annunciator light goes off on the Captain's system annunciator light panel. E. Set the FUEL PUMPS CTR R switch to the ON position. F. There will be a delay of approximately 10 seconds before the lights come on. G. Ve",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-02-01"
-      }
-     }
-    ]
+    "key": "do",
+    "title": "What you do",
+    "qrh": "qrh.max.12.24"
    }
   ]
  },
  {
-  "id": "story.auto.item.12.fuel-quantity-qty-indicators",
-  "item": "item.12.fuel-quantity-qty-indicators",
+  "id": "story.auto.item.12.fuel-flow-fuel-flow-alert",
+  "item": "item.12.fuel-flow-fuel-flow-alert",
   "variant": "max",
   "auto": true,
+  "reviewed": true,
   "branches": [
-   {
-    "key": "why",
-    "title": "Why it lights, from the system description",
-    "quotes": [
-     {
-      "text": "Low pressure light flickering can continue for as long as 5 minutes before the Fuel System Annunciator light and the Master Caution lights are illuminated for the associated center tank pump.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.2"
-      }
-     },
-     {
-      "text": "Fuel Quantity Indication The fuel quantity indicating system calculates the usable fuel quantity in each tank.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.3"
-      }
-     }
-    ]
-   },
-   {
-    "key": "auto",
-    "title": "What the system does",
-    "quotes": [
-     {
-      "text": "Fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in a climb, descent, or on the ground with a nose-down attitude.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.2"
-      }
-     },
-     {
-      "text": "Center tank fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in cruise.",
-      "src": {
-       "manual": "FCOM",
-       "variant": "max",
-       "ref": "12.20.2"
-      }
-     }
-    ]
-   },
    {
     "key": "see",
     "title": "What you see",
     "items": [
-     "item.12.fuel-quantity-qty-indicators"
+     "item.12.fuel-flow-fuel-flow-alert"
     ],
     "tiles": []
    },
    {
-    "key": "dispatch",
-    "title": "Dispatch (MEL)",
+    "key": "why",
+    "title": "Why it comes on",
     "quotes": [
      {
-      "text": "28-41-01-02A Center Tank Remains Empty",
+      "text": "The light is illuminated when the difference between the calculated fuel flow and the measured fuel flow exceeds the MEDB defined threshold and the fuel difference detection has been set continually for five minutes for either engine.",
       "src": {
-       "manual": "MEL",
+       "manual": "FCOM",
        "variant": "max",
-       "ref": "28-41-01-02A"
-      }
-     },
-     {
-      "text": "May be inoperative provided: a. Center tank remains empty. b. Both main tank fuel quantity indication systems operate normally. NOTE: Inoperative flight deck fuel quantity indications can affect refuel panel fuel quantity indications. See MEL item 28-21-01-01.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-41-01-02A"
-      }
-     },
-     {
-      "text": "OPERATIONS (O) NOTE 1: Total fuel quantity indication may be blank or show incorrect values. NOTE 2: The FUEL DISAGREE alert may be inoperative. NOTE 3: The fuel CONFIG alert may not be displayed when appropriate. 1. Select FMC CALCULATED fuel quantity on CDU FUEL PROGRESS page 5/5.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-41-01-02A"
-      }
-     },
-     {
-      "text": "28-42-01-01 LOW PRESSURE Lights",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-01-01"
-      }
-     },
-     {
-      "text": "May be inoperative provided: a. MASTER CAUTION lights and FUEL system annunciator light are verified to operate normally. b. Both pumps in the associated tank operate normally.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-01-01"
-      }
-     },
-     {
-      "text": "28-42-02-01 LOW PRESSURE Lights",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-02-01"
-      }
-     },
-     {
-      "text": "May be inoperative provided: a. MASTER CAUTION lights and FUEL system annunciator light are verified to operate normally. b. Both center tank pumps operate normally.",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-02-01"
-      }
-     },
-     {
-      "text": "28-42-02-01 LOW PRESSURE Lights",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-02-01"
-      }
-     },
-     {
-      "text": "E. Set the FUEL PUMPS CTR L switch to the ON position. NOTE: There will be a delay of approximately 10 seconds before the lights come on. F. Verify the MASTER CAUTION lights and FUEL system annunciator panel light illuminate. G. Set the FUEL PUMPS CTR L switch to the OFF position. H. Close P91 panel FUEL BOOST PUMP CTR TANK LEFT circuit breaker. 5. For an inoperative right center tank fuel boost pump LOW PRESSURE light: A. Open and collar the P92 panel FUEL BOOST PUMP CTR TANK RIGHT circuit breaker. B. Reset the MASTER CAUTION lights by pressing either MASTER CAUTION light. C. Verify that the Captain's and First Officer's MASTER CAUTION lights go off. D. Verify that the FUEL annunciator light goes off on the Captain's system annunciator light panel. E. Set the FUEL PUMPS CTR R switch to the ON position. F. There will be a delay of approximately 10 seconds before the lights come on. G. Ve",
-      "src": {
-       "manual": "MEL",
-       "variant": "max",
-       "ref": "28-42-02-01"
+       "ref": "11.32.6"
       }
      }
     ]
+   },
+   {
+    "key": "do",
+    "title": "What you do",
+    "qrh": "qrh.max.12.6"
    }
   ]
  }

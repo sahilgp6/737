@@ -184,7 +184,11 @@ def light_items(sy, V):
             if sy['key'] == 'pitot' and not re.search(r'PROBE|DISAGREE|AIRSPEED|ALTITUDE', t): continue
             if sy['key'] == 'press' and it['chapter'] == 15 and 'CABIN' not in t: continue
             out.append(it['id'])
-    return [i for i in out if i in ids and ids[i].get(V)]
+    out = [i for i in out if i in ids and ids[i].get(V)]
+    if sy['key'] == 'engine': out = [i for i in out if 'APU' not in ids[i]['title'].upper()]
+    out = [i for i in out if not re.search(r'PRI in flight|^Fueling ', ids[i]['title'])]  # PFD display modes and the refuel panel are not cycle lights
+    if 'item.12.engine-valve-closed-eng-valve-closed-and-spar-valve-closed-lights' in out: out = [i for i in out if i != 'item.12.closed-lights']  # A2 a is the engines; APU is not in this cycle
+    return out
 clean = lambda t: re.sub(r'\s*\((?:red|amber|white|green|blue)\)', '', t, flags=re.I).strip()
 def failure_unit(k, keys):
     c = qrh_cl[k]; V = c['variant']; q = f"qrh.{V}.{c['ref']}"

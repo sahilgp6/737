@@ -92,10 +92,7 @@
     "qrhc.max.10.22.ias-disagree"
    ],
    "items": [
-    "item.3.probe-heat-lights",
-    "item.10.aoa-disagree-alert-amber",
-    "item.10.ias-disagree-alert-amber",
-    "item.10.alt-disagree-alert-amber"
+    "item.3.probe-heat-lights"
    ],
    "qrh": [
     "qrh.max.3.7",
@@ -137,10 +134,7 @@
     "item.2.wing-body-overheat-light",
     "item.2.bleed-light",
     "item.2.zone-temp-lights",
-    "item.2.pack-light",
-    "item.2.air-temperature-temp-indicator",
-    "item.2.cabin-rate-of-climb-indicator",
-    "item.2.outflow-valve-position-indicator"
+    "item.2.pack-light"
    ],
    "qrh": [
     "qrh.max.2.1",
@@ -183,17 +177,10 @@
     "item.12.filter-bypass-lights",
     "item.12.center-tank-fuel-pump-low-pressure-lights",
     "item.12.main-tank-fuel-pump-low-pressure-lights",
-    "item.12.fuel-quantity-indicators",
-    "item.12.fuel-flow-fuel-flow-alert",
-    "item.12.fuel-low-alert",
-    "item.12.fuel-configuration-config-alert",
-    "item.12.fuel-imbalance-imbal-alert",
     "item.12.fuel-disagree-fuel-disagree-alert",
-    "item.12.using-reserve-fuel-using-rsv-fuel-alert",
     "item.12.insufficient-fuel-insufficient-fuel-alert",
-    "item.12.closed-lights",
-    "item.12.fuel-temperature-temp-indicator",
-    "item.12.fuel-quantity-qty-indicators"
+    "item.12.using-reserve-fuel-using-rsv-fuel-alert",
+    "item.12.fuel-flow-fuel-flow-alert"
    ],
    "qrh": [
     "qrh.max.12.1",

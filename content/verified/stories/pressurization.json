@@ -825,7 +825,7 @@
       "src": {
        "manual": "FCOM",
        "variant": "max",
-       "ref": "15.20.5"
+       "ref": "15.20.6"
       }
      }
     ]
@@ -842,7 +842,7 @@
       "src": {
        "manual": "FCOM",
        "variant": "max",
-       "ref": "15.20.5"
+       "ref": "15.20.6"
       }
      },
      {
@@ -850,7 +850,7 @@
       "src": {
        "manual": "FCOM",
        "variant": "max",
-       "ref": "15.20.5"
+       "ref": "15.20.6"
       }
      },
      {
@@ -858,7 +858,7 @@
       "src": {
        "manual": "FCOM",
        "variant": "max",
-       "ref": "15.20.5"
+       "ref": "15.20.6"
       }
      },
      {
@@ -866,7 +866,7 @@
       "src": {
        "manual": "FCOM",
        "variant": "max",
-       "ref": "15.20.5"
+       "ref": "15.20.6"
       }
      },
      {
@@ -874,7 +874,7 @@
       "src": {
        "manual": "FCOM",
        "variant": "max",
-       "ref": "15.20.5"
+       "ref": "15.20.6"
       }
      }
     ]
