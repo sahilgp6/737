@@ -1,0 +1,2375 @@
+[
+ {
+  "id": "E1n",
+  "system": "engine",
+  "module": "E",
+  "stage": 3,
+  "order": 1,
+  "title": "The engine and the EEC",
+  "hook": {
+   "question": "What drives the engine gearboxes and the starter connection?",
+   "options": [
+    "The N1 rotor",
+    "The N2 rotor",
+    "The fan"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "Two CFM56-7 engines. The N1 rotor is the fan, low-pressure compressor and low-pressure turbine. The N2 rotor is the high-pressure compressor and turbine; it drives the gearboxes and the starter turns it. The two rotors are mechanically independent. A dual-channel EEC on each engine sets thrust from the thrust levers or the autothrottle.",
+   "quotes": [
+    {
+     "text": "The airplane is powered by two CFM56–7 engines.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "The N1 rotor consists of a fan, a low–pressure compressor and a low–pressure turbine.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "The N2 rotor consists of a high–pressure compressor and a high–pressure turbine.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "The N1 and N2 rotors are mechanically independent.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "The N2 rotor drives the engine gearboxes.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "A bleed–air–powered starter motor is connected to the N2 rotor.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "A dual–channel electronic engine control (EEC) regulates each engine.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "The EEC monitors autothrottle and flight crew inputs to automatically set engine thrust.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.1"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "N2 does the work: gearboxes and starter.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "N1: fan, LP compressor, LP turbine.",
+   "N2: HP compressor, HP turbine, gearboxes, starter.",
+   "A dual-channel EEC sets thrust.",
+   "MAX: LEAP-1B engines. NG: CFM56-7 engines."
+  ],
+  "check": [
+   {
+    "prompt": "Which rotor does the starter motor turn?",
+    "options": [
+     "N2",
+     "N1",
+     "Both, through a clutch"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "ref": "7.20.1",
+    "variant": "ng"
+   }
+  ],
+  "variants": [
+   "ng"
+  ]
+ },
+ {
+  "id": "E2n",
+  "system": "engine",
+  "module": "E",
+  "stage": 3,
+  "order": 2,
+  "title": "Reading the engine display",
+  "hook": {
+   "question": "Which are the primary engine indications?",
+   "options": [
+    "N1 and EGT",
+    "N2 and fuel flow",
+    "Oil pressure and vibration"
+   ],
+   "correct": 0
+  },
+  "teach": {
+   "prose": "N1 and EGT are the primary indications, normally on the upper center display. N2, fuel flow, oil pressure, oil temperature, oil quantity and vibration are secondary. Fuel flow shows full time below the primary indications. The other secondary indications come up on their own when the displays first get power, when a start lever goes to CUTOFF in flight, when N2 is below idle in flight, or when a secondary limit is exceeded. White is normal, amber is caution, red is the limit. ENG FAIL shows when the engine is below sustainable idle (50% N2) with the start lever at IDLE.",
+   "quotes": [
+    {
+     "text": "N1 and EGT are the primary engine indications.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "N2, fuel flow, oil pressure, oil temperature, oil quantity, and engine vibration are the secondary engine indications.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "Fuel flow is displayed full time on the upper display unit below the primary engine indications.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "If one of these indications exceeds the red or amber line, the digital readout, box, pointer, and indicator change color to red or amber.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.2"
+     }
+    },
+    {
+     "text": "An engine failure alert indication (ENG FAIL) is displayed in amber on the EGT indicator when the respective engine is operating at a condition below sustainable idle (50% N2) and the engine start lever is in the IDLE position.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.2"
+     }
+    },
+    {
+     "text": "The alert remains until the engine recovers, the engine start lever is moved to CUTOFF, or the engine fire switch is pulled.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.2"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "Primary: N1 and EGT. Colours: white, amber, red.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Fuel flow is always shown; other secondary indications appear automatically in four cases.",
+   "ENG FAIL: below sustainable idle (50% N2) with the start lever at IDLE."
+  ],
+  "check": [
+   {
+    "prompt": "When is the amber ENG FAIL alert shown?",
+    "options": [
+     "Below sustainable idle with the start lever at IDLE",
+     "Whenever N1 is below 20%",
+     "When EGT reaches the amber line"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "ref": "7.20.1",
+    "variant": "ng"
+   },
+   {
+    "manual": "FCOM",
+    "ref": "7.20.2",
+    "variant": "ng"
+   }
+  ],
+  "variants": [
+   "ng"
+  ]
+ },
+ {
+  "id": "E3n",
+  "system": "engine",
+  "module": "E",
+  "stage": 3,
+  "order": 3,
+  "title": "EEC normal and alternate modes",
+  "hook": {
+   "question": "If the EEC loses signals it needs for normal mode, what happens?",
+   "options": [
+    "The engine shuts down",
+    "It changes to soft alternate mode automatically",
+    "Thrust goes to idle"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "Normal mode calculates N1 ratings from flight conditions and bleed demand. If signals are lost, the EEC goes to soft alternate on its own: the ALTN light comes on in the EEC switch and thrust does not change at once. Pulling the lever to idle, or selecting ALTN, gives hard alternate. In hard alternate there is no EEC thrust limiting, so full thrust can come before the forward stop. Losing either DEU puts both EECs in alternate.",
+   "quotes": [
+    {
+     "text": "Each EEC has two independent control channels, with automatic channel transfer if the operating channel fails.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.3"
+     }
+    },
+    {
+     "text": "In the normal mode, the EEC uses sensed flight conditions and bleed air demand to calculate N1 thrust ratings.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.3"
+     }
+    },
+    {
+     "text": "If required signals are not available to operate in the normal mode, the EEC automatically changes to the soft alternate mode.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.4"
+     }
+    },
+    {
+     "text": "When this occurs, the ALTN switch illuminates and the ON indication remains visible.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.4"
+     }
+    },
+    {
+     "text": "In the soft alternate mode, the EEC uses the last valid flight conditions to define engine parameters which allows the mode change to occur with no immediate change in engine thrust.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.4"
+     }
+    },
+    {
+     "text": "The soft alternate mode remains until the hard alternate mode is entered by either retarding the thrust lever to idle or manually selecting ALTN with the EEC switch on the aft overhead panel.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.4"
+     }
+    },
+    {
+     "text": "Hard alternate mode thrust is always equal to or greater than normal mode thrust for the same lever position.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.4"
+     }
+    },
+    {
+     "text": "EEC limiting is not provided in the hard alternate mode and maximum rated thrust may be reached at a thrust lever position less than full forward.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.4"
+     }
+    },
+    {
+     "text": "CAUTION: To avoid inducing an overboost condition when the EECs are in the hard alternate mode, it is recommended that the thrust levers be advanced to or near the full forward position only in emergency situations where terrain contact is imminent.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.4"
+     }
+    },
+    {
+     "text": "Note: Loss of either DEU results in a loss of signal to both EECs.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.4"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "Soft keeps the last values; hard has no limiting.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Signal loss: soft alternate, ALTN lights, no immediate thrust change.",
+   "Idle or ALTN selected: hard alternate.",
+   "Hard alternate: no limiting, overboost possible.",
+   "Loss of either DEU: both EECs to alternate."
+  ],
+  "check": [
+   {
+    "prompt": "How is hard alternate mode entered from soft alternate?",
+    "options": [
+     "Retard the thrust lever to idle, or select ALTN",
+     "Cycle the start switch",
+     "It happens after 10 minutes"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "What is missing in hard alternate mode?",
+    "options": [
+     "EEC thrust limiting",
+     "N1 indication",
+     "Reverse thrust"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "What does the loss of either DEU do?",
+    "options": [
+     "Both EECs go to alternate mode",
+     "Only that side EEC goes to alternate",
+     "Nothing"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "ref": "7.20.3",
+    "variant": "ng"
+   },
+   {
+    "manual": "FCOM",
+    "ref": "7.20.4",
+    "variant": "ng"
+   }
+  ],
+  "variants": [
+   "ng"
+  ]
+ },
+ {
+  "id": "E4n",
+  "system": "engine",
+  "module": "E",
+  "stage": 3,
+  "order": 4,
+  "title": "What the EEC protects, and which idle",
+  "hook": {
+   "question": "Does the EEC protect against an EGT redline exceedance?",
+   "options": [
+    "Yes, always",
+    "No, the crew must watch EGT",
+    "Only in alternate mode"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "The EEC protects N1 and N2 against overspeed in both modes, but not EGT: that one is yours. It also picks the idle. Ground minimum idle on the ground, flight minimum idle for most of the flight, and approach idle in flight with cowl anti-ice ON, or below 19,000 ft MSL with a main gear down and locked or flaps 15 or more. Approach idle gives higher RPM so the engine accelerates faster for a go-around.",
+   "quotes": [
+    {
+     "text": "The EEC provides N1 and N2 redline overspeed protection in both normal and alternate modes.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.5"
+     }
+    },
+    {
+     "text": "The EGT limit must be observed by the crew because the EEC does not provide EGT redline exceedance protection.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.5"
+     }
+    },
+    {
+     "text": "The EEC automatically selects ground minimum idle, flight minimum idle, and approach idle.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.5"
+     }
+    },
+    {
+     "text": "Cowl thermal anti-ice switch is ON for either engine 1 or engine 2",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.5"
+     }
+    },
+    {
+     "text": "This higher% RPM improves engine acceleration time in the event of a go–around.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.5"
+     }
+    },
+    {
+     "text": "Approach idle is maintained until after touchdown, when ground minimum idle is selected.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.5"
+     }
+    },
+    {
+     "text": "In flight, if a fault prevents the EEC from receiving flap, or main landing gear position signals, approach idle schedule begins below 19,000 feet MSL.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.5"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "EEC guards N1, N2. You guard EGT.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "N1 and N2 overspeed protected; EGT is not.",
+   "Approach idle: cowl anti-ice ON, or below 19,000 ft MSL with a main gear down and locked or flaps 15 or more.",
+   "MAX: the MAX FCOM also describes TCMA and EOS. This NG FCOM does not."
+  ],
+  "check": [
+   {
+    "prompt": "Which idle does the EEC select in flight with cowl anti-ice ON?",
+    "options": [
+     "Approach idle",
+     "Flight minimum idle",
+     "Ground minimum idle"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "Who protects the EGT limit?",
+    "options": [
+     "The crew",
+     "The EEC",
+     "The autothrottle"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "ref": "7.20.5",
+    "variant": "ng"
+   }
+  ],
+  "variants": [
+   "ng"
+  ]
+ },
+ {
+  "id": "E5n",
+  "system": "engine",
+  "module": "E",
+  "stage": 3,
+  "order": 5,
+  "title": "Engine start, step by step",
+  "hook": {
+   "question": "What turns the starter?",
+   "options": [
+    "Electrical power from the battery",
+    "Bleed air from the APU, a ground cart or the other engine",
+    "Hydraulic pressure"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "Start switch to GRD: the bleed valve closes, the start valve opens and START VALVE OPEN shows on the upper display. At 25% N2 or max motoring, start lever to IDLE: the spar and engine fuel valves open and the EEC gives fuel and ignition. At about 56% N2 the switch returns to OFF, the bleed valve goes back to its selected position and the start valve closes. On the ground the EEC watches for hot starts, stalls, EGT start limit exceedances and wet starts.",
+   "quotes": [
+    {
+     "text": "Starter operation requires pressurized air and electrical power.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.9"
+     }
+    },
+    {
+     "text": "The APU, an external ground cart, or the other operating engine provides the bleed air source.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.9"
+     }
+    },
+    {
+     "text": "In the GRD position, the engine start switch uses battery power to close the engine bleed air valve and open the start valve to allow pressure to rotate the starter.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.9"
+     }
+    },
+    {
+     "text": "When the start valve opens, an amber START VALVE OPEN alert is provided on the upper display unit.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.9"
+     }
+    },
+    {
+     "text": "When the engine accelerates to the recommended value (25% N2 or max motoring), moving the engine start lever to the IDLE position opens the fuel valves on the wing spar and engine, and causes the EEC to supply fuel and ignition to the combustor where the fuel ignites.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.9"
+     }
+    },
+    {
+     "text": "At starter cutout speed (approximately 56% N2), power is removed from the start switch holding solenoid.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.9"
+     }
+    },
+    {
+     "text": "The engine start switch returns to OFF, the engine bleed air valve returns to the selected position, and the start valve closes.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.9"
+     }
+    },
+    {
+     "text": "During ground starts, the EEC monitors engine parameters to detect impending hot starts, engine stalls, EGT start limit exceedances, and wet starts.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.9"
+     }
+    },
+    {
+     "text": "These protection features do not function during inflight starts.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.9"
+     }
+    },
+    {
+     "text": "If a wet start is detected, the EEC turns off the ignition and shuts off fuel to the engine 15 seconds after the start lever is moved to IDLE.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.20.9"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "GRD, 25, IDLE, cutout at 56.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Bleed air drives the starter.",
+   "Start lever to IDLE at 25% N2 or max motoring.",
+   "Starter cutout at about 56% N2 (MAX: about 63%).",
+   "Abnormal start protection is for ground starts only."
+  ],
+  "check": [
+   {
+    "prompt": "At about what N2 does the start switch return to OFF?",
+    "options": [
+     "25%",
+     "56%",
+     "63%"
+    ],
+    "correct": 1,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "Does abnormal start protection work for in-flight starts?",
+    "options": [
+     "No, ground starts only",
+     "Yes",
+     "Only with the APU running"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "A wet start is detected. When does the EEC shut off fuel?",
+    "options": [
+     "15 seconds after the start lever goes to IDLE",
+     "At once",
+     "At 56% N2"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "ref": "7.20.9",
+    "variant": "ng"
+   }
+  ],
+  "variants": [
+   "ng"
+  ],
+  "schematic": "start"
+ },
+ {
+  "id": "A1n",
+  "system": "press",
+  "module": "A",
+  "stage": 3,
+  "order": 7,
+  "title": "Bleed air: where it comes from",
+  "hook": {
+   "question": "Before engine start, where does bleed air come from?",
+   "options": [
+    "The engines",
+    "The APU or an external cart",
+    "The packs"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "Bleed air comes from the engines, the APU or a ground cart: APU or cart before start, engines after. Each engine gives 5th stage air, and the high stage valve opens when that is not enough; in takeoff, climb and most cruise it stays closed. The engine bleed valve regulates pressure and shuts off. If bleed temperature or pressure is too high, BLEED TRIP OFF lights and the valve closes.",
+   "quotes": [
+    {
+     "text": "Air for the bleed air system can be supplied by the engines, APU, or an external air cart/source.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.20.1"
+     }
+    },
+    {
+     "text": "The APU or external cart supplies air to the bleed air duct prior to engine start.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.20.1"
+     }
+    },
+    {
+     "text": "Engine bleed air is obtained from the 5th and 9th stages of the compressor section.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.20.1"
+     }
+    },
+    {
+     "text": "When 5th stage low pressure bleed air is insufficient for the bleed air system requirements, the high stage valve modulates open to maintain adequate bleed air pressure.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.20.1"
+     }
+    },
+    {
+     "text": "During takeoff, climb, and most cruise conditions, low pressure bleed air from the 5th stage is adequate and the high stage valve remains closed.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.20.1"
+     }
+    },
+    {
+     "text": "The engine bleed air valve acts as a pressure regulator and shutoff valve.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.20.1"
+     }
+    },
+    {
+     "text": "Bleed trip sensors illuminate the respective BLEED TRIP OFF light when engine bleed air temperature or pressure exceeds a predetermined limit.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.20.1"
+     }
+    },
+    {
+     "text": "The respective engine bleed air valve closes automatically.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.20.1"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "5th stage first, 9th when needed.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "APU or cart before start, engines after.",
+   "High stage valve opens when 5th stage air is not enough.",
+   "Overheat or overpressure: BLEED TRIP OFF, valve closes.",
+   "MAX: 4th and 10th stage, BLEED light. NG: 5th and 9th stage, BLEED TRIP OFF light."
+  ],
+  "check": [
+   {
+    "prompt": "What happens when bleed temperature or pressure exceeds the limit?",
+    "options": [
+     "BLEED TRIP OFF lights and the engine bleed valve closes",
+     "The isolation valve opens",
+     "DUAL BLEED lights"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "Which compressor stages supply engine bleed air on the NG?",
+    "options": [
+     "5th and 9th",
+     "4th and 10th",
+     "3rd and 9th"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "ref": "2.20.1",
+    "variant": "ng"
+   }
+  ],
+  "variants": [
+   "ng"
+  ],
+  "schematic": "bleed"
+ },
+ {
+  "id": "A2n",
+  "system": "press",
+  "module": "A",
+  "stage": 3,
+  "order": 8,
+  "title": "Isolation valve and DUAL BLEED",
+  "hook": {
+   "question": "With both bleeds ON and both packs AUTO, is the isolation valve open?",
+   "options": [
+    "Open",
+    "Closed",
+    "It depends on the APU bleed"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "The isolation valve keeps the left and right ducts apart in normal operation. It opens if an engine bleed or a pack switch goes OFF. The APU bleed switch does not move it. DUAL BLEED lights when the APU bleed valve is open and the APU could be backpressured; limit thrust to idle.",
+   "quotes": [
+    {
+     "text": "The isolation valve isolates the left and right sides of the bleed air duct during normal operations.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.20.2"
+     }
+    },
+    {
+     "text": "With the isolation valve switch in AUTO, both engine BLEED air switches ON, and both air conditioning pack switches AUTO or HIGH, the isolation valve is closed.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.20.2"
+     }
+    },
+    {
+     "text": "The isolation valve opens if either engine BLEED air switch or air conditioning pack switch is positioned OFF.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.20.2"
+     }
+    },
+    {
+     "text": "Isolation valve position is not affected by the APU bleed air switch.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.20.2"
+     }
+    },
+    {
+     "text": "The DUAL BLEED light illuminates whenever the APU bleed air valve is open and the position of the engine BLEED air switches and isolation valve would permit possible backpressure of the APU.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.20.2"
+     }
+    },
+    {
+     "text": "Therefore, thrust must be limited to idle with the DUAL BLEED light illuminated.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.20.2"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "DUAL BLEED: idle only.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Isolation valve closed with both bleeds ON and both packs AUTO or HIGH.",
+   "Opens if any bleed or pack switch is OFF.",
+   "DUAL BLEED: limit thrust to idle."
+  ],
+  "check": [
+   {
+    "prompt": "With DUAL BLEED illuminated, what thrust limit applies?",
+    "options": [
+     "Idle",
+     "Climb",
+     "None"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "Does the APU bleed switch move the isolation valve?",
+    "options": [
+     "No",
+     "Yes",
+     "Only on the ground"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "ref": "2.20.2",
+    "variant": "ng"
+   }
+  ],
+  "variants": [
+   "ng"
+  ],
+  "schematic": "bleed"
+ },
+ {
+  "id": "F4n",
+  "system": "fuel",
+  "module": "F",
+  "stage": 3,
+  "order": 4,
+  "title": "Crossfeed and the shutoff valves",
+  "hook": {
+   "question": "What does opening the crossfeed valve do?",
+   "options": [
+    "Connects the two engine fuel manifolds",
+    "Moves fuel from one tank to another by gravity",
+    "Opens the spar valves"
+   ],
+   "correct": 0
+  },
+  "teach": {
+   "prose": "The crossfeed valve joins the two engine fuel manifolds, so one main tank with working pumps can feed both engines. Keep crossfeeding and an imbalance builds. Each engine also has a spar fuel shutoff valve and an engine fuel shutoff valve. Both close when you pull the fire switch or move the start lever to CUTOFF.",
+   "quotes": [
+    {
+     "text": "The engine fuel manifolds are interconnected by use of the crossfeed valve.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.20.2"
+     }
+    },
+    {
+     "text": "The valve is DC motor operated from the battery bus.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.20.2"
+     }
+    },
+    {
+     "text": "Fuel pressure can be provided from a main tank with operating fuel pumps to both engines by opening the fuel crossfeed valve.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.20.2"
+     }
+    },
+    {
+     "text": "Continued crossfeed use will result in a progressive fuel imbalance.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.20.2"
+     }
+    },
+    {
+     "text": "Spar fuel shutoff valves are located at the engine–mounting wing stations.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.20.3"
+     }
+    },
+    {
+     "text": "The valves are DC motor operated from the hot battery bus.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.20.3"
+     }
+    },
+    {
+     "text": "The engine fuel shutoff valves are fuel actuated, solenoid controlled valves powered from the battery bus.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.20.3"
+     }
+    },
+    {
+     "text": "Both the spar fuel shutoff valve and the engine fuel shutoff valve close whenever their respective engine fire switch is pulled or engine start lever is placed to CUTOFF.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "12.20.3"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "Fire switch or CUTOFF: both valves shut.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Crossfeed joins the two engine manifolds.",
+   "Long crossfeed use builds an imbalance.",
+   "Spar and engine fuel shutoff valves close with the fire switch pulled or start lever at CUTOFF."
+  ],
+  "check": [
+   {
+    "prompt": "Which two actions close both the spar valve and the engine fuel shutoff valve?",
+    "options": [
+     "Fire switch pulled, or start lever to CUTOFF",
+     "Pump switches OFF, or crossfeed open",
+     "Battery switch OFF, or APU start"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "What does continued crossfeed use cause?",
+    "options": [
+     "A progressive fuel imbalance",
+     "Center tank scavenging",
+     "Low pump pressure"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "ref": "12.20.2",
+    "variant": "ng"
+   },
+   {
+    "manual": "FCOM",
+    "ref": "12.20.3",
+    "variant": "ng"
+   }
+  ],
+  "variants": [
+   "ng"
+  ],
+  "schematic": "fuel"
+ },
+ {
+  "id": "P3n",
+  "system": "pitot",
+  "module": "P",
+  "stage": 3,
+  "order": 3,
+  "title": "Angle of attack and air temperature",
+  "hook": {
+   "question": "How many alpha vanes are there?",
+   "options": [
+    "One",
+    "Two",
+    "Three"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "Two alpha vanes, one each side of the forward fuselage, measure angle of attack relative to the air mass. Two SMYD computers use the vane angle of attack, with other inputs, to decide when stall warning is needed. A TAT probe senses air mass temperature and the ADIRUs compute total air temperature from it. Do not use TAT in place of OAT for takeoff performance.",
+   "quotes": [
+    {
+     "text": "There are two alpha vanes, one located on each side of the forward fuselage.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "10.21.13"
+     }
+    },
+    {
+     "text": "The vanes measure airplane angle–of–attack relative to the air mass.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "10.21.13"
+     }
+    },
+    {
+     "text": "A total air temperature probe is mounted outside the airplane to sense air mass temperature.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "10.21.13"
+     }
+    },
+    {
+     "text": "The temperature sensed by the probe is used by the ADIRUs to compute total air temperature.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "10.21.13"
+     }
+    },
+    {
+     "text": "Note: TAT indication should not be used in lieu of ambient OAT to calculate takeoff performance.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "10.21.13"
+     }
+    },
+    {
+     "text": "Two independent, identical stall management yaw damper (SMYD) computers determine when stall warning is required based upon:",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "15.20.8"
+     }
+    },
+    {
+     "text": "alpha vane angle of attack outputs",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "15.20.8"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "takeaways": [
+   "Two alpha vanes, one each side.",
+   "Two SMYD computers decide when stall warning is needed, using the vanes and other inputs.",
+   "TAT is not OAT for takeoff performance."
+  ],
+  "check": [
+   {
+    "prompt": "What decides when stall warning is needed?",
+    "options": [
+     "Two SMYD computers",
+     "The ISFD",
+     "The FMC"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "Can TAT be used in place of OAT for takeoff performance?",
+    "options": [
+     "No",
+     "Yes",
+     "Only below 25 degrees C"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "ref": "10.21.13",
+    "variant": "ng"
+   },
+   {
+    "manual": "FCOM",
+    "ref": "15.20.8",
+    "variant": "ng"
+   }
+  ],
+  "variants": [
+   "ng"
+  ]
+ },
+ {
+  "id": "J2n",
+  "system": "press",
+  "module": "J",
+  "stage": 3,
+  "order": 2,
+  "title": "The pressurization panel",
+  "hook": {
+   "question": "Which light shows that both automatic modes are lost?",
+   "options": [
+    "ALTN",
+    "AUTO FAIL alone",
+    "MANUAL"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "Lights across the top: AUTO FAIL, OFF SCHED DESCENT, ALTN and MANUAL. The FLT ALT and LAND ALT selectors are on the left. The outflow valve position indicator and the outflow valve switch are on the right, with the mode selector below them. The cabin altitude placard is along the bottom.",
+   "quotes": [],
+   "panelId": "pressurization",
+   "focus": [
+    "item.2.auto-fail-light",
+    "item.2.off-schedule-sched-descent-light",
+    "item.2.alternate-altn-light",
+    "item.2.manual-light",
+    "item.2.flight-altitude-flt-alt-indicator",
+    "item.2.landing-altitude-land-alt-indicator",
+    "item.2.outflow-valve-position-indicator"
+   ]
+  },
+  "ties": [
+   "item.2.auto-fail-light",
+   "item.2.off-schedule-sched-descent-light",
+   "item.2.alternate-altn-light",
+   "item.2.manual-light",
+   "item.2.outflow-valve-position-indicator"
+  ],
+  "memoryAid": {
+   "text": "Lights on top, altitudes on the left, valve and mode on the right.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Each light on the panel has its exact FCOM conditions: learn them from the item cards."
+  ],
+  "check": [],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "variant": "ng",
+    "ref": "2.10.8"
+   },
+   {
+    "manual": "FCOM",
+    "variant": "ng",
+    "ref": "2.10.9"
+   }
+  ],
+  "variants": [
+   "ng"
+  ]
+ },
+ {
+  "id": "A3",
+  "system": "press",
+  "module": "A",
+  "stage": 3,
+  "order": 9,
+  "title": "Air conditioning packs",
+  "hook": {
+   "question": "Can one pack in high flow keep the airplane pressurized up to the maximum certified ceiling?",
+   "options": [
+    "Yes",
+    "No, both packs are needed",
+    "Only below FL250"
+   ],
+   "correct": 0
+  },
+  "teach": {
+   "prose": "The packs turn bleed air into conditioned air. Air from the left pack goes straight to the flight deck; the rest joins the mix manifold and goes to the cabin. Each pack valve, controlled by the IASC, lets bleed air into its pack. Normally engine 1 feeds the left pack and engine 2 the right. One pack in high flow can hold pressurization and temperature up to the maximum certified ceiling. The APU can feed two packs on the ground but only one in flight. In flight one engine bleed can supply both packs; on the ground, do not run more than one pack from one engine.",
+   "quotes": [
+    {
+     "text": "The air conditioning system provides temperature controlled air by processing bleed air from the engines, APU, or a ground air source in air conditioning packs.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.1"
+     }
+    },
+    {
+     "text": "Conditioned air from the left pack, upstream of the mix manifold, flows directly to the flight deck.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.1"
+     }
+    },
+    {
+     "text": "The flow of bleed air from the main bleed air duct through each air conditioning pack is controlled by the respective pack valve.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.1"
+     }
+    },
+    {
+     "text": "It is pneumatically actuated and electrically controlled by the Integrated Air Systems Controller (IASC).",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.1"
+     }
+    },
+    {
+     "text": "Normally, the left pack uses bleed air from engine No. 1, and the right pack uses bleed air from engine No. 2.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.1"
+     }
+    },
+    {
+     "text": "A single pack in high flow is capable of maintaining pressurization and acceptable temperatures throughout the airplane up to the maximum certified ceiling.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.1"
+     }
+    },
+    {
+     "text": "The APU is capable of supplying bleed air for two packs on the ground, or one pack in flight.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.1"
+     }
+    },
+    {
+     "text": "In flight one engine bleed is capable of supplying bleed air for two packs.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.1"
+     }
+    },
+    {
+     "text": "On the ground do not operate more than one pack from one engine.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.1"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "Left pack, flight deck first.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Left pack: flight deck first. The rest: mix manifold to the cabin.",
+   "Engine 1 feeds the left pack, engine 2 the right.",
+   "One pack in HIGH holds pressurization up to the maximum certified ceiling.",
+   "APU: two packs on the ground, one in flight.",
+   "Ground: not more than one pack from one engine. NG: not more than one pack from one engine at any time."
+  ],
+  "check": [
+   {
+    "prompt": "The APU can supply bleed air for how many packs in flight?",
+    "options": [
+     "One",
+     "Two",
+     "None"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "On the ground, how many packs may one engine supply?",
+    "options": [
+     "Not more than one",
+     "Two",
+     "Two, with the packs in HIGH"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "ref": "2.30.1",
+    "variant": "max"
+   }
+  ],
+  "variants": [
+   "max"
+  ]
+ },
+ {
+  "id": "A4",
+  "system": "press",
+  "module": "A",
+  "stage": 3,
+  "order": 10,
+  "title": "Pack flow, cooling and pack trips",
+  "hook": {
+   "question": "In flight with flaps up, one pack fails. Does the other pack change flow?",
+   "options": [
+    "Yes, to high flow automatically",
+    "No",
+    "Only if you select HIGH"
+   ],
+   "correct": 0
+  },
+  "teach": {
+   "prose": "With both packs AUTO, both engines running and both bleeds ON, the packs give normal flow; HIGH gives more. In flight with flaps up, if one pack fails, one engine fails or a pack is switched OFF, the other pack goes to high flow on its own. On the ground or with flaps down it does not, to keep engine power for single engine operation. In each pack, bleed air is cooled in a heat exchanger and refrigerated in the air cycle machine. An overheat closes the pack valve and lights PACK. PACK also lights if both the primary and standby controls of one pack fail. If only one pack control fails, MAINT lights after landing. Both PACK lights come on if both packs are still OFF 45 seconds after flaps up following takeoff.",
+   "quotes": [
+    {
+     "text": "During normal flight, with both air conditioning pack switches set to AUTO, both engines operating and both Engine BLEED Air Switches set to ON, the packs provide normal air flow to maintain necessary ventilation.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.1"
+     }
+    },
+    {
+     "text": "If the air conditioning pack switches are set to HIGH, the packs provide high air flow to increase ventilation.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.1"
+     }
+    },
+    {
+     "text": "When the aircraft is not on the ground and the flaps are up, and both air conditioning pack switches are set to AUTO, and the Engine BLEED Air Switches are both set to ON, if one pack fails or one engine fails or a pack switch is selected to OFF, the remaining pack automatically transfers to high air flow to increase ventilation.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.1"
+     }
+    },
+    {
+     "text": "Automatic transferring to high air flow is inhibited in this situation to ensure adequate engine power is available for single engine operations.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.2"
+     }
+    },
+    {
+     "text": "Flow through the cooling cycle starts with bleed air passing through a heat exchanger for cooling.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.2"
+     }
+    },
+    {
+     "text": "The air then flows to an air cycle machine for refrigeration.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.2"
+     }
+    },
+    {
+     "text": "An overheat condition causes the pack valve to close and the PACK light to illuminate.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.2"
+     }
+    },
+    {
+     "text": "If both the primary and the standby pack controls fail for the same pack, the PACK, MASTER CAUTION, and AIR COND System Annunciator lights illuminate.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.3"
+     }
+    },
+    {
+     "text": "A primary or standby pack control failure causes the MAINT, MASTER CAUTION, and OVERHEAD System Annunciator lights to illuminate after landing.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.3"
+     }
+    },
+    {
+     "text": "Both pack lights illuminate if both pack switches are in the OFF position 45 seconds after the flaps are up following takeoff.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.3"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "Flaps up, one pack lost: the other goes HIGH.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "In flight, flaps up: the remaining pack goes to high flow automatically.",
+   "On the ground or flaps down: no automatic high flow.",
+   "Overheat: pack valve closes, PACK lights.",
+   "One pack control failed: MAX shows MAINT after landing; NG shows PACK during recall."
+  ],
+  "check": [
+   {
+    "prompt": "In flight, flaps up, one pack fails. What does the other pack do?",
+    "options": [
+     "Goes to high flow automatically",
+     "Stays in normal flow",
+     "Trips off"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "What does a pack overheat do?",
+    "options": [
+     "Closes the pack valve and lights PACK",
+     "Opens the isolation valve",
+     "Lights DUAL BLEED"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "Why is automatic high flow inhibited on the ground or with flaps down?",
+    "options": [
+     "To keep engine power for single engine operation",
+     "To protect the packs from overheat",
+     "To save fuel"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "ref": "2.30.1",
+    "variant": "max"
+   },
+   {
+    "manual": "FCOM",
+    "ref": "2.30.2",
+    "variant": "max"
+   },
+   {
+    "manual": "FCOM",
+    "ref": "2.30.3",
+    "variant": "max"
+   }
+  ],
+  "variants": [
+   "max"
+  ]
+ },
+ {
+  "id": "A3n",
+  "system": "press",
+  "module": "A",
+  "stage": 3,
+  "order": 9,
+  "title": "Air conditioning packs",
+  "hook": {
+   "question": "Can one pack in high flow keep the airplane pressurized up to the maximum certified ceiling?",
+   "options": [
+    "Yes",
+    "No, both packs are needed",
+    "Only below FL250"
+   ],
+   "correct": 0
+  },
+  "teach": {
+   "prose": "The packs turn bleed air into conditioned air. Air from the left pack goes straight to the flight deck; the rest joins the mix manifold and goes to the cabin. Each pack valve lets bleed air into its pack. Normally engine 1 feeds the left pack and engine 2 the right. One pack in high flow can hold pressurization and temperature up to the maximum certified ceiling. The APU can feed two packs on the ground but only one in flight. Do not run more than one pack from one engine.",
+   "quotes": [
+    {
+     "text": "The air conditioning system provides temperature controlled air by processing bleed air from the engines, APU, or a ground air source in air conditioning packs.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.1"
+     }
+    },
+    {
+     "text": "Conditioned air from the left pack, upstream of the mix manifold, flows directly to the flight deck.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.1"
+     }
+    },
+    {
+     "text": "The flow of bleed air from the main bleed air duct through each air conditioning pack is controlled by the respective pack valve.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.1"
+     }
+    },
+    {
+     "text": "Normally, the left pack uses bleed air from engine No. 1 and the right pack uses bleed air from engine No. 2.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.1"
+     }
+    },
+    {
+     "text": "A single pack in high flow is capable of maintaining pressurization and acceptable temperatures throughout the airplane up to the maximum certified ceiling.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.1"
+     }
+    },
+    {
+     "text": "The APU is capable of supplying bleed air for two packs on the ground, or one pack in flight.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.1"
+     }
+    },
+    {
+     "text": "Do not operate more than one pack from one engine.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.1"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "Left pack, flight deck first.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Left pack: flight deck first. The rest: mix manifold to the cabin.",
+   "Engine 1 feeds the left pack, engine 2 the right.",
+   "One pack in HIGH holds pressurization up to the maximum certified ceiling.",
+   "APU: two packs on the ground, one in flight.",
+   "Not more than one pack from one engine. MAX: this limit is for the ground; in flight one engine bleed can supply two packs."
+  ],
+  "check": [
+   {
+    "prompt": "The APU can supply bleed air for how many packs in flight?",
+    "options": [
+     "One",
+     "Two",
+     "None"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "How many packs may you operate from one engine?",
+    "options": [
+     "Not more than one",
+     "Two",
+     "Two, with the packs in HIGH"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "ref": "2.31.1",
+    "variant": "ng"
+   }
+  ],
+  "variants": [
+   "ng"
+  ]
+ },
+ {
+  "id": "A4n",
+  "system": "press",
+  "module": "A",
+  "stage": 3,
+  "order": 10,
+  "title": "Pack flow, cooling and pack trips",
+  "hook": {
+   "question": "In flight with flaps up, one pack fails. Does the other pack change flow?",
+   "options": [
+    "Yes, to high flow automatically",
+    "No",
+    "Only if you select HIGH"
+   ],
+   "correct": 0
+  },
+  "teach": {
+   "prose": "With both packs AUTO, both engines running and both bleeds ON, the packs give normal flow; HIGH gives more. In flight with flaps up, if one pack fails, one engine fails or a pack is switched OFF, the other pack goes to high flow on its own. On the ground or with flaps down it does not, to keep engine power for single engine operation. In each pack, bleed air is cooled in a heat exchanger and refrigerated in the air cycle machine. An overheat closes the pack valve and lights PACK. PACK also lights if both the primary and standby controls of one pack fail. If only one pack control fails, PACK lights during recall.",
+   "quotes": [
+    {
+     "text": "During normal flight, with both air conditioning pack switches set to AUTO, both engines operating and both engine BLEED air switches set to ON, the packs provide normal air flow to maintain necessary ventilation.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.1"
+     }
+    },
+    {
+     "text": "If the air conditioning pack switches are set to HIGH, the packs provide high air flow to increase ventilation.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.1"
+     }
+    },
+    {
+     "text": "When the aircraft is not on the ground and the flaps are up, and both air conditioning pack switches are set to AUTO, and the engine BLEED air switches are both set to ON, if one pack fails or one engine fails or a pack switch is selected to OFF, the remaining pack automatically switches to high air flow to increase ventilation.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.1"
+     }
+    },
+    {
+     "text": "Automatic switching to high air flow is inhibited in this situation to ensure adequate engine power is available for single engine operations.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.2"
+     }
+    },
+    {
+     "text": "Flow through the cooling cycle starts with bleed air passing through a heat exchanger for cooling.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.2"
+     }
+    },
+    {
+     "text": "The air then flows to an air cycle machine for refrigeration.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.2"
+     }
+    },
+    {
+     "text": "An overheat condition causes the pack valve to close and the PACK light to illuminate.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.2"
+     }
+    },
+    {
+     "text": "If both the primary and the standby pack controls fail for the same pack, the PACK, MASTER CAUTION, and AIR COND System Annunciator lights illuminate.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.3"
+     }
+    },
+    {
+     "text": "A primary or standby pack control failure causes the PACK, MASTER CAUTION and AIR COND System Annunciator lights to illuminate during recall.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.3"
+     }
+    },
+    {
+     "text": "A RAM DOOR FULL OPEN light illuminates whenever a ram door is fully open.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.2"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "Flaps up, one pack lost: the other goes HIGH.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "In flight, flaps up: the remaining pack goes to high flow automatically.",
+   "On the ground or flaps down: no automatic high flow.",
+   "Overheat: pack valve closes, PACK lights.",
+   "One pack control failed: MAX shows MAINT after landing; NG shows PACK during recall."
+  ],
+  "check": [
+   {
+    "prompt": "In flight, flaps up, one pack fails. What does the other pack do?",
+    "options": [
+     "Goes to high flow automatically",
+     "Stays in normal flow",
+     "Trips off"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "What does a pack overheat do?",
+    "options": [
+     "Closes the pack valve and lights PACK",
+     "Opens the isolation valve",
+     "Lights DUAL BLEED"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "Why is automatic high flow inhibited on the ground or with flaps down?",
+    "options": [
+     "To keep engine power for single engine operation",
+     "To protect the packs from overheat",
+     "To save fuel"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "ref": "2.31.1",
+    "variant": "ng"
+   },
+   {
+    "manual": "FCOM",
+    "ref": "2.31.2",
+    "variant": "ng"
+   },
+   {
+    "manual": "FCOM",
+    "ref": "2.31.3",
+    "variant": "ng"
+   }
+  ],
+  "variants": [
+   "ng"
+  ]
+ },
+ {
+  "id": "A5",
+  "system": "press",
+  "module": "A",
+  "stage": 3,
+  "order": 11,
+  "title": "Zone temperature and ZONE TEMP",
+  "hook": {
+   "question": "How does the system warm a zone that needs less cooling than the others?",
+   "options": [
+    "It adds trim air to that zone",
+    "It switches that pack OFF",
+    "It opens the isolation valve"
+   ],
+   "correct": 0
+  },
+  "teach": {
+   "prose": "Three zones: flight deck, forward cabin and aft cabin, each with its own selector. The packs make air cold enough for the zone that needs the most cooling, and trim air warms each zone to its setting. If a zone duct overheats, that ZONE TEMP light comes on and its trim air valve closes; once the duct cools, TRIP RESET opens it again. The right IASC is primary for the flight deck and forward cabin; the left IASC runs the aft cabin and is standby for the flight deck. If both IASCs fail, all three ZONE TEMP lights come on with MASTER CAUTION and AIR COND. With all selectors OFF, the left pack holds 75°F (24°C) and the right pack 65°F (18°C).",
+   "quotes": [
+    {
+     "text": "There are three zones: flight deck, forward cabin and aft cabin.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.5"
+     }
+    },
+    {
+     "text": "Desired zone temperature is set by adjusting the individual Temperature Selectors.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.5"
+     }
+    },
+    {
+     "text": "The packs produce an air temperature that satisfies the zone which requires the most cooling.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.5"
+     }
+    },
+    {
+     "text": "Zone temperature is controlled by introducing the proper amount of trim air to the zone supply ducts.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.5"
+     }
+    },
+    {
+     "text": "During single pack operation with the TRIM AIR selected ON, zone temperature is controlled the same as during two pack operation.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.5"
+     }
+    },
+    {
+     "text": "If air in a zone supply duct overheats, the associated amber ZONE TEMP light illuminates, and the associated trim air modulating valve closes.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.5"
+     }
+    },
+    {
+     "text": "The trim air modulating valve may be reopened after the duct has cooled by pushing the TRIP RESET Switch.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.5"
+     }
+    },
+    {
+     "text": "Failure of both the right IASC and the left IASC will illuminate the MASTER CAUTION light, the AIR COND system annunciator light and all three ZONE TEMP lights.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.5"
+     }
+    },
+    {
+     "text": "If all Temperature Selectors are positioned OFF, the IASCs will cause the left pack to maintain a fixed temperature of 75°F (24°C) and the right pack to maintain 65°F (18°C) as measured at the pack temperature sensor.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.6"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "Packs make it cold; trim air makes it right.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Packs cool for the coldest demand; trim air warms each zone.",
+   "Duct overheat: ZONE TEMP lights, trim air valve closes, TRIP RESET after it cools.",
+   "All selectors OFF: left pack 24°C, right pack 18°C.",
+   "MAX: dual IASC failure lights all three ZONE TEMP lights. NG: primary flight deck control failure shows CONT CAB ZONE TEMP on recall."
+  ],
+  "check": [
+   {
+    "prompt": "A zone supply duct overheats. What happens?",
+    "options": [
+     "ZONE TEMP lights and that trim air valve closes",
+     "The pack trips off",
+     "The isolation valve opens"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "When can the trim air valve be reopened?",
+    "options": [
+     "After the duct has cooled, with TRIP RESET",
+     "Only on the ground",
+     "Never in flight"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "ref": "2.30.5",
+    "variant": "max"
+   },
+   {
+    "manual": "FCOM",
+    "ref": "2.30.6",
+    "variant": "max"
+   }
+  ],
+  "variants": [
+   "max"
+  ]
+ },
+ {
+  "id": "A6",
+  "system": "press",
+  "module": "A",
+  "stage": 3,
+  "order": 12,
+  "title": "Recirculation fans and equipment cooling",
+  "hook": {
+   "question": "An equipment cooling fan fails. What do you see?",
+   "options": [
+    "The related OFF light",
+    "MASTER CAUTION only",
+    "Nothing"
+   ],
+   "correct": 0
+  },
+  "teach": {
+   "prose": "The recirculation fans send filtered cabin air back to the mix manifold, so the packs and the engines do less work. A fan runs only with its RECIRC FAN switch in AUTO. In flight the right fan runs with both packs operating unless both are in HIGH. Equipment cooling has a supply duct and an exhaust duct, each with a normal and an alternate fan. If a fan fails, its OFF light comes on; select the alternate fan and the light should go out in about 5 seconds. On the ground, an overtemperature sounds the crew call horn in the nose wheel well.",
+   "quotes": [
+    {
+     "text": "The recirculation fan system reduces the air conditioning system pack load and the engine bleed air demand.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.7"
+     }
+    },
+    {
+     "text": "Each recirculation fan operates only if the respective RECIRC FAN Switch is selected to AUTO.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.7"
+     }
+    },
+    {
+     "text": "The right recirculation fan operates in flight if both packs are operating unless both PACK switches are in HIGH.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.7"
+     }
+    },
+    {
+     "text": "On the ground, the left recirculation fan operates unless both PACK switches are in HIGH, or both Engine BLEED Air Switches are OFF.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.7"
+     }
+    },
+    {
+     "text": "The E/E cooling system consists of a supply duct and an exhaust duct.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.8"
+     }
+    },
+    {
+     "text": "Each duct has a normal fan and an alternate fan.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.8"
+     }
+    },
+    {
+     "text": "Loss of airflow due to failure of an E/E cooling supply or exhaust fan results in illumination of the related E/E cooling OFF light.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.8"
+     }
+    },
+    {
+     "text": "Selecting the alternate fan restores airflow and extinguishes the OFF light within approximately 5 seconds.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.8"
+     }
+    },
+    {
+     "text": "If an overtemperature occurs on the ground, alerting is provided through the crew call horn in the nose wheel well.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.30.8"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "OFF light: go to the alternate fan.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Recirc fans cut pack load and bleed demand; switch in AUTO to run.",
+   "Both packs in HIGH: the recirc fans stop in flight.",
+   "Equipment cooling OFF light: fan failed; select the alternate fan.",
+   "Ground overtemperature: crew call horn in the nose wheel well."
+  ],
+  "check": [
+   {
+    "prompt": "An equipment cooling SUPPLY OFF light comes on. What restores airflow?",
+    "options": [
+     "Selecting the alternate fan",
+     "Selecting both packs to HIGH",
+     "Switching the recirc fans OFF"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "What does the recirculation fan system reduce?",
+    "options": [
+     "Pack load and engine bleed air demand",
+     "Cabin altitude",
+     "Fuel flow to the APU"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "ref": "2.30.7",
+    "variant": "max"
+   },
+   {
+    "manual": "FCOM",
+    "ref": "2.30.8",
+    "variant": "max"
+   }
+  ],
+  "variants": [
+   "max"
+  ]
+ },
+ {
+  "id": "A5n",
+  "system": "press",
+  "module": "A",
+  "stage": 3,
+  "order": 11,
+  "title": "Zone temperature and ZONE TEMP",
+  "hook": {
+   "question": "How does the system warm a zone that needs less cooling than the others?",
+   "options": [
+    "It adds trim air to that zone",
+    "It switches that pack OFF",
+    "It opens the isolation valve"
+   ],
+   "correct": 0
+  },
+  "teach": {
+   "prose": "Three zones: flight deck, forward cabin and aft cabin, each with its own selector. The packs make air cold enough for the zone that needs the most cooling, and trim air warms each zone to its setting. If a zone duct overheats, that ZONE TEMP light comes on and its trim air valve closes; once the duct cools, TRIP RESET opens it again. The right controller is primary for the flight deck and runs the forward cabin; the left controller runs the aft cabin and is backup for the flight deck. If the primary flight deck control fails, the backup takes over and the CONT CAB ZONE TEMP light shows on Master Caution recall. With all selectors OFF, the left pack holds 75°F (24°C) and the right pack 65°F (18°C).",
+   "quotes": [
+    {
+     "text": "There are three zones: flight deck (CONT CAB), forward passenger cabin (FWD CAB) and aft passenger cabin (AFT CAB).",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.5"
+     }
+    },
+    {
+     "text": "Desired zone temperature is set by adjusting the individual Temperature Selectors.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.5"
+     }
+    },
+    {
+     "text": "The packs produce an air temperature that satisfies the zone which requires the most cooling.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.5"
+     }
+    },
+    {
+     "text": "Zone temperature is controlled by introducing the proper amount of trim air to the zone supply ducts.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.5"
+     }
+    },
+    {
+     "text": "During single pack operation with the TRIM AIR selected ON, zone temperature is controlled the same as during two pack operation.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.5"
+     }
+    },
+    {
+     "text": "If air in a zone supply duct overheats, the associated amber ZONE TEMP light illuminates, and the associated trim air modulating valve closes.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.5"
+     }
+    },
+    {
+     "text": "The trim air modulating valve may be reopened after the duct has cooled by pushing the TRIP RESET Switch.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.5"
+     }
+    },
+    {
+     "text": "Failure of the primary flight deck temperature control will cause an automatic switch to the back up control and will illuminate the CONT CAB amber ZONE TEMP light upon Master Caution Recall.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.5"
+     }
+    },
+    {
+     "text": "If all Temperature Selectors are positioned OFF, the pack controls will cause the left pack to maintain a fixed temperature of 75°F (24°C) and the right pack to maintain 65°F (18°C) as measured at the pack temperature sensor.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.6"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "Packs make it cold; trim air makes it right.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Packs cool for the coldest demand; trim air warms each zone.",
+   "Duct overheat: ZONE TEMP lights, trim air valve closes, TRIP RESET after it cools.",
+   "All selectors OFF: left pack 24°C, right pack 18°C.",
+   "MAX: dual IASC failure lights all three ZONE TEMP lights. NG: primary flight deck control failure shows CONT CAB ZONE TEMP on recall."
+  ],
+  "check": [
+   {
+    "prompt": "A zone supply duct overheats. What happens?",
+    "options": [
+     "ZONE TEMP lights and that trim air valve closes",
+     "The pack trips off",
+     "The isolation valve opens"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "When can the trim air valve be reopened?",
+    "options": [
+     "After the duct has cooled, with TRIP RESET",
+     "Only on the ground",
+     "Never in flight"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "ref": "2.31.5",
+    "variant": "ng"
+   },
+   {
+    "manual": "FCOM",
+    "ref": "2.31.6",
+    "variant": "ng"
+   }
+  ],
+  "variants": [
+   "ng"
+  ]
+ },
+ {
+  "id": "A6n",
+  "system": "press",
+  "module": "A",
+  "stage": 3,
+  "order": 12,
+  "title": "Recirculation fans and equipment cooling",
+  "hook": {
+   "question": "An equipment cooling fan fails. What do you see?",
+   "options": [
+    "The related OFF light",
+    "MASTER CAUTION only",
+    "Nothing"
+   ],
+   "correct": 0
+  },
+  "teach": {
+   "prose": "The recirculation fans send filtered cabin air back to the mix manifold, so the packs and the engines do less work. A fan runs only with its RECIRC FAN switch in AUTO. In flight the right fan runs with both packs operating unless both are in HIGH. Equipment cooling has a supply duct and an exhaust duct, each with a normal and an alternate fan. If a fan fails, its OFF light comes on; select the alternate fan and the light should go out in about 5 seconds. On the ground, an overtemperature sounds the crew call horn in the nose wheel well.",
+   "quotes": [
+    {
+     "text": "The recirculation fan system reduces the air conditioning system pack load and the engine bleed air demand.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.7"
+     }
+    },
+    {
+     "text": "Each recirculation fan operates only if the respective RECIRC FAN Switch is selected to AUTO.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.7"
+     }
+    },
+    {
+     "text": "The right recirculation fan operates in flight if both packs are operating unless both PACK switches are in HIGH.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.7"
+     }
+    },
+    {
+     "text": "On the ground, the left recirculation fan operates unless both PACK switches are in HIGH, or both engine BLEED air switches are OFF.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.7"
+     }
+    },
+    {
+     "text": "The equipment cooling system consists of a supply duct and an exhaust duct.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.7"
+     }
+    },
+    {
+     "text": "Each duct has a normal fan and an alternate fan.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.7"
+     }
+    },
+    {
+     "text": "Loss of airflow due to failure of an equipment cooling fan results in illumination of the related EQUIPMENT COOLING SUPPLY/EXHAUST OFF light.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.7"
+     }
+    },
+    {
+     "text": "Selecting the alternate fan should restore airflow and extinguish the OFF light within approximately 5 seconds.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.7"
+     }
+    },
+    {
+     "text": "If an overtemperature occurs on the ground, alerting is provided through the crew call horn in the nose wheel well.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "2.31.7"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "OFF light: go to the alternate fan.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Recirc fans cut pack load and bleed demand; switch in AUTO to run.",
+   "Both packs in HIGH: the recirc fans stop in flight.",
+   "Equipment cooling OFF light: fan failed; select the alternate fan.",
+   "Ground overtemperature: crew call horn in the nose wheel well."
+  ],
+  "check": [
+   {
+    "prompt": "An equipment cooling SUPPLY OFF light comes on. What restores airflow?",
+    "options": [
+     "Selecting the alternate fan",
+     "Selecting both packs to HIGH",
+     "Switching the recirc fans OFF"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "What does the recirculation fan system reduce?",
+    "options": [
+     "Pack load and engine bleed air demand",
+     "Cabin altitude",
+     "Fuel flow to the APU"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "ref": "2.31.7",
+    "variant": "ng"
+   }
+  ],
+  "variants": [
+   "ng"
+  ]
+ }
+]

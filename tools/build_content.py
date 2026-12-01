@@ -124,6 +124,9 @@ if '--src' in sys.argv:
     def stepcheck(stp, where):
         for k in ('text', 'control', 'action', 'then'):
             if stp.get(k): check({'text': stp[k].replace('Go to', 'Go to'), 'src': stp['src']}, where)
+    _sch = json.loads(re.search(r'const SCHEMS = (\{.*?\});\n', open(os.path.join(ROOT, 'flight-deck', 'app.js'), encoding='utf-8').read()).group(1))
+    for _id, _sc in _sch.items():
+        for _k, _st in _sc['states'].items(): check(_st['q'], f'schematic {_id}.{_k}')
     for grp in rules.values():
         for q in grp: check(q, 'rules')
     for k, cl in qrh_cl.items():
