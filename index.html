@@ -373,8 +373,8 @@ function escapeHtml(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&
 let currentQ=[],currentSrc=[],userA=[],graded=[],currentTitle='';
 let examMode=false,submitted=false,examMins=0,_inQuiz=false;
 
-function show(id){['home','quiz','results','fd'].forEach(s=>document.getElementById(s).classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);const tabs=(id==='home'||id==='fd');document.getElementById('tabbar').hidden=!tabs;document.body.classList.toggle('has-tabs',tabs);document.getElementById('tabQB').setAttribute('aria-selected',id!=='fd');document.getElementById('tabFD').setAttribute('aria-selected',id==='fd');if(id==='fd'){const f=document.getElementById('fdFrame');if(!f.src)f.src='flight-deck/index.html';}}
-document.addEventListener('DOMContentLoaded',()=>{document.body.classList.add('has-tabs');document.getElementById('tabQB').onclick=()=>show('home');document.getElementById('tabFD').onclick=()=>show('fd');});
+function show(id){['home','quiz','results','fd'].forEach(s=>document.getElementById(s).classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);const tabs=(id==='home'||id==='fd');document.getElementById('tabbar').hidden=!tabs;document.body.classList.toggle('has-tabs',tabs);document.getElementById('tabQB').setAttribute('aria-selected',id!=='fd');document.getElementById('tabFD').setAttribute('aria-selected',id==='fd');if(id==='fd'){location.href='flight-deck/index.html';return;}}
+document.addEventListener('DOMContentLoaded',()=>{document.body.classList.add('has-tabs');document.getElementById('tabQB').onclick=()=>show('home');document.getElementById('tabFD').onclick=()=>{location.href='flight-deck/index.html';};});
 function goHome(){
   if(_inQuiz&&!submitted)saveSession();
   stopTimer();_inQuiz=false;

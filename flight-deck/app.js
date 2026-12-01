@@ -1,13 +1,28 @@
-// Flight Deck: lesson card chain, spaced reviews (FSRS), cockpit panels, search.
+// Flight Deck: a guided teaching app. Learn a bit, answer at once, move on.
 // All manual text comes from data/ (built and checked by tools/build_content.py).
 import Dexie from './vendor/dexie.mjs';
 import { fsrs, generatorParameters, createEmptyCard, Rating } from './vendor/ts-fsrs.mjs';
 
 const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const tidy = t => String(t ?? '').replace(/\s*(?:\.\s?){3,}\s*/g, ' … ');
+const bul = t => esc(t).replace(/\s?•/g, '<br>•');
+const ICON = {
+  back: '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
+  play: '<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M8 5v14l11-7z"/></svg>',
+  book: '<svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  hand: '<svg viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5a1.5 1.5 0 0 1 3 0v8c0 4-2 8-6 8s-6-3-7-6l-1-3a1.5 1.5 0 0 1 3-1l1 2"/></svg>',
+  scale: '<svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M7 7l-3 7h6zM17 7l-3 7h6z"/></svg>',
+  flag: '<svg viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>'
+};
 
-// ---------- storage ----------
+// ---------- storage and scheduling ----------
 const db = new Dexie('flightdeck');
 db.version(1).stores({ cardStates: 'cardId,due', reviewLogs: '++id,cardId,at', lessonProgress: 'lessonId', settings: 'key' });
 const F = fsrs(generatorParameters({ enable_fuzz: true }));
@@ -15,69 +30,48 @@ const getSetting = async (k, d) => (await db.settings.get(k))?.value ?? d;
 const setSetting = (k, v) => db.settings.put({ key: k, value: v });
 
 // ---------- data ----------
-const D = { search: [], refs: null, lessons: [], panels: [], stories: [], items: new Map(), chapters: new Map() };
+const D = { search: [], refs: null, lessons: [], stories: [], course: [], items: new Map(), ch: new Map(), qb: null };
 const j = p => fetch(p).then(r => { if (!r.ok) throw new Error(p); return r.json(); });
-async function loadChapter(ch) {
-  if (!D.chapters.has(ch)) D.chapters.set(ch, j(`data/items-ch${String(ch).padStart(2, '0')}.json`).then(arr => { arr.forEach(it => D.items.set(it.id, it)); return arr; }));
-  return D.chapters.get(ch);
+function loadChapter(ch) {
+  if (!D.ch.has(ch)) D.ch.set(ch, j(`data/items-ch${String(ch).padStart(2, '0')}.json`).then(a => { a.forEach(it => D.items.set(it.id, it)); return a; }));
+  return D.ch.get(ch);
 }
-async function getItem(id) {
-  if (!D.items.has(id)) { const ch = +id.split('.')[1]; await loadChapter(ch); }
-  return D.items.get(id);
-}
+async function getItem(id) { if (!D.items.has(id)) await loadChapter(+id.split('.')[1]); return D.items.get(id); }
+const getItems = ids => Promise.all(ids.map(getItem));
 let V = 'max';
-let Z = 100; // stacking order for sheets and runners
-const VV = () => V.toUpperCase();
-const other = v => v === 'max' ? 'ng' : 'max';
-
-// ---------- small renderers ----------
-const srcChip = s => `<span class="src">${esc(s.manual)} ${esc(s.ref)}${s.variant ? ' · ' + s.variant.toUpperCase() : ''}</span>`;
-const quoteHTML = q => `<div class="quote">${q.someInstallations ? '<span class="si">SOME INSTALLATIONS</span>' : ''}${esc(q.text)}<br>${srcChip(q.src)}</div>`;
-const dots = cs => (cs || []).map(c => `<span class="dot d-${c}" aria-hidden="true"></span>`).join('');
-function firstCondition(it, v) { const x = it[v] || it[other(v)]; return x?.quotes?.[0]?.text || ''; }
+const CL = k => D.refs.checklists[k];
+const qrhId = c => `qrh.${c.variant}.${c.ref}`;
+const itemsFor = c => D.refs.ties.filter(t => t.to === qrhId(c) && (!t.variant || t.variant === c.variant)).map(t => t.from);
+const storyFor = id => D.stories.find(s => s.item === id && s.variant === V) || D.stories.find(s => s.item === id);
+const srcTag = s => `<span class="tag amb">${esc(s.manual)} ${esc(s.ref)}${s.variant ? ' · ' + s.variant.toUpperCase() : ''}</span>`;
+const conds = it => ((it?.[V] || it?.max || it?.ng)?.quotes || []);
+const lampColour = it => (it?.colours || []).find(c => ['red', 'amber', 'green', 'blue'].includes(c)) || 'amber';
+const shortName = t => String(t).replace(/\s*\((?:red|amber|white|green|blue)\)/gi, '').replace(/\s+(Lights?|Alerts?|Indications?|Annunciations?)$/i, '').trim();
+const lamp = (it, on = true) => `<div class="lamp ${lampColour(it)}${on ? ' on' : ''}">${esc(shortName(it.title).slice(0, 34))}</div>`;
 
 // ---------- cards ----------
-// Card ids are stable: type:itemId:variant or chk:lessonId:index
-function cardsForLesson(lesson) {
-  const ids = [];
-  for (const t of lesson.ties) if (t.startsWith('item.')) { ids.push(`c2i:${t}:${V}`, `i2c:${t}:${V}`); }
-  (lesson.check || []).forEach((_, i) => ids.push(`chk:${lesson.id}:${i}`));
-  return ids;
-}
 async function addCards(ids) {
-  let n = 0;
-  for (const id of ids) {
-    if ((id.startsWith('ia:') || id.startsWith('cl:')) && !D.refs.checklists?.[id.slice(3)]) continue;
-    if (id.startsWith('c2i:') || id.startsWith('i2c:')) { const [, iid, v] = id.split(':'); const it = await getItem(iid); if (!it?.[v]) continue; }
-    if (!(await db.cardStates.get(id))) { await db.cardStates.put({ cardId: id, ...createEmptyCard(new Date()) }); n++; }
-  }
-  return n;
+  for (const id of ids) if (!(await db.cardStates.get(id))) await db.cardStates.put({ cardId: id, ...createEmptyCard(new Date()) });
 }
-async function buildPrompt(cardId) {
-  if (cardId.startsWith('ia:') || cardId.startsWith('cl:')) { const c = D.refs.checklists?.[cardId.slice(3)]; if (!c) return null; return cardId.startsWith('ia:') ? { kind: 'recall', label: 'Immediate action items', q: c.title, answer: c.lines.filter(x => x.immediate && x.t !== 'end').map(lineHTML).join('') + srcChip({ manual: 'QRH', ref: c.ref, variant: c.variant }) } : { kind: 'drill', key: cardId.slice(3) }; }
-  const [type, a, b] = cardId.split(':');
-  if (type === 'chk') {
-    const l = D.lessons.find(x => x.id === a); const c = l?.check?.[+b]; if (!c) return null;
-    return { kind: 'mc', q: c.prompt, options: c.options, correct: c.correct, src: l.builtFrom?.[0], lesson: l.id };
-  }
-  const it = await getItem(a); if (!it || !it[b]) return null;
-  if (type === 'c2i') {
-    const pool = (await loadChapter(it.chapter)).filter(o => o.id !== it.id && o[b] && o.title !== it.title);
-    const opts = shuffle([it, ...shuffle(pool).slice(0, 3)]);
-    const q0 = it[b].quotes[0];
-    return { kind: 'mc', label: 'Which light or indication is this?', q: `“${q0.text}”`, options: opts.map(o => o.title), correct: opts.indexOf(it), src: q0.src, itemId: it.id };
-  }
-  return { kind: 'recall', label: 'Recall every condition', q: it.title, item: it, v: b };
-}
-async function grade(cardId, rating) {
-  const st = await db.cardStates.get(cardId); if (!st) return;
+async function grade(id, rating) {
+  await addCards([id]);
+  const st = await db.cardStates.get(id);
   const { card } = F.next(st, new Date(), rating);
-  await db.cardStates.put({ cardId, ...card });
-  await db.reviewLogs.add({ cardId, at: Date.now(), rating });
+  await db.cardStates.put({ cardId: id, ...card });
+  await db.reviewLogs.add({ cardId: id, at: Date.now(), rating });
 }
+async function mastery(ids) {
+  const st = (await db.cardStates.bulkGet(ids)).filter(Boolean);
+  if (!st.length) return 'new';
+  if (st.length === ids.length && st.every(s => s.state === 2 && s.stability >= 7)) return 'solid';
+  return 'learning';
+}
+const failureCards = k => { const c = CL(k); return [`fg:${k}`, `cl:${k}`, ...(c.lines.some(x => x.immediate) ? [`ia:${k}`] : [])]; };
 async function dueCards() {
-  const now = new Date(); const all = await db.cardStates.where('due').belowOrEqual(now).toArray();
-  return shuffle(all.filter(c => c.cardId.startsWith('chk:') || c.cardId.endsWith(':' + V) || c.cardId.startsWith(`ia:qrhc.${V}.`) || c.cardId.startsWith(`cl:qrhc.${V}.`)).map(c => c.cardId));
+  const all = await db.cardStates.where('due').belowOrEqual(new Date()).toArray();
+  const ok = all.filter(c => { const id = c.cardId; return id.startsWith('chk:') || id.endsWith(':' + V) || (/^(ia|cl|fg):qrhc\./.test(id) && id.includes(`qrhc.${V}.`)); });
+  ok.sort((a, b) => (b.lapses - a.lapses) || ((b.state === 3) - (a.state === 3)) || (a.due - b.due));
+  return ok.map(c => c.cardId);
 }
 async function streak() {
   const logs = await db.reviewLogs.toArray(); const lp = await db.lessonProgress.toArray();
@@ -86,432 +80,389 @@ async function streak() {
   while (days.has(d.toDateString())) { n++; d.setDate(d.getDate() - 1); }
   return n;
 }
+const doneSet = async () => new Set((await db.lessonProgress.toArray()).filter(x => x.completedAt).map(x => x.lessonId));
+const markDone = id => db.lessonProgress.put({ lessonId: id, completedAt: Date.now() });
 
+// ---------- navigation: full-screen pages that slide, one back button ----------
+const stack = [];
+function screen({ title = '', runner = false } = {}) {
+  const el = document.createElement('div'); el.className = 'screen'; el.style.zIndex = 100 + stack.length;
+  el.innerHTML = runner
+    ? `<div class="shead"><button class="ibtn" data-back aria-label="Close">${ICON.x}</button><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i style="width:0%"></i></div></div><div class="sbody"></div><div class="foot"></div>`
+    : `<div class="shead"><button class="ibtn" data-back aria-label="Back">${ICON.back}</button><h3>${esc(title)}</h3></div><div class="sbody"></div>`;
+  document.body.append(el);
+  const s = { el, body: $('.sbody', el), foot: $('.foot', el) };
+  s.close = () => { const i = stack.indexOf(s); if (i < 0) return; stack.splice(i, 1); el.classList.add('out'); setTimeout(() => el.remove(), 220); if (!stack.length) render(); };
+  s.progress = p => { const b = $('.bar i', el); if (b) b.style.width = Math.round(Math.min(1, p) * 100) + '%'; };
+  s.show = (html, foot = '', cls = '') => { s.body.innerHTML = `<div class="step wrap">${html}</div>`; if (s.foot) { s.foot.className = 'foot ' + cls; s.foot.innerHTML = `<div class="wrap">${foot}</div>`; } s.body.scrollTop = 0; };
+  $('[data-back]', el).onclick = () => history.back();
+  el.addEventListener('click', e => { const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item); const f = e.target.closest('[data-fail]'); if (f) openFailureRef(f.dataset.fail); });
+  stack.push(s); history.pushState({ fd: stack.length }, '');
+  return s;
+}
+addEventListener('popstate', () => { stack[stack.length - 1]?.close(); });
 
-// ---------- mind map ----------
-const ICON = { why: '⚡', auto: '⚙︎', see: '👁', do: '✋', then: '⏭', caution: '⚠︎', ground: '🛞', test: '🧪', dispatch: '📋', related: '🔗' };
-function stepHTML(s) {
-  const body = (s.text ? `<span>${esc(s.text)}</span>` : '') + (s.control ? `<span class="ctl"><b>${esc(s.control)}</b><span>${esc(s.action)}</span></span>` : '') + (s.then ? `<span class="then">→ ${esc(s.then)}</span>` : '');
-  return `<div class="qstep"><span class="sn">${esc(s.n)}</span><span>${body}</span></div>`;
-}
-function mindMap(st, it) {
-  const br = st.branches.map((b, i) => {
-    const kids = [];
-    if (b.intro) kids.push(`<div class="leaf"><b>${esc(b.intro.text)}</b></div>`);
-    (b.quotes || []).forEach(q => kids.push(`<div class="leaf">${esc(q.text)}<span class="lsrc">${srcChip(q.src)}</span></div>`));
-    if (b.tiles?.length) kids.push(`<div class="leaf">MASTER CAUTION and the <b>${b.tiles.map(t => esc(D.refs.tiles.find(z => z.id === t)?.name || t)).join(', ')}</b> system annunciator<span class="lsrc">${srcChip({ manual: 'FCOM', ref: '15.20.2', variant: st.variant })}</span></div>`);
-    if (b.qrh) { const q = D.refs.qrh.find(z => z.id === b.qrh); kids.push(`<div class="leaf"><b>QRH: ${esc(b.checklist || q?.titles?.[0] || '')}</b><span class="lsrc">${srcChip({ manual: 'QRH', ref: q?.ref || '', variant: st.variant })}</span></div>`); }
-    const parsed = st.auto && b.qrh ? checklistsFor(b.qrh).filter(c => c.verified) : [];
-    if (parsed.length) parsed.forEach(c => kids.push(checklistHTML(c)));
-    else (b.steps || []).forEach(s => kids.push(stepHTML(s)));
-    if (b.qrh) kids.push(`<button class="chip" data-qrh="${b.qrh}">Open failure map and drills</button>`);
-    const pgs = b.pages || (b.qrh && D.refs.qrhPages?.[b.qrh]) || [];
-    if (pgs.length) kids.push(`<details class="leaf"><summary style="cursor:pointer;font-weight:700">Full QRH checklist as printed (${pgs.length} page${pgs.length > 1 ? 's' : ''})</summary>${pgs.map(p => `<img class="page" loading="lazy" src="${p.img}" alt="QRH ${esc(p.ref)}">`).join('')}</details>`);
-    if (b.steps?.length && !b.qrh) kids.push(`<span class="src">${esc(b.steps[0].src.manual)} ${esc(b.steps[0].src.ref)} · ${st.variant.toUpperCase()}</span>`);
-    if (b.items?.length) kids.push(`<div class="chips">${b.items.filter(x => x !== it.id || b.key === 'see').map(x => `<button class="chip" data-item="${x}">${dots(D.items.get(x)?.colours)} ${esc(D.items.get(x)?.title || x)}</button>`).join('')}</div>`);
-    const count = (b.quotes?.length || 0) + (b.steps?.length || 0) + (b.items?.length || 0);
-    const open = ['why', 'do'].includes(b.key);
-    return `<div class="mm-b b-${b.key}${open ? ' open' : ''}"><button aria-expanded="${open}"><span class="n">${ICON[b.key] || '•'}</span>${esc(b.title)}<span class="c">${count}</span><span class="chev">›</span></button><div class="mm-kids">${kids.join('')}</div></div>`;
-  }).join('');
-  const noWhy = st.auto && !st.branches.some(b => b.key === 'why');
-  return `${st.auto ? '<p class="diffnote">Built from the FCOM system description, QRH and MEL text; every line is quoted and checked. QRH steps are shown as printed.</p>' : ''}${noWhy ? '<p class="diffnote">The system description adds no separate trigger lines for this item: its FCOM conditions below are the triggers.</p>' : ''}<div class="mm"><div class="mm-root">${dots(it.colours)} ${esc(it.title)}</div>${br}</div>`;
-}
-
-// ---------- item sheet ----------
-async function openItem(id) {
-  const it = await getItem(id); if (!it) return;
-  const x = it[V], o = it[other(V)];
-  const norm = a => (a || []).map(q => q.text.replace(/[.\s]+/g, ' ').trim()).join('|');
-  const ties = D.refs.ties.filter(t => t.from === id && (!t.variant || t.variant === V));
-  const tile = ties.filter(t => t.type === 'annunciator').map(t => D.refs.tiles.find(z => z.id === t.to)?.name).filter(Boolean);
-  const qrh = ties.filter(t => t.type === 'qrh').map(t => D.refs.qrh.find(z => z.id === t.to)).filter(Boolean);
-  const lessons = D.lessons.filter(l => l.ties.includes(id));
-  const st = D.stories.find(z => z.item === id && z.variant === V) || D.stories.find(z => z.item === id);
-  if (st) { const need = st.branches.flatMap(b => b.items || []); await Promise.all(need.map(getItem)); }
-  const map = st ? `<h2>Mind map</h2>${st.variant !== V ? `<p class="diffnote">Mind map built from the ${st.variant.toUpperCase()} manuals.</p>` : ''}${mindMap(st, it)}` : `<div class="nomap">Mind map (why it lights, what the system does, QRH steps) not built yet for this item. Its FCOM conditions are below.</div>`;
-  const sh = sheet(`<div class="ph"><h3>${dots(it.colours)} ${esc(it.title)}</h3><button class="icon" data-close aria-label="Close">✕</button></div>
-  <p class="muted" style="margin:0 0 6px">${esc((x || o)?.location || '')}</p>
-  ${map}
-  <h2>FCOM conditions</h2>
-  ${x ? x.quotes.map(quoteHTML).join('') : `<p class="diffnote">Not described under this name in the ${VV()} FCOM.</p>`}
-  ${o ? (x && norm(o.quotes) === norm(x.quotes) ? `<p class="diffnote">${other(V).toUpperCase()} FCOM: same words.</p>` : `<p class="diffnote">${other(V).toUpperCase()} FCOM${x ? ' words differ' : ''}:</p>${o.quotes.map(quoteHTML).join('')}`) : `<p class="diffnote">Not described under this name in the ${other(V).toUpperCase()} FCOM.</p>`}
-  <h2>How it ties together</h2>
-  ${tile.length ? `<div class="card">Lights <b>MASTER CAUTION</b> and the <b>${tile.map(esc).join(', ')}</b> system annunciator ${srcChip({ manual: 'FCOM', ref: '15.20.2', variant: V })}</div>` : ''}
-  ${qrh.length ? qrh.map(q => `<div class="card">QRH <b>${esc(q.titles.join(' / '))}</b> ${srcChip({ manual: 'QRH', ref: q.ref, variant: q.variant })}</div>`).join('') : `<div class="card muted">No checklist under this name in the ${VV()} QRH index.</div>`}
-  ${lessons.length ? `<div class="chips">${lessons.map(l => `<button class="chip" data-lesson="${l.id}">Lesson ${l.id}: ${esc(l.title)}</button>`).join('')}</div>` : ''}`);
-  sh.el.querySelectorAll('.mm-b>button').forEach(b => b.onclick = () => { const o = b.parentElement.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
-  sh.el.querySelectorAll('[data-qrh]').forEach(b => b.onclick = () => openFailure(b.dataset.qrh));
-}
-function sheet(html) {
-  const s = document.createElement('div'); s.className = 'sheet'; s.style.zIndex = ++Z; s.innerHTML = `<div class="pane" role="dialog" aria-modal="true">${html}</div>`;
-  const prev = document.activeElement;
-  const close = () => { s.remove(); prev?.focus?.(); };
-  s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) close(); const l = e.target.closest('[data-lesson]'); if (l) { close(); runLesson(l.dataset.lesson); } const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item); });
-  s.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  document.body.append(s); s.querySelector('button')?.focus();
-  return { el: s, close };
-}
-
-// ---------- runner (lesson chain and reviews share it) ----------
-function runner() {
-  const r = document.createElement('div'); r.className = 'runner'; r.style.zIndex = ++Z;
-  r.innerHTML = `<div class="rtop"><button class="icon" data-x aria-label="Close">✕</button><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i style="width:0%"></i></div></div><div class="rbody"></div><div class="rfoot"></div>`;
-  document.body.append(r);
-  const api = {
-    el: r, body: $('.rbody', r), foot: $('.rfoot', r),
-    progress(p) { $('.bar i', r).style.width = Math.round(p * 100) + '%'; $('.bar', r).setAttribute('aria-valuenow', Math.round(p * 100)); },
-    show(html, foot) { api.body.innerHTML = `<div class="step">${html}</div>`; api.foot.innerHTML = foot || ''; api.body.scrollTop = 0; api.body.querySelector('button,[tabindex]')?.focus?.({ preventScroll: true }); },
-    close() { r.remove(); render(); }
+// ---------- question and teach steps ----------
+function ask(S, { label, q, html = '', options, correct, why = '', src, guess = false }, done) {
+  S.show(`${guess ? '<div class="guess">Your best guess first. Being wrong now helps it stick.</div>' : ''}${label ? `<div class="k">${esc(label)}</div>` : ''}${q ? `<div class="q">${esc(q)}</div>` : ''}${html}<div class="opts">${options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`,
+    `<button class="btn amb" data-go disabled>Check</button>`);
+  let sel = null, answered = false;
+  $$('.opt', S.body).forEach(b => b.onclick = () => { if (answered) return; $$('.opt', S.body).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = +b.dataset.i; $('[data-go]', S.foot).disabled = false; });
+  $('[data-go]', S.foot).onclick = () => {
+    if (answered) return; answered = true; const ok = sel === correct;
+    $(`.opt[data-i="${correct}"]`, S.body).classList.add('ok'); if (!ok) $(`.opt[data-i="${sel}"]`, S.body).classList.add('no');
+    S.foot.className = 'foot ' + (ok ? 'ok' : 'no');
+    S.foot.innerHTML = `<div class="wrap"><div class="fbh">${ok ? 'Correct' : guess ? 'Not this time' : 'Not quite'}</div>${!ok && !guess ? '<p>This one comes back at the end.</p>' : ''}${why ? `<p>${esc(why)}</p>` : ''}${src ? `<p>${srcTag(src)}</p>` : ''}<button class="btn ${ok ? 'grn' : 'red'}" data-go>Continue</button></div>`;
+    $('[data-go]', S.foot).onclick = () => done(ok);
   };
-  $('[data-x]', r).onclick = () => api.close();
-  r.addEventListener('click', e => { const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item); });
-  return api;
 }
-function mcStep(R, { label, q, options, correct, src }, onDone) {
-  R.show(`${label ? `<div class="k">${esc(label)}</div>` : ''}<div class="q">${esc(q)}</div><div class="opts">${options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div id="fb"></div>`, `<button class="big" id="go" disabled>Check</button>`);
-  let pick = null, answered = false;
-  R.body.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (answered) return; R.body.querySelectorAll('.opt').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); pick = +b.dataset.i; $('#go').disabled = false; });
-  $('#go').onclick = () => {
-    if (!answered) {
-      answered = true; const ok = pick === correct;
-      R.body.querySelector(`.opt[data-i="${correct}"]`).classList.add('ok'); if (!ok) R.body.querySelector(`.opt[data-i="${pick}"]`).classList.add('no');
-      $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? 'Correct.' : 'Not quite. The answer is highlighted.'}${src ? '<br>' + srcChip(src) : ''}</div>`;
-      $('#go').textContent = 'Continue';
-      R._ok = ok;
-    } else onDone(R._ok);
-  };
+const askP = (S, o) => new Promise(r => ask(S, o, r));
+function teach(S, html, btn = 'Got it') { return new Promise(r => { S.show(html, `<button class="btn amb" data-go>${btn}</button>`); $('[data-go]', S.foot).onclick = r; }); }
+const srcBox = (label, quotes) => quotes.length ? `<details class="src"><summary>Source: ${esc(label)}</summary>${quotes.map(q => `<p>“${esc(q.text)}” ${srcTag(q.src)}</p>`).join('')}</details>` : '';
+function lineHTML(x) {
+  const n = `<span class="n">${x.step ?? ''}</span>`;
+  if (x.t === 'divider') return `<div class="k" style="color:var(--amb);border-top:2px dashed #6a4a0c;padding-top:6px;margin:6px 0">End of immediate action items</div>`;
+  if (x.t === 'end') return `<div class="muted" style="text-align:center;letter-spacing:.3em">■■■■</div>`;
+  if (x.t === 'item') return `<div class="li${x.immediate ? ' ia' : ''}">${n}<span class="ctl"><b>${esc(x.control)}</b><span>${esc(tidy(x.action))}</span></span></div>`;
+  if (x.t === 'goto') return `<div class="li">${n}<span class="then">►► ${esc(x.text)}</span></div>`;
+  return `<div class="li${x.immediate ? ' ia' : ''}">${n}<span>${bul(x.text)}</span></div>`;
+}
+const lineText = x => x.t === 'item' ? `${x.control} … ${tidy(x.action)}` : x.t === 'goto' ? `►► ${x.text}` : x.text;
+const isAct = x => ['item', 'text', 'goto'].includes(x.t);
+// runs teach and question steps; a missed question repeats once at the end
+async function runQueue(S, steps) {
+  const q = steps.map(s => ({ ...s, tries: 0 })); let done = 0, total = q.length, firstRight = 0, asked = 0;
+  while (q.length) {
+    S.progress(done / total);
+    const s = q.shift();
+    if (s.teach) { await s.teach(); done++; continue; }
+    const a = s.ask(); const ok = await askP(S, a);
+    if (!a.guess && !s.tries) asked++;
+    s.onAnswer?.(ok, s.tries);
+    if (ok || a.guess) { if (ok && !a.guess && !s.tries) firstRight++; done++; }
+    else if (s.tries < 1) { s.tries++; q.push(s); total++; } else done++;
+  }
+  return { firstRight, asked };
+}
+
+// ---------- live schematic: pressurization control, cause and effect ----------
+const SCHEM = {
+  auto: { af: 0, altn: 0, man: 0, a: 'act', b: '', m: '', f: 'a', say: 'Normal: one auto controller drives the outflow valve. The other waits as backup.', q: { text: 'The AUTO system consists of two identical controllers, with one controller alternately sequenced as the primary operational controller for each new flight. The other automatic controller is immediately available as a backup.', src: { manual: 'FCOM', variant: 'max', ref: '2.40.4' } } },
+  fail: { af: 1, altn: 1, man: 0, a: 'bad', b: 'act', m: '', f: 'b', say: 'The primary controller fails: AUTO FAIL lights and control moves to the backup on its own.', q: { text: 'With illumination of the AUTO FAIL light, the pressure control automatically transfers to the other auto controller (ALTN mode).', src: { manual: 'FCOM', variant: 'max', ref: '2.40.6' } } },
+  altn: { af: 0, altn: 1, man: 0, a: 'bad', b: 'act', m: '', f: 'b', say: 'You select ALTN: AUTO FAIL goes out, ALTN stays on. One channel is left.', q: { text: 'Moving the pressurization mode selector to the ALTN position extinguishes the AUTO FAIL light, however the ALTN light remains illuminated to indicate single channel operation.', src: { manual: 'FCOM', variant: 'max', ref: '2.40.6' } } },
+  man: { af: 0, altn: 0, man: 1, a: '', b: '', m: 'act', f: 'm', say: 'MAN: you drive the valve yourself, through a separate DC motor on the DC standby system.', q: { text: 'In MAN mode, a separate DC motor, powered by the DC standby system, drives the outflow valve at a faster rate than during AUTO or ALTN modes. In MAN mode, the outflow valve full range of motion takes up to 20 seconds.', src: { manual: 'FCOM', variant: 'max', ref: '2.40.7' } } }
+};
+function schematic(state) {
+  const s = SCHEM[state];
+  return `<div class="schem" data-schem>
+  <div class="annun" style="margin:0 0 8px"><div class="lamp amber${s.af ? ' on' : ''}">AUTO FAIL</div><div class="lamp green${s.altn ? ' on' : ''}" style="min-width:80px">ALTN</div><div class="lamp green${s.man ? ' on' : ''}" style="min-width:80px">MANUAL</div></div>
+  <svg viewBox="0 0 340 210" role="img" aria-label="Two auto controllers and a manual DC motor drive the outflow valve, which sets cabin pressure">
+    <rect class="box ${s.a}" x="6" y="10" width="130" height="40" rx="10"/><text x="71" y="35" text-anchor="middle">Auto controller 1</text>
+    <rect class="box ${s.b}" x="6" y="64" width="130" height="40" rx="10"/><text x="71" y="89" text-anchor="middle">Auto controller 2</text>
+    <rect class="box ${s.m}" x="6" y="118" width="130" height="40" rx="10"/><text x="71" y="136" text-anchor="middle">MAN: DC motor</text><text x="71" y="150" text-anchor="middle" style="font-size:10px;fill:#97a3b1">DC standby system</text>
+    <path class="flow ${s.f === 'a' ? 'act' : ''}" d="M136 30 C180 30 180 84 214 84"/>
+    <path class="flow ${s.f === 'b' ? 'act' : ''}" d="M136 84 L214 84"/>
+    <path class="flow ${s.f === 'm' ? 'act' : ''}" d="M136 138 C180 138 180 84 214 84"/>
+    <rect class="box act" x="214" y="64" width="120" height="40" rx="10"/><text x="274" y="89" text-anchor="middle">Outflow valve</text>
+    <rect class="box" x="214" y="150" width="120" height="44" rx="10"/><text x="274" y="176" text-anchor="middle">Cabin pressure</text>
+    <path class="flow act" d="M274 104 L274 150"/>
+    ${s.a === 'bad' ? '<path d="M14 18l114 24M128 18L14 42" stroke="#ff5a4d" stroke-width="3"/>' : ''}
+  </svg>
+  <p style="margin:8px 4px 4px;font-weight:600">${esc(s.say)}</p>
+  <div class="pills" style="margin:8px 0">${Object.keys(SCHEM).map(k => `<button class="chip" data-st="${k}" aria-pressed="${k === state}" style="${k === state ? 'border-color:var(--amb);color:var(--amb)' : ''}">${{ auto: 'Normal', fail: 'Controller fails', altn: 'Select ALTN', man: 'Select MAN' }[k]}</button>`).join('')}</div>
+  ${srcBox('FCOM 2.40 · MAX', [s.q])}</div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; b.closest('[data-schem]').outerHTML = schematic(b.dataset.st); });
+
+// ---------- unit runners ----------
+function finishUnit(S, id, title, summary, cards) {
+  return (async () => {
+    await addCards(cards); await markDone(id); S.progress(1);
+    S.show(`<div class="celebrate"><div class="big">Done</div><h1>${esc(title)}</h1><p class="soft">${summary}</p><p class="muted">${cards.length ? `${cards.length} cards are now in your reviews. Mistakes come back first.` : ''}</p></div>`, `<button class="btn amb" data-go>Continue</button>`);
+    await new Promise(r => { $('[data-go]', S.foot).onclick = r; }); history.back();
+  })();
 }
 
 async function runLesson(id) {
   const l = D.lessons.find(x => x.id === id); if (!l) return;
-  await Promise.all(l.ties.filter(t => t.startsWith('item.')).map(getItem));
-  const R = runner();
-  const steps = [];
-  steps.push({ t: 'hook' });
-  steps.push({ t: 'teach' });
-  if (l.diff) steps.push({ t: 'diff' });
-  if (l.ties.length) steps.push({ t: 'ties' });
-  if (l.memoryAid) steps.push({ t: 'aid' });
-  steps.push({ t: 'take' });
-  const checks = (l.check || []).map((c, i) => ({ t: 'check', i }));
-  let queue = [...steps, ...checks], done = 0, total = queue.length, score = 0, firstTry = new Set();
-  const next = () => {
-    R.progress(done / total);
-    const s = queue.shift(); if (!s) return finish();
-    const cont = (extra) => { done++; next(); };
-    if (s.t === 'hook') return mcStep(R, { label: 'Before you start: your best guess', q: l.hook.question, options: l.hook.options, correct: l.hook.correct }, ok => { R._hook = ok; cont(); });
-    if (s.t === 'teach') return R.show(`<div class="k">Lesson ${esc(l.id)}</div><h1>${esc(l.title)}</h1><p>${esc(l.teach.prose)}</p>${l.teach.quotes.map(quoteHTML).join('')}${V === 'ng' ? `<p class="diffnote">Quoted from the MAX FCOM. NG wording is shown on each item card.</p>` : ''}${l.teach.focus?.length ? `<div class="chips">${l.teach.focus.map(f => `<button class="chip" data-item="${f}">${dots(D.items.get(f)?.colours)} ${esc(D.items.get(f)?.title || f)}</button>`).join('')}</div>` : ''}`, `<button class="big" id="go">Continue</button>`), $('#go').onclick = cont;
-    if (s.t === 'diff') return R.show(`<div class="k">NG and MAX</div><p>${esc(l.diff.note)}</p>${l.diff.quotes.map(quoteHTML).join('')}`, `<button class="big" id="go">Continue</button>`), $('#go').onclick = cont;
-    if (s.t === 'ties') return R.show(`<div class="k">The tie</div><h1>Where this connects</h1><p class="muted">Tap any item to see its exact FCOM conditions, annunciator and QRH checklist.</p><div class="chips">${l.ties.map(t => `<button class="chip" data-item="${t}">${dots(D.items.get(t)?.colours)} ${esc(D.items.get(t)?.title || t)}</button>`).join('')}</div>`, `<button class="big" id="go">Continue</button>`), $('#go').onclick = cont;
-    if (s.t === 'aid') return R.show(`<div class="k">Remember it</div><div class="aid"><div class="tag">MEMORY AID · NOT MANUAL TEXT</div><p style="font-size:19px;font-weight:700;margin:8px 0 0">${esc(l.memoryAid.text)}</p></div>`, `<button class="big" id="go">Continue</button>`), $('#go').onclick = cont;
-    if (s.t === 'take') return R.show(`<div class="k">Takeaways</div>${l.takeaways.map(t => `<div class="card">✔︎ ${esc(t)}</div>`).join('')}`, `<button class="big" id="go">${checks.length ? 'Check yourself' : 'Finish'}</button>`), $('#go').onclick = cont;
-    if (s.t === 'check') {
-      const c = l.check[s.i];
-      return mcStep(R, { label: 'Check', q: c.prompt, options: c.options, correct: c.correct, src: l.builtFrom?.[0] }, ok => {
-        if (ok) { if (!firstTry.has(s.i)) score++; done++; next(); }
-        else { firstTry.add(s.i); queue.unshift({ t: 'teach' }, s); total += 1; next(); }
-      });
-    }
-  };
-  async function finish() {
-    R.progress(1);
-    const added = await addCards(cardsForLesson(l));
-    const prevP = await db.lessonProgress.get(l.id);
-    await db.lessonProgress.put({ lessonId: l.id, startedAt: prevP?.startedAt || Date.now(), completedAt: Date.now(), pretestCorrect: !!R._hook, checkScore: checks.length ? score / checks.length : 1 });
-    R.show(`<div class="celebrate"><div class="ring">🎯</div><h1>Lesson ${esc(l.id)} complete</h1><p class="muted">${checks.length ? `Checks right first time: ${score} of ${checks.length}. ` : ''}${added} new cards added to your reviews.</p></div>`, `<button class="big" id="go">Done</button>`);
-    $('#go').onclick = () => R.close();
+  await getItems(l.ties.filter(t => t.startsWith('item.')));
+  const S = screen({ runner: true }); const steps = [];
+  steps.push({ ask: () => ({ guess: true, label: `Lesson ${l.id} · ${l.title}`, q: l.hook.question, options: l.hook.options, correct: l.hook.correct }) });
+  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)}</div><h1>${esc(l.title)}</h1><p style="font-size:17px">${esc(l.teach.prose)}</p>${l.id === 'J3' ? `<h2>See it happen</h2>${schematic('auto')}` : ''}${srcBox((l.builtFrom || []).map(b => `${b.manual} ${b.ref}`).join(', '), l.teach.quotes)}`) });
+  l.teach.quotes.forEach((q, i) => steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)} · in the manual's words · ${i + 1} of ${l.teach.quotes.length}</div><div class="card" style="font-size:18px;line-height:1.5">“${esc(q.text)}”<p style="margin:10px 0 0">${srcTag(q.src)}</p></div>`) }));
+  if (l.memoryAid) steps.push({ teach: () => teach(S, `<div class="k">Remember it</div><div class="aid"><div class="tagline">MEMORY AID · NOT MANUAL TEXT</div><p style="font-size:19px;font-weight:700;margin:8px 0 0">${esc(l.memoryAid.text)}</p></div>`) });
+  steps.push({ teach: () => teach(S, `<div class="k">Takeaways</div><div class="list">${l.takeaways.map(t => `<div class="li"><span class="n">✓</span><span>${esc(t)}</span></div>`).join('')}</div>${l.ties.length ? `<p class="muted" style="margin-top:12px">On the panel:</p>${l.ties.map(t => `<button class="chip" data-item="${t}">${esc(shortName(D.items.get(t)?.title || t))}</button>`).join('')}` : ''}`) });
+  (l.check || []).forEach((c, i) => steps.push({ ask: () => ({ label: 'Check', q: c.prompt, options: c.options, correct: c.correct, src: l.builtFrom?.[0] }), onAnswer: (ok, t) => { if (!t) grade(`chk:${l.id}:${i}`, ok ? Rating.Good : Rating.Again); } }));
+  const r = await runQueue(S, steps);
+  const items = l.ties.filter(t => t.startsWith('item.') && D.items.get(t)?.[V]);
+  await finishUnit(S, l.id, l.title, r.asked ? `Right first time: ${r.firstRight} of ${r.asked}.` : '', [...items.flatMap(t => [`c2i:${t}:${V}`, `i2c:${t}:${V}`]), ...(l.check || []).map((_, i) => `chk:${l.id}:${i}`)]);
+}
+
+function condOptions(it, pool) {
+  const mine = conds(it)[0]?.text; const others = shuffle(pool.filter(o => o.id !== it.id && conds(o)[0] && conds(o)[0].text !== mine)).slice(0, 2).map(o => conds(o)[0].text);
+  const opts = shuffle([mine, ...others]); return { options: opts, correct: opts.indexOf(mine) };
+}
+function whichLight(it, pool, v, label = 'Which light is this?') {
+  const others = shuffle(pool.filter(o => o.id !== it.id && o[v] && o.title !== it.title)).slice(0, 2); const opts = shuffle([it, ...others]);
+  return { label, q: `“${it[v].quotes[0].text}”`, options: opts.map(o => o.title), correct: opts.indexOf(it), src: it[v].quotes[0].src };
+}
+async function runLights(unit) {
+  const items = (await getItems(unit.items)).filter(it => it?.[V]);
+  if (!items.length) return;
+  const pool = (await loadChapter(items[0].chapter)).filter(o => o[V]);
+  const S = screen({ runner: true }); const steps = [];
+  for (const it of items) {
+    const o = condOptions(it, pool);
+    if (o.options.length > 1) steps.push({ ask: () => ({ guess: true, label: 'Guess first', q: 'What turns this on?', html: `<div class="annun">${lamp(it)}</div>`, ...o }) });
+    const why = storyFor(it.id)?.branches.find(b => b.key === 'why')?.quotes || [];
+    steps.push({ teach: () => teach(S, `<div class="k">${esc((it[V].location || '').toLowerCase())}</div><div class="annun">${lamp(it)}</div><h1>${esc(it.title)}</h1><div class="list">${conds(it).map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)}${q.someInstallations ? ' <span class="tag">SOME INSTALLATIONS</span>' : ''}</span></div>`).join('')}</div>${srcTag(conds(it)[0].src)}${why.length ? `<p class="muted" style="margin-top:12px">Why, from the system description:</p><div class="list">${why.slice(0, 3).map(q => `<div class="li"><span class="n">⚡</span><span>${esc(q.text)}</span></div>`).join('')}</div>` : ''}`) });
   }
-  next();
+  for (const it of shuffle(items)) steps.push({ ask: () => whichLight(it, pool, V), onAnswer: (ok, t) => { if (!t) grade(`c2i:${it.id}:${V}`, ok ? Rating.Good : Rating.Again); } });
+  const r = await runQueue(S, steps);
+  await finishUnit(S, unit.id, unit.title, `Right first time: ${r.firstRight} of ${r.asked}.`, items.flatMap(it => [`c2i:${it.id}:${V}`, `i2c:${it.id}:${V}`]));
 }
 
-async function runReview() {
-  const ids = (await dueCards()).slice(0, 20); if (!ids.length) return;
-  const R = runner(); let i = 0, right = 0;
-  const step = async () => {
-    R.progress(i / ids.length);
-    if (i >= ids.length) { R.show(`<div class="celebrate"><div class="ring">✅</div><h1>Reviews done</h1><p class="muted">${right} of ${ids.length} right.</p></div>`, `<button class="big" id="go">Done</button>`); $('#go').onclick = () => R.close(); return; }
-    const id = ids[i]; const p = await buildPrompt(id); if (!p) { i++; return step(); }
-    if (p.kind === 'mc') {
-      mcStep(R, p, ok => {
-        if (!ok) { grade(id, Rating.Again).then(() => { i++; step(); }); return; }
-        right++;
-        R.show(`<div class="k">How sure were you?</div><div class="q">${esc(p.options[p.correct])}</div>`, `<div class="grades"><button data-g="${Rating.Hard}">Guessed</button><button data-g="${Rating.Good}">Sure</button><button data-g="${Rating.Easy}">Instant</button></div>`);
-        R.foot.querySelectorAll('[data-g]').forEach(b => b.onclick = () => grade(id, +b.dataset.g).then(() => { i++; step(); }));
-      });
-    } else {
-      if (p.kind === 'drill') { i++; return step(); }
-      R.show(`<div class="k">${esc(p.label)}</div><div class="q">${p.item ? dots(p.item.colours) : ''} ${esc(p.q)}</div><p class="muted">Say it out loud, then reveal.</p>`, `<button class="big" id="go">Show answer</button>`);
-      $('#go').onclick = () => {
-        R.show(`<div class="k">${esc(p.label)}</div><div class="q">${esc(p.q)}</div>${p.answer || p.item[p.v].quotes.map(quoteHTML).join('')}`, `<div class="grades four"><button data-g="${Rating.Again}">Missed</button><button data-g="${Rating.Hard}">Hard</button><button data-g="${Rating.Good}">Good</button><button data-g="${Rating.Easy}">Easy</button></div>`);
-        R.foot.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { if (+b.dataset.g !== Rating.Again) right++; grade(id, +b.dataset.g).then(() => { i++; step(); }); });
-      };
+const sysOf = key => D.refs.cycles[0].systems.find(s => (s.checklists || []).includes(key));
+const iaLines = c => c.lines.filter(x => x.immediate && x.t !== 'end' && x.t !== 'divider');
+function nextStepAsk(c, i, label) {
+  const acts = c.lines.filter(isAct);
+  const opts = shuffle([acts[i], ...shuffle(acts.filter((x, n) => n !== i && lineText(x) !== lineText(acts[i]))).slice(0, 2)]);
+  return { label, html: `<div class="list">${acts.slice(Math.max(0, i - 2), i).map(lineHTML).join('')}</div>`, options: opts.map(lineText), correct: opts.indexOf(acts[i]), src: { manual: 'QRH', ref: c.ref, variant: c.variant } };
+}
+async function runFailure(key) {
+  const c = CL(key); const sy = sysOf(key);
+  const lights = (await getItems(itemsFor(c))).filter(Boolean);
+  const S = screen({ runner: true }); const steps = [];
+  const others = (sy?.checklists || []).filter(k => k !== key && CL(k).condition).map(CL);
+  const lead = lights.find(it => storyFor(it.id)?.branches.some(b => b.key === 'why'));
+  const why = lead ? storyFor(lead.id).branches.find(b => b.key === 'why') : null;
+  const lampRow = lights.length ? `<div class="annun">${lights.slice(0, 4).map(it => lamp(it)).join('')}</div>` : '';
+  const src = { manual: 'QRH', ref: c.ref, variant: c.variant };
+  if (c.condition && others.length >= 2) {
+    const opts = shuffle([c.condition, ...shuffle(others).slice(0, 2).map(o => o.condition)]);
+    steps.push({ ask: () => ({ guess: true, label: `QRH ${c.ref}`, q: lights.length ? 'These come on. What has happened?' : `${c.title}: what has happened?`, html: lampRow, options: opts, correct: opts.indexOf(c.condition) }), onAnswer: ok => grade(`fg:${key}`, ok ? Rating.Good : Rating.Again) });
+  }
+  steps.push({ teach: () => teach(S, `<div class="k">QRH ${esc(c.ref)} · what it is</div><h1>${esc(c.title)}</h1>${lampRow}${c.condition ? `<p style="font-size:17px"><b>When:</b> ${bul(c.condition)}</p>` : ''}${c.objective ? `<p style="font-size:17px"><b>Goal:</b> ${esc(c.objective)}</p>` : ''}${srcTag(src)}`) });
+  if (why) {
+    steps.push({ teach: () => teach(S, `<div class="k">Why ${esc(shortName(lead.title))} comes on</div>${why.intro ? `<p style="font-size:17px">${esc(why.intro.text)}</p>` : ''}<div class="list">${why.quotes.slice(0, 8).map(q => `<div class="li"><span class="n">⚡</span><span>${esc(q.text)}</span></div>`).join('')}</div>${srcTag(why.quotes[0].src)}${c.ref === '2.4' && c.variant === 'max' ? `<h2>See it happen</h2>${schematic('auto')}` : ''}`) });
+    const pool = (await loadChapter(lead.chapter)).filter(o => o.id !== lead.id && conds(o)[0]);
+    const right = pick(why.quotes.filter(q => !q.text.startsWith('*')));
+    if (right && pool.length >= 2) {
+      const opts = shuffle([right.text, ...shuffle(pool).slice(0, 2).map(o => conds(o)[0].text)]);
+      steps.push({ ask: () => ({ label: 'Check', q: `Which of these is a reason ${shortName(lead.title)} comes on?`, options: opts, correct: opts.indexOf(right.text), src: right.src }) });
     }
-  };
-  step();
+  }
+  const ia = iaLines(c);
+  if (ia.length) steps.push({ teach: () => teach(S, `<div class="k" style="color:var(--amb)">Immediate action items · learn these by heart</div><h1>${esc(c.title)}</h1><div class="list">${ia.map(lineHTML).join('')}</div>${srcTag(src)}`) });
+  const acts = c.lines.filter(isAct);
+  for (let i = 1; i <= Math.min(acts.length - 1, 10); i++) steps.push({ ask: () => nextStepAsk(c, i, `QRH ${c.ref} · what comes next?`), onAnswer: (ok, t) => { if (!t) grade(`cl:${key}`, ok ? Rating.Good : Rating.Again); } });
+  steps.push({ teach: () => teach(S, `<div class="k">The whole checklist</div><h1>${esc(c.title)}</h1><div class="list">${c.lines.map(lineHTML).join('')}</div>${srcTag(src)}`) });
+  const gd = lead ? storyFor(lead.id).branches.filter(b => ['ground', 'dispatch'].includes(b.key)) : [];
+  if (gd.length) steps.push({ teach: () => teach(S, `<div class="k">On the ground and dispatch</div>${gd.map(b => `<h2>${esc(b.title)}</h2><div class="list">${(b.quotes || []).map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)} ${srcTag(q.src)}</span></div>`).join('')}</div>`).join('')}`) });
+  if (ia.length) steps.push({ teach: () => recall(S, `ia:${key}`, 'From memory', `Say the immediate action items for ${c.title} out loud.`, `<div class="list">${ia.map(lineHTML).join('')}</div>`) });
+  const r = await runQueue(S, steps);
+  await finishUnit(S, key, c.title, r.asked ? `Right first time: ${r.firstRight} of ${r.asked}.` : '', [...failureCards(key), ...lights.filter(it => it[V]).map(it => `c2i:${it.id}:${V}`)]);
 }
-
-
-
-// ---------- QRH checklists: failure maps and drills ----------
-function checklistsFor(qid) {
-  const q = D.refs.qrh.find(z => z.id === qid); if (!q) return [];
-  return Object.entries(D.refs.checklists || {}).filter(([k, c]) => c.ref === q.ref && c.variant === q.variant).map(([k, c]) => ({ key: k, ...c }));
-}
-const isAct = x => ['item', 'text', 'goto'].includes(x.t);
-const tidy = t => String(t ?? '').replace(/\s*(?:\.\s?){3,}\s*/g, ' … ');
-const bul = t => esc(t).replace(/\s?•/g, '<br>•');
-function lineHTML(x) {
-  const ia = x.immediate ? ' style="border-left:3px solid var(--amb)"' : '';
-  if (x.t === 'divider') return `<div class="k" style="margin:10px 0;border-top:2px dashed #6a4a0c;padding-top:6px;color:var(--amb)">End of immediate action items</div>`;
-  if (x.t === 'end') return `<div class="muted" style="text-align:center;letter-spacing:.3em;margin:4px 0">■■■■</div>`;
-  if (x.t === 'goto') return `<div class="qstep"${ia}><span class="sn">${x.step ?? ''}</span><span class="then">►► ${esc(x.text)}</span></div>`;
-  if (x.t === 'item') return `<div class="qstep"${ia}><span class="sn">${x.step ?? ''}</span><span class="ctl"><b>${esc(x.control)}</b><span>${esc(tidy(x.action))}</span></span></div>`;
-  return `<div class="qstep"${ia}><span class="sn">${x.step ?? ''}</span><span>${bul(x.text)}</span></div>`;
-}
-function checklistHTML(c, { pages = true } = {}) {
-  const src = srcChip({ manual: 'QRH', ref: c.ref, variant: c.variant });
-  const pg = (c.pdfPages || []).length ? '' : '';
-  let h = `<div class="leaf"><b>${esc(c.title)}</b> ${src}</div>`;
-  if (!c.verified) return h + `<p class="diffnote">This checklist could not be matched line by line, so it is shown only as printed.</p>`;
-  if (c.condition) h += `<div class="qstep"><span class="sn">Cond</span><span>${bul(c.condition)}</span></div>`;
-  else if (c.conditionOnPage) h += `<p class="diffnote">Condition: see the printed page below.</p>`;
-  if (c.objective) h += `<div class="qstep"><span class="sn">Obj</span><span>${esc(c.objective)}</span></div>`;
-  if (c.lines.some(x => x.immediate)) h += `<div class="k" style="color:var(--amb);margin-top:10px">Immediate action items (from memory)</div>`;
-  return h + c.lines.map(lineHTML).join('');
-}
-function pagesHTML(qid) {
-  const pgs = D.refs.qrhPages?.[qid] || [];
-  return pgs.length ? `<details class="leaf"><summary style="cursor:pointer;font-weight:700">Checklist as printed (${pgs.length} page${pgs.length > 1 ? 's' : ''})</summary>${pgs.map(p => `<img class="page" loading="lazy" src="${p.img}" alt="QRH ${esc(p.ref)}">`).join('')}</details>` : '';
-}
-async function openFailure(qid, only) {
-  const q = D.refs.qrh.find(z => z.id === qid); const cls = checklistsFor(qid).filter(c => !only || only.includes(c.key));
-  const from = D.refs.ties.filter(t => t.to === qid).map(t => t.from);
-  await Promise.all(from.map(getItem));
-  const gotoRefs = [...new Set(cls.flatMap(c => c.lines.filter(x => x.t === 'goto').map(x => (x.text.match(/page (\d{1,2}\.\d{1,3})/) || [])[1]).filter(Boolean)))];
-  const rel = gotoRefs.map(r => D.refs.qrh.find(z => z.variant === q.variant && z.ref === r)).filter(Boolean);
-  const hasIA = cls.some(c => c.verified && c.lines.some(x => x.immediate));
-  const sh = sheet(`<div class="ph"><h3>${esc(q.titles.join(' / '))}</h3><button class="icon" data-close aria-label="Close">✕</button></div>
-  <div class="chips" style="margin-bottom:6px">${cls.filter(c => c.verified).map(c => `<button class="chip" data-drill="${c.key}">▶ Drill: next step</button>`).join('')}${hasIA ? `<button class="chip" data-ia="${cls.filter(c => c.lines.some(x => x.immediate)).map(c => c.key).join(',')}">🧠 Immediate actions</button>` : ''}</div>
-  <div class="mm"><div class="mm-root">✋ ${esc(q.titles[0])}</div>
-  ${from.length ? `<div class="mm-b b-see open"><button aria-expanded="true"><span class="n">👁</span>What you see<span class="c">${from.length}</span><span class="chev">›</span></button><div class="mm-kids"><p class="muted" style="font-size:14px;margin:6px 0">Lights and alerts that lead to this checklist. Each opens its mind map.</p><div class="chips">${from.map(f => `<button class="chip" data-item="${f}">${dots(D.items.get(f)?.colours)} ${esc(D.items.get(f)?.title || f)}</button>`).join('')}</div></div></div>` : ''}
-  <div class="mm-b b-do open"><button aria-expanded="true"><span class="n">✋</span>What you do<span class="c">${cls.length}</span><span class="chev">›</span></button><div class="mm-kids">${cls.map(c => checklistHTML(c)).join('')}${pagesHTML(qid)}</div></div>
-  ${rel.length ? `<div class="mm-b b-related open"><button aria-expanded="true"><span class="n">🔗</span>Checklists it leads to<span class="c">${rel.length}</span><span class="chev">›</span></button><div class="mm-kids"><div class="chips">${rel.map(r => `<button class="chip" data-qrh="${r.id}">QRH ${esc(r.ref)} · ${esc(r.titles[0])}</button>`).join('')}</div></div></div>` : ''}
-  </div>`);
-  sh.el.querySelectorAll('.mm-b>button').forEach(b => b.onclick = () => { const o = b.parentElement.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
-  sh.el.querySelectorAll('[data-qrh]').forEach(b => b.onclick = () => openFailure(b.dataset.qrh));
-  sh.el.querySelectorAll('[data-drill]').forEach(b => b.onclick = () => runChecklistDrill(b.dataset.drill));
-  sh.el.querySelectorAll('[data-ia]').forEach(b => b.onclick = () => runIADrill(b.dataset.ia.split(',')));
-}
-const lineText = x => x.t === 'item' ? `${x.control} … ${tidy(x.action)}` : x.t === 'goto' ? `►► ${x.text}` : x.text;
-function runChecklistDrill(key) {
-  const c = D.refs.checklists[key]; const acts = c.lines.filter(isAct);
-  const R = runner(); let i = 1, right = 0;
-  const step = () => {
-    R.progress((i - 1) / (acts.length - 1));
-    if (i >= acts.length) { const sc = right / Math.max(1, acts.length - 1); addCards([`cl:${key}`]).then(() => grade(`cl:${key}`, sc >= .9 ? Rating.Good : sc >= .7 ? Rating.Hard : Rating.Again)); R.show(`<div class="celebrate"><div class="ring">✋</div><h1>${esc(c.title)}</h1><p class="muted">${right} of ${acts.length - 1} steps right.</p></div>`, `<button class="big" id="go">Done</button>`); $('#go').onclick = () => R.close(); return; }
-    const done = acts.slice(Math.max(0, i - 3), i).map(x => lineHTML(x)).join('');
-    const pool = shuffle(acts.filter((x, k) => k !== i && lineText(x) !== lineText(acts[i]))).slice(0, 3);
-    const opts = shuffle([acts[i], ...pool]);
-    R.show('', '');
-    mcStep(R, { label: `${c.title} · what comes next?`, q: '', options: opts.map(lineText), correct: opts.indexOf(acts[i]), src: { manual: 'QRH', ref: c.ref, variant: c.variant } }, ok => { if (ok) right++; i++; step(); });
-    R.body.querySelector('.q').outerHTML = `<div style="margin:8px 0 14px">${done}</div>`;
-  };
-  step();
-}
-function runIADrill(keys) {
-  const R = runner(); let i = 0;
-  const step = () => {
-    R.progress(i / keys.length);
-    if (i >= keys.length) { R.show(`<div class="celebrate"><div class="ring">🧠</div><h1>Immediate actions done</h1><p class="muted">They are now in your spaced reviews.</p></div>`, `<button class="big" id="go">Done</button>`); $('#go').onclick = () => R.close(); return; }
-    const key = keys[i], c = D.refs.checklists[key];
-    R.show(`<div class="k">Immediate action items</div><div class="q">${esc(c.title)}</div>${c.condition ? `<div class="qstep"><span class="sn">Cond</span><span>${esc(c.condition)}</span></div>` : ''}<p class="muted">Say every immediate action item out loud, word for word, then reveal.</p>`, `<button class="big" id="go">Reveal</button>`);
-    $('#go').onclick = () => {
-      R.show(`<div class="k">Immediate action items</div><div class="q">${esc(c.title)}</div>${c.lines.filter(x => x.immediate && x.t !== 'end').map(lineHTML).join('')}${srcChip({ manual: 'QRH', ref: c.ref, variant: c.variant })}`, `<div class="grades four"><button data-g="${Rating.Again}">Missed</button><button data-g="${Rating.Hard}">Hard</button><button data-g="${Rating.Good}">Good</button><button data-g="${Rating.Easy}">Easy</button></div>`);
-      R.foot.querySelectorAll('[data-g]').forEach(b => b.onclick = async () => { await addCards([`ia:${key}`]); await grade(`ia:${key}`, +b.dataset.g); i++; step(); });
+function recall(S, cardId, label, q, answer, lampHTML = '') {
+  return new Promise(res => {
+    S.show(`<div class="k" style="color:var(--amb)">${esc(label)}</div>${lampHTML ? `<div class="annun">${lampHTML}</div>` : ''}<div class="q">${esc(q)}</div><p class="muted">Say it out loud, then reveal.</p>`, `<button class="btn amb" data-go>Reveal</button>`);
+    $('[data-go]', S.foot).onclick = () => {
+      S.show(`<div class="k">${esc(label)}</div><div class="q">${esc(q)}</div>${answer}`, `<div class="grid2"><button class="btn red" data-g="${Rating.Again}">Missed</button><button class="btn grn" data-g="${Rating.Good}">Got it</button></div>`);
+      $$('[data-g]', S.foot).forEach(b => b.onclick = () => grade(cardId, +b.dataset.g).then(() => res(+b.dataset.g !== Rating.Again)));
     };
-  };
-  step();
+  });
 }
 
-// ---------- FSTD cycle prep ----------
-function openQRH(qid) {
-  const q = D.refs.qrh.find(z => z.id === qid); const pgs = D.refs.qrhPages?.[qid] || [];
-  const from = D.refs.ties.filter(t => t.to === qid).map(t => t.from);
-  sheet(`<div class="ph"><h3>${esc(q.titles.join(' / '))}</h3><button class="icon" data-close aria-label="Close">✕</button></div>
-  ${srcChip({ manual: 'QRH', ref: q.ref, variant: q.variant })}
-  ${from.length ? `<h2>Lights that lead here</h2><div class="chips">${from.map(f => `<button class="chip" data-item="${f}">${esc(D.items.get(f)?.title || f.split('.').slice(2).join(' '))}</button>`).join('')}</div>` : ''}
-  <h2>Checklist as printed</h2>${pgs.length ? pgs.map(p => `<img class="page" loading="lazy" src="${p.img}" alt="QRH ${esc(p.ref)}">`).join('') : '<p class="muted">Page images not built yet for this checklist.</p>'}`);
-}
-
-// ---------- combined failures: which checklist first ----------
-function clColour(c) {
-  const qid = `qrh.${c.variant}.${c.ref}`;
-  const cols = D.refs.ties.filter(t => t.to === qid).flatMap(t => D.items.get(t.from)?.colours || []);
-  return cols.includes('red') ? 'red' : cols.includes('amber') ? 'amber' : null;
-}
+// combined failures: only pairs the manuals settle
+function clColour(c) { const cols = itemsFor(c).flatMap(id => D.items.get(id)?.colours || []); return cols.includes('red') ? 'red' : cols.includes('amber') ? 'amber' : null; }
 function decide(a, b) {
   const ia = c => c.lines.some(x => x.immediate);
   const go = (x, y) => x.lines.some(l => l.t === 'goto' && new RegExp(`page ${y.ref.replace('.', '\\.')}\\b`).test(l.text));
-  if (ia(a) !== ia(b)) return { first: ia(a) ? a : b, rule: 'memory', why: `${(ia(a) ? a : b).title} has immediate action items (steps before the dashed line); do them first.` };
+  if (ia(a) !== ia(b)) return { first: ia(a) ? a : b, rule: 1, why: `${(ia(a) ? a : b).title} has immediate action items, so it comes first.` };
   const ca = clColour(a), cb = clColour(b);
-  if (ca && cb && ca !== cb) return { first: ca === 'red' ? a : b, rule: 'warning', why: `${(ca === 'red' ? a : b).title} comes from a red warning light; the other from an amber caution light.` };
-  if (go(a, b)) return { first: a, rule: 'link', why: `${a.title} itself sends you to ${b.title} (QRH “Go to” line).` };
-  if (go(b, a)) return { first: b, rule: 'link', why: `${b.title} itself sends you to ${a.title} (QRH “Go to” line).` };
+  if (ca && cb && ca !== cb) return { first: ca === 'red' ? a : b, rule: 2, why: `${(ca === 'red' ? a : b).title} comes from a red warning; the other from an amber caution.` };
+  if (go(a, b)) return { first: a, rule: 0, why: `${a.title} itself sends you to ${b.title}.` };
+  if (go(b, a)) return { first: b, rule: 0, why: `${b.title} itself sends you to ${a.title}.` };
   return null;
 }
-async function runCombined(cy) {
-  const keys = cy.systems.map(sy => (sy.checklists || []).filter(k => D.refs.checklists[k]?.verified));
-  await Promise.all(cy.systems.flatMap(s => s.items).map(getItem));
+async function runCombined(sysKey) {
+  const cy = D.refs.cycles[0];
+  for (const s of cy.systems) for (const k of s.checklists || []) await getItems(itemsFor(CL(k)));
+  const all = cy.systems.flatMap(s => s.checklists || []).filter(k => CL(k).verified);
+  const mine = (cy.systems.find(s => s.key === sysKey)?.checklists || all).filter(k => CL(k).verified);
   const pairs = [];
-  for (let t = 0; t < 400 && pairs.length < 8; t++) {
-    const s1 = Math.floor(Math.random() * keys.length); let s2 = Math.floor(Math.random() * keys.length); if (s2 === s1) s2 = (s1 + 1) % keys.length;
-    const a = D.refs.checklists[keys[s1][Math.floor(Math.random() * keys[s1].length)]], b = D.refs.checklists[keys[s2][Math.floor(Math.random() * keys[s2].length)]];
-    if (!a || !b) continue; const d = decide(a, b); if (d && !pairs.some(p => p.a === a && p.b === b)) pairs.push({ a, b, d });
+  for (let t = 0; t < 800 && pairs.length < 8; t++) { const a = CL(pick(mine)), b = CL(pick(all)); if (a === b) continue; const d = decide(a, b); if (d && !pairs.some(p => (p.a === a && p.b === b) || (p.a === b && p.b === a))) pairs.push({ a, b, d }); }
+  const S = screen({ runner: true }); const R = D.refs.rules.priority;
+  if (!pairs.length) { S.show('<p>No pairs in this system can be ranked from the manuals alone.</p>', `<button class="btn ghost" data-go>Close</button>`); $('[data-go]', S.foot).onclick = () => history.back(); return; }
+  const steps = [{ teach: () => teach(S, `<div class="k">How to rank two failures</div><h1>The FCTM order</h1><div class="list">${R.slice(0, 4).map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)}</span></div>`).join('')}</div>${srcTag(R[0].src)}`, 'Start') }];
+  pairs.forEach(({ a, b, d }) => { const opts = shuffle([a, b]); steps.push({ ask: () => ({ label: 'Two failures at once · which checklist first?', html: opts.map(c => `<div class="card"><b>${esc(c.title)}</b> ${srcTag({ manual: 'QRH', ref: c.ref, variant: c.variant })}${c.condition ? `<p class="soft" style="margin:6px 0 0">${bul(c.condition)}</p>` : ''}</div>`).join(''), options: opts.map(c => `${c.title} first`), correct: opts.indexOf(d.first), why: d.why + (d.rule ? ` FCTM: “${R[d.rule].text}”` : ''), src: d.rule ? R[d.rule].src : { manual: 'QRH', ref: d.first.ref, variant: d.first.variant } }) }); });
+  const r = await runQueue(S, steps);
+  await finishUnit(S, `combined-${sysKey}`, 'Combined failures', `Right first time: ${r.firstRight} of ${r.asked}.`, []);
+}
+
+async function runReady(sysKey) {
+  const sy = D.refs.cycles[0].systems.find(s => s.key === sysKey);
+  const keys = (sy.checklists || []).filter(k => CL(k).verified);
+  const items = (await getItems(sy.items)).filter(it => it?.[V]);
+  const S = screen({ runner: true }); const res = new Map(); const steps = [];
+  for (const k of shuffle(keys).slice(0, 6)) {
+    const c = CL(k); const n = c.lines.filter(isAct).length; if (n < 3) continue;
+    const i = 1 + Math.floor(Math.random() * (n - 1));
+    steps.push({ ask: () => nextStepAsk(c, i, `${c.title} · what comes next?`), onAnswer: (ok, t) => { if (!t) { res.set(c.title, ok); grade(`cl:${k}`, ok ? Rating.Good : Rating.Again); } } });
   }
-  const R = runner(); let i = 0, right = 0;
-  const rulesHTML = D.refs.rules.priority.map(q => `<div class="leaf">${esc(q.text)}<span class="lsrc">${srcChip(q.src)}</span></div>`).join('');
-  const step = () => {
-    R.progress(i / pairs.length);
-    if (i >= pairs.length) { R.show(`<div class="celebrate"><div class="ring">⚖️</div><h1>${right} of ${pairs.length}</h1><p class="muted">Combined failures, ranked by the FCTM priority rules.</p></div>${rulesHTML}`, `<button class="big" id="go">Done</button>`); $('#go').onclick = () => R.close(); return; }
-    const { a, b, d } = pairs[i]; const opts = shuffle([a, b]);
-    R.show(`<div class="k">Combined failure · which checklist first?</div>${opts.map(c => `<div class="leaf"><b>${esc(c.title)}</b> ${srcChip({ manual: 'QRH', ref: c.ref, variant: c.variant })}${c.condition ? `<br><span class="muted">${bul(c.condition)}</span>` : ''}</div>`).join('')}<div class="opts" style="margin-top:12px">${opts.map((c, k) => `<button class="opt" data-k="${k}">${esc(c.title)} first</button>`).join('')}</div><div id="fb"></div>`, `<button class="big" id="go" disabled>Check</button>`);
-    let pick = null, done = false;
-    R.body.querySelectorAll('.opt').forEach(btn => btn.onclick = () => { if (done) return; R.body.querySelectorAll('.opt').forEach(x => x.classList.remove('sel')); btn.classList.add('sel'); pick = +btn.dataset.k; $('#go').disabled = false; });
-    $('#go').onclick = () => {
-      if (!done) {
-        done = true; const ok = opts[pick] === d.first; if (ok) right++;
-        R.body.querySelector(`.opt[data-k="${opts.indexOf(d.first)}"]`).classList.add('ok'); if (!ok) R.body.querySelector(`.opt[data-k="${pick}"]`).classList.add('no');
-        const rule = d.rule === 'memory' ? D.refs.rules.priority[1] : d.rule === 'warning' ? D.refs.rules.priority[2] : null;
-        $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${esc(d.why)}</div>${rule ? `<div class="leaf">${esc(rule.text)}<span class="lsrc">${srcChip(rule.src)}</span></div>` : ''}${d.rule === 'warning' ? D.refs.rules.colours.map(q => `<div class="leaf">${esc(q.text)}<span class="lsrc">${srcChip(q.src)}</span></div>`).join('') : ''}`;
-        $('#go').textContent = 'Continue';
-      } else { i++; step(); }
-    };
-  };
-  if (!pairs.length) { R.show('<p>No pairs could be ranked from the manuals for these systems.</p>', `<button class="big" id="go">Close</button>`); $('#go').onclick = () => R.close(); return; }
-  step();
+  for (const it of shuffle(items).slice(0, 4)) { const pool = await loadChapter(it.chapter); steps.push({ ask: () => whichLight(it, pool, V), onAnswer: (ok, t) => { if (!t) { res.set(it.title, ok); grade(`c2i:${it.id}:${V}`, ok ? Rating.Good : Rating.Again); } } }); }
+  await runQueue(S, shuffle(steps));
+  const weak = [...res].filter(([, ok]) => !ok).map(([t]) => t);
+  await markDone(`ready-${sysKey}`); S.progress(1);
+  S.show(`<div class="celebrate"><div class="big">${res.size - weak.length}/${res.size}</div><h1>Ready check · ${esc(sy.title)}</h1></div>${weak.length ? `<h2>Still weak</h2><div class="list">${weak.map(t => `<div class="li"><span class="n">!</span><span>${esc(t)}</span></div>`).join('')}</div><p class="muted" style="margin-top:8px">These come back first in your next sessions.</p>` : '<p class="soft">Nothing weak in this set.</p>'}`, `<button class="btn amb" data-go>Done</button>`);
+  $('[data-go]', S.foot).onclick = () => history.back();
 }
 
-let QB = null;
-async function runQB(key, title) {
-  QB = QB || await j('data/qb.json'); const qs = shuffle(QB[key] || []).slice(0, 10); if (!qs.length) return;
-  const R = runner(); let i = 0, right = 0;
-  const step = () => {
-    R.progress(i / qs.length);
-    if (i >= qs.length) { R.show(`<div class="celebrate"><div class="ring">📝</div><h1>${right} of ${qs.length}</h1><p class="muted">${esc(title)} · Question Bank practice</p></div>`, `<button class="big" id="go">Done</button>`); $('#go').onclick = () => R.close(); return; }
-    const q = qs[i];
-    mcStep(R, { label: `Question Bank · ${q.src} · not checked against the FCOM`, q: q.t, options: q.o, correct: q.a }, ok => { if (ok) right++; i++; step(); });
-  };
-  step();
+// reviews: mistakes first; a missed card repeats once in the session
+async function buildReview(id) {
+  const [type, ...rest] = id.split(':');
+  if (type === 'chk') { const [lid, i] = rest; const l = D.lessons.find(x => x.id === lid); const c = l?.check?.[+i]; return c && { ask: () => ({ label: `Review · lesson ${lid}`, q: c.prompt, options: c.options, correct: c.correct, src: l.builtFrom?.[0] }) }; }
+  if (type === 'c2i' || type === 'i2c') {
+    const [iid, v] = rest; const it = await getItem(iid); if (!it?.[v]) return null;
+    if (type === 'i2c') return { recall: ['Review · recall every condition', it.title, `<div class="list">${it[v].quotes.map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)}</span></div>`).join('')}</div>`, lamp(it)] };
+    const pool = await loadChapter(it.chapter); return { ask: () => whichLight(it, pool, v, 'Review · which light is this?') };
+  }
+  const key = rest.join(':'); const c = CL(key); if (!c) return null;
+  if (type === 'ia') return { recall: ['Review · immediate action items', c.title, `<div class="list">${iaLines(c).map(lineHTML).join('')}</div>`] };
+  if (type === 'fg') { const others = (sysOf(key)?.checklists || []).filter(k => k !== key && CL(k).condition).map(CL); if (!c.condition || others.length < 2) return null; const opts = shuffle([c.condition, ...shuffle(others).slice(0, 2).map(o => o.condition)]); return { ask: () => ({ label: 'Review · what has happened?', q: c.title, options: opts, correct: opts.indexOf(c.condition), src: { manual: 'QRH', ref: c.ref, variant: c.variant } }) }; }
+  if (type === 'cl') { const n = c.lines.filter(isAct).length; if (n < 3) return null; const i = 1 + Math.floor(Math.random() * (n - 1)); return { ask: () => nextStepAsk(c, i, `Review · ${c.title} · what comes next?`) }; }
+  return null;
 }
-async function openCycle() {
-  const cy = D.refs.cycles?.[0]; if (!cy) return;
-  await Promise.all(cy.systems.flatMap(s => s.items).map(getItem));
-  const s = sheet(`<div class="ph"><h3>${esc(cy.title)}: ${esc(cy.source)}</h3><button class="icon" data-close aria-label="Close">✕</button></div>
-  <p class="muted" style="margin:0">Every failure to expect, as QRH checklists, and every light with its mind map. ${cy.variant.toUpperCase()}.</p>
-  ${(() => { const ks = [...new Set(cy.systems.flatMap(sy => (sy.checklists || []).filter(k => { const c = D.refs.checklists[k]; return c.verified && c.lines.some(x => x.immediate); })))]; return ks.length ? `<button class="big" id="cyIA" data-ia="${ks.join(',')}" style="margin:12px 0 8px">🧠 Drill immediate action items (${ks.length} checklists)</button>` : ''; })()}
-  <button class="ghost" id="cyCF" style="width:100%;margin-bottom:6px">⚖️ Combined failures: which checklist first?</button>
-  ${cy.systems.map(sy => `<div class="mm-b b-do"><button aria-expanded="false"><span class="n">${esc(sy.ref.split(' ')[1])}</span>${esc(sy.title)}<span class="c">${(sy.checklists || sy.qrh).length} checklists · ${sy.items.length} maps</span><span class="chev">›</span></button><div class="mm-kids">
-    <div class="k" style="margin-top:8px">Failures to expect (QRH)</div>
-    ${(sy.checklists || []).map(k => { const c = D.refs.checklists[k]; return `<button class="row" data-qrh="qrh.${c.variant}.${c.ref}" data-only="${k}" style="width:100%;display:flex;gap:10px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0"><span class="src" style="margin:0">QRH ${esc(c.ref)}</span><span><b>${esc(c.title)}</b>${c.lines.some(x => x.immediate) ? ' <span class="src" style="color:var(--amb)">IMMEDIATE ACTIONS</span>' : ''}</span></button>`; }).join('')}
-    <button class="chip" data-qb="${sy.key}" data-qbt="${esc(sy.title)}" style="margin-top:10px">📝 Question Bank practice (10 questions)</button>
-    <div class="k" style="margin-top:12px">Lights and indications (mind maps)</div>
-    <div class="chips">${sy.items.map(id => `<button class="chip" data-item="${id}">${dots(D.items.get(id)?.colours)} ${esc(D.items.get(id)?.title || id)}</button>`).join('')}</div>
-  </div></div>`).join('')}`);
-  s.el.querySelectorAll('.mm-b>button').forEach(b => b.onclick = () => { const o = b.parentElement.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
-  s.el.querySelectorAll('[data-qrh]').forEach(b => b.onclick = () => openFailure(b.dataset.qrh, b.dataset.only ? [b.dataset.only] : null));
-  s.el.querySelectorAll('[data-qb]').forEach(b => b.onclick = () => runQB(b.dataset.qb, b.dataset.qbt));
-  $('#cyCF', s.el).onclick = () => runCombined(cy);
-  const ia = $('#cyIA', s.el); if (ia) ia.onclick = () => runIADrill(ia.dataset.ia.split(','));
+async function runReview(n, then) {
+  const ids = (await dueCards()).slice(0, n);
+  const S = screen({ runner: true }); let right = 0, total = 0; const steps = [];
+  for (const id of ids) {
+    const b = await buildReview(id); if (!b) continue;
+    if (b.recall) steps.push({ teach: async () => { total++; if (await recall(S, id, ...b.recall)) right++; } });
+    else steps.push({ ...b, onAnswer: (ok, t) => { if (!t) { total++; if (ok) right++; grade(id, ok ? Rating.Good : Rating.Again); } } });
+  }
+  if (!steps.length) { history.back(); if (then) setTimeout(then, 260); return; }
+  await runQueue(S, steps); S.progress(1);
+  S.show(`<div class="celebrate"><div class="big">${right}/${total}</div><h1>Reviews done</h1><p class="muted">Missed cards come back sooner.</p></div>`, `<button class="btn amb" data-go>${then ? 'Next: new unit' : 'Done'}</button>`);
+  $('[data-go]', S.foot).onclick = () => { history.back(); if (then) setTimeout(then, 260); };
+}
+async function runIA(keys) {
+  const S = screen({ runner: true });
+  await runQueue(S, shuffle(keys).map(k => { const c = CL(k); return { teach: () => recall(S, `ia:${k}`, 'Immediate action items', c.title, `<div class="list">${iaLines(c).map(lineHTML).join('')}</div>${srcTag({ manual: 'QRH', ref: c.ref, variant: c.variant })}`) }; }));
+  S.progress(1); S.show(`<div class="celebrate"><div class="big">Done</div><h1>Immediate action items</h1><p class="muted">Each one is now in your spaced reviews.</p></div>`, `<button class="btn amb" data-go>Done</button>`); $('[data-go]', S.foot).onclick = () => history.back();
+}
+async function runQB(key) {
+  D.qb = D.qb || await j('data/qb.json'); const qs = shuffle(D.qb[key] || []).slice(0, 10); if (!qs.length) return;
+  const S = screen({ runner: true });
+  const r = await runQueue(S, qs.map(q => ({ ask: () => ({ label: `Question Bank · ${q.src} · not checked against the FCOM`, q: q.t, options: q.o, correct: q.a }) })));
+  S.progress(1); S.show(`<div class="celebrate"><div class="big">${r.firstRight}/${r.asked}</div><h1>Question Bank practice</h1></div>`, `<button class="btn amb" data-go>Done</button>`); $('[data-go]', S.foot).onclick = () => history.back();
 }
 
-// ---------- screens ----------
+// ---------- reference screens (Look up) ----------
+async function openItem(id) {
+  const it = await getItem(id); if (!it) return;
+  const st = storyFor(id); const x = it[V] || it.max || it.ng;
+  const S = screen({ title: shortName(it.title) });
+  const qrh = D.refs.ties.filter(t => t.from === id && t.type === 'qrh' && (!t.variant || t.variant === V)).map(t => t.to);
+  const fails = Object.entries(D.refs.checklists).filter(([, c]) => c.variant === V && c.verified && qrh.includes(qrhId(c))).map(([k]) => k);
+  const br = k => st?.branches.find(b => b.key === k);
+  const sec = (k, icon) => br(k)?.quotes?.length ? `<h2>${esc(br(k).title)}</h2><div class="list">${br(k).quotes.map(q => `<div class="li"><span class="n">${icon}</span><span>${esc(q.text)} ${srcTag(q.src)}</span></div>`).join('')}</div>` : '';
+  S.body.innerHTML = `<div class="wrap"><div class="annun">${lamp(it)}</div><h1>${esc(it.title)}</h1><p class="muted">${esc((x.location || '').toLowerCase())}</p>
+  <h2>When it comes on</h2><div class="list">${x.quotes.map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)}</span></div>`).join('')}</div>${srcTag(x.quotes[0].src)}
+  ${sec('why', '⚡')}${sec('auto', '⚙')}
+  ${fails.length ? `<h2>What you do</h2>${fails.map(k => `<button class="row" data-fail="${k}"><span class="tag amb">QRH ${esc(CL(k).ref)}</span><b>${esc(CL(k).title)}</b><span class="chev">›</span></button>`).join('')}` : ''}
+  ${sec('ground', '•')}${sec('test', '•')}${sec('dispatch', '•')}</div>`;
+}
+async function openFailureRef(key) {
+  const c = CL(key); const lights = (await getItems(itemsFor(c))).filter(Boolean); const pgs = D.refs.qrhPages?.[qrhId(c)] || [];
+  const S = screen({ title: `QRH ${c.ref}` });
+  S.body.innerHTML = `<div class="wrap"><h1>${esc(c.title)}</h1>${lights.length ? `<div class="annun">${lights.map(it => `<button data-item="${it.id}" aria-label="${esc(it.title)}" style="padding:0">${lamp(it)}</button>`).join('')}</div>` : ''}
+  ${c.condition ? `<p><b>Condition:</b> ${bul(c.condition)}</p>` : ''}${c.objective ? `<p><b>Objective:</b> ${esc(c.objective)}</p>` : ''}
+  <div class="list">${c.lines.map(lineHTML).join('')}</div>${srcTag({ manual: 'QRH', ref: c.ref, variant: c.variant })}
+  <button class="btn amb" data-learn style="margin:16px 0">Learn this failure</button>
+  ${pgs.length ? `<details class="src"><summary>Checklist as printed (${pgs.length} page${pgs.length > 1 ? 's' : ''})</summary>${pgs.map(p => `<img class="page" loading="lazy" src="${p.img}" alt="QRH ${esc(p.ref)}">`).join('')}</details>` : ''}</div>`;
+  $('[data-learn]', S.body).onclick = () => runFailure(key);
+}
+
+// ---------- tabs ----------
 let TAB = 'today';
+const unitIcon = u => ({ lesson: ICON.book, lights: ICON.bolt, failure: ICON.hand, combined: ICON.scale, ready: ICON.flag }[u.kind]);
+const runUnit = u => u.kind === 'lesson' ? runLesson(u.id) : u.kind === 'lights' ? runLights(u) : u.kind === 'failure' ? runFailure(u.id) : u.kind === 'combined' ? runCombined(u.id.replace('combined-', '')) : runReady(u.id.replace('ready-', ''));
+const nextUnit = (key, done) => D.course.find(x => x.key === key).parts.flatMap(p => p.units).find(u => !done.has(u.id)) || null;
 async function render() {
-  const v = $('#view');
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === TAB));
-  $('#btnVar').textContent = VV();
+  const root = $('#root');
+  $$('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === TAB));
+  const done = await doneSet(); const cy = D.refs.cycles[0];
+  const focus = await getSetting('focus', 'press'); const mins = await getSetting('mins', 12);
+  root.onclick = null;
   if (TAB === 'today') {
     const due = (await dueCards()).length, st = await streak();
-    const lp = await db.lessonProgress.toArray(); const doneIds = new Set(lp.filter(x => x.completedAt).map(x => x.lessonId));
-    const nextL = D.lessons.find(l => !doneIds.has(l.id));
-    const cy = D.refs.cycles?.[0];
-    v.innerHTML = `<div class="k">Today</div><h1>Keep the flight deck in your head</h1>
-    ${cy ? `<button class="card" id="cyc" style="width:100%;text-align:left;border-color:#6a4a0c;background:#1b1508"><div class="k" style="color:var(--amb)">${esc(cy.title)} · ${esc(cy.source)}</div><b style="font-size:17px">${cy.systems.map(s => esc(s.title)).join(' · ')}</b><div class="muted" style="font-size:14px;margin-top:4px">${cy.systems.reduce((n, s) => n + (s.checklists || s.qrh).length, 0)} checklists · ${cy.systems.reduce((n, s) => n + s.items.length, 0)} mind maps. Tap to prepare.</div></button>` : ''}
-    <div class="stats"><div class="stat"><b>${due}</b><span>reviews due</span></div><div class="stat"><b>${st}</b><span>day streak</span></div><div class="stat"><b>${doneIds.size}</b><span>lessons done</span></div></div>
-    <div class="card"><div class="k">Reviews</div><p>${due ? `${Math.min(due, 20)} cards, mixed across systems.` : 'Nothing due. Finish a lesson to add cards.'}</p><button class="big" id="rev" ${due ? '' : 'disabled'}>Start reviews</button></div>
-    ${nextL ? `<div class="card"><div class="k">Next lesson</div><h2 style="margin:6px 0">${esc(nextL.id)} · ${esc(nextL.title)}</h2><p class="muted">About 5 minutes.</p><button class="big" id="nl">Start lesson</button></div>` : `<div class="card"><p>All available lessons done. More modules arrive as they are built.</p></div>`}`;
-    $('#cyc') && ($('#cyc').onclick = openCycle);
-    $('#rev') && ($('#rev').onclick = runReview); $('#nl') && ($('#nl').onclick = () => runLesson(nextL.id));
+    const fc = D.course.find(c => c.key === focus); const nu = nextUnit(focus, done); const budget = Math.round(mins * 2.5);
+    const tiles = D.course.map(c => { const us = c.parts.flatMap(p => p.units); const d = us.filter(u => done.has(u.id)).length; return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === focus}" style="${c.key === focus ? 'border-color:var(--amb)' : ''}"><b>${esc(c.title)}</b><div class="prog"><i style="width:${Math.round(d / us.length * 100)}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units</span></button>`; }).join('');
+    root.innerHTML = `<div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })}</span><span style="color:var(--amb);font-weight:800;font-size:14px">${st} day streak</span></div>
+    <h1>${esc(cy.title)}</h1><p class="soft">${cy.systems.map(s => esc(s.title)).join(' · ')}</p>
+    <div class="hero"><span class="k">Today's session</span><h2>${nu ? `${esc(fc.title)}: ${esc(nu.title)}` : `${esc(fc.title)}: every unit done`}</h2>
+      <div class="pills"><span class="pill">${Math.min(due, budget)} reviews</span>${nu ? '<span class="pill">1 new unit</span>' : ''}</div>
+      <div class="seg" role="group" aria-label="Session length">${[5, 12, 20].map(m => `<button data-m="${m}" aria-pressed="${m === mins}">${m} min</button>`).join('')}</div>
+      <button class="btn dark" data-start ${!due && !nu ? 'disabled' : ''}>Start</button></div>
+    <span class="k">Focus system</span><div class="grid2" style="margin-top:8px">${tiles}</div>
+    <a class="row" href="../index.html" style="margin-top:16px"><span class="tag">QB</span><b>Question Bank</b><span class="chev">›</span></a></div>`;
+    $$('[data-m]', root).forEach(b => b.onclick = async () => { await setSetting('mins', +b.dataset.m); render(); });
+    $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
+    $('[data-start]', root).onclick = () => { const go = () => nu && runUnit(nu); due ? runReview(budget, nu ? go : null) : go(); };
   }
   if (TAB === 'learn') {
-    const lp = await db.lessonProgress.toArray(); const doneIds = new Set(lp.filter(x => x.completedAt).map(x => x.lessonId));
-    const mods = [...new Set(D.lessons.map(l => l.module))];
-    v.innerHTML = `<div class="k">Learn</div><h1>Your path</h1>` + mods.map(m => {
-      const ls = D.lessons.filter(l => l.module === m).sort((a, b) => a.order - b.order);
-      let openFound = false;
-      return `<div class="card mod"><div class="badge">${esc(m)}</div><div><b>Module ${esc(m)}: Pressurization</b><div class="muted" style="font-size:14px">${ls.filter(l => doneIds.has(l.id)).length} of ${ls.length} lessons</div></div></div>
-      <div class="path">${ls.map(l => { const d = doneIds.has(l.id); const o = !d && !openFound; if (o) openFound = true; return `<button class="node ${d ? 'done' : o ? 'open' : ''}" data-l="${l.id}" ${d || o ? '' : 'aria-disabled="true"'} aria-label="Lesson ${l.id}: ${esc(l.title)}${d ? ', done' : o ? ', next' : ', locked'}">${d ? '✓' : esc(l.id)}</button><div class="nlab">${esc(l.title)}</div>`; }).join('')}</div>`;
-    }).join('') + `<p class="muted">More modules arrive as they are built, in curriculum order.</p>`;
-    v.querySelectorAll('.node').forEach(b => b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return; runLesson(b.dataset.l); });
+    const c = D.course.find(x => x.key === focus); const all = c.parts.flatMap(p => p.units);
+    let foundNext = false, alt = 0; const out = [];
+    for (const p of c.parts) {
+      out.push(`<div class="part"><span class="k">${esc(p.title)}</span></div>`);
+      for (const u of p.units) {
+        const d = done.has(u.id); const nx = !d && !foundNext; if (nx) foundNext = true;
+        const m = u.kind === 'failure' ? await mastery(failureCards(u.id)) : null;
+        const sub = u.kind === 'failure' ? `QRH ${esc(u.ref)}${u.ia ? ' · immediate actions' : ''}` : u.kind === 'lights' ? `${u.items.length} lights` : u.kind === 'lesson' ? 'How it works' : '';
+        out.push(`<button class="node${alt++ % 2 ? ' off' : ''} ${d ? 'done' : nx ? 'next' : ''}" data-u="${esc(u.id)}" aria-label="${esc(u.title)}${d ? ', done' : nx ? ', next' : ''}"><span class="b">${d ? ICON.check : nx ? ICON.play : unitIcon(u)}</span><span class="t"><b>${esc(u.title)}</b><span>${sub}${m ? ` <span class="tag m-${m}">${m}</span>` : ''}</span></span></button>`);
+      }
+    }
+    root.innerHTML = `<div class="wrap"><span class="k">${esc(c.ref)}</span><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${D.course.map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === focus}" style="${x.key === focus ? 'border-color:var(--amb);color:var(--amb)' : ''}">${esc(x.title)}</button>`).join('')}</div>${out.join('')}<p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
+    $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
+    $$('[data-u]', root).forEach(b => b.onclick = () => runUnit(all.find(u => u.id === b.dataset.u)));
   }
-  if (TAB === 'cockpit') {
-    v.innerHTML = `<div class="k">Cockpit</div><h1>Panels</h1><div class="list">${D.panels.map(p => `<button class="row" data-p="${p.id}"><span style="font-size:22px">🎛️</span><span><b>${esc(p.title)}</b><br><span class="muted" style="font-size:14px">${esc(p.location)} · ${p.items.length} items</span></span></button>`).join('')}</div><p class="muted">More panels arrive with each module. Use search to open any of the 445 lights and indicators.</p>`;
-    v.querySelectorAll('[data-p]').forEach(b => b.onclick = () => openPanel(b.dataset.p));
+  if (TAB === 'practise') {
+    const iaKeys = [...new Set(cy.systems.flatMap(s => (s.checklists || []).filter(k => CL(k).verified && CL(k).lines.some(x => x.immediate))))];
+    const rows = [];
+    for (const s of cy.systems) {
+      const ms = await Promise.all((s.checklists || []).filter(k => CL(k).verified).map(k => mastery(failureCards(k)))); const n = t => ms.filter(m => m === t).length;
+      rows.push(`<div class="card"><b>${esc(s.title)}</b><div class="pills" style="margin:8px 0"><span class="tag m-solid">${n('solid')} solid</span><span class="tag m-learning">${n('learning')} learning</span><span class="tag m-new">${n('new')} new</span></div><div class="grid2"><button class="btn ghost" data-ready="${s.key}" style="min-height:48px;font-size:15px">Ready check</button><button class="btn ghost" data-qb="${s.key}" style="min-height:48px;font-size:15px">QB questions</button></div></div>`);
+    }
+    root.innerHTML = `<div class="wrap"><span class="k">Practise</span><h1>Drill what matters</h1>
+    <button class="row" data-ia><span class="tag amb">MEMORY</span><span><b>Immediate action items</b><br><span class="muted" style="font-size:13px">${iaKeys.length} checklists in this cycle</span></span><span class="chev">›</span></button>
+    <button class="row" data-comb><span class="tag blu">FCTM</span><span><b>Combined failures</b><br><span class="muted" style="font-size:13px">Which checklist first?</span></span><span class="chev">›</span></button>
+    <h2>Mastery by system</h2>${rows.join('')}</div>`;
+    $('[data-ia]', root).onclick = () => runIA(iaKeys);
+    $('[data-comb]', root).onclick = () => runCombined('all');
+    $$('[data-ready]', root).forEach(b => b.onclick = () => runReady(b.dataset.ready));
+    $$('[data-qb]', root).forEach(b => b.onclick = () => runQB(b.dataset.qb));
   }
-  if (TAB === 'scen') {
-    v.innerHTML = `<div class="k">Scenarios</div><h1>Scenarios</h1>
-    <div class="card"><b>AC1 · Cabin altitude warning at cruise</b><p class="muted">Scroll film with the five-manual fan and drill. Being moved into the app next.</p></div>
-    <div class="card"><b>Multiple failures: which checklist first</b><p class="muted">Combined failures ranked by the FCTM priority rules and QRH cross-references. In build.</p></div>
-    <div class="card"><b>FSTD cycle prep</b><p class="muted">Pick this cycle's systems; get every failure, memory item and combination to prepare. In build.</p></div>`;
+  if (TAB === 'lookup') {
+    root.innerHTML = `<div class="wrap"><span class="k">Look up</span><h1>Find anything</h1><input class="search" id="q" type="search" placeholder="A light, alert or QRH checklist" aria-label="Search"><div id="res"></div>
+    ${cy.systems.map(s => `<h2>${esc(s.title)}</h2>${(s.checklists || []).filter(k => CL(k).verified).map(k => `<button class="row" data-fail="${k}"><span class="tag amb">QRH ${esc(CL(k).ref)}</span><span>${esc(CL(k).title)}</span><span class="chev">›</span></button>`).join('')}`).join('')}</div>`;
+    root.onclick = e => { const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item); const f = e.target.closest('[data-fail]'); if (f) openFailureRef(f.dataset.fail); };
+    $('#q', root).oninput = e => {
+      const q = e.target.value.trim().toLowerCase(); if (q.length < 2) { $('#res', root).innerHTML = ''; return; }
+      const cl = Object.entries(D.refs.checklists).filter(([, c]) => c.variant === V && c.verified && c.title.toLowerCase().includes(q)).slice(0, 10).map(([k, c]) => `<button class="row" data-fail="${k}"><span class="tag amb">QRH ${esc(c.ref)}</span><span>${esc(c.title)}</span><span class="chev">›</span></button>`);
+      const it = D.search.filter(r => r[3] !== 'QRH' && r[1].toLowerCase().includes(q)).slice(0, 15).map(r => `<button class="row" data-item="${r[0]}"><span>${esc(r[1])}</span><span class="chev">›</span></button>`);
+      $('#res', root).innerHTML = [...cl, ...it].join('') || '<p class="muted">No match.</p>';
+    };
   }
-}
-async function openPanel(pid) {
-  const p = D.panels.find(x => x.id === pid);
-  await Promise.all(p.items.map(getItem));
-  const s = sheet(`<div class="ph"><h3>${esc(p.title)}</h3><button class="icon" data-close aria-label="Close">✕</button></div>
-  <p class="muted" style="margin:0">${esc(p.location)} · FCOM figures as printed (${p.variant.toUpperCase()})</p>
-  <h2>Items</h2><div class="list">${p.items.map(id => { const it = D.items.get(id); return `<button class="row" data-item="${id}">${dots(it.colours)}<span><b>${esc(it.title)}</b><br><span class="muted" style="font-size:13px">${esc(firstCondition(it, V)).slice(0, 90)}…</span></span></button>`; }).join('')}</div>
-  <h2>Lessons</h2><div class="chips">${p.lessons.map(l => `<button class="chip" data-lesson="${l}">${l} · ${esc(D.lessons.find(x => x.id === l)?.title)}</button>`).join('')}</div>
-  <h2>FCOM pages</h2>${p.pages.map(pg => `<img class="page" loading="lazy" src="${pg.img}" alt="FCOM ${esc(pg.ref)}, ${esc(p.title)}">${srcChip({ manual: 'FCOM', ref: pg.ref, variant: p.variant })}`).join('')}`);
-}
-async function openSearch() {
-  const s = sheet(`<div class="ph"><h3>Search</h3><button class="icon" data-close aria-label="Close">✕</button></div><input class="search" id="sq" placeholder="A light, indicator or QRH checklist" aria-label="Search"><div class="list" id="sr"></div>`);
-  const inp = $('#sq', s.el); inp.focus();
-  inp.oninput = () => {
-    const q = inp.value.trim().toLowerCase(); if (q.length < 2) { $('#sr', s.el).innerHTML = ''; return; }
-    const hits = D.search.filter(r => r[1].toLowerCase().includes(q)).slice(0, 40);
-    $('#sr', s.el).innerHTML = hits.map(r => r[3] === 'QRH' ? `<div class="card" style="margin:8px 0"><b>${esc(r[1])}</b><br>${srcChip({ manual: 'QRH', ref: r[0].split('.').slice(2).join('.'), variant: r[4] })}</div>` : `<button class="row" data-item="${r[0]}"><span><b>${esc(r[1])}</b><br><span class="muted" style="font-size:13px">FCOM chapter ${r[2]} · module ${esc(r[3])} · ${[r[4] && 'MAX', r[5] && 'NG'].filter(Boolean).join(', ')}</span></span></button>`).join('') || '<p class="muted">No match.</p>';
-  };
-}
-async function openSettings() {
-  const s = sheet(`<div class="ph"><h3>Settings</h3><button class="icon" data-close aria-label="Close">✕</button></div>
-  <div class="card"><b>Variant</b><p class="muted">Reviews and item cards follow the selected aircraft.</p><div class="chips"><button class="chip" data-v="max">MAX</button><button class="chip" data-v="ng">NG</button></div></div>
-  <div class="card"><b>Backup</b><p class="muted">Progress is stored on this device only. Export a backup now and then.</p><div class="chips"><button class="chip" id="ex">Export</button><label class="chip" style="cursor:pointer">Import<input type="file" id="im" accept="application/json" hidden></label></div><p id="bk" class="muted"></p></div>`);
-  s.el.querySelectorAll('[data-v]').forEach(b => b.onclick = async () => { V = b.dataset.v; await setSetting('variant', V); s.close(); render(); });
-  $('#ex', s.el).onclick = async () => {
-    const data = { schema: 1, exportedAt: new Date().toISOString(), cardStates: await db.cardStates.toArray(), reviewLogs: await db.reviewLogs.toArray(), lessonProgress: await db.lessonProgress.toArray(), settings: await db.settings.toArray() };
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })); a.download = `flight-deck-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
-  };
-  $('#im', s.el).onchange = async e => {
-    try {
-      const d = JSON.parse(await e.target.files[0].text()); if (d.schema !== 1) throw new Error('Unknown backup format');
-      await db.transaction('rw', db.cardStates, db.reviewLogs, db.lessonProgress, db.settings, async () => {
-        for (const t of ['cardStates', 'reviewLogs', 'lessonProgress', 'settings']) { await db[t].clear(); await db[t].bulkPut((d[t] || []).map(r => ({ ...r, due: r.due ? new Date(r.due) : r.due, last_review: r.last_review ? new Date(r.last_review) : r.last_review }))); }
-      });
-      $('#bk', s.el).textContent = 'Backup restored.'; V = await getSetting('variant', 'max'); render();
-    } catch (err) { $('#bk', s.el).textContent = 'Could not import: ' + err.message; }
-  };
 }
 
 // ---------- boot ----------
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.tab; render(); window.scrollTo(0, 0); });
-$('#btnVar').onclick = async () => { V = other(V); await setSetting('variant', V); render(); };
-$('#btnSearch').onclick = openSearch;
-$('#btnSet').onclick = openSettings;
+$$('.tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.tab; $('#root').scrollTop = 0; render(); });
 (async () => {
   try {
-    [D.search, D.refs, D.lessons, D.panels, D.stories] = await Promise.all([j('data/search.json'), j('data/refs.json'), j('data/lessons.json'), j('data/panels.json'), j('data/stories.json')]);
+    [D.search, D.refs, D.lessons, D.stories, D.course] = await Promise.all([j('data/search.json'), j('data/refs.json'), j('data/lessons.json'), j('data/stories.json'), j('data/course.json')]);
     V = await getSetting('variant', 'max');
     render();
-  } catch (e) { $('#view').innerHTML = `<div class="card">Could not load Flight Deck data (${esc(e.message)}). Open the app once online.</div>`; }
+  } catch (e) { $('#root').innerHTML = `<div class="card">Could not load Flight Deck data (${esc(e.message)}). Open it once while online.</div>`; }
 })();

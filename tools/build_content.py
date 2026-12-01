@@ -158,6 +158,34 @@ json.dump(idx, open(f'{OUT}/search.json', 'w', encoding='utf-8'), ensure_ascii=F
 json.dump(stories, open(f'{OUT}/stories.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 json.dump(panels, open(f'{OUT}/panels.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 if lessons: json.dump(lessons, open(f'{OUT}/lessons.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+# course per cycle system: how it works, when it goes wrong, put it together
+def light_items(sy):
+    chs = {'engine': (7, 8), 'pitot': (3, 10), 'press': (2, 15), 'fuel': (12,)}[sy['key']]
+    out = list(sy['items'])
+    for it in items:
+        if it['chapter'] in chs and it.get('max') and it['kind'] in ('light', 'alert') and it['id'] not in out:
+            t = it['title'].upper()
+            if sy['key'] == 'engine' and ('APU' in t or (it['chapter'] == 8 and 'ENG' not in t)): continue
+            if sy['key'] == 'pitot' and not re.search(r'PROBE|DISAGREE|AIRSPEED|ALTITUDE', t): continue
+            if sy['key'] == 'press' and it['chapter'] == 15 and 'CABIN' not in t: continue
+            out.append(it['id'])
+    return [i for i in out if i in ids and ids[i].get('max')]
+courses = []
+for cy in cycles:
+    for sy in cy['systems']:
+        parts = []
+        if sy['key'] == 'press' and lessons:
+            parts.append({'title': 'How it works', 'units': [{'kind': 'lesson', 'id': l['id'], 'title': l['title']} for l in sorted(lessons, key=lambda l: l['order'])]})
+        li = light_items(sy)
+        if sy['key'] != 'press' or True:
+            groups = [li[i:i + 5] for i in range(0, len(li), 5)]
+            if groups: parts.append({'title': 'The lights and what they mean', 'units': [{'kind': 'lights', 'id': f"lights-{sy['key']}-{n + 1}", 'title': f"Lights {n + 1}: " + ', '.join(re.sub(r'\s*\(.*?\)|\s+Lights?$|\s+Alert$', '', ids[g[0]]['title']).strip() for g in [grp[:1]]), 'items': grp} for n, grp in enumerate(groups)]})
+        parts.append({'title': 'When it goes wrong', 'units': [{'kind': 'failure', 'id': k, 'title': qrh_cl[k]['title'], 'ref': qrh_cl[k]['ref'], 'ia': any(x.get('immediate') for x in qrh_cl[k]['lines'])} for k in sy.get('checklists', []) if qrh_cl[k].get('verified')]})
+        parts.append({'title': 'Put it together', 'units': [{'kind': 'combined', 'id': f"combined-{sy['key']}", 'title': 'Combined failures'}, {'kind': 'ready', 'id': f"ready-{sy['key']}", 'title': 'Ready check'}]})
+        courses.append({'key': sy['key'], 'title': sy['title'], 'ref': sy['ref'], 'parts': parts})
+json.dump(courses, open(f'{OUT}/course.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print('course:', [(c['key'], sum(len(p['units']) for p in c['parts'])) for c in courses])
+
 # QB questions per cycle system (from the QB app itself; not FCOM-checked)
 try:
     s = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read(); i = s.find('const CHAPTERS=') + len('const CHAPTERS=')
