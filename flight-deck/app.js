@@ -193,23 +193,21 @@ async function runLesson(id) {
   await finishUnit(S, l.id, l.title, r.asked ? `Right first time: ${r.firstRight} of ${r.asked}.` : '', [...items.flatMap(t => [`c2i:${t}:${V}`, `i2c:${t}:${V}`]), ...(l.check || []).map((_, i) => `chk:${l.id}:${i}`)]);
 }
 
-function condOptions(it, pool) {
-  const mine = conds(it)[0]?.text; const others = shuffle(pool.filter(o => o.id !== it.id && conds(o)[0] && conds(o)[0].text !== mine)).slice(0, 2).map(o => conds(o)[0].text);
-  const opts = shuffle([mine, ...others]); return { options: opts, correct: opts.indexOf(mine) };
-}
 function whichLight(it, pool, v, label = 'Which light is this?') {
-  const others = shuffle(pool.filter(o => o.id !== it.id && o[v] && o.title !== it.title)).slice(0, 2); const opts = shuffle([it, ...others]);
-  return { label, q: `“${it[v].quotes[0].text}”`, options: opts.map(o => o.title), correct: opts.indexOf(it), src: it[v].quotes[0].src };
+  const me = trigOf(it, v) || { text: it[v].quotes[0].text, src: it[v].quotes[0].src };
+  const cand = pool.filter(o => isLight(o) && o.id !== it.id && o[v] && o.title !== it.title);
+  const others = shuffle(cand).slice(0, 2); const opts = shuffle([it, ...others]);
+  return { label: label + (v === 'ng' ? ' · NG' : ' · MAX'), q: `Comes on when: “${me.text}”`, options: opts.map(o => o.title), correct: opts.indexOf(it), src: me.src };
 }
 async function runLights(unit) {
   const items = (await getItems(unit.items)).filter(it => it?.max || it?.ng);
   if (!items.length) return;
-  const pool = await loadChapter(items[0].chapter);
+  const pool = await lightPool(items[0], items[0].max ? 'max' : 'ng'); pool.push(...items);
+  const guesses = new Map(); for (const it of items) guesses.set(it.id, await guessAsk(it, it.max ? 'max' : 'ng'));
   const S = screen({ runner: true }); const steps = []; const cards = [];
   for (const it of items) {
     const vs = ['max', 'ng'].filter(v => it[v]); const v0 = vs[0];
-    const mine = condsV(it, v0)[0]?.text; const pv = pool.filter(o => o.id !== it.id && condsV(o, v0)[0] && condsV(o, v0)[0].text !== mine);
-    if (mine && pv.length >= 2) { const opts = shuffle([mine, ...shuffle(pv).slice(0, 2).map(o => condsV(o, v0)[0].text)]); steps.push({ ask: () => ({ guess: true, label: 'Guess first', q: 'What turns this on?', html: `<div class="annun">${lamp(it)}</div>`, options: opts, correct: opts.indexOf(mine) }) }); }
+    const g = guesses.get(it.id); if (g) steps.push({ ask: () => g });
     const why = vs.map(v => D.stories.find(x => x.item === it.id && x.variant === v)?.branches.find(b => b.key === 'why')?.quotes || []);
     steps.push({ teach: () => teach(S, `<div class="k">${esc(((it[v0].location) || '').toLowerCase())}</div><div class="annun">${lamp(it)}</div><h1>${esc(it.title)}</h1>${lightConds(it)}
       ${why.some(w => w.length) ? `<p class="muted" style="margin-top:12px">Why, from the system description:</p>${vs.map((v, i) => why[i].length ? `<div class="list">${why[i].slice(0, 3).map(q => `<div class="li"><span class="n">⚡</span><span>${esc(q.text)} ${srcTag(q.src)}</span></div>`).join('')}</div>` : '').join('')}` : ''}`) });
@@ -247,10 +245,11 @@ async function runFailure(key, other = null, u = null) {
   steps.push({ teach: () => teach(S, `<div class="k">${u ? typeTag(u) : `QRH ${esc(c.ref)}`} · what it is</div><h1>${esc(c.title)}</h1>${lampRow}${c.condition ? `<p style="font-size:17px"><b>When:</b> ${bul(c.condition)}</p>` : ''}${c.objective ? `<p style="font-size:17px"><b>Goal:</b> ${esc(c.objective)}</p>` : ''}${srcTag(src)}${sch ? `<h2>See it happen</h2>${schematic(sch)}` : ''}`) });
   if (why) {
     steps.push({ teach: () => teach(S, `<div class="k">Why ${esc(shortName(lead.title))} comes on</div>${why.intro ? `<p style="font-size:17px">${esc(why.intro.text)}</p>` : ''}<div class="list">${why.quotes.slice(0, 8).map(q => `<div class="li"><span class="n">⚡</span><span>${esc(q.text)}</span></div>`).join('')}</div>${srcTag(why.quotes[0].src)}`) });
-    const pool = (await loadChapter(lead.chapter)).filter(o => o.id !== lead.id && conds(o)[0]);
-    const right = pick(why.quotes.filter(q => !q.text.startsWith('*')));
-    if (right && pool.length >= 2) {
-      const opts = shuffle([right.text, ...shuffle(pool).slice(0, 2).map(o => conds(o)[0].text)]);
+    const lp = await lightPool(lead, V);
+    const otherWhy = [...new Set(lp.flatMap(o => D.stories.find(x => x.item === o.id && x.variant === V)?.branches.find(b => b.key === 'why')?.quotes || []).map(q => q.text))].filter(t => !why.quotes.some(q => q.text === t));
+    const right = pick(why.quotes.filter(q => !q.text.startsWith('*') && q.text.length > 25));
+    if (right && otherWhy.length >= 2) {
+      const opts = shuffle([right.text, ...pickLike(right.text, otherWhy)]);
       steps.push({ ask: () => ({ label: 'Check', q: `Which of these is a reason ${shortName(lead.title)} comes on?`, options: opts, correct: opts.indexOf(right.text), src: right.src }) });
     }
   }
@@ -313,7 +312,7 @@ async function runReady(sysKey, uid) {
     const i = 1 + Math.floor(Math.random() * (n - 1));
     steps.push({ ask: () => nextStepAsk(c, i, `${c.title} · ${c.variant.toUpperCase()} · what comes next?`), onAnswer: (ok, t) => { if (!t) { res.set(c.title, ok); grade(`cl:${k}`, ok ? Rating.Good : Rating.Again); } } });
   }
-  for (const it of shuffle(items).slice(0, 4)) { const pool = await loadChapter(it.chapter); const v = it.max ? 'max' : 'ng'; steps.push({ ask: () => whichLight(it, pool, v), onAnswer: (ok, t) => { if (!t) { res.set(it.title, ok); grade(`c2i:${it.id}:${v}`, ok ? Rating.Good : Rating.Again); } } }); }
+  for (const it of shuffle(items).slice(0, 4)) { const v = it.max ? 'max' : 'ng'; const pool = await lightPool(it, v); steps.push({ ask: () => whichLight(it, pool, v), onAnswer: (ok, t) => { if (!t) { res.set(it.title, ok); grade(`c2i:${it.id}:${v}`, ok ? Rating.Good : Rating.Again); } } }); }
   await runQueue(S, shuffle(steps));
   const weak = [...res].filter(([, ok]) => !ok).map(([t]) => t);
   await markDone(uid || `ready-${sysKey}`); S.progress(1);
@@ -328,7 +327,7 @@ async function buildReview(id) {
   if (type === 'c2i' || type === 'i2c') {
     const [iid, v] = rest; const it = await getItem(iid); if (!it?.[v]) return null;
     if (type === 'i2c') return { recall: ['Review · recall every condition', it.title, `<div class="list">${it[v].quotes.map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)}</span></div>`).join('')}</div>`, lamp(it)] };
-    const pool = await loadChapter(it.chapter); return { ask: () => whichLight(it, pool, v, 'Review · which light is this?') };
+    const pool = await lightPool(it, v); return { ask: () => whichLight(it, pool, v, 'Review · which light is this?') };
   }
   if (type === 'dif') return buildDif(rest);
   const key = rest.join(':'); const c = CL(key); if (!c) return null;
@@ -386,6 +385,30 @@ async function openFailureRef(key) {
   <button class="btn amb" data-learn style="margin:16px 0">Learn this failure</button>
   ${pgs.length ? `<details class="src"><summary>Checklist as printed (${pgs.length} page${pgs.length > 1 ? 's' : ''})</summary>${pgs.map(p => `<img class="page" loading="lazy" src="${p.img}" alt="QRH ${esc(p.ref)}">`).join('')}</details>` : ''}</div>`;
   $('[data-learn]', S.body).onclick = () => runFailure(key);
+}
+
+// ---------- light questions: other lights of the same system, trigger condition only ----------
+const isLight = o => o && ['light', 'alert'].includes(o.kind);
+function trig(t) {
+  let x = norm(t).replace(/^(Illuminated|Displayed)\s*(\([^)]*\))?\s*[–-]\s*/, '').replace(/^•\s*steady\s*[–-]?\s*/, '');
+  x = x.split(/\s•\s*blinking\b|\s?Note:|\s\(see Note\)/)[0].replace(/[\s•;,]+$/, '').replace(/\.$/, '');
+  return x;
+}
+function trigOf(it, v) { const qs = it?.[v]?.quotes || []; const q = qs.find(q => /^(Illuminated|Displayed)/.test(q.text)) || (qs[0] && !/^Extinguished/.test(qs[0].text) ? qs[0] : null); return q ? { text: trig(q.text), src: q.src } : null; }
+const sysLights = id => { const c = COURSE().find(c => c.parts.some(p => p.units.some(u => u.kind === 'lights' && u.items.includes(id)))); return c ? [...new Set(c.parts.flatMap(p => p.units).filter(u => u.kind === 'lights').flatMap(u => u.items))] : []; };
+async function lightPool(it, v) {
+  let ids = sysLights(it.id);
+  if (ids.length < 4) ids = [...ids, ...(await loadChapter(it.chapter)).filter(isLight).map(o => o.id)];
+  const os = (await getItems([...new Set(ids)])).filter(o => isLight(o) && o.id !== it.id && o[v] && o.title !== it.title);
+  return os;
+}
+function pickLike(ans, cands, n = 2) { const L = ans.length; return shuffle(cands.slice().sort((a, b) => Math.abs(a.length - L) - Math.abs(b.length - L)).slice(0, n + 2)).slice(0, n); }
+async function guessAsk(it, v) {
+  const me = trigOf(it, v); if (!me || me.text.length < 8) return null;
+  const others = [...new Set((await lightPool(it, v)).map(o => trigOf(o, v)?.text).filter(t => t && t.length >= 8 && norm(t) !== norm(me.text)))];
+  if (others.length < 2) return null;
+  const opts = shuffle([me.text, ...pickLike(me.text, others)]);
+  return { guess: true, label: `Guess first${it.max && it.ng ? '' : it.max ? ' · MAX' : ' · NG'}`, q: 'What turns this on?', html: `<div class="annun">${lamp(it)}</div>`, options: opts, correct: opts.indexOf(me.text), src: me.src };
 }
 
 // ---------- MAX and NG together: shared once, differences highlighted ----------
