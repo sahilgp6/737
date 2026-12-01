@@ -1,0 +1,193 @@
+{
+ "id": "cycle-current-ng",
+ "title": "FSTD cycle",
+ "source": "A2 Normal and abnormal operations of systems",
+ "variant": "ng",
+ "systems": [
+  {
+   "key": "engine",
+   "title": "Engine",
+   "ref": "A2 a",
+   "checklists": [
+    "qrhc.ng.7.1.aborted-engine-start",
+    "qrhc.ng.7.2.engine-limit-or-surge-or-stall",
+    "qrhc.ng.7.6.loss-of-thrust-on-both-engines",
+    "qrhc.ng.7.13.eec-alternate-mode",
+    "qrhc.ng.7.15.engine-control",
+    "qrhc.ng.7.16.engine-failure-or-shutdown",
+    "qrhc.ng.7.19.engine-high-oil-temperature",
+    "qrhc.ng.7.22.engine-high-vibration",
+    "qrhc.ng.7.24.engine-in-flight-start",
+    "qrhc.ng.7.28.engine-low-oil-pressure",
+    "qrhc.ng.7.30.engine-oil-filter-bypass",
+    "qrhc.ng.7.32.one-engine-inoperative-landing",
+    "qrhc.ng.7.36.reverser",
+    "qrhc.ng.7.37.reverser-unlocked-in-flight",
+    "qrhc.ng.7.38.start-valve-open",
+    "qrhc.ng.7.40.volcanic-ash",
+    "qrhc.ng.8.2.engine-fire-or-engine-severe-damage-or-s",
+    "qrhc.ng.8.6.engine-overheat",
+    "qrhc.ng.8.8.engine-tailpipe-fire",
+    "qrhc.ng.8.18.engine-fire-overheat-detector-fault",
+    "qrhc.ng.8.18.l-r-bottle-discharged"
+   ],
+   "items": [
+    "item.7.start-valve-open-alert",
+    "item.7.low-oil-pressure-alert",
+    "item.7.oil-filter-bypass-alert",
+    "item.7.thrust-alert",
+    "item.7.reverser-command-light",
+    "item.7.reverser-air-grd-light",
+    "item.7.reverser-limited-lights",
+    "item.7.engine-control-lights",
+    "item.7.apu-door-door-light",
+    "item.7.apu-overspeed-light",
+    "item.7.apu-fault-light",
+    "item.7.apu-low-oil-pressure-light",
+    "item.7.engine-fail-eng-fail-alert",
+    "item.8.engine-fire-switch",
+    "item.8.engine-eng-overheat-light",
+    "item.8.fault-light",
+    "item.8.engine-bottle-discharged-light"
+   ],
+   "qrh": [
+    "qrh.ng.7.1",
+    "qrh.ng.7.2",
+    "qrh.ng.7.6",
+    "qrh.ng.7.13",
+    "qrh.ng.7.15",
+    "qrh.ng.7.16",
+    "qrh.ng.7.19",
+    "qrh.ng.7.22",
+    "qrh.ng.7.24",
+    "qrh.ng.7.28",
+    "qrh.ng.7.30",
+    "qrh.ng.7.32",
+    "qrh.ng.7.36",
+    "qrh.ng.7.37",
+    "qrh.ng.7.38",
+    "qrh.ng.7.40",
+    "qrh.ng.8.2",
+    "qrh.ng.8.6",
+    "qrh.ng.8.8",
+    "qrh.ng.8.18"
+   ]
+  },
+  {
+   "key": "pitot",
+   "title": "Pitot / Static System",
+   "ref": "A2 b",
+   "checklists": [
+    "qrhc.ng.3.6.probe-heat",
+    "qrhc.ng.10.1.airspeed-unreliable",
+    "qrhc.ng.10.9.alt-disagree",
+    "qrhc.ng.10.11.aoa-disagree",
+    "qrhc.ng.10.18.ias-disagree"
+   ],
+   "items": [
+    "item.3.probe-heat-lights",
+    "item.10.aoa-disagree-alert-amber",
+    "item.10.ias-disagree-alert-amber",
+    "item.10.alt-disagree-alert-amber"
+   ],
+   "qrh": [
+    "qrh.ng.3.6",
+    "qrh.ng.10.1",
+    "qrh.ng.10.9",
+    "qrh.ng.10.11",
+    "qrh.ng.10.18"
+   ]
+  },
+  {
+   "key": "press",
+   "title": "Pressurisation and Air Conditioning",
+   "ref": "A2 c",
+   "checklists": [
+    "qrhc.ng.2.1.cabin-altitude-warning-or-rapid-depressu",
+    "qrhc.ng.2.4.auto-fail-or-unscheduled-pressurization-",
+    "qrhc.ng.2.8.bleed-trip-off",
+    "qrhc.ng.2.9.cabin-temperature-hot",
+    "qrhc.ng.2.13.dual-bleed",
+    "qrhc.ng.2.14.equipment-cooling-off",
+    "qrhc.ng.2.14.off-schedule-descent",
+    "qrhc.ng.2.16.pack",
+    "qrhc.ng.2.20.wing-body-overheat",
+    "qrhc.ng.2.26.zone-temp"
+   ],
+   "items": [
+    "item.2.auto-fail-light",
+    "item.2.off-schedule-sched-descent-light",
+    "item.2.alternate-altn-light",
+    "item.2.manual-light",
+    "item.15.cabin-altitude-warning-light",
+    "item.2.equipment-cooling-supply-off-light",
+    "item.2.equipment-cooling-exhaust-off-light",
+    "item.2.equipment-cooling-equip-smoke-light-amber",
+    "item.2.dual-bleed-light",
+    "item.2.wing-body-overheat-light",
+    "item.2.bleed-light",
+    "item.2.zone-temp-lights",
+    "item.2.pack-light",
+    "item.2.air-temperature-temp-indicator",
+    "item.2.cabin-rate-of-climb-indicator",
+    "item.2.outflow-valve-position-indicator"
+   ],
+   "qrh": [
+    "qrh.ng.2.1",
+    "qrh.ng.2.4",
+    "qrh.ng.2.8",
+    "qrh.ng.2.9",
+    "qrh.ng.2.13",
+    "qrh.ng.2.14",
+    "qrh.ng.2.16",
+    "qrh.ng.2.20",
+    "qrh.ng.2.26"
+   ]
+  },
+  {
+   "key": "fuel",
+   "title": "Fuel System",
+   "ref": "A2 d",
+   "checklists": [
+    "qrhc.ng.12.1.config",
+    "qrhc.ng.12.2.crossfeed-selector-inoperative",
+    "qrhc.ng.12.5.fuel-filter-bypass",
+    "qrhc.ng.12.6.fuel-leak-engine",
+    "qrhc.ng.12.12.fuel-pump-low-pressure",
+    "qrhc.ng.12.13.fuel-quantity-indication-inoperative",
+    "qrhc.ng.12.14.fuel-temperature-low",
+    "qrhc.ng.12.15.imbal",
+    "qrhc.ng.12.18.low"
+   ],
+   "items": [
+    "item.12.engine-valve-closed-eng-valve-closed-and-spar-valve-closed-lights",
+    "item.12.crossfeed-valve-open-light",
+    "item.12.filter-bypass-lights",
+    "item.12.center-tank-fuel-pump-low-pressure-lights",
+    "item.12.main-tank-fuel-pump-low-pressure-lights",
+    "item.12.fuel-quantity-indicators",
+    "item.12.fuel-flow-fuel-flow-alert",
+    "item.12.fuel-low-alert",
+    "item.12.fuel-configuration-config-alert",
+    "item.12.fuel-imbalance-imbal-alert",
+    "item.12.fuel-disagree-fuel-disagree-alert",
+    "item.12.using-reserve-fuel-using-rsv-fuel-alert",
+    "item.12.insufficient-fuel-insufficient-fuel-alert",
+    "item.12.closed-lights",
+    "item.12.fuel-temperature-temp-indicator",
+    "item.12.fuel-quantity-qty-indicators"
+   ],
+   "qrh": [
+    "qrh.ng.12.1",
+    "qrh.ng.12.2",
+    "qrh.ng.12.5",
+    "qrh.ng.12.6",
+    "qrh.ng.12.12",
+    "qrh.ng.12.13",
+    "qrh.ng.12.14",
+    "qrh.ng.12.15",
+    "qrh.ng.12.18"
+   ]
+  }
+ ]
+}

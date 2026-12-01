@@ -118,7 +118,9 @@ if '--src' in sys.argv:
             for q in (it.get(v) or {}).get('quotes', []): check(q, it['id'])
     for l in lessons:
         for part in ('teach', 'diff'):
-            for q in (l.get(part) or {}).get('quotes', []): check(q, l['id'])
+            for q in (l.get(part) or {}).get('quotes', []):
+                check(q, l['id'])
+                if 'ng' in l.get('variants', []) and q['src'].get('variant') == 'max': check({**q, 'src': {**q['src'], 'variant': 'ng'}}, l['id'] + ' (NG)')
     def stepcheck(stp, where):
         for k in ('text', 'control', 'action', 'then'):
             if stp.get(k): check({'text': stp[k].replace('Go to', 'Go to'), 'src': stp['src']}, where)
@@ -150,6 +152,16 @@ by = {}
 for it in items: by.setdefault(it['chapter'], []).append(it)
 for ch, arr in by.items():
     json.dump(arr, open(f'{OUT}/items-ch{ch:02d}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+SW = lambda s: set(re.findall(r"[A-Z0-9][A-Z0-9/'-]*", s.upper())) - {'L/R', 'LIGHT', 'LIGHTS', 'ALERT', 'ALERTS', 'INDICATION', 'INDICATIONS', 'THE', 'AND'}
+def names_match(title, it):
+    t = re.sub(r'\s*\((?:red|amber|white|green|blue)\)', '', it['title'], flags=re.I)
+    cs = [c for c in [SW(re.sub(r'\([^)]*\)', '', t))] + [SW(p) for p in re.findall(r'\(([^)]*)\)', t)] if c]
+    allw = set().union(*cs) if cs else set()
+    return any(s and s <= allw for s in (SW(x) for x in re.split(r'\s+or\s+', title))) or any(c <= SW(title) for c in cs)
+def see_for(c):
+    q = f"qrh.{c['variant']}.{c['ref']}"
+    return list(dict.fromkeys(t['from'] for t in ties if t.get('type') == 'qrh' and t['to'] == q and t.get('variant') in (None, c['variant']) and t['from'] in ids and (t.get('exact') or names_match(c['title'], ids[t['from']]))))
+for _k, _c in qrh_cl.items(): _c['see'] = see_for(_c)
 json.dump({'ties': ties, 'reverse': rev, 'qrh': qrh, 'tiles': tiles, 'tables': tables, 'qrhPages': qrh_pages, 'cycles': cycles, 'checklists': qrh_cl, 'rules': rules},
           open(f'{OUT}/refs.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 idx = [[it['id'], it['title'], it['chapter'], it['module'], 'm' if it.get('max') else '', 'n' if it.get('ng') else ''] for it in items]
@@ -158,34 +170,52 @@ json.dump(idx, open(f'{OUT}/search.json', 'w', encoding='utf-8'), ensure_ascii=F
 json.dump(stories, open(f'{OUT}/stories.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 json.dump(panels, open(f'{OUT}/panels.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 if lessons: json.dump(lessons, open(f'{OUT}/lessons.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-# course per cycle system: how it works, when it goes wrong, put it together
-def light_items(sy):
+# course per cycle system and variant: how it works, lights, failures to expect, put it together
+def light_items(sy, V):
     chs = {'engine': (7, 8), 'pitot': (3, 10), 'press': (2, 15), 'fuel': (12,)}[sy['key']]
     out = list(sy['items'])
     for it in items:
-        if it['chapter'] in chs and it.get('max') and it['kind'] in ('light', 'alert') and it['id'] not in out:
+        if it['chapter'] in chs and it.get(V) and it['kind'] in ('light', 'alert') and it['id'] not in out:
             t = it['title'].upper()
             if sy['key'] == 'engine' and ('APU' in t or (it['chapter'] == 8 and 'ENG' not in t)): continue
             if sy['key'] == 'pitot' and not re.search(r'PROBE|DISAGREE|AIRSPEED|ALTITUDE', t): continue
             if sy['key'] == 'press' and it['chapter'] == 15 and 'CABIN' not in t: continue
             out.append(it['id'])
-    return [i for i in out if i in ids and ids[i].get('max')]
+    return [i for i in out if i in ids and ids[i].get(V)]
+clean = lambda t: re.sub(r'\s*\((?:red|amber|white|green|blue)\)', '', t, flags=re.I).strip()
+def failure_unit(k, keys):
+    c = qrh_cl[k]; V = c['variant']; q = f"qrh.{V}.{c['ref']}"
+    see = c['see']
+    ia = [x for x in c['lines'] if x.get('immediate') and x['t'] in ('item', 'text')]
+    first = (f"{ia[0]['control']} … {ia[0]['action']}" if ia[0]['t'] == 'item' else ia[0]['text']) if ia else None
+    sent = [qrh_cl[o]['title'] for o in keys if o != k and any(x['t'] == 'goto' and re.search(r'page ' + re.escape(c['ref']) + r'\b', x['text']) for x in qrh_cl[o]['lines'])]
+    land = any('nearest suitable airport' in (x.get('text') or '') for x in c['lines'])
+    group = 'memory' if ia else 'alert' if see else 'sent' if sent else 'notice'
+    return {'kind': 'failure', 'id': k, 'title': c['title'], 'ref': c['ref'], 'ia': bool(ia), 'first': first, 'see': see, 'seeT': [clean(ids[i]['title']) for i in see], 'sentFrom': sent, 'land': land, 'group': group, 'when': c.get('condition')}
+GROUPS = [('memory', 'Act from memory'), ('alert', 'A light or alert names it'), ('notice', 'Spot it from the condition'), ('sent', 'Checklists you are sent to')]
 courses = []
 for cy in cycles:
+    V = cy.get('variant', 'max')
     for sy in cy['systems']:
         parts = []
-        ls = sorted([l for l in lessons if l.get('system') == sy['key']], key=lambda l: l['order'])
+        ls = sorted([l for l in lessons if l.get('system') == sy['key'] and V in l.get('variants', ['max'])], key=lambda l: l['order'])
         if ls:
             parts.append({'title': 'How it works', 'units': [{'kind': 'lesson', 'id': l['id'], 'title': l['title']} for l in ls]})
-        li = light_items(sy)
-        if sy['key'] != 'press' or True:
-            groups = [li[i:i + 5] for i in range(0, len(li), 5)]
-            if groups: parts.append({'title': 'The lights and what they mean', 'units': [{'kind': 'lights', 'id': f"lights-{sy['key']}-{n + 1}", 'title': f"Lights {n + 1}: " + ', '.join(re.sub(r'\s*\(.*?\)|\s+Lights?$|\s+Alert$', '', ids[g[0]]['title']).strip() for g in [grp[:1]]), 'items': grp} for n, grp in enumerate(groups)]})
-        parts.append({'title': 'When it goes wrong', 'units': [{'kind': 'failure', 'id': k, 'title': qrh_cl[k]['title'], 'ref': qrh_cl[k]['ref'], 'ia': any(x.get('immediate') for x in qrh_cl[k]['lines'])} for k in sy.get('checklists', []) if qrh_cl[k].get('verified')]})
-        parts.append({'title': 'Put it together', 'units': [{'kind': 'combined', 'id': f"combined-{sy['key']}", 'title': 'Combined failures'}, {'kind': 'ready', 'id': f"ready-{sy['key']}", 'title': 'Ready check'}]})
-        courses.append({'key': sy['key'], 'title': sy['title'], 'ref': sy['ref'], 'parts': parts})
+        li = light_items(sy, V)
+        groups = [li[i:i + 5] for i in range(0, len(li), 5)]
+        if groups: parts.append({'title': 'The lights and what they mean', 'units': [{'kind': 'lights', 'id': f"lights-{sy['key']}-{n + 1}" + ('' if V == 'max' else f'-{V}'), 'title': f"Lights {n + 1}: " + re.sub(r'\s*\(.*?\)|\s+Lights?$|\s+Alert$', '', ids[grp[0]]['title']).strip(), 'items': grp} for n, grp in enumerate(groups)]})
+        keys = [k for k in sy.get('checklists', []) if qrh_cl[k].get('verified')]
+        fu = [failure_unit(k, keys) for k in keys]
+        parts.append({'title': 'Failures to expect', 'units': [{'kind': 'brief', 'id': f"brief-{sy['key']}-{V}", 'sys': sy['key'], 'title': f'What the instructor can give you ({len(fu)})'}]})
+        for g, t in GROUPS:
+            us = [u for u in fu if u['group'] == g]
+            if us: parts.append({'title': t, 'group': g, 'units': us})
+        parts.append({'title': 'Put it together', 'units': [{'kind': 'combined', 'id': f"combined-{sy['key']}-{V}", 'sys': sy['key'], 'title': 'Combined failures'}, {'kind': 'ready', 'id': f"ready-{sy['key']}-{V}", 'sys': sy['key'], 'title': 'Ready check'}]})
+        courses.append({'key': sy['key'], 'variant': V, 'title': sy['title'], 'ref': sy['ref'], 'parts': parts})
 json.dump(courses, open(f'{OUT}/course.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print('course:', [(c['key'], sum(len(p['units']) for p in c['parts'])) for c in courses])
+print('course:', [(c['key'], c['variant'], sum(len(p['units']) for p in c['parts'])) for c in courses])
+for c in courses:
+    print(' ', c['variant'], c['key'], [(p.get('group'), len(p['units'])) for p in c['parts'] if p.get('group')])
 
 # QB questions per cycle system (from the QB app itself; not FCOM-checked)
 try:

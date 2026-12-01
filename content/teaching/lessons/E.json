@@ -104,6 +104,9 @@
     "variant": "max",
     "ref": "7.20.1"
    }
+  ],
+  "variants": [
+   "max"
   ]
  },
  {
@@ -199,6 +202,9 @@
     "variant": "max",
     "ref": "7.20.2"
    }
+  ],
+  "variants": [
+   "max"
   ]
  },
  {
@@ -329,6 +335,9 @@
     "variant": "max",
     "ref": "7.20.4"
    }
+  ],
+  "variants": [
+   "max"
   ]
  },
  {
@@ -425,6 +434,9 @@
     "variant": "max",
     "ref": "7.20.5"
    }
+  ],
+  "variants": [
+   "max"
   ]
  },
  {
@@ -552,6 +564,9 @@
     "ref": "7.20.9"
    }
   ],
-  "schematic": "start"
+  "schematic": "start",
+  "variants": [
+   "max"
+  ]
  }
 ]

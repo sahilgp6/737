@@ -1,9 +1,139 @@
-{"priority": [
- {"text": "The flight crew should consider the following in order to prioritize alerts and non-normal checklists:", "src": {"manual": "FCTM", "ref": "8.10"}},
- {"text": "Doing NNCs with memory steps first", "src": {"manual": "FCTM", "ref": "8.10"}},
- {"text": "Take action based on order of priority: time critical, warning or caution", "src": {"manual": "FCTM", "ref": "8.10"}},
- {"text": "System knowledge", "src": {"manual": "FCTM", "ref": "8.10"}},
- {"text": "In the event of such multiple flight deck indications, it is important for the flight crew to assess the situation to determine the cause of the non-normal situation.", "src": {"manual": "FCTM", "ref": "8.10"}}],
+{
+ "priority": [
+  {
+   "text": "The flight crew should consider the following in order to prioritize alerts and non-normal checklists:",
+   "src": {
+    "manual": "FCTM",
+    "ref": "8.10"
+   }
+  },
+  {
+   "text": "Doing NNCs with memory steps first",
+   "src": {
+    "manual": "FCTM",
+    "ref": "8.10"
+   }
+  },
+  {
+   "text": "Take action based on order of priority: time critical, warning or caution",
+   "src": {
+    "manual": "FCTM",
+    "ref": "8.10"
+   }
+  },
+  {
+   "text": "System knowledge",
+   "src": {
+    "manual": "FCTM",
+    "ref": "8.10"
+   }
+  },
+  {
+   "text": "In the event of such multiple flight deck indications, it is important for the flight crew to assess the situation to determine the cause of the non-normal situation.",
+   "src": {
+    "manual": "FCTM",
+    "ref": "8.10"
+   }
+  }
+ ],
  "colours": [
- {"text": "Conditions which require the immediate attention of the flight crew are indicated by red warning lights located in the area of the pilots’ primary field of vision.", "src": {"manual": "FCOM", "variant": "max", "ref": "15.20.1"}},
- {"text": "Conditions which require the timely attention of the flight crew are indicated by amber caution lights.", "src": {"manual": "FCOM", "variant": "max", "ref": "15.20.1"}}]}
+  {
+   "text": "Conditions which require the immediate attention of the flight crew are indicated by red warning lights located in the area of the pilots’ primary field of vision.",
+   "src": {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "15.20.1"
+   }
+  },
+  {
+   "text": "Conditions which require the timely attention of the flight crew are indicated by amber caution lights.",
+   "src": {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "15.20.1"
+   }
+  }
+ ],
+ "nnc": [
+  {
+   "text": "When a non-normal situation occurs, at the direction of the Pilot Flying (PF), both crewmembers complete the immediate action items before completing the rest of the checklist by:",
+   "src": {
+    "manual": "QRH",
+    "variant": "max",
+    "ref": "CI.2.3"
+   }
+  },
+  {
+   "text": "Doing immediate action items required by memory, if applicable.",
+   "src": {
+    "manual": "QRH",
+    "variant": "max",
+    "ref": "CI.2.3"
+   }
+  },
+  {
+   "text": "To do reference items, the PF calls for the checklist when:",
+   "src": {
+    "manual": "QRH",
+    "variant": "max",
+    "ref": "CI.2.3"
+   }
+  },
+  {
+   "text": "The flight path is under control.",
+   "src": {
+    "manual": "QRH",
+    "variant": "max",
+    "ref": "CI.2.3"
+   }
+  },
+  {
+   "text": "The airplane is not in a critical phase of flight (such as takeoff or landing).",
+   "src": {
+    "manual": "QRH",
+    "variant": "max",
+    "ref": "CI.2.3"
+   }
+  },
+  {
+   "text": "When a non-normal situation occurs, at the direction of the Pilot Flying (PF), both crewmembers complete the immediate action items before completing the rest of the checklist by:",
+   "src": {
+    "manual": "QRH",
+    "variant": "ng",
+    "ref": "CI.2.3"
+   }
+  },
+  {
+   "text": "Doing immediate action items required by memory, if applicable.",
+   "src": {
+    "manual": "QRH",
+    "variant": "ng",
+    "ref": "CI.2.3"
+   }
+  },
+  {
+   "text": "To do reference items, the PF calls for the checklist when:",
+   "src": {
+    "manual": "QRH",
+    "variant": "ng",
+    "ref": "CI.2.3"
+   }
+  },
+  {
+   "text": "The flight path is under control",
+   "src": {
+    "manual": "QRH",
+    "variant": "ng",
+    "ref": "CI.2.3"
+   }
+  },
+  {
+   "text": "The airplane is not in a critical phase of flight (such as takeoff or landing)",
+   "src": {
+    "manual": "QRH",
+    "variant": "ng",
+    "ref": "CI.2.3"
+   }
+  }
+ ]
+}

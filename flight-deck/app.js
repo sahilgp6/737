@@ -41,7 +41,10 @@ const getItems = ids => Promise.all(ids.map(getItem));
 let V = 'max';
 const CL = k => D.refs.checklists[k];
 const qrhId = c => `qrh.${c.variant}.${c.ref}`;
-const itemsFor = c => D.refs.ties.filter(t => t.to === qrhId(c) && (!t.variant || t.variant === c.variant)).map(t => t.from);
+const itemsFor = c => c.see || [];
+const CY = () => D.refs.cycles.find(c => c.variant === V) || D.refs.cycles[0];
+const COURSE = () => D.course.filter(c => c.variant === V);
+const varSeg = () => `<div class="seg" role="group" aria-label="Aircraft" style="max-width:160px;margin:0">${['max', 'ng'].map(v => `<button data-var="${v}" aria-pressed="${v === V}">${v.toUpperCase()}</button>`).join('')}</div>`;
 const storyFor = id => D.stories.find(s => s.item === id && s.variant === V) || D.stories.find(s => s.item === id);
 const srcTag = s => `<span class="tag amb">${esc(s.manual)} ${esc(s.ref)}${s.variant ? ' · ' + s.variant.toUpperCase() : ''}</span>`;
 const conds = it => ((it?.[V] || it?.max || it?.ng)?.quotes || []);
@@ -158,7 +161,10 @@ function schematic(id, state) {
   ${srcBox(`${s.q.src.manual} ${s.q.src.ref} · MAX`, [s.q])}</div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; const box = b.closest('[data-schem]'); box.outerHTML = schematic(box.dataset.schem, b.dataset.st); });
-const SCHEM_FOR_QRH = { '2.4': 'press', '2.1': 'press', '12.14': 'fuel', '12.1': 'fuel', '12.17': 'fuel', '7.48': 'start', '7.1': 'start', '2.8': 'bleed', '2.36': 'bleed', '2.48': 'bleed' };
+// schematic per checklist title; on the NG only those whose every quote is also in the NG FCOM
+const SCHEM_FOR_TITLE = { 'AUTO FAIL or Unscheduled Pressurization Change': 'press', 'CABIN ALTITUDE WARNING or Rapid Depressurization': 'press', 'FUEL PUMP LOW PRESSURE': 'fuel', 'CONFIG': 'fuel', 'IMBAL': 'fuel', 'START VALVE OPEN': 'start', 'Aborted Engine Start': 'start', 'BLEED': 'bleed', 'DUAL BLEED': 'bleed', 'WING-BODY OVERHEAT': 'bleed' };
+const SCHEM_NG = new Set(['press', 'fuel']);
+const schOk = id => id && (V === 'max' || SCHEM_NG.has(id)) ? id : null;
 
 // ---------- unit runners ----------
 function finishUnit(S, id, title, summary, cards) {
@@ -174,7 +180,7 @@ async function runLesson(id) {
   await getItems(l.ties.filter(t => t.startsWith('item.')));
   const S = screen({ runner: true }); const steps = [];
   steps.push({ ask: () => ({ guess: true, label: `Lesson ${l.id} · ${l.title}`, q: l.hook.question, options: l.hook.options, correct: l.hook.correct }) });
-  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)}</div><h1>${esc(l.title)}</h1><p style="font-size:17px">${esc(l.teach.prose)}</p>${l.schematic ? `<h2>See it happen</h2>${schematic(l.schematic)}` : ''}${srcBox((l.builtFrom || []).map(b => `${b.manual} ${b.ref}`).join(', '), l.teach.quotes)}`) });
+  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)}</div><h1>${esc(l.title)}</h1><p style="font-size:17px">${esc(l.teach.prose)}</p>${V === 'ng' ? '<p class="muted">Quotes are from the MAX FCOM. Each one is word for word the same in the NG FCOM.</p>' : ''}${schOk(l.schematic) ? `<h2>See it happen</h2>${schematic(l.schematic)}` : ''}${srcBox((l.builtFrom || []).map(b => `${b.manual} ${b.ref}`).join(', '), l.teach.quotes)}`) });
   l.teach.quotes.forEach((q, i) => steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)} · in the manual's words · ${i + 1} of ${l.teach.quotes.length}</div><div class="card" style="font-size:18px;line-height:1.5">“${esc(q.text)}”<p style="margin:10px 0 0">${srcTag(q.src)}</p></div>`) }));
   if (l.memoryAid) steps.push({ teach: () => teach(S, `<div class="k">Remember it</div><div class="aid"><div class="tagline">MEMORY AID · NOT MANUAL TEXT</div><p style="font-size:19px;font-weight:700;margin:8px 0 0">${esc(l.memoryAid.text)}</p></div>`) });
   steps.push({ teach: () => teach(S, `<div class="k">Takeaways</div><div class="list">${l.takeaways.map(t => `<div class="li"><span class="n">✓</span><span>${esc(t)}</span></div>`).join('')}</div>${l.ties.length ? `<p class="muted" style="margin-top:12px">On the panel:</p>${l.ties.map(t => `<button class="chip" data-item="${t}">${esc(shortName(D.items.get(t)?.title || t))}</button>`).join('')}` : ''}`) });
@@ -208,7 +214,7 @@ async function runLights(unit) {
   await finishUnit(S, unit.id, unit.title, `Right first time: ${r.firstRight} of ${r.asked}.`, items.flatMap(it => [`c2i:${it.id}:${V}`, `i2c:${it.id}:${V}`]));
 }
 
-const sysOf = key => D.refs.cycles[0].systems.find(s => (s.checklists || []).includes(key));
+const sysOf = key => CY().systems.find(s => (s.checklists || []).includes(key));
 const iaLines = c => c.lines.filter(x => x.immediate && x.t !== 'end' && x.t !== 'divider');
 function nextStepAsk(c, i, label) {
   const acts = c.lines.filter(isAct);
@@ -228,7 +234,7 @@ async function runFailure(key) {
     const opts = shuffle([c.condition, ...shuffle(others).slice(0, 2).map(o => o.condition)]);
     steps.push({ ask: () => ({ guess: true, label: `QRH ${c.ref}`, q: lights.length ? 'These come on. What has happened?' : `${c.title}: what has happened?`, html: lampRow, options: opts, correct: opts.indexOf(c.condition) }), onAnswer: ok => grade(`fg:${key}`, ok ? Rating.Good : Rating.Again) });
   }
-  const sch = c.variant === 'max' && SCHEM_FOR_QRH[c.ref];
+  const sch = c.variant === V && schOk(SCHEM_FOR_TITLE[c.title]);
   steps.push({ teach: () => teach(S, `<div class="k">QRH ${esc(c.ref)} · what it is</div><h1>${esc(c.title)}</h1>${lampRow}${c.condition ? `<p style="font-size:17px"><b>When:</b> ${bul(c.condition)}</p>` : ''}${c.objective ? `<p style="font-size:17px"><b>Goal:</b> ${esc(c.objective)}</p>` : ''}${srcTag(src)}${sch ? `<h2>See it happen</h2>${schematic(sch)}` : ''}`) });
   if (why) {
     steps.push({ teach: () => teach(S, `<div class="k">Why ${esc(shortName(lead.title))} comes on</div>${why.intro ? `<p style="font-size:17px">${esc(why.intro.text)}</p>` : ''}<div class="list">${why.quotes.slice(0, 8).map(q => `<div class="li"><span class="n">⚡</span><span>${esc(q.text)}</span></div>`).join('')}</div>${srcTag(why.quotes[0].src)}`) });
@@ -273,7 +279,7 @@ function decide(a, b) {
   return null;
 }
 async function runCombined(sysKey) {
-  const cy = D.refs.cycles[0];
+  const cy = CY();
   for (const s of cy.systems) for (const k of s.checklists || []) await getItems(itemsFor(CL(k)));
   const all = cy.systems.flatMap(s => s.checklists || []).filter(k => CL(k).verified);
   const mine = (cy.systems.find(s => s.key === sysKey)?.checklists || all).filter(k => CL(k).verified);
@@ -288,7 +294,7 @@ async function runCombined(sysKey) {
 }
 
 async function runReady(sysKey) {
-  const sy = D.refs.cycles[0].systems.find(s => s.key === sysKey);
+  const sy = CY().systems.find(s => s.key === sysKey);
   const keys = (sy.checklists || []).filter(k => CL(k).verified);
   const items = (await getItems(sy.items)).filter(it => it?.[V]);
   const S = screen({ runner: true }); const res = new Map(); const steps = [];
@@ -371,23 +377,73 @@ async function openFailureRef(key) {
   $('[data-learn]', S.body).onclick = () => runFailure(key);
 }
 
+// ---------- failures to expect: how each failure shows up, and the first move ----------
+const GROUP_TXT = {
+  memory: 'Immediate action items first, from memory. Then the PF calls for the checklist.',
+  alert: 'A light or alert names the failure. The PF calls for the checklist when the flight path is under control.',
+  notice: 'No light in the app links to these. Learn the condition so you recognise it.',
+  sent: 'Another checklist sends you here. Know which ones.'
+};
+const firstMove = u => u.ia ? `From memory: ${u.first}` : `Call for the ${u.title} checklist`;
+const condShort = t => { const x = String(t || '').replace(/\s+/g, ' '); return x.length > 96 ? x.slice(0, 94) + '…' : x; };
+function failSub(u) {
+  const land = u.land ? ' <span class="tag">nearest suitable airport</span>' : '';
+  if (u.group === 'memory') return `<span class="tag amb">memory items</span> ${esc(u.seeT.length ? u.seeT.map(shortName).join(', ') : condShort(u.when))}${land}`;
+  if (u.group === 'alert') return `You see: ${esc(u.seeT.map(shortName).join(', '))}${land}`;
+  if (u.group === 'sent') return `From: ${esc(u.sentFrom.slice(0, 3).join(', '))}${land}`;
+  return `${esc(condShort(u.when))}${land}`;
+}
+async function runBrief(unit) {
+  const cs = COURSE().find(c => c.key === unit.sys); const groups = cs.parts.filter(p => p.group);
+  const fu = groups.flatMap(p => p.units); const by = Object.fromEntries(fu.map(u => [u.id, u]));
+  await getItems([...new Set(fu.flatMap(u => u.see))]);
+  const lampsOf = u => u.see.map(id => D.items.get(id)).filter(Boolean);
+  const nnc = (D.refs.rules.nnc || []).filter(q => q.src.variant === V);
+  const S = screen({ runner: true }); const steps = [];
+  steps.push({ teach: () => teach(S, `<div class="k">Failures to expect · ${esc(V.toUpperCase())}</div><h1>${esc(cs.title)}</h1>
+    <p style="font-size:17px">The instructor can give you any of these ${fu.length} failures. How a failure shows up tells you your first move.</p>
+    <div class="list">${groups.map(p => `<div class="li"><span class="n">${p.units.length}</span><span><b>${esc(p.title)}</b><br><span class="muted">${esc(GROUP_TXT[p.group])}</span></span></div>`).join('')}</div>
+    ${nnc.length ? `<details class="src" open><summary>QRH checklist instructions</summary>${nnc.map(q => `<p>“${esc(q.text)}”</p>`).join('')}<p>${srcTag(nnc[0].src)}</p></details>` : ''}`, 'Show me') });
+  for (const p of groups) steps.push({ teach: () => teach(S, `<div class="k">${esc(p.title)} · ${p.units.length}</div><p class="soft">${esc(GROUP_TXT[p.group])}</p>
+    ${p.units.map(u => `<div class="card"><button class="row" data-fail="${esc(u.id)}" style="margin:0 0 6px"><b>${esc(u.title)}</b><span class="tag amb">QRH ${esc(u.ref)}</span></button>
+      ${u.see.length ? `<div class="annun">${lampsOf(u).map(it => lamp(it)).join('')}</div>` : u.when ? `<p class="soft" style="margin:4px 0">${bul(u.when)}</p>` : ''}
+      ${u.group === 'sent' ? `<p style="margin:6px 0 0"><b>Sent here by:</b> ${esc(u.sentFrom.join(', '))}</p>` : `<p style="margin:6px 0 0"><b>First move:</b> ${esc(firstMove(u))}</p>`}
+      ${u.land ? '<p class="muted" style="margin:4px 0 0">The checklist has a land at the nearest suitable airport step.</p>' : ''}</div>`).join('')}`) });
+  // scenarios: from what you see, name the failure, then pick the first move
+  const pool = fu.filter(u => u.group !== 'sent');
+  const usable = pool.filter(u => u.see.length || (u.when && !u.when.toUpperCase().includes(u.title.toUpperCase())));
+  for (const u of shuffle(usable).slice(0, 8)) {
+    const others = shuffle(pool.filter(o => o.id !== u.id && o.title !== u.title));
+    if (others.length < 2) continue;
+    const t = shuffle([u.title, ...others.slice(0, 2).map(o => o.title)]);
+    const scene = u.see.length ? `<div class="annun">${lampsOf(u).map(it => lamp(it)).join('')}</div>` : `<div class="card">${bul(u.when)}</div>`;
+    steps.push({ ask: () => ({ label: 'Scenario · in the sim', q: u.see.length ? 'This comes on. What has failed?' : 'You notice this. What has failed?', html: scene, options: t, correct: t.indexOf(u.title), src: { manual: 'QRH', ref: u.ref, variant: V } }), onAnswer: (ok, tr) => { if (!tr) grade(`fg:${u.id}`, ok ? Rating.Good : Rating.Again); } });
+    const fm = [...new Set(others.map(firstMove))].filter(x => x !== firstMove(u));
+    const mix = others.filter(o => o.ia !== u.ia).map(firstMove).slice(0, 1).concat(fm).filter((x, i, a) => a.indexOf(x) === i).slice(0, 2);
+    const o2 = shuffle([firstMove(u), ...mix]);
+    steps.push({ ask: () => ({ label: `Scenario · ${u.title}`, q: 'What is your first move?', html: scene, options: o2, correct: o2.indexOf(firstMove(u)), why: GROUP_TXT[u.group], src: u.ia ? { manual: 'QRH', ref: u.ref, variant: V } : nnc[2]?.src }) });
+  }
+  const r = await runQueue(S, steps);
+  await finishUnit(S, unit.id, unit.title, r.asked ? `Right first time: ${r.firstRight} of ${r.asked}.` : '', usable.map(u => `fg:${u.id}`));
+}
+
 // ---------- tabs ----------
 let TAB = 'today';
-const unitIcon = u => ({ lesson: ICON.book, lights: ICON.bolt, failure: ICON.hand, combined: ICON.scale, ready: ICON.flag }[u.kind]);
-const runUnit = u => u.kind === 'lesson' ? runLesson(u.id) : u.kind === 'lights' ? runLights(u) : u.kind === 'failure' ? runFailure(u.id) : u.kind === 'combined' ? runCombined(u.id.replace('combined-', '')) : runReady(u.id.replace('ready-', ''));
-const nextUnit = (key, done) => D.course.find(x => x.key === key).parts.flatMap(p => p.units).find(u => !done.has(u.id)) || null;
+const unitIcon = u => ({ lesson: ICON.book, lights: ICON.bolt, failure: ICON.hand, brief: ICON.flag, combined: ICON.scale, ready: ICON.flag }[u.kind]);
+const runUnit = u => u.kind === 'lesson' ? runLesson(u.id) : u.kind === 'lights' ? runLights(u) : u.kind === 'failure' ? runFailure(u.id) : u.kind === 'brief' ? runBrief(u) : u.kind === 'combined' ? runCombined(u.sys) : runReady(u.sys);
+const nextUnit = (key, done) => COURSE().find(x => x.key === key).parts.flatMap(p => p.units).find(u => !done.has(u.id)) || null;
 async function render() {
   const root = $('#root');
   $$('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === TAB));
-  const done = await doneSet(); const cy = D.refs.cycles[0];
+  const done = await doneSet(); const cy = CY();
   const focus = await getSetting('focus', 'press'); const mins = await getSetting('mins', 12);
   root.onclick = null;
   if (TAB === 'today') {
     const due = (await dueCards()).length, st = await streak();
-    const fc = D.course.find(c => c.key === focus); const nu = nextUnit(focus, done); const budget = Math.round(mins * 2.5);
-    const tiles = D.course.map(c => { const us = c.parts.flatMap(p => p.units); const d = us.filter(u => done.has(u.id)).length; return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === focus}" style="${c.key === focus ? 'border-color:var(--amb)' : ''}"><b>${esc(c.title)}</b><div class="prog"><i style="width:${Math.round(d / us.length * 100)}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units</span></button>`; }).join('');
+    const fc = COURSE().find(c => c.key === focus); const nu = nextUnit(focus, done); const budget = Math.round(mins * 2.5);
+    const tiles = COURSE().map(c => { const us = c.parts.flatMap(p => p.units); const d = us.filter(u => done.has(u.id)).length; return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === focus}" style="${c.key === focus ? 'border-color:var(--amb)' : ''}"><b>${esc(c.title)}</b><div class="prog"><i style="width:${Math.round(d / us.length * 100)}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units</span></button>`; }).join('');
     root.innerHTML = `<div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })}</span><span style="color:var(--amb);font-weight:800;font-size:14px">${st} day streak</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })} · <span style="color:var(--amb)">${st} day streak</span></span>${varSeg()}</div>
     <h1>${esc(cy.title)}</h1><p class="soft">${cy.systems.map(s => esc(s.title)).join(' · ')}</p>
     <div class="hero"><span class="k">Today's session</span><h2>${nu ? `${esc(fc.title)}: ${esc(nu.title)}` : `${esc(fc.title)}: every unit done`}</h2>
       <div class="pills"><span class="pill">${Math.min(due, budget)} reviews</span>${nu ? '<span class="pill">1 new unit</span>' : ''}</div>
@@ -400,18 +456,18 @@ async function render() {
     $('[data-start]', root).onclick = () => { const go = () => nu && runUnit(nu); due ? runReview(budget, nu ? go : null) : go(); };
   }
   if (TAB === 'learn') {
-    const c = D.course.find(x => x.key === focus); const all = c.parts.flatMap(p => p.units);
+    const c = COURSE().find(x => x.key === focus); const all = c.parts.flatMap(p => p.units);
     let foundNext = false, alt = 0; const out = [];
     for (const p of c.parts) {
-      out.push(`<div class="part"><span class="k">${esc(p.title)}</span></div>`);
+      out.push(`<div class="part"><span class="k">${esc(p.title)}</span>${p.group ? `<p class="muted" style="margin:4px 0 0;font-size:13px">${esc(GROUP_TXT[p.group])}</p>` : ''}</div>`);
       for (const u of p.units) {
         const d = done.has(u.id); const nx = !d && !foundNext; if (nx) foundNext = true;
         const m = u.kind === 'failure' ? await mastery(failureCards(u.id)) : null;
-        const sub = u.kind === 'failure' ? `QRH ${esc(u.ref)}${u.ia ? ' · immediate actions' : ''}` : u.kind === 'lights' ? `${u.items.length} lights` : u.kind === 'lesson' ? 'How it works' : '';
+        const sub = u.kind === 'failure' ? failSub(u) : u.kind === 'lights' ? `${u.items.length} lights` : u.kind === 'lesson' ? 'How it works' : u.kind === 'brief' ? 'Start here: how each failure shows up and your first move' : '';
         out.push(`<button class="node${alt++ % 2 ? ' off' : ''} ${d ? 'done' : nx ? 'next' : ''}" data-u="${esc(u.id)}" aria-label="${esc(u.title)}${d ? ', done' : nx ? ', next' : ''}"><span class="b">${d ? ICON.check : nx ? ICON.play : unitIcon(u)}</span><span class="t"><b>${esc(u.title)}</b><span>${sub}${m ? ` <span class="tag m-${m}">${m}</span>` : ''}</span></span></button>`);
       }
     }
-    root.innerHTML = `<div class="wrap"><span class="k">${esc(c.ref)}</span><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${D.course.map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === focus}" style="${x.key === focus ? 'border-color:var(--amb);color:var(--amb)' : ''}">${esc(x.title)}</button>`).join('')}</div>${out.join('')}<p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
+    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)}</span>${varSeg()}</div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${COURSE().map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === focus}" style="${x.key === focus ? 'border-color:var(--amb);color:var(--amb)' : ''}">${esc(x.title)}</button>`).join('')}</div>${out.join('')}<p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
     $$('[data-u]', root).forEach(b => b.onclick = () => runUnit(all.find(u => u.id === b.dataset.u)));
   }
@@ -445,6 +501,7 @@ async function render() {
 }
 
 // ---------- boot ----------
+document.addEventListener('click', async e => { const b = e.target.closest('[data-var]'); if (!b || b.dataset.var === V) return; V = b.dataset.var; await setSetting('variant', V); render(); });
 $$('.tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.tab; $('#root').scrollTop = 0; render(); });
 (async () => {
   try {

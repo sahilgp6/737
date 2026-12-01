@@ -110,7 +110,10 @@
     "ref": "2.20.2"
    }
   ],
-  "schematic": "bleed"
+  "schematic": "bleed",
+  "variants": [
+   "max"
+  ]
  },
  {
   "id": "A2",
@@ -225,6 +228,9 @@
     "ref": "2.20.3"
    }
   ],
-  "schematic": "bleed"
+  "schematic": "bleed",
+  "variants": [
+   "max"
+  ]
  }
 ]

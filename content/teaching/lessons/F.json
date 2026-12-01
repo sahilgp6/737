@@ -87,6 +87,10 @@
     "variant": "max",
     "ref": "12.20.1"
    }
+  ],
+  "variants": [
+   "max",
+   "ng"
   ]
  },
  {
@@ -171,7 +175,11 @@
     "ref": "12.20.2"
    }
   ],
-  "schematic": "fuel"
+  "schematic": "fuel",
+  "variants": [
+   "max",
+   "ng"
+  ]
  },
  {
   "id": "F3",
@@ -262,7 +270,11 @@
     "ref": "12.20.2"
    }
   ],
-  "schematic": "fuel"
+  "schematic": "fuel",
+  "variants": [
+   "max",
+   "ng"
+  ]
  },
  {
   "id": "F4",
@@ -393,7 +405,10 @@
     "ref": "12.20.3"
    }
   ],
-  "schematic": "fuel"
+  "schematic": "fuel",
+  "variants": [
+   "max"
+  ]
  },
  {
   "id": "F5",
@@ -505,6 +520,10 @@
     "variant": "max",
     "ref": "12.20.3"
    }
+  ],
+  "variants": [
+   "max",
+   "ng"
   ]
  }
 ]

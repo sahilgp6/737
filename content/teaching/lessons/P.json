@@ -88,6 +88,10 @@
     "variant": "max",
     "ref": "10.20.9"
    }
+  ],
+  "variants": [
+   "max",
+   "ng"
   ]
  },
  {
@@ -183,6 +187,10 @@
     "variant": "max",
     "ref": "10.20.10"
    }
+  ],
+  "variants": [
+   "max",
+   "ng"
   ]
  },
  {
@@ -267,6 +275,9 @@
     "variant": "max",
     "ref": "10.20.10"
    }
+  ],
+  "variants": [
+   "max"
   ]
  },
  {
@@ -349,6 +360,10 @@
     "variant": "max",
     "ref": "3.20.4"
    }
+  ],
+  "variants": [
+   "max",
+   "ng"
   ]
  }
 ]

@@ -67,7 +67,11 @@
     "ref": "2.40.1"
    }
   ],
-  "system": "press"
+  "system": "press",
+  "variants": [
+   "max",
+   "ng"
+  ]
  },
  {
   "id": "J2",
@@ -130,7 +134,10 @@
     "ref": "2.10.18"
    }
   ],
-  "system": "press"
+  "system": "press",
+  "variants": [
+   "max"
+  ]
  },
  {
   "id": "J3",
@@ -232,7 +239,11 @@
    }
   ],
   "system": "press",
-  "schematic": "press"
+  "schematic": "press",
+  "variants": [
+   "max",
+   "ng"
+  ]
  },
  {
   "id": "J4",
@@ -290,7 +301,11 @@
     "ref": "2.40.1"
    }
   ],
-  "system": "press"
+  "system": "press",
+  "variants": [
+   "max",
+   "ng"
+  ]
  },
  {
   "id": "J5",
@@ -408,7 +423,11 @@
     "ref": "2.40.7"
    }
   ],
-  "system": "press"
+  "system": "press",
+  "variants": [
+   "max",
+   "ng"
+  ]
  },
  {
   "id": "J6",
@@ -497,6 +516,10 @@
     "ref": "15.10.3"
    }
   ],
-  "system": "press"
+  "system": "press",
+  "variants": [
+   "max",
+   "ng"
+  ]
  }
 ]

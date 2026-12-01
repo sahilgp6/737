@@ -988,7 +988,8 @@
   "ref": "2.1",
   "titles": [
    "CABIN ALTITUDE WARNING",
-   "CABIN ALTITUDE"
+   "CABIN ALTITUDE",
+   "CABIN ALTITUDE WARNING or Rapid Depressurization"
   ]
  },
  {
@@ -996,7 +997,8 @@
   "variant": "ng",
   "ref": "8.2",
   "titles": [
-   "ENGINE FIRE"
+   "ENGINE FIRE",
+   "ENGINE FIRE or Engine Severe Damage or Separation"
   ]
  },
  {
@@ -1024,7 +1026,8 @@
   "variant": "ng",
   "ref": "15.2",
   "titles": [
-   "WARNING HORN (INTERMITTENT)"
+   "WARNING HORN (INTERMITTENT)",
+   "WARNING LIGHT - CABIN ALTITUDE OR TAKEOFF CONFIGURATION"
   ]
  },
  {
@@ -1146,7 +1149,8 @@
   "variant": "ng",
   "ref": "2.4",
   "titles": [
-   "AUTO FAIL"
+   "AUTO FAIL",
+   "AUTO FAIL or Unscheduled Pressurization Change"
   ]
  },
  {
@@ -1154,7 +1158,8 @@
   "variant": "ng",
   "ref": "9.6",
   "titles": [
-   "AUTO SLAT FAIL"
+   "AUTO SLAT FAIL",
+   "Elevator Tab Vibration"
   ]
  },
  {
@@ -1214,7 +1219,8 @@
   "variant": "ng",
   "ref": "10.12",
   "titles": [
-   "CDS FAULT"
+   "CDS FAULT",
+   "Display Failure"
   ]
  },
  {
@@ -1404,7 +1410,8 @@
   "ref": "15.3",
   "titles": [
    "GPWS",
-   "GROUND PROXIMITY GPWS INOPERATIVE"
+   "GROUND PROXIMITY GPWS INOPERATIVE",
+   "Overspeed"
   ]
  },
  {
@@ -1645,7 +1652,8 @@
   "variant": "ng",
   "ref": "14.5",
   "titles": [
-   "PSI"
+   "PSI",
+   "Brake Pressure Indicator Zero PSI"
   ]
  },
  {
@@ -1661,7 +1669,8 @@
   "variant": "ng",
   "ref": "1.13",
   "titles": [
-   "L1, L2, R1, R2)"
+   "L1, L2, R1, R2)",
+   "Window Damage - Forward (L1, L2, R1, R2)"
   ]
  },
  {
@@ -1669,7 +1678,8 @@
   "variant": "ng",
   "ref": "1.16",
   "titles": [
-   "L3, R3)"
+   "L3, R3)",
+   "Window Damage - Heated Side (L3, R3)"
   ]
  },
  {
@@ -1750,7 +1760,8 @@
   "ref": "13.12",
   "titles": [
    "LOSS OF SYSTEM A AND SYSTEM B",
-   "MANUAL REVERSION"
+   "MANUAL REVERSION",
+   "MANUAL REVERSION or LOSS OF SYSTEM A AND SYSTEM B"
   ]
  },
  {
@@ -2144,6 +2155,321 @@
   "id": "qrh.max.15.7",
   "variant": "max",
   "ref": "15.7",
+  "titles": [
+   "Tail Strike"
+  ]
+ },
+ {
+  "id": "qrh.ng.0.1",
+  "variant": "ng",
+  "ref": "0.1",
+  "titles": [
+   "Emergency Descent"
+  ]
+ },
+ {
+  "id": "qrh.ng.0.4",
+  "variant": "ng",
+  "ref": "0.4",
+  "titles": [
+   "Ditching"
+  ]
+ },
+ {
+  "id": "qrh.ng.1.20",
+  "variant": "ng",
+  "ref": "1.20",
+  "titles": [
+   "Window Damage - Unheated Side (L3, R3)"
+  ]
+ },
+ {
+  "id": "qrh.ng.1.23",
+  "variant": "ng",
+  "ref": "1.23",
+  "titles": [
+   "Window Open"
+  ]
+ },
+ {
+  "id": "qrh.ng.2.9",
+  "variant": "ng",
+  "ref": "2.9",
+  "titles": [
+   "Cabin Temperature Hot"
+  ]
+ },
+ {
+  "id": "qrh.ng.3.3",
+  "variant": "ng",
+  "ref": "3.3",
+  "titles": [
+   "Ice Crystal Icing"
+  ]
+ },
+ {
+  "id": "qrh.ng.5.1",
+  "variant": "ng",
+  "ref": "5.1",
+  "titles": [
+   "ACARS Electrical Power Loss",
+   "ACARS MU Fail or DU Fail",
+   "Radio Transmit Continuous (Stuck Microphone Switch)"
+  ]
+ },
+ {
+  "id": "qrh.ng.7.1",
+  "variant": "ng",
+  "ref": "7.1",
+  "titles": [
+   "Aborted Engine Start"
+  ]
+ },
+ {
+  "id": "qrh.ng.7.2",
+  "variant": "ng",
+  "ref": "7.2",
+  "titles": [
+   "Engine Limit or Surge or Stall"
+  ]
+ },
+ {
+  "id": "qrh.ng.7.6",
+  "variant": "ng",
+  "ref": "7.6",
+  "titles": [
+   "Loss Of Thrust On Both Engines"
+  ]
+ },
+ {
+  "id": "qrh.ng.7.16",
+  "variant": "ng",
+  "ref": "7.16",
+  "titles": [
+   "Engine Failure or Shutdown"
+  ]
+ },
+ {
+  "id": "qrh.ng.7.19",
+  "variant": "ng",
+  "ref": "7.19",
+  "titles": [
+   "Engine High Oil Temperature"
+  ]
+ },
+ {
+  "id": "qrh.ng.7.22",
+  "variant": "ng",
+  "ref": "7.22",
+  "titles": [
+   "Engine High Vibration"
+  ]
+ },
+ {
+  "id": "qrh.ng.7.24",
+  "variant": "ng",
+  "ref": "7.24",
+  "titles": [
+   "Engine In-Flight Start"
+  ]
+ },
+ {
+  "id": "qrh.ng.7.32",
+  "variant": "ng",
+  "ref": "7.32",
+  "titles": [
+   "One Engine Inoperative Landing"
+  ]
+ },
+ {
+  "id": "qrh.ng.7.40",
+  "variant": "ng",
+  "ref": "7.40",
+  "titles": [
+   "Volcanic Ash"
+  ]
+ },
+ {
+  "id": "qrh.ng.8.8",
+  "variant": "ng",
+  "ref": "8.8",
+  "titles": [
+   "Engine Tailpipe Fire"
+  ]
+ },
+ {
+  "id": "qrh.ng.8.10",
+  "variant": "ng",
+  "ref": "8.10",
+  "titles": [
+   "Smoke, Fire or Fumes"
+  ]
+ },
+ {
+  "id": "qrh.ng.8.20",
+  "variant": "ng",
+  "ref": "8.20",
+  "titles": [
+   "Smoke or Fumes Removal"
+  ]
+ },
+ {
+  "id": "qrh.ng.9.1",
+  "variant": "ng",
+  "ref": "9.1",
+  "titles": [
+   "Runaway Stabilizer"
+  ]
+ },
+ {
+  "id": "qrh.ng.9.4",
+  "variant": "ng",
+  "ref": "9.4",
+  "titles": [
+   "All Flaps Up Landing"
+  ]
+ },
+ {
+  "id": "qrh.ng.9.8",
+  "variant": "ng",
+  "ref": "9.8",
+  "titles": [
+   "Jammed or Restricted Flight Controls"
+  ]
+ },
+ {
+  "id": "qrh.ng.9.22",
+  "variant": "ng",
+  "ref": "9.22",
+  "titles": [
+   "Stabilizer Trim Inoperative"
+  ]
+ },
+ {
+  "id": "qrh.ng.9.27",
+  "variant": "ng",
+  "ref": "9.27",
+  "titles": [
+   "Trailing Edge Flap Asymmetry"
+  ]
+ },
+ {
+  "id": "qrh.ng.9.32",
+  "variant": "ng",
+  "ref": "9.32",
+  "titles": [
+   "Trailing Edge Flap Disagree"
+  ]
+ },
+ {
+  "id": "qrh.ng.9.40",
+  "variant": "ng",
+  "ref": "9.40",
+  "titles": [
+   "Trailing Edge Flaps Up Landing"
+  ]
+ },
+ {
+  "id": "qrh.ng.10.1",
+  "variant": "ng",
+  "ref": "10.1",
+  "titles": [
+   "Airspeed Unreliable"
+  ]
+ },
+ {
+  "id": "qrh.ng.10.16",
+  "variant": "ng",
+  "ref": "10.16",
+  "titles": [
+   "DISPLAY SOURCE"
+  ]
+ },
+ {
+  "id": "qrh.ng.11.1",
+  "variant": "ng",
+  "ref": "11.1",
+  "titles": [
+   "ADS-B Out Failure",
+   "CDU Display Fail"
+  ]
+ },
+ {
+  "id": "qrh.ng.11.8",
+  "variant": "ng",
+  "ref": "11.8",
+  "titles": [
+   "GPS Data Unreliable"
+  ]
+ },
+ {
+  "id": "qrh.ng.11.18",
+  "variant": "ng",
+  "ref": "11.18",
+  "titles": [
+   "UNABLE REQD NAV PERF - RNP"
+  ]
+ },
+ {
+  "id": "qrh.ng.12.6",
+  "variant": "ng",
+  "ref": "12.6",
+  "titles": [
+   "Fuel Leak Engine"
+  ]
+ },
+ {
+  "id": "qrh.ng.12.13",
+  "variant": "ng",
+  "ref": "12.13",
+  "titles": [
+   "Fuel Quantity Indication Inoperative"
+  ]
+ },
+ {
+  "id": "qrh.ng.12.14",
+  "variant": "ng",
+  "ref": "12.14",
+  "titles": [
+   "Fuel Temperature Low"
+  ]
+ },
+ {
+  "id": "qrh.ng.14.12",
+  "variant": "ng",
+  "ref": "14.12",
+  "titles": [
+   "Landing Gear Lever Jammed in the Up Position"
+  ]
+ },
+ {
+  "id": "qrh.ng.14.16",
+  "variant": "ng",
+  "ref": "14.16",
+  "titles": [
+   "Landing Gear Lever Will Not Move Up After Takeoff"
+  ]
+ },
+ {
+  "id": "qrh.ng.14.20",
+  "variant": "ng",
+  "ref": "14.20",
+  "titles": [
+   "Manual Gear Extension"
+  ]
+ },
+ {
+  "id": "qrh.ng.14.22",
+  "variant": "ng",
+  "ref": "14.22",
+  "titles": [
+   "Partial or All Gear Up Landing"
+  ]
+ },
+ {
+  "id": "qrh.ng.15.5",
+  "variant": "ng",
+  "ref": "15.5",
   "titles": [
    "Tail Strike"
   ]

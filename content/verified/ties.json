@@ -1822,5 +1822,82 @@
   "to": "qrh.max.10.17",
   "type": "qrh",
   "variant": "max"
+ },
+ {
+  "from": "item.10.airspeed-disagree-alert-amber",
+  "to": "qrh.ng.10.18",
+  "type": "qrh",
+  "variant": "ng",
+  "exact": true
+ },
+ {
+  "from": "item.10.altitude-disagree-alert-amber",
+  "to": "qrh.ng.10.9",
+  "type": "qrh",
+  "variant": "ng",
+  "exact": true
+ },
+ {
+  "from": "item.10.aoa-disagree-alert-amber",
+  "to": "qrh.ng.10.11",
+  "type": "qrh",
+  "variant": "ng",
+  "exact": true
+ },
+ {
+  "from": "item.7.engine-fail-eng-fail-alert",
+  "to": "qrh.max.7.18",
+  "type": "qrh",
+  "variant": "max",
+  "exact": true
+ },
+ {
+  "from": "item.7.engine-fail-eng-fail-alert",
+  "to": "qrh.ng.7.16",
+  "type": "qrh",
+  "variant": "ng",
+  "exact": true
+ },
+ {
+  "from": "item.7.engine-fail-eng-fail-alert",
+  "to": "qrh.max.7.7",
+  "type": "qrh",
+  "variant": "max",
+  "exact": true
+ },
+ {
+  "from": "item.7.engine-fail-eng-fail-alert",
+  "to": "qrh.ng.7.6",
+  "type": "qrh",
+  "variant": "ng",
+  "exact": true
+ },
+ {
+  "from": "item.7.thrust-reverser-rev-indications",
+  "to": "qrh.max.7.46",
+  "type": "qrh",
+  "variant": "max",
+  "exact": true
+ },
+ {
+  "from": "item.7.thrust-reverser-rev-indications",
+  "to": "qrh.ng.7.37",
+  "type": "qrh",
+  "variant": "ng",
+  "exact": true
+ },
+ {
+  "from": "item.12.crossfeed-valve-open-light",
+  "to": "qrh.max.12.2",
+  "type": "qrh",
+  "variant": "max",
+  "exact": true
+ },
+ {
+  "from": "item.12.crossfeed-valve-open-light",
+  "to": "qrh.ng.12.2",
+  "type": "qrh",
+  "variant": "ng",
+  "exact": true
  }
 ]
