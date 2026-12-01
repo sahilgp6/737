@@ -1,0 +1,510 @@
+[
+ {
+  "id": "F1",
+  "system": "fuel",
+  "module": "F",
+  "stage": 3,
+  "order": 1,
+  "title": "Where the fuel is and who feeds the engines",
+  "hook": {
+   "question": "With fuel in all tanks, which tank feeds the engines first?",
+   "options": [
+    "The main tanks",
+    "The center tank",
+    "Each engine uses its own main tank only"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "Three tanks, in the wings and the wing center section. Both engines take fuel from the center tank first. When it is nearly empty, each engine is fed from its own main tank. Check valves keep fuel flowing the right way.",
+   "quotes": [
+    {
+     "text": "The fuel system supplies fuel to the engines and the APU.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.1"
+     }
+    },
+    {
+     "text": "Fuel is contained in three tanks located within the wings and wing center section.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.1"
+     }
+    },
+    {
+     "text": "Both engines are normally pressure fed from the center tank until the center tank quantity decreases to near zero.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.1"
+     }
+    },
+    {
+     "text": "The engines are normally then pressure fed from their respective main tanks.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.1"
+     }
+    },
+    {
+     "text": "Check valves are located throughout the fuel system to ensure the proper direction of fuel flow and to prevent transfer of fuel between tanks.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.1"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "Center first, then mains.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Center tank feeds both engines first.",
+   "Then each engine is fed from its own main tank."
+  ],
+  "check": [
+   {
+    "prompt": "After the center tank is nearly empty, where does each engine get fuel?",
+    "options": [
+     "From its respective main tank",
+     "From the opposite main tank",
+     "By suction from the center tank"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "12.20.1"
+   }
+  ]
+ },
+ {
+  "id": "F2",
+  "system": "fuel",
+  "module": "F",
+  "stage": 3,
+  "order": 2,
+  "title": "Pumps, and why the center tank empties first",
+  "hook": {
+   "question": "All six pumps are ON. Why is center tank fuel used first?",
+   "options": [
+    "The center pumps are switched on first",
+    "Center pumps produce higher pressure",
+    "Check valves block the main tanks"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "Each tank has two AC fuel pumps, cooled and lubricated by the fuel itself. Center tank pumps push harder than main tank pumps, so center fuel is used first even with every pump on. A center pump switches itself off, after a short delay, when its pressure is low.",
+   "quotes": [
+    {
+     "text": "Each fuel tank uses two AC powered fuel pumps which are cooled and lubricated by fuel passing through the pump.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.2"
+     }
+    },
+    {
+     "text": "Center tank pumps produce higher pressure than main tank pumps.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.2"
+     }
+    },
+    {
+     "text": "This ensures that center tank fuel is used before main tank fuel, even though all fuel pumps are operating.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.2"
+     }
+    },
+    {
+     "text": "Each center tank pump will automatically shut off, after a short delay, when that pump’s sensor detects low output pressure.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.2"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "Center pumps push harder.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Two AC pumps per tank.",
+   "Center pumps have higher pressure, so center fuel goes first.",
+   "Center pumps shut off automatically on low pressure."
+  ],
+  "check": [
+   {
+    "prompt": "What happens when a center tank pump senses low output pressure?",
+    "options": [
+     "It shuts off automatically after a short delay",
+     "The crossfeed valve opens",
+     "It keeps running until switched off"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "12.20.2"
+   }
+  ],
+  "schematic": "fuel"
+ },
+ {
+  "id": "F3",
+  "system": "fuel",
+  "module": "F",
+  "stage": 3,
+  "order": 3,
+  "title": "Suction feed: when the pumps cannot help",
+  "hook": {
+   "question": "Main tank pumps have low pressure. Can the engine still get fuel?",
+   "options": [
+    "No, it flames out",
+    "Yes, by suction through a line that bypasses the pumps",
+    "Only through the crossfeed"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "If main tank pump pressure is low, each engine can suck fuel from its own main tank through a line that bypasses the pumps. In a climb, air comes out of the fuel and can collect in that line. At high altitude this can reduce fuel flow enough for thrust loss or flameout.",
+   "quotes": [
+    {
+     "text": "When main tank fuel pump pressure is low, each engine can draw fuel from its corresponding main tank through a suction feed line that bypasses the pumps.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.2"
+     }
+    },
+    {
+     "text": "As the airplane climbs, dissolved air is released from the fuel in the tank due to the decrease in air pressure.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.2"
+     }
+    },
+    {
+     "text": "This air may collect in the suction feed line and restrict fuel flow.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.2"
+     }
+    },
+    {
+     "text": "At high altitude, thrust deterioration or engine flameout may occur as a result of the fuel flow reduction.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.2"
+     }
+    },
+    {
+     "text": "The dissolved air in the fuel tank will eventually deplete after reaching cruise altitude.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.2"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "Suction feed: works low, struggles high.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Each engine can suction feed from its own main tank.",
+   "Air released in the climb can restrict suction feed at high altitude."
+  ],
+  "check": [
+   {
+    "prompt": "Why can suction feed cause thrust loss at high altitude?",
+    "options": [
+     "Air released from the fuel collects in the suction line",
+     "The pumps run too fast",
+     "The crossfeed valve closes"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "12.20.2"
+   }
+  ],
+  "schematic": "fuel"
+ },
+ {
+  "id": "F4",
+  "system": "fuel",
+  "module": "F",
+  "stage": 3,
+  "order": 4,
+  "title": "Crossfeed and the shutoff valves",
+  "hook": {
+   "question": "What does opening the crossfeed valve do?",
+   "options": [
+    "Connects the two engine fuel manifolds",
+    "Moves fuel from one tank to another by gravity",
+    "Opens the spar valves"
+   ],
+   "correct": 0
+  },
+  "teach": {
+   "prose": "Each engine has its own fuel manifold. The crossfeed valve joins them, so one main tank with working pumps can feed both engines. Keep crossfeeding and an imbalance builds. Each engine also has a spar valve and an engine high-pressure valve. Both close when you pull the fire switch or move the start lever to CUTOFF.",
+   "quotes": [
+    {
+     "text": "Two independent, engine fuel manifolds provide pressurized fuel to the engines.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.2"
+     }
+    },
+    {
+     "text": "The engine fuel manifolds are interconnected by use of the crossfeed valve.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.2"
+     }
+    },
+    {
+     "text": "The valve is DC motor operated from the battery bus.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.2"
+     }
+    },
+    {
+     "text": "Fuel pressure can be provided from a main tank with operating fuel pumps to both engines by opening the fuel crossfeed valve.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.2"
+     }
+    },
+    {
+     "text": "Continued crossfeed use will result in a progressive fuel imbalance.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.2"
+     }
+    },
+    {
+     "text": "Spar fuel shutoff valves are located at the engine–mounting wing stations.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.3"
+     }
+    },
+    {
+     "text": "The valves are DC motor operated from the hot battery bus.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.3"
+     }
+    },
+    {
+     "text": "Both the spar fuel shutoff valve and the engine high-pressure shutoff valve close whenever their respective engine fire switch is pulled or engine start lever is placed to CUTOFF.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.3"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "Fire switch or CUTOFF: both valves shut.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Crossfeed joins the two engine manifolds.",
+   "Long crossfeed use builds an imbalance.",
+   "Spar and engine valves close with the fire switch pulled or start lever at CUTOFF."
+  ],
+  "check": [
+   {
+    "prompt": "Which two actions close both the spar valve and the engine high-pressure valve?",
+    "options": [
+     "Fire switch pulled, or start lever to CUTOFF",
+     "Pump switches OFF, or crossfeed open",
+     "Battery switch OFF, or APU start"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "What does continued crossfeed use cause?",
+    "options": [
+     "A progressive fuel imbalance",
+     "Center tank scavenging",
+     "Low pump pressure"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "12.20.2"
+   },
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "12.20.3"
+   }
+  ],
+  "schematic": "fuel"
+ },
+ {
+  "id": "F5",
+  "system": "fuel",
+  "module": "F",
+  "stage": 3,
+  "order": 5,
+  "title": "Scavenge, temperature, APU fuel and the NGS",
+  "hook": {
+   "question": "With main tank No. 1 forward pump ON, what happens to leftover center tank fuel?",
+   "options": [
+    "It stays unusable",
+    "A jet pump moves it to main tank No. 1",
+    "It is dumped overboard"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "A jet pump moves any fuel left in the center tank into main tank No. 1, starting when that tank is about half full. Fuel temperature comes from a sensor in main tank No. 1. The APU takes fuel from the left side of the manifold, or by suction from main tank No. 1. The nitrogen generation system makes the center tank less flammable, with no crew action.",
+   "quotes": [
+    {
+     "text": "With the main tank fuel pump No. 1 FWD Switch ON, the center tank fuel scavenge jet pump operates automatically to transfer any remaining center tank fuel to main tank No. 1.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.3"
+     }
+    },
+    {
+     "text": "Fuel transfer begins when main tank No. 1 quantity is about one-half.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.3"
+     }
+    },
+    {
+     "text": "A sensor in main tank No. 1 allows monitoring of fuel temperature.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.3"
+     }
+    },
+    {
+     "text": "When AC fuel pumps are operating, fuel for the APU is supplied from the left side of the fuel manifold.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.3"
+     }
+    },
+    {
+     "text": "If the AC fuel pumps are not operating, fuel is suction fed from main tank No. 1.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.3"
+     }
+    },
+    {
+     "text": "The NEA is delivered to the center fuel tank to reduce flammability of the tank.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.1"
+     }
+    },
+    {
+     "text": "The operation of the NGS is transparent to the flight crew; it does not require any flight crew action to operate the system, nor are there any flight deck indications.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "12.20.1"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "Everything leftover goes to tank 1.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Scavenge jet pump: center to main tank No. 1, from about half full.",
+   "Fuel temperature sensor is in main tank No. 1.",
+   "NGS needs no crew action and has no flight deck indication."
+  ],
+  "check": [
+   {
+    "prompt": "Where is the fuel temperature sensor?",
+    "options": [
+     "Main tank No. 1",
+     "Center tank",
+     "Main tank No. 2"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "12.20.1"
+   },
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "12.20.3"
+   }
+  ]
+ }
+]

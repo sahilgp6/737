@@ -1,0 +1,230 @@
+[
+ {
+  "id": "A1",
+  "system": "press",
+  "module": "A",
+  "stage": 3,
+  "order": 7,
+  "title": "Bleed air: where it comes from",
+  "hook": {
+   "question": "Before engine start, where does bleed air come from?",
+   "options": [
+    "The engines",
+    "The APU or an external cart",
+    "The packs"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "Bleed air comes from the engines, the APU or a ground cart: APU or cart before start, engines after. Each engine gives 4th stage air, and the high stage valve opens when that is not enough. The engine bleed valve regulates pressure and shuts off. If bleed temperature or pressure is too high, BLEED lights and the valve closes.",
+   "quotes": [
+    {
+     "text": "Air for the bleed air system can be supplied by the engines, APU, or an external air cart/source.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.20.1"
+     }
+    },
+    {
+     "text": "The APU or external cart supplies air to the bleed air duct prior to engine start.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.20.1"
+     }
+    },
+    {
+     "text": "Engine bleed air is obtained from the 4th and 10th stages of the compressor section.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.20.1"
+     }
+    },
+    {
+     "text": "When 4th stage low pressure bleed air is insufficient for the bleed air system requirements, the high stage valve modulates open to maintain adequate bleed air pressure.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.20.1"
+     }
+    },
+    {
+     "text": "The engine bleed air valve acts as a pressure regulator and shutoff valve.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.20.1"
+     }
+    },
+    {
+     "text": "Bleed sensors illuminate the respective BLEED light when engine bleed air temperature or pressure exceeds a predetermined limit.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.20.2"
+     }
+    },
+    {
+     "text": "The respective engine bleed air valve closes automatically.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.20.2"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "4th stage first, 10th when needed.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "APU or cart before start, engines after.",
+   "High stage valve opens when 4th stage air is not enough.",
+   "Overheat or overpressure: BLEED light, valve closes."
+  ],
+  "check": [
+   {
+    "prompt": "What happens when bleed temperature or pressure exceeds the limit?",
+    "options": [
+     "BLEED lights and the engine bleed valve closes",
+     "The isolation valve opens",
+     "DUAL BLEED lights"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "2.20.1"
+   },
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "2.20.2"
+   }
+  ],
+  "schematic": "bleed"
+ },
+ {
+  "id": "A2",
+  "system": "press",
+  "module": "A",
+  "stage": 3,
+  "order": 8,
+  "title": "Isolation valve and DUAL BLEED",
+  "hook": {
+   "question": "With both bleeds ON and both packs AUTO, is the isolation valve open?",
+   "options": [
+    "Open",
+    "Closed",
+    "It depends on the APU bleed"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "The isolation valve keeps the left and right ducts apart in normal operation. It opens if an engine bleed or a pack switch goes OFF. The APU bleed switch does not move it. DUAL BLEED lights when the APU bleed valve is open and the APU could be backpressured; limit thrust to idle.",
+   "quotes": [
+    {
+     "text": "The isolation valve isolates the left and right sides of the bleed air duct during normal operations.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.20.2"
+     }
+    },
+    {
+     "text": "With the isolation valve switch in AUTO, both engine BLEED air switches ON, and both air conditioning pack switches AUTO or HIGH, the isolation valve is closed.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.20.2"
+     }
+    },
+    {
+     "text": "The isolation valve opens if either engine bleed air switch or air conditioning pack switch is positioned OFF.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.20.2"
+     }
+    },
+    {
+     "text": "Isolation valve position is not affected by the APU bleed air switch.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.20.2"
+     }
+    },
+    {
+     "text": "The DUAL BLEED light illuminates whenever the APU bleed air valve is open and the position of the engine BLEED air switches and isolation valve would permit possible backpressure of the APU.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.20.3"
+     }
+    },
+    {
+     "text": "Therefore, thrust must be limited to idle with the DUAL BLEED light illuminated.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "2.20.3"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "DUAL BLEED: idle only.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Isolation valve closed with both bleeds ON and both packs AUTO or HIGH.",
+   "Opens if any bleed or pack switch is OFF.",
+   "DUAL BLEED: limit thrust to idle."
+  ],
+  "check": [
+   {
+    "prompt": "With DUAL BLEED illuminated, what thrust limit applies?",
+    "options": [
+     "Idle",
+     "Climb",
+     "None"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "Does the APU bleed switch move the isolation valve?",
+    "options": [
+     "No",
+     "Yes",
+     "Only on the ground"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "2.20.2"
+   },
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "2.20.3"
+   }
+  ],
+  "schematic": "bleed"
+ }
+]

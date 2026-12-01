@@ -1,0 +1,557 @@
+[
+ {
+  "id": "E1",
+  "system": "engine",
+  "module": "E",
+  "stage": 3,
+  "order": 1,
+  "title": "The engine and the EEC",
+  "hook": {
+   "question": "What drives the engine gearboxes and the starter connection?",
+   "options": [
+    "The N1 rotor",
+    "The N2 rotor",
+    "The fan"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "Two LEAP-1B engines. The N1 rotor is the fan, low-pressure compressor and low-pressure turbine. The N2 rotor is the high-pressure compressor and turbine; it drives the gearboxes and the starter turns it. A dual-channel EEC on each engine sets thrust from the thrust levers or the autothrottle.",
+   "quotes": [
+    {
+     "text": "The airplane is powered by two LEAP-1B engines.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "The N1 rotor consists of a fan, a low–pressure compressor and a low–pressure turbine.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "The N2 rotor consists of a high–pressure compressor and a high–pressure turbine.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "The N2 rotor drives the engine gearboxes.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "A bleed–air–powered starter motor is connected to the N2 rotor.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "A dual–channel electronic engine control (EEC) regulates each engine.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "The EEC monitors autothrottle and flight crew inputs to automatically set engine thrust.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.1"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "N2 does the work: gearboxes and starter.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "N1: fan, LP compressor, LP turbine.",
+   "N2: HP compressor, HP turbine, gearboxes, starter.",
+   "A dual-channel EEC sets thrust."
+  ],
+  "check": [
+   {
+    "prompt": "Which rotor does the starter motor turn?",
+    "options": [
+     "N2",
+     "N1",
+     "Both, through a clutch"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "7.20.1"
+   }
+  ]
+ },
+ {
+  "id": "E2",
+  "system": "engine",
+  "module": "E",
+  "stage": 3,
+  "order": 2,
+  "title": "Reading the engine display",
+  "hook": {
+   "question": "Which are the primary engine indications?",
+   "options": [
+    "N1 and EGT",
+    "N2 and fuel flow",
+    "Oil pressure and vibration"
+   ],
+   "correct": 0
+  },
+  "teach": {
+   "prose": "N1 and EGT are the primary indications. The rest are secondary and pop up on their own when the displays first power up, when a start lever goes to CUTOFF in flight, when N2 is below idle in flight, or when a secondary limit is exceeded. White is normal, amber is caution, red is the limit. ENG FAIL shows when the engine is below sustainable idle with the start lever at IDLE.",
+   "quotes": [
+    {
+     "text": "N1 and EGT are the primary engine indications.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "N2, fuel flow, oil pressure, oil temperature, oil quantity, and engine vibration are the secondary engine indications.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.1"
+     }
+    },
+    {
+     "text": "If one of these indications exceeds the red or amber line, the digital readout, box, pointer, and indicator change color to red or amber.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.2"
+     }
+    },
+    {
+     "text": "An engine failure alert indication (ENG FAIL) is displayed in amber on the EGT indicator when the respective engine is operating at a condition below sustainable idle and the engine start lever is in the IDLE position.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.2"
+     }
+    },
+    {
+     "text": "The alert remains until the engine recovers, the engine start lever is moved to CUTOFF, or the engine fire switch is pulled.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.2"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "Primary: N1 and EGT. Colours: white, amber, red.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Secondary indications appear automatically in four cases.",
+   "ENG FAIL: below sustainable idle with the start lever at IDLE."
+  ],
+  "check": [
+   {
+    "prompt": "When is the amber ENG FAIL alert shown?",
+    "options": [
+     "Below sustainable idle with the start lever at IDLE",
+     "Whenever N1 is below 20%",
+     "When EGT reaches the amber line"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "7.20.1"
+   },
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "7.20.2"
+   }
+  ]
+ },
+ {
+  "id": "E3",
+  "system": "engine",
+  "module": "E",
+  "stage": 3,
+  "order": 3,
+  "title": "EEC normal and alternate modes",
+  "hook": {
+   "question": "If the EEC loses signals it needs for normal mode, what happens?",
+   "options": [
+    "The engine shuts down",
+    "It changes to soft alternate mode automatically",
+    "Thrust goes to idle"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "Normal mode calculates N1 ratings from flight conditions and bleed demand. If signals are lost, the EEC goes to soft alternate on its own and thrust does not change at once. Pulling the lever to idle, or selecting ALTN, gives hard alternate. In hard alternate there is no EEC thrust limiting, so full thrust can come before the forward stop.",
+   "quotes": [
+    {
+     "text": "Each EEC has two independent control channels, with automatic channel transfer if the operating channel fails.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.3"
+     }
+    },
+    {
+     "text": "In the normal mode, the EEC uses sensed flight conditions and bleed air demand to calculate N1 thrust ratings.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.3"
+     }
+    },
+    {
+     "text": "If required signals are not available to operate in the normal mode, the EEC automatically changes to the soft alternate mode.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.3"
+     }
+    },
+    {
+     "text": "In the soft alternate mode, the EEC uses the last valid flight conditions to define engine parameters which allows the mode change to occur with no immediate change in engine thrust.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.3"
+     }
+    },
+    {
+     "text": "The soft alternate mode remains until the hard alternate mode is entered by either retarding the thrust lever to idle or manually selecting ALTN with the EEC switch on the aft overhead panel.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.4"
+     }
+    },
+    {
+     "text": "Hard alternate mode thrust is always equal to or greater than the normal mode thrust for the same lever position.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.4"
+     }
+    },
+    {
+     "text": "EEC limiting is not provided in the hard alternate mode and maximum rated thrust may be reached at a thrust lever position less than full forward.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.4"
+     }
+    },
+    {
+     "text": "CAUTION: To avoid inducing an overboost condition when the EECs are in the hard alternate mode, it is recommended that the thrust levers be advanced to or near the full forward position only in emergency situations where terrain contact is imminent.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.4"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "Soft keeps the last values; hard has no limiting.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Signal loss: soft alternate, no immediate thrust change.",
+   "Idle or ALTN selected: hard alternate.",
+   "Hard alternate: no limiting, overboost possible."
+  ],
+  "check": [
+   {
+    "prompt": "How is hard alternate mode entered from soft alternate?",
+    "options": [
+     "Retard the thrust lever to idle, or select ALTN",
+     "Cycle the start switch",
+     "It happens after 10 minutes"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "What is missing in hard alternate mode?",
+    "options": [
+     "EEC thrust limiting",
+     "N1 indication",
+     "Reverse thrust"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "7.20.3"
+   },
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "7.20.4"
+   }
+  ]
+ },
+ {
+  "id": "E4",
+  "system": "engine",
+  "module": "E",
+  "stage": 3,
+  "order": 4,
+  "title": "What the EEC protects, and what it does not",
+  "hook": {
+   "question": "Does the EEC protect against an EGT redline exceedance?",
+   "options": [
+    "Yes, always",
+    "No, the crew must watch EGT",
+    "Only in alternate mode"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "The EEC protects N1 and N2 against overspeed in all modes, but not EGT: that one is yours. TCMA shuts an engine down on the ground if it stays above idle with the lever at idle. EOS cuts fuel in flight for an uncontrollable N2 overspeed.",
+   "quotes": [
+    {
+     "text": "The EEC provides N1 and N2 redline overspeed protection in both the normal and alternate modes.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.4"
+     }
+    },
+    {
+     "text": "The EGT limit must be observed by the crew because the EEC does not provide EGT redline exceedance protection.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.4"
+     }
+    },
+    {
+     "text": "Thrust Control Malfunction Accommodation is an EEC function that provides protection against idle thrust asymmetry conditions while on the ground (RTO or landing roll).",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.4"
+     }
+    },
+    {
+     "text": "The TCMA function does not compare thrust between the engines, each engine is monitored independently.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.4"
+     }
+    },
+    {
+     "text": "If an uncontrollable N2 overspeed condition is detected in flight, the EEC automatically shuts off fuel to the affected engine.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.5"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "EEC guards N1, N2. You guard EGT.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "N1 and N2 overspeed protected; EGT not.",
+   "TCMA: ground, lever idle, engine not decelerating.",
+   "EOS: in flight, uncontrollable N2 overspeed, fuel shut off."
+  ],
+  "check": [
+   {
+    "prompt": "Where does TCMA work?",
+    "options": [
+     "On the ground only",
+     "In flight only",
+     "Both"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "7.20.4"
+   },
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "7.20.5"
+   }
+  ]
+ },
+ {
+  "id": "E5",
+  "system": "engine",
+  "module": "E",
+  "stage": 3,
+  "order": 5,
+  "title": "Engine start, step by step",
+  "hook": {
+   "question": "What turns the starter?",
+   "options": [
+    "Electrical power from the battery",
+    "Bleed air from the APU, a ground cart or the other engine",
+    "Hydraulic pressure"
+   ],
+   "correct": 1
+  },
+  "teach": {
+   "prose": "Start switch to GRD: the bleed valve closes, the start valve opens and START VALVE OPEN shows. The EEC may motor the engine to straighten a bowed rotor. Start lever to IDLE: a quick TCMA and EOS test, then fuel and ignition. At about 63% N2 the switch returns to OFF and the start valve closes. On the ground the EEC watches for hot, stalled and wet starts.",
+   "quotes": [
+    {
+     "text": "Starter operation requires pressurized air and electrical power.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.9"
+     }
+    },
+    {
+     "text": "The APU, an external ground cart, or the other operating engine provides the bleed air.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.9"
+     }
+    },
+    {
+     "text": "In the GRD position, the engine start switch uses battery power to close the engine bleed air valve and open the start valve to allow pressure to rotate the starter.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.9"
+     }
+    },
+    {
+     "text": "When the start valve opens, an amber START VALVE OPEN alert is provided on the MDS Engine Display.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.9"
+     }
+    },
+    {
+     "text": "BRM straightens the N1 and N2 rotor shafts which will bow due to thermal buildup after the engine is shutdown.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.9"
+     }
+    },
+    {
+     "text": "At starter cutout speed (approximately 63% N2), power is removed from the start switch holding solenoid.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.9"
+     }
+    },
+    {
+     "text": "During ground starts, the EEC monitors engine parameters to detect impending hot starts, engine stalls, EGT start limit exceedances, and wet starts.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.9"
+     }
+    },
+    {
+     "text": "These protection features do not function during inflight starts.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.20.9"
+     }
+    }
+   ]
+  },
+  "ties": [],
+  "memoryAid": {
+   "text": "GRD, motor, IDLE, light, cutout at 63.",
+   "method": "picture"
+  },
+  "takeaways": [
+   "Bleed air drives the starter.",
+   "START VALVE OPEN while the start valve is open.",
+   "Starter cutout at about 63% N2.",
+   "Abnormal start protection is for ground starts only."
+  ],
+  "check": [
+   {
+    "prompt": "At about what N2 does the start switch return to OFF?",
+    "options": [
+     "25%",
+     "63%",
+     "80%"
+    ],
+    "correct": 1,
+    "teachesPart": "teach"
+   },
+   {
+    "prompt": "Does abnormal start protection work for in-flight starts?",
+    "options": [
+     "No, ground starts only",
+     "Yes",
+     "Only with the APU running"
+    ],
+    "correct": 0,
+    "teachesPart": "teach"
+   }
+  ],
+  "builtFrom": [
+   {
+    "manual": "FCOM",
+    "variant": "max",
+    "ref": "7.20.9"
+   }
+  ],
+  "schematic": "start"
+ }
+]

@@ -174,8 +174,9 @@ courses = []
 for cy in cycles:
     for sy in cy['systems']:
         parts = []
-        if sy['key'] == 'press' and lessons:
-            parts.append({'title': 'How it works', 'units': [{'kind': 'lesson', 'id': l['id'], 'title': l['title']} for l in sorted(lessons, key=lambda l: l['order'])]})
+        ls = sorted([l for l in lessons if l.get('system') == sy['key']], key=lambda l: l['order'])
+        if ls:
+            parts.append({'title': 'How it works', 'units': [{'kind': 'lesson', 'id': l['id'], 'title': l['title']} for l in ls]})
         li = light_items(sy)
         if sy['key'] != 'press' or True:
             groups = [li[i:i + 5] for i in range(0, len(li), 5)]
