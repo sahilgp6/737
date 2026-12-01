@@ -43,7 +43,9 @@ const CL = k => D.refs.checklists[k];
 const qrhId = c => `qrh.${c.variant}.${c.ref}`;
 const itemsFor = c => c.see || [];
 const CY = () => D.refs.cycles.find(c => c.variant === V) || D.refs.cycles[0];
-const COURSE = () => D.course.filter(c => c.variant === V);
+const COURSE = () => D.course.filter(c => c.variant === 'both');
+const ALLCY = () => D.refs.cycles;
+async function withV(v, fn) { const s = V; V = v; try { return await fn(); } finally { V = s; } }
 const varSeg = () => `<div class="seg" role="group" aria-label="Aircraft" style="max-width:160px;margin:0">${['max', 'ng'].map(v => `<button data-var="${v}" aria-pressed="${v === V}">${v.toUpperCase()}</button>`).join('')}</div>`;
 const storyFor = id => D.stories.find(s => s.item === id && s.variant === V);  // MAX maps use MAX FCOM and MEL text, so they are not shown on the NG
 const srcTag = s => `<span class="tag amb">${esc(s.manual)} ${esc(s.ref)}${s.variant ? ' · ' + s.variant.toUpperCase() : ''}</span>`;
@@ -72,7 +74,7 @@ async function mastery(ids) {
 const failureCards = k => { const c = CL(k); return [`fg:${k}`, `cl:${k}`, ...(c.lines.some(x => x.immediate) ? [`ia:${k}`] : [])]; };
 async function dueCards() {
   const all = await db.cardStates.where('due').belowOrEqual(new Date()).toArray();
-  const ok = all.filter(c => { const id = c.cardId; return id.startsWith('chk:') || id.endsWith(':' + V) || (/^(ia|cl|fg):qrhc\./.test(id) && id.includes(`qrhc.${V}.`)); });
+  const ok = all;
   ok.sort((a, b) => (b.lapses - a.lapses) || ((b.state === 3) - (a.state === 3)) || (a.due - b.due));
   return ok.map(c => c.cardId);
 }
@@ -103,6 +105,7 @@ function screen({ title = '', runner = false } = {}) {
   stack.push(s); history.pushState({ fd: stack.length }, '');
   return s;
 }
+const closeS = S => { if (S.closing) return; S.closing = 1; history.back(); };
 addEventListener('popstate', () => { stack[stack.length - 1]?.close(); });
 
 // ---------- question and teach steps ----------
@@ -150,17 +153,17 @@ async function runQueue(S, steps) {
 
 // ---------- live schematics: cause and effect, built only from quoted FCOM text ----------
 const SCHEMS = {"press": {"title": "Pressurization control", "states": {"auto": {"btn": "Normal", "lamps": [["AUTO FAIL", "amber", 0], ["ALTN", "green", 0], ["MANUAL", "green", 0]], "act": ["c1", "ov", "cab"], "bad": [], "flows": ["f1", "fo"], "say": "One auto controller drives the outflow valve. The other waits as backup.", "q": {"text": "The AUTO system consists of two identical controllers, with one controller alternately sequenced as the primary operational controller for each new flight. The other automatic controller is immediately available as a backup.", "src": {"manual": "FCOM", "variant": "max", "ref": "2.40.4"}}}, "fail": {"btn": "Controller fails", "lamps": [["AUTO FAIL", "amber", 1], ["ALTN", "green", 1], ["MANUAL", "green", 0]], "act": ["c2", "ov", "cab"], "bad": ["c1"], "flows": ["f2", "fo"], "say": "The primary controller fails: AUTO FAIL lights and control moves to the backup on its own.", "q": {"text": "With illumination of the AUTO FAIL light, the pressure control automatically transfers to the other auto controller (ALTN mode).", "src": {"manual": "FCOM", "variant": "max", "ref": "2.40.6"}}}, "altn": {"btn": "Select ALTN", "lamps": [["AUTO FAIL", "amber", 0], ["ALTN", "green", 1], ["MANUAL", "green", 0]], "act": ["c2", "ov", "cab"], "bad": ["c1"], "flows": ["f2", "fo"], "say": "You select ALTN: AUTO FAIL goes out, ALTN stays on. One channel is left.", "q": {"text": "Moving the pressurization mode selector to the ALTN position extinguishes the AUTO FAIL light, however the ALTN light remains illuminated to indicate single channel operation.", "src": {"manual": "FCOM", "variant": "max", "ref": "2.40.6"}}}, "man": {"btn": "Select MAN", "lamps": [["AUTO FAIL", "amber", 0], ["ALTN", "green", 0], ["MANUAL", "green", 1]], "act": ["m", "ov", "cab"], "bad": [], "flows": ["fm", "fo"], "say": "MAN: you drive the valve yourself, through a separate DC motor on the DC standby system.", "q": {"text": "In MAN mode, a separate DC motor, powered by the DC standby system, drives the outflow valve at a faster rate than during AUTO or ALTN modes. In MAN mode, the outflow valve full range of motion takes up to 20 seconds.", "src": {"manual": "FCOM", "variant": "max", "ref": "2.40.7"}}}}, "boxes": {"c1": [6, 10, 130, 40, "Auto controller 1", ""], "c2": [6, 64, 130, 40, "Auto controller 2", ""], "m": [6, 118, 130, 40, "MAN: DC motor", "DC standby system"], "ov": [214, 64, 120, 40, "Outflow valve", ""], "cab": [214, 150, 120, 44, "Cabin pressure", ""]}, "paths": {"f1": "M136 30 C180 30 180 84 214 84", "f2": "M136 84 L214 84", "fm": "M136 138 C180 138 180 84 214 84", "fo": "M274 104 L274 150"}}, "fuel": {"title": "Fuel feed", "states": {"normal": {"btn": "Center tank has fuel", "lamps": [["L MAIN LOW PRESS", "amber", 0], ["CROSSFEED VALVE OPEN", "blue", 0], ["R MAIN LOW PRESS", "amber", 0]], "act": ["ct", "e1", "e2", "m1", "m2"], "bad": [], "flows": ["c1", "c2"], "say": "All pumps on, but the center pumps push harder, so center fuel goes to both engines first.", "q": {"text": "Center tank pumps produce higher pressure than main tank pumps.", "src": {"manual": "FCOM", "variant": "max", "ref": "12.20.2"}}}, "mains": {"btn": "Center tank empty", "lamps": [["L MAIN LOW PRESS", "amber", 0], ["CROSSFEED VALVE OPEN", "blue", 0], ["R MAIN LOW PRESS", "amber", 0]], "act": ["m1", "m2", "e1", "e2"], "bad": [], "flows": ["l1", "l2"], "say": "With the center tank near empty, each engine is fed from its own main tank.", "q": {"text": "The engines are normally then pressure fed from their respective main tanks.", "src": {"manual": "FCOM", "variant": "max", "ref": "12.20.1"}}}, "xfeed": {"btn": "Crossfeed open", "lamps": [["L MAIN LOW PRESS", "amber", 0], ["CROSSFEED VALVE OPEN", "blue", 1], ["R MAIN LOW PRESS", "amber", 1]], "act": ["m1", "e1", "e2", "xv"], "bad": ["m2"], "flows": ["l1", "x"], "say": "Main tank 1 pumps feed both engines through the open crossfeed valve. Keep it up and an imbalance builds.", "q": {"text": "Fuel pressure can be provided from a main tank with operating fuel pumps to both engines by opening the fuel crossfeed valve.", "src": {"manual": "FCOM", "variant": "max", "ref": "12.20.2"}}}, "suction": {"btn": "Main pumps low", "lamps": [["L MAIN LOW PRESS", "amber", 1], ["CROSSFEED VALVE OPEN", "blue", 0], ["R MAIN LOW PRESS", "amber", 1]], "act": ["e1", "e2"], "bad": ["m1", "m2"], "flows": ["s1", "s2"], "say": "Pump pressure low: each engine sucks fuel from its own main tank through a bypass line. At high altitude air in the line can cut fuel flow.", "q": {"text": "When main tank fuel pump pressure is low, each engine can draw fuel from its corresponding main tank through a suction feed line that bypasses the pumps.", "src": {"manual": "FCOM", "variant": "max", "ref": "12.20.2"}}}}, "boxes": {"m1": [6, 120, 96, 44, "Main tank 1", "2 AC pumps"], "ct": [122, 120, 96, 44, "Center tank", "2 AC pumps"], "m2": [238, 120, 96, 44, "Main tank 2", "2 AC pumps"], "e1": [6, 10, 96, 40, "Engine 1", ""], "e2": [238, 10, 96, 40, "Engine 2", ""], "xv": [136, 60, 68, 30, "Crossfeed", ""]}, "paths": {"c1": "M170 120 C170 80 54 90 54 50", "c2": "M170 120 C170 80 286 90 286 50", "l1": "M54 120 L54 50", "l2": "M286 120 L286 50", "x": "M54 75 L136 75 M204 75 L286 75 M286 75 L286 50", "s1": "M40 120 C30 90 30 70 40 50", "s2": "M300 120 C310 90 310 70 300 50"}}, "start": {"title": "Engine start", "states": {"grd": {"btn": "Start switch GRD", "lamps": [["START VALVE OPEN", "amber", 1], ["ENG VALVE CLOSED", "blue", 1]], "act": ["air", "sv", "st", "n2"], "bad": [], "flows": ["a", "b", "c"], "say": "GRD: battery power closes the engine bleed valve and opens the start valve. Bleed air turns the starter, which turns N2.", "q": {"text": "In the GRD position, the engine start switch uses battery power to close the engine bleed air valve and open the start valve to allow pressure to rotate the starter.", "src": {"manual": "FCOM", "variant": "max", "ref": "7.20.9"}}}, "idle": {"btn": "Start lever IDLE", "lamps": [["START VALVE OPEN", "amber", 1], ["ENG VALVE CLOSED", "blue", 0]], "act": ["air", "sv", "st", "n2", "fv", "ig"], "bad": [], "flows": ["a", "b", "c", "d", "e"], "say": "Start lever IDLE: after a short TCMA and EOS test, the spar and engine fuel valves open and the EEC supplies fuel and ignition.", "q": {"text": "Once the test is complete, the engine start sequence continues, the fuel valves on the wing spar and engine opens, and causes the EEC to supply fuel and ignition to the combustor where the fuel ignites.", "src": {"manual": "FCOM", "variant": "max", "ref": "7.20.9"}}}, "cutout": {"btn": "Starter cutout", "lamps": [["START VALVE OPEN", "amber", 0], ["ENG VALVE CLOSED", "blue", 0]], "act": ["n2", "fv", "ig"], "bad": [], "flows": ["d", "e"], "say": "About 63% N2: the start switch returns to OFF and the start valve closes. The engine runs on its own.", "q": {"text": "At starter cutout speed (approximately 63% N2), power is removed from the start switch holding solenoid.", "src": {"manual": "FCOM", "variant": "max", "ref": "7.20.9"}}}}, "boxes": {"air": [6, 10, 120, 44, "Bleed air", "APU, cart or other engine"], "sv": [6, 84, 120, 36, "Start valve", ""], "st": [6, 150, 120, 40, "Starter", ""], "n2": [150, 150, 90, 40, "N2 rotor", ""], "fv": [214, 10, 120, 44, "Spar and engine", "fuel valves"], "ig": [214, 84, 120, 36, "Fuel and ignition", ""]}, "paths": {"a": "M66 54 L66 84", "b": "M66 120 L66 150", "c": "M126 170 L150 170", "d": "M274 54 L274 84", "e": "M274 120 C274 150 250 170 240 170"}}, "bleed": {"title": "Bleed air", "states": {"normal": {"btn": "Normal", "lamps": [["BLEED 1", "amber", 0], ["DUAL BLEED", "amber", 0], ["BLEED 2", "amber", 0]], "act": ["e1", "e2", "v1", "v2"], "bad": [], "flows": ["a1", "a2"], "say": "Both engine bleeds ON, packs AUTO: the isolation valve stays closed and each side runs on its own engine.", "q": {"text": "With the isolation valve switch in AUTO, both engine BLEED air switches ON, and both air conditioning pack switches AUTO or HIGH, the isolation valve is closed.", "src": {"manual": "FCOM", "variant": "max", "ref": "2.20.2"}}}, "packoff": {"btn": "A pack or bleed OFF", "lamps": [["BLEED 1", "amber", 0], ["DUAL BLEED", "amber", 0], ["BLEED 2", "amber", 0]], "act": ["e1", "e2", "v1", "v2", "iso"], "bad": [], "flows": ["a1", "a2", "i"], "say": "Any engine bleed or pack switch OFF: the isolation valve opens and joins the two sides.", "q": {"text": "The isolation valve opens if either engine bleed air switch or air conditioning pack switch is positioned OFF.", "src": {"manual": "FCOM", "variant": "max", "ref": "2.20.2"}}}, "apu": {"btn": "APU bleed open", "lamps": [["BLEED 1", "amber", 0], ["DUAL BLEED", "amber", 1], ["BLEED 2", "amber", 0]], "act": ["apu", "e1", "v1", "iso"], "bad": [], "flows": ["p", "a1", "i"], "say": "APU bleed valve open with an engine bleed that could backpressure the APU: DUAL BLEED. Limit thrust to idle.", "q": {"text": "The DUAL BLEED light illuminates whenever the APU bleed air valve is open and the position of the engine BLEED air switches and isolation valve would permit possible backpressure of the APU.", "src": {"manual": "FCOM", "variant": "max", "ref": "2.20.3"}}}, "hot": {"btn": "Bleed overheat", "lamps": [["BLEED 1", "amber", 1], ["DUAL BLEED", "amber", 0], ["BLEED 2", "amber", 0]], "act": ["e2", "v2"], "bad": ["v1"], "flows": ["a2"], "say": "Bleed temperature or pressure past the limit: BLEED lights and that engine bleed valve closes on its own.", "q": {"text": "Bleed sensors illuminate the respective BLEED light when engine bleed air temperature or pressure exceeds a predetermined limit.", "src": {"manual": "FCOM", "variant": "max", "ref": "2.20.2"}}}}, "boxes": {"e1": [6, 10, 96, 40, "Engine 1", "4th / 10th stage"], "e2": [238, 10, 96, 40, "Engine 2", "4th / 10th stage"], "v1": [6, 84, 96, 36, "Bleed valve 1", ""], "v2": [238, 84, 96, 36, "Bleed valve 2", ""], "iso": [122, 150, 96, 40, "Isolation valve", ""], "apu": [122, 10, 96, 40, "APU", "bleed valve"]}, "paths": {"a1": "M54 50 L54 84 M54 120 L54 170 L122 170", "a2": "M286 50 L286 84 M286 120 L286 170 L218 170", "i": "M122 170 L218 170", "p": "M170 50 C170 100 120 120 100 170"}}, "start_ng": {"title": "Engine start", "states": {"grd": {"btn": "Start switch GRD", "lamps": [["START VALVE OPEN", "amber", 1], ["ENG VALVE CLOSED", "blue", 1]], "act": ["air", "sv", "st", "n2"], "bad": [], "flows": ["a", "b", "c"], "say": "GRD: battery power closes the engine bleed valve and opens the start valve. Bleed air turns the starter, which turns N2. START VALVE OPEN shows on the upper display.", "q": {"text": "In the GRD position, the engine start switch uses battery power to close the engine bleed air valve and open the start valve to allow pressure to rotate the starter.", "src": {"manual": "FCOM", "variant": "ng", "ref": "7.20.9"}}}, "idle": {"btn": "Start lever IDLE", "lamps": [["START VALVE OPEN", "amber", 1], ["ENG VALVE CLOSED", "blue", 0]], "act": ["air", "sv", "st", "n2", "fv", "ig"], "bad": [], "flows": ["a", "b", "c", "d", "e"], "say": "At 25% N2 or max motoring, start lever IDLE: the spar and engine fuel valves open and the EEC supplies fuel and ignition.", "q": {"text": "When the engine accelerates to the recommended value (25% N2 or max motoring), moving the engine start lever to the IDLE position opens the fuel valves on the wing spar and engine, and causes the EEC to supply fuel and ignition to the combustor where the fuel ignites.", "src": {"manual": "FCOM", "variant": "ng", "ref": "7.20.9"}}}, "cutout": {"btn": "Starter cutout", "lamps": [["START VALVE OPEN", "amber", 0], ["ENG VALVE CLOSED", "blue", 0]], "act": ["n2", "fv", "ig"], "bad": [], "flows": ["d", "e"], "say": "About 56% N2: the start switch returns to OFF, the bleed valve returns to its selected position and the start valve closes.", "q": {"text": "At starter cutout speed (approximately 56% N2), power is removed from the start switch holding solenoid.", "src": {"manual": "FCOM", "variant": "ng", "ref": "7.20.9"}}}}, "boxes": {"air": [6, 10, 120, 44, "Bleed air", "APU, cart or other engine"], "sv": [6, 84, 120, 36, "Start valve", ""], "st": [6, 150, 120, 40, "Starter", ""], "n2": [150, 150, 90, 40, "N2 rotor", ""], "fv": [214, 10, 120, 44, "Spar and engine", "fuel valves"], "ig": [214, 84, 120, 36, "Fuel and ignition", ""]}, "paths": {"a": "M66 54 L66 84", "b": "M66 120 L66 150", "c": "M126 170 L150 170", "d": "M274 54 L274 84", "e": "M274 120 C274 150 250 170 240 170"}}, "bleed_ng": {"title": "Bleed air", "states": {"normal": {"btn": "Normal", "lamps": [["BLEED TRIP OFF 1", "amber", 0], ["DUAL BLEED", "amber", 0], ["BLEED TRIP OFF 2", "amber", 0]], "act": ["e1", "e2", "v1", "v2"], "bad": [], "flows": ["a1", "a2"], "say": "Both engine bleeds ON, packs AUTO: the isolation valve stays closed and each side runs on its own engine.", "q": {"text": "With the isolation valve switch in AUTO, both engine BLEED air switches ON, and both air conditioning pack switches AUTO or HIGH, the isolation valve is closed.", "src": {"manual": "FCOM", "variant": "ng", "ref": "2.20.2"}}}, "packoff": {"btn": "A pack or bleed OFF", "lamps": [["BLEED TRIP OFF 1", "amber", 0], ["DUAL BLEED", "amber", 0], ["BLEED TRIP OFF 2", "amber", 0]], "act": ["e1", "e2", "v1", "v2", "iso"], "bad": [], "flows": ["a1", "a2", "i"], "say": "Any engine bleed or pack switch OFF: the isolation valve opens and joins the two sides.", "q": {"text": "The isolation valve opens if either engine BLEED air switch or air conditioning pack switch is positioned OFF.", "src": {"manual": "FCOM", "variant": "ng", "ref": "2.20.2"}}}, "apu": {"btn": "APU bleed open", "lamps": [["BLEED TRIP OFF 1", "amber", 0], ["DUAL BLEED", "amber", 1], ["BLEED TRIP OFF 2", "amber", 0]], "act": ["apu", "e1", "v1", "iso"], "bad": [], "flows": ["p", "a1", "i"], "say": "APU bleed valve open with an engine bleed that could backpressure the APU: DUAL BLEED. Limit thrust to idle.", "q": {"text": "The DUAL BLEED light illuminates whenever the APU bleed air valve is open and the position of the engine BLEED air switches and isolation valve would permit possible backpressure of the APU.", "src": {"manual": "FCOM", "variant": "ng", "ref": "2.20.2"}}}, "hot": {"btn": "Bleed overheat", "lamps": [["BLEED TRIP OFF 1", "amber", 1], ["DUAL BLEED", "amber", 0], ["BLEED TRIP OFF 2", "amber", 0]], "act": ["e2", "v2"], "bad": ["v1"], "flows": ["a2"], "say": "Bleed temperature or pressure past the limit: BLEED TRIP OFF lights and that engine bleed valve closes on its own.", "q": {"text": "Bleed trip sensors illuminate the respective BLEED TRIP OFF light when engine bleed air temperature or pressure exceeds a predetermined limit.", "src": {"manual": "FCOM", "variant": "ng", "ref": "2.20.1"}}}}, "boxes": {"e1": [6, 10, 96, 40, "Engine 1", "5th / 9th stage"], "e2": [238, 10, 96, 40, "Engine 2", "5th / 9th stage"], "v1": [6, 84, 96, 36, "Bleed valve 1", ""], "v2": [238, 84, 96, 36, "Bleed valve 2", ""], "iso": [122, 150, 96, 40, "Isolation valve", ""], "apu": [122, 10, 96, 40, "APU", "bleed valve"]}, "paths": {"a1": "M54 50 L54 84 M54 120 L54 170 L122 170", "a2": "M286 50 L286 84 M286 120 L286 170 L218 170", "i": "M122 170 L218 170", "p": "M170 50 C170 100 120 120 100 170"}}};
-function schematic(id, state) {
-  const sc = SCHEMS[V === 'ng' && SCHEMS[id + '_ng'] ? id + '_ng' : id]; if (!sc) return ''; state = state || Object.keys(sc.states)[0]; const s = sc.states[state];
+function schematic(id, state, v = V) {
+  const sc = SCHEMS[v === 'ng' && SCHEMS[id + '_ng'] ? id + '_ng' : id]; if (!sc) return ''; state = state || Object.keys(sc.states)[0]; const s = sc.states[state];
   const box = (k, b) => `<rect class="box ${s.bad.includes(k) ? 'bad' : s.act.includes(k) ? 'act' : ''}" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="10"/><text x="${b[0] + b[2] / 2}" y="${b[1] + b[3] / 2 + (b[5] ? -2 : 4)}" text-anchor="middle">${esc(b[4])}</text>${b[5] ? `<text x="${b[0] + b[2] / 2}" y="${b[1] + b[3] / 2 + 12}" text-anchor="middle" style="font-size:10px;fill:#97a3b1">${esc(b[5])}</text>` : ''}${s.bad.includes(k) ? `<path d="M${b[0] + 8} ${b[1] + 8}L${b[0] + b[2] - 8} ${b[1] + b[3] - 8}M${b[0] + b[2] - 8} ${b[1] + 8}L${b[0] + 8} ${b[1] + b[3] - 8}" stroke="#ff5a4d" stroke-width="3"/>` : ''}`;
-  return `<div class="schem" data-schem="${id}">
+  return `<div class="schem" data-schem="${id}" data-v="${v}">
   <div class="annun" style="margin:0 0 8px">${s.lamps.map(l => `<div class="lamp ${l[1]}${l[2] ? ' on' : ''}" style="min-width:84px">${esc(l[0])}</div>`).join('')}</div>
   <svg viewBox="0 0 340 200" role="img" aria-label="${esc(sc.title)}: ${esc(s.btn)}">${Object.entries(sc.paths).map(([k, d]) => `<path class="flow ${s.flows.includes(k) ? 'act' : ''}" d="${d}"/>`).join('')}${Object.entries(sc.boxes).map(([k, b]) => box(k, b)).join('')}</svg>
   <p style="margin:8px 4px 4px;font-weight:600">${esc(s.say)}</p>
   <div class="pills" style="margin:8px 0">${Object.entries(sc.states).map(([k, v]) => `<button class="chip" data-st="${k}" aria-pressed="${k === state}" style="${k === state ? 'border-color:var(--amb);color:var(--amb)' : ''}">${esc(v.btn)}</button>`).join('')}</div>
   ${srcBox(`${s.q.src.manual} ${s.q.src.ref} · ${s.q.src.variant.toUpperCase()}`, [s.q])}</div>`;
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; const box = b.closest('[data-schem]'); box.outerHTML = schematic(box.dataset.schem, b.dataset.st); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; const box = b.closest('[data-schem]'); box.outerHTML = schematic(box.dataset.schem, b.dataset.st, box.dataset.v); });
 // schematic per checklist title; on the NG only those whose every quote is also in the NG FCOM
 const SCHEM_FOR_TITLE = { 'AUTO FAIL or Unscheduled Pressurization Change': 'press', 'CABIN ALTITUDE WARNING or Rapid Depressurization': 'press', 'FUEL PUMP LOW PRESSURE': 'fuel', 'CONFIG': 'fuel', 'IMBAL': 'fuel', 'START VALVE OPEN': 'start', 'Aborted Engine Start': 'start', 'BLEED': 'bleed', 'BLEED TRIP OFF': 'bleed', 'DUAL BLEED': 'bleed', 'WING-BODY OVERHEAT': 'bleed' };
 const SCHEM_NG = new Set(['press', 'fuel', 'start', 'bleed']);
@@ -171,7 +174,7 @@ function finishUnit(S, id, title, summary, cards) {
   return (async () => {
     await addCards(cards); await markDone(id); S.progress(1);
     S.show(`<div class="celebrate"><div class="big">Done</div><h1>${esc(title)}</h1><p class="soft">${summary}</p><p class="muted">${cards.length ? `${cards.length} cards are now in your reviews. Mistakes come back first.` : ''}</p></div>`, `<button class="btn amb" data-go>Continue</button>`);
-    await new Promise(r => { $('[data-go]', S.foot).onclick = r; }); history.back();
+    await new Promise(r => { $('[data-go]', S.foot).onclick = r; }); closeS(S);
   })();
 }
 
@@ -180,7 +183,7 @@ async function runLesson(id) {
   await getItems(l.ties.filter(t => t.startsWith('item.')));
   const S = screen({ runner: true }); const steps = [];
   steps.push({ ask: () => ({ guess: true, label: `Lesson ${l.id} · ${l.title}`, q: l.hook.question, options: l.hook.options, correct: l.hook.correct }) });
-  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)}</div><h1>${esc(l.title)}</h1><p style="font-size:17px">${esc(l.teach.prose)}</p>${V === 'ng' && (l.variants || []).includes('max') ? '<p class="muted">Quotes are from the MAX FCOM. Each one is word for word the same in the NG FCOM.</p>' : ''}${schOk(l.schematic) ? `<h2>See it happen</h2>${schematic(l.schematic)}` : ''}${srcBox((l.builtFrom || []).map(b => `${b.manual} ${b.ref}`).join(', '), l.teach.quotes)}`) });
+  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)}</div><h1>${esc(l.title)}</h1><p style="font-size:17px">${esc(l.teach.prose)}</p>${(l.variants || []).length === 2 ? '<p class="muted"><span class="tag both">MAX = NG</span> Every quote in this lesson is word for word the same in the MAX and NG FCOMs.</p>' : ''}${schOk(l.schematic) ? `<h2>See it happen</h2>${schematic(l.schematic)}` : ''}${srcBox((l.builtFrom || []).map(b => `${b.manual} ${b.ref}`).join(', '), l.teach.quotes)}`) });
   l.teach.quotes.forEach((q, i) => steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)} · in the manual's words · ${i + 1} of ${l.teach.quotes.length}</div><div class="card" style="font-size:18px;line-height:1.5">“${esc(q.text)}”<p style="margin:10px 0 0">${srcTag(q.src)}</p></div>`) }));
   if (l.memoryAid) steps.push({ teach: () => teach(S, `<div class="k">Remember it</div><div class="aid"><div class="tagline">MEMORY AID · NOT MANUAL TEXT</div><p style="font-size:19px;font-weight:700;margin:8px 0 0">${esc(l.memoryAid.text)}</p></div>`) });
   steps.push({ teach: () => teach(S, `<div class="k">Takeaways</div><div class="list">${l.takeaways.map(t => `<div class="li"><span class="n">✓</span><span>${esc(t)}</span></div>`).join('')}</div>${l.ties.length ? `<p class="muted" style="margin-top:12px">On the panel:</p>${l.ties.map(t => `<button class="chip" data-item="${t}">${esc(shortName(D.items.get(t)?.title || t))}</button>`).join('')}` : ''}`) });
@@ -199,29 +202,35 @@ function whichLight(it, pool, v, label = 'Which light is this?') {
   return { label, q: `“${it[v].quotes[0].text}”`, options: opts.map(o => o.title), correct: opts.indexOf(it), src: it[v].quotes[0].src };
 }
 async function runLights(unit) {
-  const items = (await getItems(unit.items)).filter(it => it?.[V]);
+  const items = (await getItems(unit.items)).filter(it => it?.max || it?.ng);
   if (!items.length) return;
-  const pool = (await loadChapter(items[0].chapter)).filter(o => o[V]);
-  const S = screen({ runner: true }); const steps = [];
+  const pool = await loadChapter(items[0].chapter);
+  const S = screen({ runner: true }); const steps = []; const cards = [];
   for (const it of items) {
-    const o = condOptions(it, pool);
-    if (o.options.length > 1) steps.push({ ask: () => ({ guess: true, label: 'Guess first', q: 'What turns this on?', html: `<div class="annun">${lamp(it)}</div>`, ...o }) });
-    const why = storyFor(it.id)?.branches.find(b => b.key === 'why')?.quotes || [];
-    steps.push({ teach: () => teach(S, `<div class="k">${esc((it[V].location || '').toLowerCase())}</div><div class="annun">${lamp(it)}</div><h1>${esc(it.title)}</h1><div class="list">${conds(it).map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)}${q.someInstallations ? ' <span class="tag">SOME INSTALLATIONS</span>' : ''}</span></div>`).join('')}</div>${srcTag(conds(it)[0].src)}${why.length ? `<p class="muted" style="margin-top:12px">Why, from the system description:</p><div class="list">${why.slice(0, 3).map(q => `<div class="li"><span class="n">⚡</span><span>${esc(q.text)}</span></div>`).join('')}</div>` : ''}`) });
+    const vs = ['max', 'ng'].filter(v => it[v]); const v0 = vs[0];
+    const mine = condsV(it, v0)[0]?.text; const pv = pool.filter(o => o.id !== it.id && condsV(o, v0)[0] && condsV(o, v0)[0].text !== mine);
+    if (mine && pv.length >= 2) { const opts = shuffle([mine, ...shuffle(pv).slice(0, 2).map(o => condsV(o, v0)[0].text)]); steps.push({ ask: () => ({ guess: true, label: 'Guess first', q: 'What turns this on?', html: `<div class="annun">${lamp(it)}</div>`, options: opts, correct: opts.indexOf(mine) }) }); }
+    const why = vs.map(v => D.stories.find(x => x.item === it.id && x.variant === v)?.branches.find(b => b.key === 'why')?.quotes || []);
+    steps.push({ teach: () => teach(S, `<div class="k">${esc(((it[v0].location) || '').toLowerCase())}</div><div class="annun">${lamp(it)}</div><h1>${esc(it.title)}</h1>${lightConds(it)}
+      ${why.some(w => w.length) ? `<p class="muted" style="margin-top:12px">Why, from the system description:</p>${vs.map((v, i) => why[i].length ? `<div class="list">${why[i].slice(0, 3).map(q => `<div class="li"><span class="n">⚡</span><span>${esc(q.text)} ${srcTag(q.src)}</span></div>`).join('')}</div>` : '').join('')}` : ''}`) });
+    const d = difItem(it);
+    d.slice(0, 1).forEach((x, i) => steps.push({ ask: () => ({ label: 'MAX or NG?', q: 'Which aircraft does this wording belong to?', html: `<div class="annun">${lamp(it)}</div><div class="card">“${esc(x.text)}”</div>`, options: ['MAX', 'NG', 'Both'], correct: ['MAX', 'NG', 'Both'].indexOf(x.ans), why: x.why }), onAnswer: (ok, t) => { if (!t) grade(`dif:it:${it.id}:${i}`, ok ? Rating.Good : Rating.Again); } }));
+    if (d.length) cards.push(`dif:it:${it.id}:0`);
+    vs.forEach(v => cards.push(`c2i:${it.id}:${v}`, `i2c:${it.id}:${v}`));
   }
-  for (const it of shuffle(items)) steps.push({ ask: () => whichLight(it, pool, V), onAnswer: (ok, t) => { if (!t) grade(`c2i:${it.id}:${V}`, ok ? Rating.Good : Rating.Again); } });
+  for (const it of shuffle(items)) { const v = it.max ? 'max' : 'ng'; steps.push({ ask: () => whichLight(it, pool, v), onAnswer: (ok, t) => { if (!t) grade(`c2i:${it.id}:${v}`, ok ? Rating.Good : Rating.Again); } }); }
   const r = await runQueue(S, steps);
-  await finishUnit(S, unit.id, unit.title, `Right first time: ${r.firstRight} of ${r.asked}.`, items.flatMap(it => [`c2i:${it.id}:${V}`, `i2c:${it.id}:${V}`]));
+  await finishUnit(S, unit.id, unit.title, `Right first time: ${r.firstRight} of ${r.asked}.`, cards);
 }
 
-const sysOf = key => CY().systems.find(s => (s.checklists || []).includes(key));
+const sysOf = key => ALLCY().flatMap(c => c.systems).find(s => (s.checklists || []).includes(key) && (s.checklists || []).every(k => CL(k).variant === CL(key).variant));
 const iaLines = c => c.lines.filter(x => x.immediate && x.t !== 'end' && x.t !== 'divider');
 function nextStepAsk(c, i, label) {
   const acts = c.lines.filter(isAct);
   const opts = shuffle([acts[i], ...shuffle(acts.filter((x, n) => n !== i && lineText(x) !== lineText(acts[i]))).slice(0, 2)]);
   return { label, html: `<div class="list">${acts.slice(Math.max(0, i - 2), i).map(lineHTML).join('')}</div>`, options: opts.map(lineText), correct: opts.indexOf(acts[i]), src: { manual: 'QRH', ref: c.ref, variant: c.variant } };
 }
-async function runFailure(key) {
+async function runFailure(key, other = null, u = null) {
   const c = CL(key); const sy = sysOf(key);
   const lights = (await getItems(itemsFor(c))).filter(Boolean);
   const S = screen({ runner: true }); const steps = [];
@@ -235,7 +244,7 @@ async function runFailure(key) {
     steps.push({ ask: () => ({ guess: true, label: `QRH ${c.ref}`, q: lights.length ? 'These come on. What has happened?' : `${c.title}: what has happened?`, html: lampRow, options: opts, correct: opts.indexOf(c.condition) }), onAnswer: ok => grade(`fg:${key}`, ok ? Rating.Good : Rating.Again) });
   }
   const sch = c.variant === V && schOk(SCHEM_FOR_TITLE[c.title]);
-  steps.push({ teach: () => teach(S, `<div class="k">QRH ${esc(c.ref)} · what it is</div><h1>${esc(c.title)}</h1>${lampRow}${c.condition ? `<p style="font-size:17px"><b>When:</b> ${bul(c.condition)}</p>` : ''}${c.objective ? `<p style="font-size:17px"><b>Goal:</b> ${esc(c.objective)}</p>` : ''}${srcTag(src)}${sch ? `<h2>See it happen</h2>${schematic(sch)}` : ''}`) });
+  steps.push({ teach: () => teach(S, `<div class="k">${u ? typeTag(u) : `QRH ${esc(c.ref)}`} · what it is</div><h1>${esc(c.title)}</h1>${lampRow}${c.condition ? `<p style="font-size:17px"><b>When:</b> ${bul(c.condition)}</p>` : ''}${c.objective ? `<p style="font-size:17px"><b>Goal:</b> ${esc(c.objective)}</p>` : ''}${srcTag(src)}${sch ? `<h2>See it happen</h2>${schematic(sch)}` : ''}`) });
   if (why) {
     steps.push({ teach: () => teach(S, `<div class="k">Why ${esc(shortName(lead.title))} comes on</div>${why.intro ? `<p style="font-size:17px">${esc(why.intro.text)}</p>` : ''}<div class="list">${why.quotes.slice(0, 8).map(q => `<div class="li"><span class="n">⚡</span><span>${esc(q.text)}</span></div>`).join('')}</div>${srcTag(why.quotes[0].src)}`) });
     const pool = (await loadChapter(lead.chapter)).filter(o => o.id !== lead.id && conds(o)[0]);
@@ -249,12 +258,13 @@ async function runFailure(key) {
   if (ia.length) steps.push({ teach: () => teach(S, `<div class="k" style="color:var(--amb)">Immediate action items · learn these by heart</div><h1>${esc(c.title)}</h1><div class="list">${ia.map(lineHTML).join('')}</div>${srcTag(src)}`) });
   const acts = c.lines.filter(isAct);
   for (let i = 1; i <= Math.min(acts.length - 1, 10); i++) steps.push({ ask: () => nextStepAsk(c, i, `QRH ${c.ref} · what comes next?`), onAnswer: (ok, t) => { if (!t) grade(`cl:${key}`, ok ? Rating.Good : Rating.Again); } });
-  steps.push({ teach: () => teach(S, `<div class="k">The whole checklist</div><h1>${esc(c.title)}</h1><div class="list">${c.lines.map(lineHTML).join('')}</div>${srcTag(src)}`) });
+  if (other) { steps.push({ teach: () => teach(S, compareHTML(c, CL(other))) }); difFail(c, CL(other)).slice(0, 3).forEach((d, i) => steps.push({ ask: () => ({ label: 'MAX or NG?', q: 'Which checklist has this line?', html: `<div class="card">${esc(d.text)}</div>`, options: ['MAX', 'NG', 'Both'], correct: ['MAX', 'NG', 'Both'].indexOf(d.ans), why: d.why }), onAnswer: (ok, t) => { if (!t) grade(`dif:f:${key}|${other}:${i}`, ok ? Rating.Good : Rating.Again); } })); }
+  else steps.push({ teach: () => teach(S, `<div class="k">The whole checklist ${u ? typeTag(u) : ''}</div><h1>${esc(c.title)}</h1><div class="list">${c.lines.map(lineHTML).join('')}</div>${srcTag(src)}`) });
   const gd = lead ? storyFor(lead.id).branches.filter(b => ['ground', 'dispatch'].includes(b.key)) : [];
   if (gd.length) steps.push({ teach: () => teach(S, `<div class="k">On the ground and dispatch</div>${gd.map(b => `<h2>${esc(b.title)}</h2><div class="list">${(b.quotes || []).map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)} ${srcTag(q.src)}</span></div>`).join('')}</div>`).join('')}`) });
   if (ia.length) steps.push({ teach: () => recall(S, `ia:${key}`, 'From memory', `Say the immediate action items for ${c.title} out loud.`, `<div class="list">${ia.map(lineHTML).join('')}</div>`) });
   const r = await runQueue(S, steps);
-  await finishUnit(S, key, c.title, r.asked ? `Right first time: ${r.firstRight} of ${r.asked}.` : '', [...failureCards(key), ...lights.filter(it => it[V]).map(it => `c2i:${it.id}:${V}`)]);
+  await finishUnit(S, key, c.title, r.asked ? `Right first time: ${r.firstRight} of ${r.asked}.` : '', [...failureCards(key), ...(other ? [...failureCards(other), ...difFail(c, CL(other)).slice(0, 3).map((_, i) => `dif:f:${key}|${other}:${i}`)] : []), ...lights.filter(it => it[V]).map(it => `c2i:${it.id}:${V}`)]);
 }
 function recall(S, cardId, label, q, answer, lampHTML = '') {
   return new Promise(res => {
@@ -278,37 +288,37 @@ function decide(a, b) {
   if (go(b, a)) return { first: b, rule: 0, why: `${b.title} itself sends you to ${a.title}.` };
   return null;
 }
-async function runCombined(sysKey) {
-  const cy = CY();
-  for (const s of cy.systems) for (const k of s.checklists || []) await getItems(itemsFor(CL(k)));
-  const all = cy.systems.flatMap(s => s.checklists || []).filter(k => CL(k).verified);
-  const mine = (cy.systems.find(s => s.key === sysKey)?.checklists || all).filter(k => CL(k).verified);
+async function runCombined(sysKey, uid) {
+  const sysAll = ALLCY().flatMap(c => c.systems);
+  for (const s of sysAll) for (const k of s.checklists || []) await getItems(itemsFor(CL(k)));
+  const all = sysAll.flatMap(s => s.checklists || []).filter(k => CL(k).verified);
+  const mine = sysKey === 'all' ? all : sysAll.filter(s => s.key === sysKey).flatMap(s => s.checklists || []).filter(k => CL(k).verified);
   const pairs = [];
-  for (let t = 0; t < 800 && pairs.length < 8; t++) { const a = CL(pick(mine)), b = CL(pick(all)); if (a === b) continue; const d = decide(a, b); if (d && !pairs.some(p => (p.a === a && p.b === b) || (p.a === b && p.b === a))) pairs.push({ a, b, d }); }
+  for (let t = 0; t < 800 && pairs.length < 8; t++) { const a = CL(pick(mine)), b = CL(pick(all)); if (a === b || a.variant !== b.variant) continue; const d = decide(a, b); if (d && !pairs.some(p => (p.a === a && p.b === b) || (p.a === b && p.b === a))) pairs.push({ a, b, d }); }
   const S = screen({ runner: true }); const R = D.refs.rules.priority;
-  if (!pairs.length) { S.show('<p>No pairs in this system can be ranked from the manuals alone.</p>', `<button class="btn ghost" data-go>Close</button>`); $('[data-go]', S.foot).onclick = () => history.back(); return; }
+  if (!pairs.length) { S.show('<p>No pairs in this system can be ranked from the manuals alone.</p>', `<button class="btn ghost" data-go>Close</button>`); $('[data-go]', S.foot).onclick = () => closeS(S); return; }
   const steps = [{ teach: () => teach(S, `<div class="k">How to rank two failures</div><h1>The FCTM order</h1><div class="list">${R.slice(0, 4).map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)}</span></div>`).join('')}</div>${srcTag(R[0].src)}`, 'Start') }];
-  pairs.forEach(({ a, b, d }) => { const opts = shuffle([a, b]); steps.push({ ask: () => ({ label: 'Two failures at once · which checklist first?', html: opts.map(c => `<div class="card"><b>${esc(c.title)}</b> ${srcTag({ manual: 'QRH', ref: c.ref, variant: c.variant })}${c.condition ? `<p class="soft" style="margin:6px 0 0">${bul(c.condition)}</p>` : ''}</div>`).join(''), options: opts.map(c => `${c.title} first`), correct: opts.indexOf(d.first), why: d.why + (d.rule ? ` FCTM: “${R[d.rule].text}”` : ''), src: d.rule ? R[d.rule].src : { manual: 'QRH', ref: d.first.ref, variant: d.first.variant } }) }); });
+  pairs.forEach(({ a, b, d }) => { const opts = shuffle([a, b]); steps.push({ ask: () => ({ label: 'Two failures at once · which checklist first?', html: `<span class="tag ${opts[0].variant}">${opts[0].variant.toUpperCase()}</span>` + opts.map(c => `<div class="card"><b>${esc(c.title)}</b> ${srcTag({ manual: 'QRH', ref: c.ref, variant: c.variant })}${c.condition ? `<p class="soft" style="margin:6px 0 0">${bul(c.condition)}</p>` : ''}</div>`).join(''), options: opts.map(c => `${c.title} first`), correct: opts.indexOf(d.first), why: d.why + (d.rule ? ` FCTM: “${R[d.rule].text}”` : ''), src: d.rule ? R[d.rule].src : { manual: 'QRH', ref: d.first.ref, variant: d.first.variant } }) }); });
   const r = await runQueue(S, steps);
-  await finishUnit(S, `combined-${sysKey}`, 'Combined failures', `Right first time: ${r.firstRight} of ${r.asked}.`, []);
+  await finishUnit(S, uid || `combined-${sysKey}`, 'Combined failures', `Right first time: ${r.firstRight} of ${r.asked}.`, []);
 }
 
-async function runReady(sysKey) {
-  const sy = CY().systems.find(s => s.key === sysKey);
-  const keys = (sy.checklists || []).filter(k => CL(k).verified);
-  const items = (await getItems(sy.items)).filter(it => it?.[V]);
+async function runReady(sysKey, uid) {
+  const sys = ALLCY().flatMap(c => c.systems).filter(s => s.key === sysKey); const sy = sys[0];
+  const keys = sys.flatMap(s => s.checklists || []).filter(k => CL(k).verified);
+  const items = (await getItems([...new Set(sys.flatMap(s => s.items))])).filter(it => it?.max || it?.ng);
   const S = screen({ runner: true }); const res = new Map(); const steps = [];
   for (const k of shuffle(keys).slice(0, 6)) {
     const c = CL(k); const n = c.lines.filter(isAct).length; if (n < 3) continue;
     const i = 1 + Math.floor(Math.random() * (n - 1));
-    steps.push({ ask: () => nextStepAsk(c, i, `${c.title} · what comes next?`), onAnswer: (ok, t) => { if (!t) { res.set(c.title, ok); grade(`cl:${k}`, ok ? Rating.Good : Rating.Again); } } });
+    steps.push({ ask: () => nextStepAsk(c, i, `${c.title} · ${c.variant.toUpperCase()} · what comes next?`), onAnswer: (ok, t) => { if (!t) { res.set(c.title, ok); grade(`cl:${k}`, ok ? Rating.Good : Rating.Again); } } });
   }
-  for (const it of shuffle(items).slice(0, 4)) { const pool = await loadChapter(it.chapter); steps.push({ ask: () => whichLight(it, pool, V), onAnswer: (ok, t) => { if (!t) { res.set(it.title, ok); grade(`c2i:${it.id}:${V}`, ok ? Rating.Good : Rating.Again); } } }); }
+  for (const it of shuffle(items).slice(0, 4)) { const pool = await loadChapter(it.chapter); const v = it.max ? 'max' : 'ng'; steps.push({ ask: () => whichLight(it, pool, v), onAnswer: (ok, t) => { if (!t) { res.set(it.title, ok); grade(`c2i:${it.id}:${v}`, ok ? Rating.Good : Rating.Again); } } }); }
   await runQueue(S, shuffle(steps));
   const weak = [...res].filter(([, ok]) => !ok).map(([t]) => t);
-  await markDone(`ready-${sysKey}`); S.progress(1);
+  await markDone(uid || `ready-${sysKey}`); S.progress(1);
   S.show(`<div class="celebrate"><div class="big">${res.size - weak.length}/${res.size}</div><h1>Ready check · ${esc(sy.title)}</h1></div>${weak.length ? `<h2>Still weak</h2><div class="list">${weak.map(t => `<div class="li"><span class="n">!</span><span>${esc(t)}</span></div>`).join('')}</div><p class="muted" style="margin-top:8px">These come back first in your next sessions.</p>` : '<p class="soft">Nothing weak in this set.</p>'}`, `<button class="btn amb" data-go>Done</button>`);
-  $('[data-go]', S.foot).onclick = () => history.back();
+  $('[data-go]', S.foot).onclick = () => closeS(S);
 }
 
 // reviews: mistakes first; a missed card repeats once in the session
@@ -320,6 +330,7 @@ async function buildReview(id) {
     if (type === 'i2c') return { recall: ['Review · recall every condition', it.title, `<div class="list">${it[v].quotes.map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)}</span></div>`).join('')}</div>`, lamp(it)] };
     const pool = await loadChapter(it.chapter); return { ask: () => whichLight(it, pool, v, 'Review · which light is this?') };
   }
+  if (type === 'dif') return buildDif(rest);
   const key = rest.join(':'); const c = CL(key); if (!c) return null;
   if (type === 'ia') return { recall: ['Review · immediate action items', c.title, `<div class="list">${iaLines(c).map(lineHTML).join('')}</div>`] };
   if (type === 'fg') { const others = (sysOf(key)?.checklists || []).filter(k => k !== key && CL(k).condition).map(CL); if (!c.condition || others.length < 2) return null; const opts = shuffle([c.condition, ...shuffle(others).slice(0, 2).map(o => o.condition)]); return { ask: () => ({ label: 'Review · what has happened?', q: c.title, options: opts, correct: opts.indexOf(c.condition), src: { manual: 'QRH', ref: c.ref, variant: c.variant } }) }; }
@@ -341,14 +352,14 @@ async function runReview(n, then) {
 }
 async function runIA(keys) {
   const S = screen({ runner: true });
-  await runQueue(S, shuffle(keys).map(k => { const c = CL(k); return { teach: () => recall(S, `ia:${k}`, 'Immediate action items', c.title, `<div class="list">${iaLines(c).map(lineHTML).join('')}</div>${srcTag({ manual: 'QRH', ref: c.ref, variant: c.variant })}`) }; }));
-  S.progress(1); S.show(`<div class="celebrate"><div class="big">Done</div><h1>Immediate action items</h1><p class="muted">Each one is now in your spaced reviews.</p></div>`, `<button class="btn amb" data-go>Done</button>`); $('[data-go]', S.foot).onclick = () => history.back();
+  await runQueue(S, shuffle(keys).map(k => { const c = CL(k); const twin = ALLCY().flatMap(x => x.systems).flatMap(x => x.checklists || []).find(m => m !== k && CL(m).variant !== c.variant && CL(m).title === c.title); const same = twin && iaLines(CL(twin)).map(lineText).join('|') === iaLines(c).map(lineText).join('|'); return { teach: () => recall(S, `ia:${k}`, `Immediate action items · ${same ? 'MAX = NG' : c.variant.toUpperCase()}`, c.title, `<div class="list">${iaLines(c).map(lineHTML).join('')}</div>${srcTag({ manual: 'QRH', ref: c.ref, variant: c.variant })}`) }; }));
+  S.progress(1); S.show(`<div class="celebrate"><div class="big">Done</div><h1>Immediate action items</h1><p class="muted">Each one is now in your spaced reviews.</p></div>`, `<button class="btn amb" data-go>Done</button>`); $('[data-go]', S.foot).onclick = () => closeS(S);
 }
 async function runQB(key) {
   D.qb = D.qb || await j('data/qb.json'); const qs = shuffle(D.qb[key] || []).slice(0, 10); if (!qs.length) return;
   const S = screen({ runner: true });
   const r = await runQueue(S, qs.map(q => ({ ask: () => ({ label: `Question Bank · ${q.src} · not checked against the FCOM`, q: q.t, options: q.o, correct: q.a }) })));
-  S.progress(1); S.show(`<div class="celebrate"><div class="big">${r.firstRight}/${r.asked}</div><h1>Question Bank practice</h1></div>`, `<button class="btn amb" data-go>Done</button>`); $('[data-go]', S.foot).onclick = () => history.back();
+  S.progress(1); S.show(`<div class="celebrate"><div class="big">${r.firstRight}/${r.asked}</div><h1>Question Bank practice</h1></div>`, `<button class="btn amb" data-go>Done</button>`); $('[data-go]', S.foot).onclick = () => closeS(S);
 }
 
 // ---------- reference screens (Look up) ----------
@@ -377,6 +388,117 @@ async function openFailureRef(key) {
   $('[data-learn]', S.body).onclick = () => runFailure(key);
 }
 
+// ---------- MAX and NG together: shared once, differences highlighted ----------
+const condsV = (it, v) => it?.[v]?.quotes || [];
+const tokens = t => String(t).match(/\S+/g) || [];
+function lcs(a, b, eq = (x, y) => x === y) {
+  const n = a.length, m = b.length, T = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i][j] = eq(a[i], b[j]) ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
+  const ops = []; let i = 0, j = 0;
+  while (i < n && j < m) { if (eq(a[i], b[j])) { ops.push(['=', a[i], b[j]]); i++; j++; } else if (T[i + 1][j] >= T[i][j + 1]) ops.push(['-', a[i++]]); else ops.push(['+', b[j++]]); }
+  while (i < n) ops.push(['-', a[i++]]); while (j < m) ops.push(['+', b[j++]]);
+  return ops;
+}
+function wdiff(a, b) {
+  const ops = lcs(tokens(a), tokens(b)); let A = [], B = [];
+  for (const [o, x] of ops) { if (o === '=') { A.push(esc(x)); B.push(esc(x)); } else if (o === '-') A.push(`<mark class="dmax">${esc(x)}</mark>`); else B.push(`<mark class="dng">${esc(x)}</mark>`); }
+  return [A.join(' '), B.join(' ')];
+}
+const jac = (a, b) => { const A = new Set(tokens(a.toLowerCase())), B = new Set(tokens(b.toLowerCase())); let n = 0; A.forEach(x => B.has(x) && n++); return n / (A.size + B.size - n || 1); };
+// align two quote lists: same text once, near matches paired, the rest single
+function alignQuotes(qa, qb) {
+  const usedB = new Set(), out = [];
+  for (const q of qa) { const k = qb.findIndex((x, i) => !usedB.has(i) && norm(x.text) === norm(q.text)); if (k >= 0) { usedB.add(k); out.push({ both: q, other: qb[k] }); } else out.push({ max: q }); }
+  for (const o of out) if (o.max) { let best = -1, bs = 0.45; qb.forEach((x, i) => { if (!usedB.has(i)) { const sc = jac(o.max.text, x.text); if (sc > bs) { bs = sc; best = i; } } }); if (best >= 0) { usedB.add(best); o.ng = qb[best]; } }
+  qb.forEach((x, i) => { if (!usedB.has(i)) out.push({ ng: x }); });
+  return out;
+}
+const norm = t => String(t || '').replace(/\s+/g, ' ').trim();
+const TAGS = { max: '<span class="tag max">MAX</span>', ng: '<span class="tag ng">NG</span>', both: '<span class="tag both">MAX = NG</span>' };
+function pairHTML(o) {
+  if (o.both) return `<div class="card">${TAGS.both}<p style="margin:6px 0">“${esc(o.both.text)}”</p>${srcTag(o.both.src)} ${srcTag(o.other.src)}</div>`;
+  if (o.max && o.ng) { const [a, b] = wdiff(o.max.text, o.ng.text); return `<div class="card diff">${TAGS.max}<p style="margin:6px 0">“${a}”</p>${srcTag(o.max.src)}<hr>${TAGS.ng}<p style="margin:6px 0">“${b}”</p>${srcTag(o.ng.src)}</div>`; }
+  const q = o.max || o.ng, v = o.max ? 'max' : 'ng';
+  return `<div class="card diff">${TAGS[v]} <span class="muted">${v === 'max' ? 'not in the NG FCOM' : 'not in the MAX FCOM'}</span><p style="margin:6px 0">“${esc(q.text)}”</p>${srcTag(q.src)}</div>`;
+}
+const pairDifs = al => al.filter(o => !o.both).flatMap(o => o.max && o.ng ? [{ text: o.ng.text, ans: 'NG', why: `MAX: “${o.max.text}”` }] : [{ text: (o.max || o.ng).text, ans: o.max ? 'MAX' : 'NG', why: o.max ? 'Only the MAX FCOM says this.' : 'Only the NG FCOM says this.' }]);
+function lightConds(it) {
+  const a = condsV(it, 'max'), b = condsV(it, 'ng'), li = (qs, f = q => esc(q.text)) => `<div class="list">${qs.map(q => `<div class="li"><span class="n">•</span><span>${f(q)}${q.someInstallations ? ' <span class="tag">SOME INSTALLATIONS</span>' : ''}</span></div>`).join('')}</div>`;
+  if (a.length && !b.length) return `${TAGS.max} <span class="muted">MAX only</span>${li(a)}${srcTag(a[0].src)}`;
+  if (b.length && !a.length) return `${TAGS.ng} <span class="muted">NG only</span>${li(b)}${srcTag(b[0].src)}`;
+  const ja = a.map(q => q.text).join(' '), jb = b.map(q => q.text).join(' ');
+  if (norm(ja) === norm(jb)) return `${TAGS.both}${li(a)}${srcTag(a[0].src)} ${srcTag(b[0].src)}`;
+  const [x, y] = wdiff(ja, jb);
+  return `<div class="card diff">${TAGS.max}<p style="margin:6px 0">${x}</p>${srcTag(a[0].src)}<hr>${TAGS.ng}<p style="margin:6px 0">${y}</p>${srcTag(b[0].src)}</div>`;
+}
+function difItem(it) {
+  const a = condsV(it, 'max'), b = condsV(it, 'ng');
+  if (!a.length || !b.length) return [{ text: (a[0] || b[0]).text, ans: a.length ? 'MAX' : 'NG', why: a.length ? 'This light is in the MAX FCOM only.' : 'This light is in the NG FCOM only.' }];
+  return pairDifs(alignQuotes(a, b));
+}
+const typeTag = u => u.max && u.ng ? `<span class="tag max">MAX ${esc(u.refs.max)}</span> <span class="tag ng">NG ${esc(u.refs.ng)}</span>` : u.max ? `<span class="tag max">MAX only · ${esc(u.refs.max)}</span>` : `<span class="tag ng">NG only · ${esc(u.refs.ng)}</span>`;
+// checklists, line by line
+const clLines = c => [...(c.condition ? [{ t: 'cond', text: 'Condition: ' + c.condition }] : []), ...c.lines.filter(x => x.t !== 'end')];
+const lineKey = x => x.t === 'divider' ? '----' : norm(x.t === 'cond' ? x.text : lineText(x));
+function compareHTML(a, b) {
+  const ops = lcs(clLines(a), clLines(b), (x, y) => lineKey(x) === lineKey(y));
+  const same = ops.every(o => o[0] === '=');
+  const row = (x, cls = '') => x.t === 'cond' ? `<div class="li ${cls}"><span class="n"></span><span>${bul(x.text)}</span></div>` : lineHTML(x).replace(/^<div class="(li|k|muted)/, m => m + (cls ? ' ' + cls : ''));
+  const body = []; for (let i = 0; i < ops.length; i++) {
+    const o = ops[i];
+    if (o[0] === '=') { body.push(row(o[1])); continue; }
+    const mx = [], ng = []; while (i < ops.length && ops[i][0] !== '=') { (ops[i][0] === '-' ? mx : ng).push(ops[i][1]); i++; } i--;
+    mx.forEach((x, k) => { const y = ng[k]; if (y && x.t !== 'divider' && y.t !== 'divider') { const [p, q] = wdiff(lineKey(x), lineKey(y)); body.push(`<div class="li dmaxl"><span class="n">${TAGS.max}</span><span>${p}</span></div><div class="li dngl"><span class="n">${TAGS.ng}</span><span>${q}</span></div>`); } else body.push(`<div class="li dmaxl"><span class="n">${TAGS.max}</span><span>${esc(lineKey(x))}</span></div>`); });
+    ng.slice(mx.length).forEach(y => body.push(`<div class="li dngl"><span class="n">${TAGS.ng}</span><span>${esc(lineKey(y))}</span></div>`));
+    mx.forEach((x, k) => { if (ng[k] && (x.t === 'divider' || ng[k].t === 'divider')) body.push(`<div class="li dngl"><span class="n">${TAGS.ng}</span><span>${esc(lineKey(ng[k]))}</span></div>`); });
+  }
+  return `<div class="k">MAX and NG side by side</div><h1>${esc(a.title)}</h1><p>${srcTag({ manual: 'QRH', ref: a.ref, variant: 'max' })} ${srcTag({ manual: 'QRH', ref: b.ref, variant: 'ng' })}</p>
+    ${same ? `<p>${TAGS.both} Every line is the same on both.</p>` : '<p class="soft">Shared lines show once. <mark class="dmax">MAX</mark> and <mark class="dng">NG</mark> words that differ are highlighted.</p>'}<div class="list">${body.join('')}</div>`;
+}
+function difFail(a, b) {
+  const ops = lcs(clLines(a), clLines(b), (x, y) => lineKey(x) === lineKey(y)), out = [];
+  for (const o of ops) if (o[0] !== '=' && o[1].t !== 'divider' && o[1].t !== 'cond') out.push({ text: lineKey(o[1]), ans: o[0] === '-' ? 'MAX' : 'NG', why: o[0] === '-' ? `This line is in the MAX checklist (QRH ${a.ref}), not the NG one.` : `This line is in the NG checklist (QRH ${b.ref}), not the MAX one.` });
+  return out.filter((x, i, A) => A.findIndex(y => y.text === x.text) === i);
+}
+async function runFailure2(u) {
+  const key = u.max || u.ng, other = u.max && u.ng ? u.ng : null;
+  await withV(CL(key).variant, () => runFailure(key, other, u));
+}
+async function runLesson2(u) {
+  if (!u.ng || !u.max || u.max === u.ng) return withV(u.max ? 'max' : 'ng', () => runLesson(u.max || u.ng));
+  const A = D.lessons.find(x => x.id === u.max), B = D.lessons.find(x => x.id === u.ng);
+  await getItems([...A.ties, ...B.ties].filter(t => t.startsWith('item.')));
+  const S = screen({ runner: true }); const steps = []; const al = alignQuotes(A.teach.quotes, B.teach.quotes); const difs = pairDifs(al);
+  steps.push({ ask: () => ({ guess: true, label: `Lesson ${A.id} · MAX and NG`, q: A.hook.question, options: A.hook.options, correct: A.hook.correct }) });
+  const [pa, pb] = wdiff(A.teach.prose, B.teach.prose);
+  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(A.id)} · MAX and NG</div><h1>${esc(A.title)}</h1><div class="card diff">${TAGS.max}<p style="font-size:16px;margin:6px 0">${pa}</p><hr>${TAGS.ng}<p style="font-size:16px;margin:6px 0">${pb}</p></div><p class="soft">Highlighted words are where the two FCOMs differ.</p>${A.schematic && schOk(A.schematic) ? `<h2>See it happen · MAX</h2>${schematic(A.schematic, null, 'max')}` : ''}${B.schematic ? `<h2>See it happen · NG</h2>${schematic(B.schematic, null, 'ng')}` : ''}`) });
+  al.forEach((o, i) => steps.push({ teach: () => teach(S, `<div class="k">In the manuals' words · ${i + 1} of ${al.length}</div>${pairHTML(o)}`) }));
+  if (difs.length) steps.push({ teach: () => teach(S, `<div class="k">What differs</div><h1>${difs.length} difference${difs.length > 1 ? 's' : ''}</h1>${al.filter(o => !o.both).map(pairHTML).join('')}`) });
+  const aids = [...new Set([A.memoryAid?.text, B.memoryAid?.text].filter(Boolean))];
+  if (aids.length) steps.push({ teach: () => teach(S, `<div class="k">Remember it</div><div class="aid"><div class="tagline">MEMORY AID · NOT MANUAL TEXT</div>${aids.map((t, i) => `<p style="font-size:19px;font-weight:700;margin:8px 0 0">${aids.length > 1 ? (i ? TAGS.ng : TAGS.max) + ' ' : ''}${esc(t)}</p>`).join('')}</div>`) });
+  const tk = [...new Set([...A.takeaways, ...B.takeaways])];
+  steps.push({ teach: () => teach(S, `<div class="k">Takeaways</div><div class="list">${tk.map(t => `<div class="li"><span class="n">✓</span><span>${esc(t)}</span></div>`).join('')}</div>`) });
+  const checks = []; const seen = new Set();
+  for (const [L, v] of [[A, 'max'], [B, 'ng']]) (L.check || []).forEach((c, i) => {
+    const twin = (v === 'max' ? B : A).check?.find(x => x.prompt === c.prompt);
+    const same = twin && twin.options[twin.correct] === c.options[c.correct];
+    if (same && seen.has(c.prompt)) return; seen.add(c.prompt);
+    checks.push({ id: `chk:${L.id}:${i}`, prompt: same ? c.prompt : `${v.toUpperCase()}: ${c.prompt}`, c, src: L.builtFrom?.[0] });
+  });
+  checks.forEach(k => steps.push({ ask: () => ({ label: 'Check', q: k.prompt, options: k.c.options, correct: k.c.correct, src: k.src }), onAnswer: (ok, t) => { if (!t) grade(k.id, ok ? Rating.Good : Rating.Again); } }));
+  difs.slice(0, 4).forEach((d, i) => steps.push({ ask: () => ({ label: 'MAX or NG?', q: 'Which FCOM says this?', html: `<div class="card">“${esc(d.text)}”</div>`, options: ['MAX', 'NG', 'Both'], correct: ['MAX', 'NG', 'Both'].indexOf(d.ans), why: d.why }), onAnswer: (ok, t) => { if (!t) grade(`dif:l:${u.id}:${i}`, ok ? Rating.Good : Rating.Again); } }));
+  const r = await runQueue(S, steps);
+  const its = [...new Set([...A.ties, ...B.ties])].filter(t => t.startsWith('item.'));
+  await finishUnit(S, u.id, A.title, r.asked ? `Right first time: ${r.firstRight} of ${r.asked}.` : '', [...checks.map(k => k.id), ...difs.slice(0, 4).map((_, i) => `dif:l:${u.id}:${i}`), ...its.flatMap(t => ['max', 'ng'].filter(v => D.items.get(t)?.[v]).map(v => `c2i:${t}:${v}`))]);
+}
+async function buildDif(rest) {
+  const [kind, ...r] = rest; const ask = d => d && { ask: () => ({ label: 'Review · MAX or NG?', q: kind === 'f' ? 'Which checklist has this line?' : 'Which aircraft does this wording belong to?', html: `<div class="card">“${esc(d.text)}”</div>`, options: ['MAX', 'NG', 'Both'], correct: ['MAX', 'NG', 'Both'].indexOf(d.ans), why: d.why }) };
+  if (kind === 'l') { const u = COURSE().flatMap(c => c.parts.flatMap(p => p.units)).find(x => x.kind === 'lesson2' && x.id === r[0]); if (!u) return null; const A = D.lessons.find(x => x.id === u.max), B = D.lessons.find(x => x.id === u.ng); return ask(pairDifs(alignQuotes(A.teach.quotes, B.teach.quotes))[+r[1]]); }
+  if (kind === 'it') { const it = await getItem(r[0]); return it && ask(difItem(it)[+r[1]]); }
+  if (kind === 'f') { const [a, b] = r[0].split('|'); return CL(a) && CL(b) ? ask(difFail(CL(a), CL(b))[+r[1]]) : null; }
+  return null;
+}
+
 // ---------- failures to expect: how each failure shows up, and the first move ----------
 const GROUP_TXT = {
   memory: 'Immediate action items first, from memory. Then the PF calls for the checklist.',
@@ -387,6 +509,7 @@ const GROUP_TXT = {
 const firstMove = u => u.ia ? `From memory: ${u.first}` : `Call for the ${u.title} checklist`;
 const condShort = t => { const x = String(t || '').replace(/\s+/g, ' '); return x.length > 96 ? x.slice(0, 94) + '…' : x; };
 function failSub(u) {
+  if (u.kind === 'failure2') return `${typeTag(u)}${u.same ? ' <span class="tag both">same</span>' : ''} ${failSub({ ...u, kind: 'failure' })}`;
   const land = u.land ? ' <span class="tag">nearest suitable airport</span>' : '';
   if (u.group === 'memory') return `<span class="tag amb">memory items</span> ${esc(u.seeT.length ? u.seeT.map(shortName).join(', ') : condShort(u.when))}${land}`;
   if (u.group === 'alert') return `You see: ${esc(u.seeT.map(shortName).join(', '))}${land}`;
@@ -398,14 +521,14 @@ async function runBrief(unit) {
   const fu = groups.flatMap(p => p.units); const by = Object.fromEntries(fu.map(u => [u.id, u]));
   await getItems([...new Set(fu.flatMap(u => u.see))]);
   const lampsOf = u => u.see.map(id => D.items.get(id)).filter(Boolean);
-  const nnc = (D.refs.rules.nnc || []).filter(q => q.src.variant === V);
+  const nnc = (D.refs.rules.nnc || []).filter(q => q.src.variant === 'max');
   const S = screen({ runner: true }); const steps = [];
-  steps.push({ teach: () => teach(S, `<div class="k">Failures to expect · ${esc(V.toUpperCase())}</div><h1>${esc(cs.title)}</h1>
+  steps.push({ teach: () => teach(S, `<div class="k">Failures to expect · MAX and NG</div><h1>${esc(cs.title)}</h1>
     <p style="font-size:17px">The instructor can give you any of these ${fu.length} failures. How a failure shows up tells you your first move.</p>
     <div class="list">${groups.map(p => `<div class="li"><span class="n">${p.units.length}</span><span><b>${esc(p.title)}</b><br><span class="muted">${esc(GROUP_TXT[p.group])}</span></span></div>`).join('')}</div>
     ${nnc.length ? `<details class="src" open><summary>QRH checklist instructions</summary>${nnc.map(q => `<p>“${esc(q.text)}”</p>`).join('')}<p>${srcTag(nnc[0].src)}</p></details>` : ''}`, 'Show me') });
   for (const p of groups) steps.push({ teach: () => teach(S, `<div class="k">${esc(p.title)} · ${p.units.length}</div><p class="soft">${esc(GROUP_TXT[p.group])}</p>
-    ${p.units.map(u => `<div class="card"><button class="row" data-fail="${esc(u.id)}" style="margin:0 0 6px"><b>${esc(u.title)}</b><span class="tag amb">QRH ${esc(u.ref)}</span></button>
+    ${p.units.map(u => `<div class="card"><button class="row" data-fail="${esc(u.id)}" style="margin:0 0 6px"><b>${esc(u.title)}</b><span>${u.kind === 'failure2' ? typeTag(u) : `<span class="tag amb">QRH ${esc(u.ref)}</span>`}</span></button>
       ${u.see.length ? `<div class="annun">${lampsOf(u).map(it => lamp(it)).join('')}</div>` : u.when ? `<p class="soft" style="margin:4px 0">${bul(u.when)}</p>` : ''}
       ${u.group === 'sent' ? `<p style="margin:6px 0 0"><b>Sent here by:</b> ${esc(u.sentFrom.join(', '))}</p>` : `<p style="margin:6px 0 0"><b>First move:</b> ${esc(firstMove(u))}</p>`}
       ${u.land ? '<p class="muted" style="margin:4px 0 0">The checklist has a land at the nearest suitable airport step.</p>' : ''}</div>`).join('')}`) });
@@ -417,11 +540,11 @@ async function runBrief(unit) {
     if (others.length < 2) continue;
     const t = shuffle([u.title, ...others.slice(0, 2).map(o => o.title)]);
     const scene = u.see.length ? `<div class="annun">${lampsOf(u).map(it => lamp(it)).join('')}</div>` : `<div class="card">${bul(u.when)}</div>`;
-    steps.push({ ask: () => ({ label: 'Scenario · in the sim', q: u.see.length ? 'This comes on. What has failed?' : 'You notice this. What has failed?', html: scene, options: t, correct: t.indexOf(u.title), src: { manual: 'QRH', ref: u.ref, variant: V } }), onAnswer: (ok, tr) => { if (!tr) grade(`fg:${u.id}`, ok ? Rating.Good : Rating.Again); } });
+    steps.push({ ask: () => ({ label: 'Scenario · in the sim', q: u.see.length ? 'This comes on. What has failed?' : 'You notice this. What has failed?', html: scene, options: t, correct: t.indexOf(u.title), src: { manual: 'QRH', ref: u.ref, variant: CL(u.id).variant } }), onAnswer: (ok, tr) => { if (!tr) grade(`fg:${u.id}`, ok ? Rating.Good : Rating.Again); } });
     const fm = [...new Set(others.map(firstMove))].filter(x => x !== firstMove(u));
     const mix = others.filter(o => o.ia !== u.ia).map(firstMove).slice(0, 1).concat(fm).filter((x, i, a) => a.indexOf(x) === i).slice(0, 2);
     const o2 = shuffle([firstMove(u), ...mix]);
-    steps.push({ ask: () => ({ label: `Scenario · ${u.title}`, q: 'What is your first move?', html: scene, options: o2, correct: o2.indexOf(firstMove(u)), why: GROUP_TXT[u.group], src: u.ia ? { manual: 'QRH', ref: u.ref, variant: V } : nnc[2]?.src }) });
+    steps.push({ ask: () => ({ label: `Scenario · ${u.title}`, q: 'What is your first move?', html: scene, options: o2, correct: o2.indexOf(firstMove(u)), why: GROUP_TXT[u.group], src: u.ia ? { manual: 'QRH', ref: u.ref, variant: CL(u.id).variant } : nnc[2]?.src }) });
   }
   const r = await runQueue(S, steps);
   await finishUnit(S, unit.id, unit.title, r.asked ? `Right first time: ${r.firstRight} of ${r.asked}.` : '', usable.map(u => `fg:${u.id}`));
@@ -429,8 +552,8 @@ async function runBrief(unit) {
 
 // ---------- tabs ----------
 let TAB = 'today';
-const unitIcon = u => ({ lesson: ICON.book, lights: ICON.bolt, failure: ICON.hand, brief: ICON.flag, combined: ICON.scale, ready: ICON.flag }[u.kind]);
-const runUnit = u => u.kind === 'lesson' ? runLesson(u.id) : u.kind === 'lights' ? runLights(u) : u.kind === 'failure' ? runFailure(u.id) : u.kind === 'brief' ? runBrief(u) : u.kind === 'combined' ? runCombined(u.sys) : runReady(u.sys);
+const unitIcon = u => ({ lesson2: ICON.book, failure2: ICON.hand, lesson: ICON.book, lights: ICON.bolt, failure: ICON.hand, brief: ICON.flag, combined: ICON.scale, ready: ICON.flag }[u.kind]);
+const runUnit = u => u.kind === 'lesson2' ? runLesson2(u) : u.kind === 'failure2' ? runFailure2(u) : u.kind === 'lesson' ? runLesson(u.id) : u.kind === 'lights' ? runLights(u) : u.kind === 'failure' ? runFailure(u.id) : u.kind === 'brief' ? runBrief(u) : u.kind === 'combined' ? runCombined(u.sys, u.id) : runReady(u.sys, u.id);
 const nextUnit = (key, done) => COURSE().find(x => x.key === key).parts.flatMap(p => p.units).find(u => !done.has(u.id)) || null;
 async function render() {
   const root = $('#root');
@@ -443,7 +566,7 @@ async function render() {
     const fc = COURSE().find(c => c.key === focus); const nu = nextUnit(focus, done); const budget = Math.round(mins * 2.5);
     const tiles = COURSE().map(c => { const us = c.parts.flatMap(p => p.units); const d = us.filter(u => done.has(u.id)).length; return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === focus}" style="${c.key === focus ? 'border-color:var(--amb)' : ''}"><b>${esc(c.title)}</b><div class="prog"><i style="width:${Math.round(d / us.length * 100)}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units</span></button>`; }).join('');
     root.innerHTML = `<div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })} · <span style="color:var(--amb)">${st} day streak</span></span>${varSeg()}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })} · <span style="color:var(--amb)">${st} day streak</span></span><span class="tag both">MAX + NG</span></div>
     <h1>${esc(cy.title)}</h1><p class="soft">${cy.systems.map(s => esc(s.title)).join(' · ')}</p>
     <div class="hero"><span class="k">Today's session</span><h2>${nu ? `${esc(fc.title)}: ${esc(nu.title)}` : `${esc(fc.title)}: every unit done`}</h2>
       <div class="pills"><span class="pill">${Math.min(due, budget)} reviews</span>${nu ? '<span class="pill">1 new unit</span>' : ''}</div>
@@ -462,24 +585,26 @@ async function render() {
       out.push(`<div class="part"><span class="k">${esc(p.title)}</span>${p.group ? `<p class="muted" style="margin:4px 0 0;font-size:13px">${esc(GROUP_TXT[p.group])}</p>` : ''}</div>`);
       for (const u of p.units) {
         const d = done.has(u.id); const nx = !d && !foundNext; if (nx) foundNext = true;
-        const m = u.kind === 'failure' ? await mastery(failureCards(u.id)) : null;
-        const sub = u.kind === 'failure' ? failSub(u) : u.kind === 'lights' ? `${u.items.length} lights` : u.kind === 'lesson' ? 'How it works' : u.kind === 'brief' ? 'Start here: how each failure shows up and your first move' : '';
+        const m = u.kind === 'failure' || u.kind === 'failure2' ? await mastery(failureCards(u.id)) : null;
+        const sub = u.kind === 'lesson2' ? `How it works ${u.max && u.ng && u.max !== u.ng ? '<span class="tag max">MAX</span> <span class="tag ng">NG</span> differences' : '<span class="tag both">MAX = NG</span>'}` : u.kind === 'failure' || u.kind === 'failure2' ? failSub(u) : u.kind === 'lights' ? `${u.items.length} lights` : u.kind === 'lesson' ? 'How it works' : u.kind === 'brief' ? 'Start here: how each failure shows up and your first move' : '';
         out.push(`<button class="node${alt++ % 2 ? ' off' : ''} ${d ? 'done' : nx ? 'next' : ''}" data-u="${esc(u.id)}" aria-label="${esc(u.title)}${d ? ', done' : nx ? ', next' : ''}"><span class="b">${d ? ICON.check : nx ? ICON.play : unitIcon(u)}</span><span class="t"><b>${esc(u.title)}</b><span>${sub}${m ? ` <span class="tag m-${m}">${m}</span>` : ''}</span></span></button>`);
       }
     }
-    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)}</span>${varSeg()}</div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${COURSE().map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === focus}" style="${x.key === focus ? 'border-color:var(--amb);color:var(--amb)' : ''}">${esc(x.title)}</button>`).join('')}</div>${out.join('')}<p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
+    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)} · MAX and NG together</span></div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${COURSE().map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === focus}" style="${x.key === focus ? 'border-color:var(--amb);color:var(--amb)' : ''}">${esc(x.title)}</button>`).join('')}</div>${out.join('')}<p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
     $$('[data-u]', root).forEach(b => b.onclick = () => runUnit(all.find(u => u.id === b.dataset.u)));
   }
   if (TAB === 'practise') {
-    const iaKeys = [...new Set(cy.systems.flatMap(s => (s.checklists || []).filter(k => CL(k).verified && CL(k).lines.some(x => x.immediate))))];
+    const iaSig = k => iaLines(CL(k)).map(lineText).join('|');
+    const iaAll = [...new Set(ALLCY().flatMap(c => c.systems).flatMap(s => (s.checklists || []).filter(k => CL(k).verified && CL(k).lines.some(x => x.immediate))))];
+    const iaKeys = iaAll.filter(k => CL(k).variant === 'max' || !iaAll.some(m => CL(m).variant === 'max' && iaSig(m) === iaSig(k)));
     const rows = [];
     for (const s of cy.systems) {
-      const ms = await Promise.all((s.checklists || []).filter(k => CL(k).verified).map(k => mastery(failureCards(k)))); const n = t => ms.filter(m => m === t).length;
+      const ms = await Promise.all(ALLCY().flatMap(c => c.systems).filter(x => x.key === s.key).flatMap(x => x.checklists || []).filter(k => CL(k).verified).map(k => mastery(failureCards(k)))); const n = t => ms.filter(m => m === t).length;
       rows.push(`<div class="card"><b>${esc(s.title)}</b><div class="pills" style="margin:8px 0"><span class="tag m-solid">${n('solid')} solid</span><span class="tag m-learning">${n('learning')} learning</span><span class="tag m-new">${n('new')} new</span></div><div class="grid2"><button class="btn ghost" data-ready="${s.key}" style="min-height:48px;font-size:15px">Ready check</button><button class="btn ghost" data-qb="${s.key}" style="min-height:48px;font-size:15px">QB questions</button></div></div>`);
     }
     root.innerHTML = `<div class="wrap"><span class="k">Practise</span><h1>Drill what matters</h1>
-    <button class="row" data-ia><span class="tag amb">MEMORY</span><span><b>Immediate action items</b><br><span class="muted" style="font-size:13px">${iaKeys.length} checklists in this cycle</span></span><span class="chev">›</span></button>
+    <button class="row" data-ia><span class="tag amb">MEMORY</span><span><b>Immediate action items</b><br><span class="muted" style="font-size:13px">${iaKeys.length} checklists in this cycle, MAX and NG</span></span><span class="chev">›</span></button>
     <button class="row" data-comb><span class="tag blu">FCTM</span><span><b>Combined failures</b><br><span class="muted" style="font-size:13px">Which checklist first?</span></span><span class="chev">›</span></button>
     <h2>Mastery by system</h2>${rows.join('')}</div>`;
     $('[data-ia]', root).onclick = () => runIA(iaKeys);
@@ -488,7 +613,7 @@ async function render() {
     $$('[data-qb]', root).forEach(b => b.onclick = () => runQB(b.dataset.qb));
   }
   if (TAB === 'lookup') {
-    root.innerHTML = `<div class="wrap"><span class="k">Look up</span><h1>Find anything</h1><input class="search" id="q" type="search" placeholder="A light, alert or QRH checklist" aria-label="Search"><div id="res"></div>
+    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">Look up</span>${varSeg()}</div><h1>Find anything</h1><input class="search" id="q" type="search" placeholder="A light, alert or QRH checklist" aria-label="Search"><div id="res"></div>
     ${cy.systems.map(s => `<h2>${esc(s.title)}</h2>${(s.checklists || []).filter(k => CL(k).verified).map(k => `<button class="row" data-fail="${k}"><span class="tag amb">QRH ${esc(CL(k).ref)}</span><span>${esc(CL(k).title)}</span><span class="chev">›</span></button>`).join('')}`).join('')}</div>`;
     root.onclick = e => { const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item); const f = e.target.closest('[data-fail]'); if (f) openFailureRef(f.dataset.fail); };
     $('#q', root).oninput = e => {

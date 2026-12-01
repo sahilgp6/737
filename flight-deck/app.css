@@ -111,3 +111,12 @@ img.page{width:100%;height:auto;border-radius:10px;background:#fff;display:block
 .schem .flow.act{stroke:var(--grn);stroke-dasharray:8 6;animation:dash 1s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-14}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tag.max{background:#3a2a06;color:#ffb21e;border-color:#6a4a0c}
+.tag.ng{background:#08283a;color:#4cc3ff;border-color:#0f4c6e}
+.tag.both{background:#0c2a18;color:#3ee07a;border-color:#155a31}
+mark.dmax{background:#5a3d05;color:#ffd27a;border-radius:4px;padding:0 2px}
+mark.dng{background:#073a57;color:#9fe0ff;border-radius:4px;padding:0 2px}
+.card.diff hr{border:0;border-top:1px dashed #2a3442;margin:10px 0}
+.li.dmaxl{border-left:3px solid #ffb21e}
+.li.dngl{border-left:3px solid #4cc3ff}
+.li.dmaxl .n,.li.dngl .n{min-width:44px}

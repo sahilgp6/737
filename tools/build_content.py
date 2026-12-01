@@ -219,6 +219,47 @@ for cy in cycles:
             if us: parts.append({'title': t, 'group': g, 'units': us})
         parts.append({'title': 'Put it together', 'units': [{'kind': 'combined', 'id': f"combined-{sy['key']}-{V}", 'sys': sy['key'], 'title': 'Combined failures'}, {'kind': 'ready', 'id': f"ready-{sy['key']}-{V}", 'sys': sy['key'], 'title': 'Ready check'}]})
         courses.append({'key': sy['key'], 'variant': V, 'title': sy['title'], 'ref': sy['ref'], 'parts': parts})
+# combined course: MAX and NG taught together, differences highlighted in the app
+def pair_title(t):
+    t = re.sub(r'\s*\(.*?\)', '', t).strip().upper()
+    return {'BLEED TRIP OFF': 'BLEED'}.get(t, t)
+byv = {(c['variant'], c['key']): c for c in courses}
+for cy in [c for c in cycles if c.get('variant') == 'max']:
+    for sy in cy['systems']:
+        K = sy['key']; M = byv[('max', K)]; N = byv[('ng', K)]
+        parts = []
+        lm = [l for l in lessons if l.get('system') == K]
+        base = {}
+        for l in sorted(lm, key=lambda l: l['order']):
+            b = l['id'][:-1] if l['id'].endswith('n') else l['id']
+            d = base.setdefault(b, {'kind': 'lesson2', 'id': b, 'title': l['title']})
+            vs = l.get('variants', ['max'])
+            if 'max' in vs: d['max'] = l['id']
+            if 'ng' in vs: d['ng'] = l['id']
+        if base: parts.append({'title': 'How it works', 'units': list(base.values())})
+        li = list(dict.fromkeys(light_items(sy, 'max') + light_items(sy, 'ng')))
+        grp = [li[i:i + 5] for i in range(0, len(li), 5)]
+        if grp: parts.append({'title': 'The lights and what they mean', 'units': [{'kind': 'lights', 'id': f"lights-{K}-{n + 1}-both", 'title': f"Lights {n + 1}: " + re.sub(r'\s*\(.*?\)|\s+Lights?$|\s+Alert$', '', ids[g[0]]['title']).strip(), 'items': g} for n, g in enumerate(grp)]})
+        fm = [u for p in M['parts'] if p.get('group') for u in p['units']]
+        fn = [u for p in N['parts'] if p.get('group') for u in p['units']]
+        used = set(); fu = []
+        for u in fm:
+            m = next((x for x in fn if x['id'] not in used and pair_title(x['title']) == pair_title(u['title'])), None)
+            if m: used.add(m['id'])
+            fu.append({**u, 'kind': 'failure2', 'max': u['id'], 'ng': m['id'] if m else None, 'refs': {'max': u['ref'], 'ng': m['ref'] if m else None}, 'ngTitle': m['title'] if m else None})
+        for x in fn:
+            if x['id'] not in used: fu.append({**x, 'kind': 'failure2', 'max': None, 'ng': x['id'], 'refs': {'max': None, 'ng': x['ref']}})
+        for u in fu:
+            a, b = u['max'] and qrh_cl[u['max']], u['ng'] and qrh_cl[u['ng']]
+            if a and b:
+                lt = lambda c: [(x['t'], x.get('control'), x.get('action'), x.get('text')) for x in c['lines']]
+                u['same'] = lt(a) == lt(b) and (a.get('condition') or '') == (b.get('condition') or '')
+        parts.append({'title': 'Failures to expect', 'units': [{'kind': 'brief', 'id': f'brief-{K}-both', 'sys': K, 'title': f'What the instructor can give you ({len(fu)})'}]})
+        for g, t in GROUPS:
+            us = [u for u in fu if u['group'] == g]
+            if us: parts.append({'title': t, 'group': g, 'units': us})
+        parts.append({'title': 'Put it together', 'units': [{'kind': 'combined', 'id': f'combined-{K}-both', 'sys': K, 'title': 'Combined failures'}, {'kind': 'ready', 'id': f'ready-{K}-both', 'sys': K, 'title': 'Ready check'}]})
+        courses.append({'key': K, 'variant': 'both', 'title': sy['title'], 'ref': sy['ref'], 'parts': parts})
 json.dump(courses, open(f'{OUT}/course.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('course:', [(c['key'], c['variant'], sum(len(p['units']) for p in c['parts'])) for c in courses])
 for c in courses:
