@@ -17,6 +17,14 @@
       "variant": "max",
       "ref": "7.10.10"
      }
+    },
+    {
+     "text": "Note: Blinking is inhibited: • during takeoff from 80 knots to 800 feet RA, or 30 seconds after reaching 80 knots, whichever occurs first • during landing below 200 feet RA until 30 seconds after touchdown • during periods when blinking is inhibited, alerts illuminate steady.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.10.11"
+     }
     }
    ],
    "location": "INBOARD DISPLAY UNIT"
@@ -29,6 +37,14 @@
       "manual": "FCOM",
       "variant": "ng",
       "ref": "7.11.8"
+     }
+    },
+    {
+     "text": "Note: Blinking is inhibited: • during takeoff from 80 knots to 400 feet RA, or 30 seconds after reaching 80 knots, whichever occurs first • during landing below 200 feet RA until 30 seconds after touchdown • during periods when blinking is inhibited, alerts illuminate steady",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.11.9"
      }
     }
    ],
@@ -53,6 +69,14 @@
       "variant": "max",
       "ref": "7.10.10"
      }
+    },
+    {
+     "text": "Note: Blinking is inhibited: • during takeoff from 80 knots to 800 feet RA, or 30 seconds after reaching 80 knots, whichever occurs first • during landing below 200 feet RA until 30 seconds after touchdown • during periods when blinking is inhibited, alerts illuminate steady.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.10.11"
+     }
     }
    ],
    "location": "INBOARD DISPLAY UNIT"
@@ -65,6 +89,14 @@
       "manual": "FCOM",
       "variant": "ng",
       "ref": "7.11.8"
+     }
+    },
+    {
+     "text": "Note: Blinking is inhibited: • during takeoff from 80 knots to 400 feet RA, or 30 seconds after reaching 80 knots, whichever occurs first • during landing below 200 feet RA until 30 seconds after touchdown • during periods when blinking is inhibited, alerts illuminate steady",
+     "src": {
+      "manual": "FCOM",
+      "variant": "ng",
+      "ref": "7.11.9"
      }
     }
    ],
@@ -88,6 +120,14 @@
       "manual": "FCOM",
       "variant": "max",
       "ref": "7.10.10"
+     }
+    },
+    {
+     "text": "Note: Blinking is inhibited: • during takeoff from 80 knots to 800 feet RA, or 30 seconds after reaching 80 knots, whichever occurs first • during landing below 200 feet RA until 30 seconds after touchdown • during periods when blinking is inhibited, alerts illuminate steady.",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.10.11"
      }
     }
    ],
@@ -120,6 +160,14 @@
    "quotes": [
     {
      "text": "Illuminated (amber) – • steady • the thrust is more than the commanded thrust; or • the thrust is less than the commanded thrust • displayed in conjunction with amber N1 command sector for affected engine • blinking – with a condition of more than or less than commanded thrust. The alert and entire block will blink for 10 seconds and then the alert only will remain steady until the condition no longer exists (see Note).",
+     "src": {
+      "manual": "FCOM",
+      "variant": "max",
+      "ref": "7.10.11"
+     }
+    },
+    {
+     "text": "Note: Blinking is inhibited: • during takeoff from 80 knots to 800 feet RA, or 30 seconds after reaching 80 knots, whichever occurs first • during landing below 200 feet RA until 30 seconds after touchdown • during periods when blinking is inhibited, alerts illuminate steady.",
      "src": {
       "manual": "FCOM",
       "variant": "max",
