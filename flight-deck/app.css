@@ -120,3 +120,6 @@ mark.dng{background:#073a57;color:#9fe0ff;border-radius:4px;padding:0 2px}
 .li.dmaxl{border-left:3px solid #ffb21e}
 .li.dngl{border-left:3px solid #4cc3ff}
 .li.dmaxl .n,.li.dngl .n{min-width:44px}
+.li.ord{width:100%;text-align:left;cursor:pointer}
+.li.okl{border-left:3px solid var(--grn)}
+.li.nol{border-left:3px solid #ff6b5a}

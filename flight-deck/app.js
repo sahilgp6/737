@@ -261,7 +261,7 @@ async function runFailure(key, other = null, u = null) {
   else steps.push({ teach: () => teach(S, `<div class="k">The whole checklist ${u ? typeTag(u) : ''}</div><h1>${esc(c.title)}</h1><div class="list">${c.lines.map(lineHTML).join('')}</div>${srcTag(src)}`) });
   const gd = lead ? storyFor(lead.id).branches.filter(b => ['ground', 'dispatch'].includes(b.key)) : [];
   if (gd.length) steps.push({ teach: () => teach(S, `<div class="k">On the ground and dispatch</div>${gd.map(b => `<h2>${esc(b.title)}</h2><div class="list">${(b.quotes || []).map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)} ${srcTag(q.src)}</span></div>`).join('')}</div>`).join('')}`) });
-  if (ia.length) steps.push({ teach: () => recall(S, `ia:${key}`, 'From memory', `Say the immediate action items for ${c.title} out loud.`, `<div class="list">${ia.map(lineHTML).join('')}</div>`) });
+  if (ia.length > 1) steps.push({ teach: () => iaDrill(S, key, 'From memory') });
   const r = await runQueue(S, steps);
   await finishUnit(S, key, c.title, r.asked ? `Right first time: ${r.firstRight} of ${r.asked}.` : '', [...failureCards(key), ...(other ? [...failureCards(other), ...difFail(c, CL(other)).slice(0, 3).map((_, i) => `dif:f:${key}|${other}:${i}`)] : []), ...lights.filter(it => it[V]).map(it => `c2i:${it.id}:${V}`)]);
 }
@@ -331,7 +331,7 @@ async function buildReview(id) {
   }
   if (type === 'dif') return buildDif(rest);
   const key = rest.join(':'); const c = CL(key); if (!c) return null;
-  if (type === 'ia') return { recall: ['Review · immediate action items', c.title, `<div class="list">${iaLines(c).map(lineHTML).join('')}</div>`] };
+  if (type === 'ia') return iaLines(c).length > 1 ? { order: key } : { recall: ['Review · immediate action items', c.title, `<div class="list">${iaLines(c).map(lineHTML).join('')}</div>`] };
   if (type === 'fg') { const others = (sysOf(key)?.checklists || []).filter(k => k !== key && CL(k).condition).map(CL); if (!c.condition || others.length < 2) return null; const opts = shuffle([c.condition, ...shuffle(others).slice(0, 2).map(o => o.condition)]); return { ask: () => ({ label: 'Review · what has happened?', q: c.title, options: opts, correct: opts.indexOf(c.condition), src: { manual: 'QRH', ref: c.ref, variant: c.variant } }) }; }
   if (type === 'cl') { const n = c.lines.filter(isAct).length; if (n < 3) return null; const i = 1 + Math.floor(Math.random() * (n - 1)); return { ask: () => nextStepAsk(c, i, `Review · ${c.title} · what comes next?`) }; }
   return null;
@@ -341,18 +341,19 @@ async function runReview(n, then) {
   const S = screen({ runner: true }); let right = 0, total = 0; const steps = [];
   for (const id of ids) {
     const b = await buildReview(id); if (!b) continue;
-    if (b.recall) steps.push({ teach: async () => { total++; if (await recall(S, id, ...b.recall)) right++; } });
+    if (b.order) steps.push({ teach: async () => { total++; if (await iaDrill(S, b.order, 'Review · memory items')) right++; } });
+    else if (b.recall) steps.push({ teach: async () => { total++; if (await recall(S, id, ...b.recall)) right++; } });
     else steps.push({ ...b, onAnswer: (ok, t) => { if (!t) { total++; if (ok) right++; grade(id, ok ? Rating.Good : Rating.Again); } } });
   }
-  if (!steps.length) { history.back(); if (then) setTimeout(then, 260); return; }
+  if (!steps.length) { closeS(S); if (then) setTimeout(then, 260); return; }
   await runQueue(S, steps); S.progress(1);
   S.show(`<div class="celebrate"><div class="big">${right}/${total}</div><h1>Reviews done</h1><p class="muted">Missed cards come back sooner.</p></div>`, `<button class="btn amb" data-go>${then ? 'Next: new unit' : 'Done'}</button>`);
   $('[data-go]', S.foot).onclick = () => { history.back(); if (then) setTimeout(then, 260); };
 }
 async function runIA(keys) {
-  const S = screen({ runner: true });
-  await runQueue(S, shuffle(keys).map(k => { const c = CL(k); const twin = ALLCY().flatMap(x => x.systems).flatMap(x => x.checklists || []).find(m => m !== k && CL(m).variant !== c.variant && CL(m).title === c.title); const same = twin && iaLines(CL(twin)).map(lineText).join('|') === iaLines(c).map(lineText).join('|'); return { teach: () => recall(S, `ia:${k}`, `Immediate action items · ${same ? 'MAX = NG' : c.variant.toUpperCase()}`, c.title, `<div class="list">${iaLines(c).map(lineHTML).join('')}</div>${srcTag({ manual: 'QRH', ref: c.ref, variant: c.variant })}`) }; }));
-  S.progress(1); S.show(`<div class="celebrate"><div class="big">Done</div><h1>Immediate action items</h1><p class="muted">Each one is now in your spaced reviews.</p></div>`, `<button class="btn amb" data-go>Done</button>`); $('[data-go]', S.foot).onclick = () => closeS(S);
+  const S = screen({ runner: true }); let right = 0;
+  await runQueue(S, shuffle(keys).map(k => ({ teach: async () => { if (iaLines(CL(k)).length > 1) { if (await iaDrill(S, k)) right++; } else { const c = CL(k); if (await recall(S, `ia:${k}`, `Immediate action items · ${c.variant.toUpperCase()}`, c.title, `<div class="list">${iaLines(c).map(lineHTML).join('')}</div>`)) right++; } } })));
+  S.progress(1); S.show(`<div class="celebrate"><div class="big">${right}/${keys.length}</div><h1>Immediate action items</h1><p class="muted">Each one is now in your spaced reviews.</p></div>`, `<button class="btn amb" data-go>Done</button>`); $('[data-go]', S.foot).onclick = () => closeS(S);
 }
 async function runQB(key) {
   D.qb = D.qb || await j('data/qb.json'); const qs = shuffle(D.qb[key] || []).slice(0, 10); if (!qs.length) return;
@@ -573,6 +574,162 @@ async function runBrief(unit) {
   await finishUnit(S, unit.id, unit.title, r.asked ? `Right first time: ${r.firstRight} of ${r.asked}.` : '', usable.map(u => `fg:${u.id}`));
 }
 
+// ---------- ordering drills: memory items and checklist build ----------
+function orderTask(S, { label, q, html = '', lines, src }) {
+  return new Promise(done => {
+    const items = lines.map((t, i) => ({ t, i })); const bank = shuffle(items); const picked = [];
+    const draw = () => {
+      S.show(`<div class="k">${esc(label)}</div><div class="q">${esc(q)}</div>${html}<p class="muted">Tap the lines in order. Tap a placed line to take it back.</p>
+        <div class="list">${picked.map((x, k) => `<button class="li ord" data-back-i="${k}"><span class="n">${k + 1}</span><span>${esc(x.t)}</span></button>`).join('') || '<div class="muted" style="padding:10px">Nothing placed yet.</div>'}</div>
+        <div class="opts" style="margin-top:12px">${bank.map((x, k) => `<button class="opt" data-pick="${k}">${esc(x.t)}</button>`).join('')}</div>`,
+        `<button class="btn amb" data-go ${bank.length ? 'disabled' : ''}>Check</button>`);
+      $$('[data-pick]', S.body).forEach(b => b.onclick = () => { picked.push(bank.splice(+b.dataset.pick, 1)[0]); draw(); });
+      $$('[data-back-i]', S.body).forEach(b => b.onclick = () => { bank.push(picked.splice(+b.dataset.backI, 1)[0]); draw(); });
+      $('[data-go]', S.foot).onclick = () => {
+        const ok = picked.every((x, k) => x.t === lines[k]);
+        S.show(`<div class="k">${esc(label)}</div><div class="q">${esc(q)}</div><div class="list">${lines.map((t, k) => { const mine = picked[k]?.t === t; return `<div class="li ${mine ? 'okl' : 'nol'}"><span class="n">${k + 1}</span><span>${esc(t)}${mine ? '' : `<br><span class="muted">You put: ${esc(picked[k]?.t || '')}</span>`}</span></div>`; }).join('')}</div>${src ? srcTag(src) : ''}`,
+          `<div class="fbh">${ok ? 'Correct order' : 'Not in order'}</div><button class="btn ${ok ? 'grn' : 'red'}" data-go>Continue</button>`, ok ? 'ok' : 'no');
+        $('[data-go]', S.foot).onclick = () => done(ok);
+      };
+    };
+    draw();
+  });
+}
+const iaOrder = c => iaLines(c).map(lineText);
+async function iaDrill(S, k, label = 'Immediate action items') {
+  const c = CL(k); const ok = await orderTask(S, { label: `${label} · ${c.variant.toUpperCase()}`, q: c.title, lines: iaOrder(c), src: { manual: 'QRH', ref: c.ref, variant: c.variant } });
+  await grade(`ia:${k}`, ok ? Rating.Good : Rating.Again); return ok;
+}
+function clChunks(c, size = 6) { const acts = c.lines.filter(isAct).map(lineText); const out = []; for (let i = 0; i < acts.length; i += size) out.push({ from: i, lines: acts.slice(i, i + size) }); return out.filter(x => x.lines.length > 1 && new Set(x.lines).size === x.lines.length); }
+async function runBuild(keys) {
+  const S = screen({ runner: true }); let right = 0, total = 0; const steps = [];
+  for (const k of keys) { const c = CL(k); const full = clChunks(c); const ch = full.length > 3 ? [full[0], ...shuffle(full.slice(1)).slice(0, 2)].sort((x, y) => x.from - y.from) : full; let allOk = true;
+    ch.forEach((x, n) => steps.push({ teach: async () => { const ok = await orderTask(S, { label: `Checklist build · ${c.variant.toUpperCase()} · part ${full.indexOf(x) + 1} of ${full.length}`, q: c.title, html: x.from ? `<p class="muted">Starts after: ${esc(c.lines.filter(isAct).map(lineText)[x.from - 1])}</p>` : '', lines: x.lines, src: { manual: 'QRH', ref: c.ref, variant: c.variant } }); total++; if (ok) right++; else allOk = false; if (n === ch.length - 1) await grade(`cl:${k}`, allOk ? Rating.Good : Rating.Again); } })); }
+  await runQueue(S, steps); S.progress(1);
+  S.show(`<div class="celebrate"><div class="big">${right}/${total}</div><h1>Checklist build</h1><p class="muted">Parts in the right order.</p></div>`, `<button class="btn amb" data-go>Done</button>`); $('[data-go]', S.foot).onclick = () => closeS(S);
+}
+
+// ---------- sim session: failures arrive, you act, then a debrief ----------
+async function runSim(sysKey) {
+  const v = Math.random() < 0.5 ? 'max' : 'ng'; const cy = ALLCY().find(c => c.variant === v);
+  const keys = cy.systems.filter(s => sysKey === 'all' || s.key === sysKey).flatMap(s => s.checklists || []).filter(k => CL(k).verified && CL(k).condition);
+  const pool = keys.filter(k => CL(k).see?.length || CL(k).lines.some(x => x.immediate));
+  if (pool.length < 3) return;
+  for (const k of keys) await getItems(itemsFor(CL(k)));
+  const a = CL(pick(pool)); let b = null, d = null;
+  for (const k of shuffle(cy.systems.flatMap(s => s.checklists || []).filter(k => CL(k).verified && CL(k).condition))) { const c = CL(k); if (c === a || c.title === a.title) continue; const r = decide(a, c); if (r) { b = c; d = r; break; } }
+  const S = screen({ runner: true }); const log = []; const t0 = Date.now(); const steps = [];
+  const scene = c => { const ls = (c.see || []).map(id => D.items.get(id)).filter(Boolean); return ls.length ? `<div class="annun">${ls.map(it => lamp(it)).join('')}</div>` : `<div class="card"><span class="muted">You notice:</span><br>${bul(c.condition)}</div>`; };
+  const fm = c => c.lines.some(x => x.immediate) ? `From memory: ${lineText(iaLines(c)[0])}` : `Call for the ${c.title} checklist`;
+  const event = (c, n) => {
+    const others = shuffle(keys.map(CL).filter(o => o.title !== c.title && o.condition));
+    const t = shuffle([c.title, ...others.slice(0, 2).map(o => o.title)]);
+    steps.push({ ask: () => ({ label: `Sim · ${v.toUpperCase()} · failure ${n}`, q: 'What has failed?', html: scene(c), options: t, correct: t.indexOf(c.title), src: { manual: 'QRH', ref: c.ref, variant: v } }), onAnswer: (ok, tr) => { if (!tr) { log.push([`Failure ${n}: name it`, c.title, ok]); grade(`fg:${keyOf(c)}`, ok ? Rating.Good : Rating.Again); } } });
+    const o2 = shuffle([...new Set([fm(c), ...others.map(fm)])].filter(x => x !== fm(c)).slice(0, 2).concat(fm(c)));
+    steps.push({ ask: () => ({ label: `Sim · ${c.title}`, q: 'Your first move?', html: scene(c), options: o2, correct: o2.indexOf(fm(c)) }), onAnswer: (ok, tr) => { if (!tr) log.push([`Failure ${n}: first move`, fm(c), ok]); } });
+    if (c.lines.some(x => x.immediate) && iaOrder(c).length > 1) steps.push({ teach: async () => { const ok = await iaDrill(S, keyOf(c), 'Sim · memory items'); log.push([`Failure ${n}: memory items`, c.title, ok]); } });
+    const acts = c.lines.filter(isAct); const start = c.lines.findIndex(x => !x.immediate && isAct(x));
+    const from = Math.max(1, acts.indexOf(c.lines[start]));
+    for (let i = from; i < Math.min(acts.length, from + 3); i++) steps.push({ ask: () => nextStepAsk(c, i, `Sim · ${c.title} · read and do`), onAnswer: (ok, tr) => { if (!tr) { log.push([`Failure ${n}: checklist step`, lineText(acts[i]), ok]); grade(`cl:${keyOf(c)}`, ok ? Rating.Good : Rating.Again); } } });
+  };
+  steps.push({ teach: () => teach(S, `<div class="k">Sim session · ${v.toUpperCase()}</div><h1>${sysKey === 'all' ? 'All cycle systems' : esc(cy.systems.find(s => s.key === sysKey).title)}</h1><p style="font-size:17px">Failures will come in one at a time. Name each one, make your first move, do the memory items if there are any, then run the checklist. A second failure may come in while you work.</p><p class="muted">Aircraft for this session: ${v.toUpperCase()}. The clock starts now.</p>`, 'Start') });
+  event(a, 1);
+  if (b) {
+    steps.push({ ask: () => { const o = shuffle([a, b]); return { label: 'Sim · second failure', q: 'This also comes on. Which checklist comes first?', html: scene(b) + o.map(c => `<div class="card"><b>${esc(c.title)}</b> ${srcTag({ manual: 'QRH', ref: c.ref, variant: v })}</div>`).join(''), options: o.map(c => `${c.title} first`), correct: o.indexOf(d.first), why: d.why + (d.rule ? ` FCTM: “${D.refs.rules.priority[d.rule].text}”` : ''), src: d.rule ? D.refs.rules.priority[d.rule].src : undefined }; }, onAnswer: (ok, tr) => { if (!tr) log.push(['Priority of the two failures', `${d.first.title} first`, ok]); } });
+    event(b, 2);
+  }
+  await runQueue(S, steps);
+  const secs = Math.round((Date.now() - t0) / 1000); const okN = log.filter(x => x[2]).length; S.progress(1);
+  const sim = await getSetting('simLog', []); sim.push({ at: Date.now(), v, sys: sysKey, ok: okN, n: log.length, secs }); await setSetting('simLog', sim.slice(-50));
+  S.show(`<div class="celebrate"><div class="big">${okN}/${log.length}</div><h1>Debrief</h1><p class="muted">${v.toUpperCase()} · ${Math.floor(secs / 60)} min ${secs % 60} s</p></div>
+    <div class="list">${log.map(([w, x, ok]) => `<div class="li ${ok ? 'okl' : 'nol'}"><span class="n">${ok ? '✓' : '✗'}</span><span><b>${esc(w)}</b><br>${esc(x)}</span></div>`).join('')}</div>
+    <p class="muted" style="margin-top:8px">Missed items come back first in your reviews.</p>`, `<div class="grid2"><button class="btn ghost" data-again>Another</button><button class="btn amb" data-go>Done</button></div>`);
+  $('[data-go]', S.foot).onclick = () => closeS(S);
+  $('[data-again]', S.foot).onclick = () => { closeS(S); setTimeout(() => runSim(sysKey), 300); };
+}
+const keyOf = c => Object.keys(D.refs.checklists).find(k => D.refs.checklists[k] === c);
+
+// ---------- weak spots ----------
+async function cardName(id) {
+  const [type, ...rest] = id.split(':');
+  if (type === 'c2i' || type === 'i2c') { const it = await getItem(rest[0]); return it && [`${shortName(it.title)}`, `Light · ${rest[1].toUpperCase()}`]; }
+  if (['ia', 'cl', 'fg'].includes(type)) { const c = CL(rest.join(':')); return c && [c.title, `${{ ia: 'Memory items', cl: 'Checklist steps', fg: 'Recognising it' }[type]} · ${c.variant.toUpperCase()} QRH ${c.ref}`]; }
+  if (type === 'chk') { const l = D.lessons.find(x => x.id === rest[0]); return l && [l.check?.[+rest[1]]?.prompt || l.title, `Lesson ${l.id}`]; }
+  if (type === 'dif') { const b = await buildDif(rest); return b && [b.ask().html.replace(/<[^>]+>/g, '').slice(0, 90), 'MAX or NG difference']; }
+  return null;
+}
+async function weakCards() {
+  const miss = new Map(); for (const l of await db.reviewLogs.toArray()) if (l.rating === Rating.Again) miss.set(l.cardId, (miss.get(l.cardId) || 0) + 1);
+  return (await db.cardStates.bulkGet([...miss.keys()])).filter(c => c && !(c.state === 2 && c.stability >= 7)).map(c => ({ ...c, lapses: miss.get(c.cardId) })).sort((a, b) => (b.lapses - a.lapses) || (a.stability - b.stability));
+}
+async function openWeak() {
+  const ws = await weakCards(); const S = screen({ title: 'Weak spots' });
+  const rows = []; for (const c of ws.slice(0, 60)) { const n = await cardName(c.cardId); if (n) rows.push({ id: c.cardId, n, l: c.lapses }); }
+  const dif = rows.filter(r => r.id.startsWith('dif:')).length;
+  S.body.innerHTML = `<div class="wrap"><h1>${rows.length ? `${rows.length} weak spots` : 'No weak spots yet'}</h1><p class="soft">Cards you have missed, most missed first.${dif ? ` ${dif} are MAX or NG mix-ups.` : ''}</p>
+    ${rows.length ? `<button class="btn amb" data-drill style="margin:8px 0 14px">Drill these now</button>` : ''}
+    ${rows.map(r => `<div class="row" style="cursor:default"><span class="tag ${r.l > 2 ? 'm-new' : 'm-learning'}">${r.l}×</span><span><b>${esc(r.n[0])}</b><br><span class="muted" style="font-size:13px">${esc(r.n[1])}</span></span></div>`).join('')}</div>`;
+  const d = $('[data-drill]', S.body); if (d) d.onclick = () => runCards(rows.map(r => r.id).slice(0, 25), 'Weak spots');
+}
+async function runCards(ids, title) {
+  const S = screen({ runner: true }); let right = 0, total = 0; const steps = [];
+  for (const id of ids) { const b = await buildReview(id); if (!b) continue;
+    if (b.order) steps.push({ teach: async () => { total++; if (await iaDrill(S, b.order, 'Review · memory items')) right++; } });
+    else if (b.recall) steps.push({ teach: async () => { total++; if (await recall(S, id, ...b.recall)) right++; } });
+    else steps.push({ ...b, onAnswer: (ok, t) => { if (!t) { total++; if (ok) right++; grade(id, ok ? Rating.Good : Rating.Again); } } }); }
+  await runQueue(S, steps); S.progress(1);
+  S.show(`<div class="celebrate"><div class="big">${right}/${total}</div><h1>${esc(title)}</h1></div>`, `<button class="btn amb" data-go>Done</button>`); $('[data-go]', S.foot).onclick = () => closeS(S);
+}
+
+// ---------- backup and restore ----------
+async function exportProgress() {
+  const data = { app: 'flightdeck', version: 1, exportedAt: new Date().toISOString(), tables: {} };
+  for (const t of ['cardStates', 'reviewLogs', 'lessonProgress', 'settings']) data.tables[t] = await db[t].toArray();
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  const name = `flight-deck-progress-${new Date().toISOString().slice(0, 10)}.json`;
+  const file = new File([blob], name, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); } catch (e) { if (e.name === 'AbortError') return false; } }
+  else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); }
+  await setSetting('lastBackup', Date.now()); return true;
+}
+async function importProgress(file) {
+  const data = JSON.parse(await file.text());
+  if (data.app !== 'flightdeck' || !data.tables) throw new Error('This is not a Flight Deck backup file.');
+  const dates = o => { for (const k of ['due', 'last_review']) if (o[k]) o[k] = new Date(o[k]); return o; };
+  await db.transaction('rw', db.cardStates, db.reviewLogs, db.lessonProgress, db.settings, async () => {
+    for (const t of ['cardStates', 'reviewLogs', 'lessonProgress', 'settings']) { await db[t].clear(); await db[t].bulkPut((data.tables[t] || []).map(t === 'cardStates' ? dates : x => x)); }
+  });
+  return data.exportedAt;
+}
+function openBackup() {
+  const S = screen({ title: 'Back up your progress' });
+  (async () => {
+    const lb = await getSetting('lastBackup', 0); const n = await db.cardStates.count(); const persisted = navigator.storage?.persisted ? await navigator.storage.persisted() : false;
+    S.body.innerHTML = `<div class="wrap"><h1>Your progress</h1><p class="soft">${n} cards and your finished units are stored only on this device. Clearing browser data or changing phones removes them.</p>
+      <p class="muted">Last backup: ${lb ? new Date(lb).toLocaleString('en-GB') : 'never'}${persisted ? ' · this browser keeps the data protected' : ''}</p>
+      <button class="btn amb" data-exp style="margin:10px 0">Save a backup file</button>
+      <p class="muted">On iPhone, choose Save to Files or send it to your Drive.</p>
+      <label class="btn ghost" style="display:flex;align-items:center;justify-content:center;margin-top:18px">Restore from a backup file<input type="file" accept="application/json,.json" data-imp hidden></label>
+      <p class="muted">Restoring replaces the progress on this device with the file's.</p><div data-msg></div></div>`;
+    $('[data-exp]', S.body).onclick = async () => { if (await exportProgress()) $('[data-msg]', S.body).innerHTML = '<div class="card">Backup saved.</div>'; };
+    $('[data-imp]', S.body).onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const at = await importProgress(f); $('[data-msg]', S.body).innerHTML = `<div class="card">Restored the backup from ${esc(new Date(at).toLocaleString('en-GB'))}.</div>`; } catch (err) { $('[data-msg]', S.body).innerHTML = `<div class="card">${esc(err.message)}</div>`; } };
+  })();
+}
+
+// ---------- pace to the sim date ----------
+async function pace(done) {
+  const sd = await getSetting('simDate', null); if (!sd) return null;
+  const units = COURSE().flatMap(c => c.parts.flatMap(p => p.units)); const total = units.length; const did = units.filter(u => done.has(u.id)).length;
+  const day = 864e5, today = new Date(new Date().toDateString()).getTime(), end = new Date(sd.date + 'T00:00').getTime();
+  const daysLeft = Math.max(0, Math.round((end - today) / day)); const left = total - did;
+  const perDay = daysLeft ? Math.ceil(left / daysLeft) : left;
+  const span = Math.max(1, Math.round((end - sd.startDay) / day)); const gone = Math.min(span, Math.max(0, Math.round((today - sd.startDay) / day)));
+  const expected = Math.floor(sd.startDone + (total - sd.startDone) * gone / span); const behind = Math.max(0, expected - did);
+  return { date: sd.date, daysLeft, left, perDay, behind, total, did };
+}
+const nextUnits = (focus, done, n) => { const order = [COURSE().find(c => c.key === focus), ...COURSE().filter(c => c.key !== focus)]; return order.flatMap(c => c.parts.flatMap(p => p.units)).filter(u => !done.has(u.id)).slice(0, n); };
+async function runChain(units) { for (const u of units) { await runUnit(u); await new Promise(r => setTimeout(r, 320)); } }
+
 // ---------- tabs ----------
 let TAB = 'today';
 const unitIcon = u => ({ lesson2: ICON.book, failure2: ICON.hand, lesson: ICON.book, lights: ICON.bolt, failure: ICON.hand, brief: ICON.flag, combined: ICON.scale, ready: ICON.flag }[u.kind]);
@@ -586,20 +743,26 @@ async function render() {
   root.onclick = null;
   if (TAB === 'today') {
     const due = (await dueCards()).length, st = await streak();
-    const fc = COURSE().find(c => c.key === focus); const nu = nextUnit(focus, done); const budget = Math.round(mins * 2.5);
+    const fc = COURSE().find(c => c.key === focus); const pc = await pace(done); const nNew = pc ? Math.max(1, Math.min(6, pc.perDay)) : 1; const nus = nextUnits(focus, done, nNew); const nu = nus[0]; const budget = Math.round(mins * 2.5);
+    const lb = await getSetting('lastBackup', 0); const stale = (await db.cardStates.count()) > 0 && Date.now() - lb > 7 * 864e5;
     const tiles = COURSE().map(c => { const us = c.parts.flatMap(p => p.units); const d = us.filter(u => done.has(u.id)).length; return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === focus}" style="${c.key === focus ? 'border-color:var(--amb)' : ''}"><b>${esc(c.title)}</b><div class="prog"><i style="width:${Math.round(d / us.length * 100)}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units</span></button>`; }).join('');
     root.innerHTML = `<div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })} · <span style="color:var(--amb)">${st} day streak</span></span><span class="tag both">MAX + NG</span></div>
     <h1>${esc(cy.title)}</h1><p class="soft">${cy.systems.map(s => esc(s.title)).join(' · ')}</p>
     <div class="hero"><span class="k">Today's session</span><h2>${nu ? `${esc(fc.title)}: ${esc(nu.title)}` : `${esc(fc.title)}: every unit done`}</h2>
-      <div class="pills"><span class="pill">${Math.min(due, budget)} reviews</span>${nu ? '<span class="pill">1 new unit</span>' : ''}</div>
+      <div class="pills"><span class="pill">${Math.min(due, budget)} reviews</span>${nus.length ? `<span class="pill">${nus.length} new unit${nus.length > 1 ? 's' : ''}</span>` : ''}</div>
       <div class="seg" role="group" aria-label="Session length">${[5, 12, 20].map(m => `<button data-m="${m}" aria-pressed="${m === mins}">${m} min</button>`).join('')}</div>
-      <button class="btn dark" data-start ${!due && !nu ? 'disabled' : ''}>Start</button></div>
+      <button class="btn dark" data-start ${!due && !nus.length ? 'disabled' : ''}>Start</button></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">Sim date</span><input type="date" data-simdate value="${pc ? pc.date : ''}" style="background:#0f141b;color:inherit;border:1px solid #2a3442;border-radius:10px;padding:6px 8px"></div>
+      ${pc ? `<p style="margin:8px 0 0"><b>${pc.daysLeft} day${pc.daysLeft === 1 ? '' : 's'} left</b> · ${pc.left} of ${pc.total} units to go · ${pc.perDay} a day</p><p style="margin:4px 0 0;color:${pc.behind ? '#ff8a6b' : 'var(--grn)'}">${pc.left === 0 ? 'Every unit done. Keep up the reviews.' : pc.behind ? `Behind plan by ${pc.behind} unit${pc.behind > 1 ? 's' : ''}` : 'On track'}</p>` : '<p class="muted" style="margin:6px 0 0">Set the date of your FSTD session and Today will pace the units to finish by then.</p>'}</div>
     <span class="k">Focus system</span><div class="grid2" style="margin-top:8px">${tiles}</div>
+    <button class="row" data-backup style="margin-top:16px"><span class="tag ${stale ? 'm-new' : ''}">SAVE</span><span><b>Back up your progress</b><br><span class="muted" style="font-size:13px">${lb ? `Last backup ${new Date(lb).toLocaleDateString('en-GB')}` : 'Never backed up'}${stale ? ' · due' : ''}</span></span><span class="chev">›</span></button>
     <a class="row" href="../index.html" style="margin-top:16px"><span class="tag">QB</span><b>Question Bank</b><span class="chev">›</span></a></div>`;
     $$('[data-m]', root).forEach(b => b.onclick = async () => { await setSetting('mins', +b.dataset.m); render(); });
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
-    $('[data-start]', root).onclick = () => { const go = () => nu && runUnit(nu); due ? runReview(budget, nu ? go : null) : go(); };
+    $('[data-start]', root).onclick = () => { const go = () => nus.length && runChain(nus); due ? runReview(budget, nus.length ? go : null) : go(); };
+    $('[data-backup]', root).onclick = openBackup;
+    $('[data-simdate]', root).onchange = async e => { const v = e.target.value; if (!v) { await db.settings.delete('simDate'); return render(); } const units = COURSE().flatMap(c => c.parts.flatMap(p => p.units)); await setSetting('simDate', { date: v, startDay: new Date(new Date().toDateString()).getTime(), startDone: units.filter(u => done.has(u.id)).length }); render(); };
   }
   if (TAB === 'learn') {
     const c = COURSE().find(x => x.key === focus); const all = c.parts.flatMap(p => p.units);
@@ -626,11 +789,19 @@ async function render() {
       const ms = await Promise.all(ALLCY().flatMap(c => c.systems).filter(x => x.key === s.key).flatMap(x => x.checklists || []).filter(k => CL(k).verified).map(k => mastery(failureCards(k)))); const n = t => ms.filter(m => m === t).length;
       rows.push(`<div class="card"><b>${esc(s.title)}</b><div class="pills" style="margin:8px 0"><span class="tag m-solid">${n('solid')} solid</span><span class="tag m-learning">${n('learning')} learning</span><span class="tag m-new">${n('new')} new</span></div><div class="grid2"><button class="btn ghost" data-ready="${s.key}" style="min-height:48px;font-size:15px">Ready check</button><button class="btn ghost" data-qb="${s.key}" style="min-height:48px;font-size:15px">QB questions</button></div></div>`);
     }
+    const simLog = await getSetting('simLog', []); const last = simLog[simLog.length - 1]; const weakN = (await weakCards()).length;
     root.innerHTML = `<div class="wrap"><span class="k">Practise</span><h1>Drill what matters</h1>
+    <div class="card"><b>Sim session</b><p class="soft" style="margin:4px 0 8px">A failure comes in, then maybe a second. Name it, make your first move, memory items, checklist, then a debrief. MAX or NG at random.${last ? ` Last: ${last.ok}/${last.n}, ${last.v.toUpperCase()}.` : ''}</p>
+      <div class="pills">${[['all', 'All systems'], ...cy.systems.map(x => [x.key, x.title])].map(([k, t]) => `<button class="chip" data-sim="${k}">${esc(t)}</button>`).join('')}</div></div>
+    <button class="row" data-weak><span class="tag ${weakN ? 'm-new' : ''}">${weakN}</span><span><b>Weak spots</b><br><span class="muted" style="font-size:13px">Everything you keep missing, in one place</span></span><span class="chev">›</span></button>
+    <button class="row" data-build><span class="tag amb">ORDER</span><span><b>Checklist build</b><br><span class="muted" style="font-size:13px">Put whole checklists back in order, 3 at a time</span></span><span class="chev">›</span></button>
     <button class="row" data-ia><span class="tag amb">MEMORY</span><span><b>Immediate action items</b><br><span class="muted" style="font-size:13px">${iaKeys.length} checklists in this cycle, MAX and NG</span></span><span class="chev">›</span></button>
     <button class="row" data-comb><span class="tag blu">FCTM</span><span><b>Combined failures</b><br><span class="muted" style="font-size:13px">Which checklist first?</span></span><span class="chev">›</span></button>
     <h2>Mastery by system</h2>${rows.join('')}</div>`;
     $('[data-ia]', root).onclick = () => runIA(iaKeys);
+    $$('[data-sim]', root).forEach(b => b.onclick = () => runSim(b.dataset.sim));
+    $('[data-weak]', root).onclick = openWeak;
+    $('[data-build]', root).onclick = async () => { const allK = ALLCY().flatMap(c => c.systems).flatMap(x => x.checklists || []).filter(k => CL(k).verified && clChunks(CL(k)).length); const ms = await Promise.all(allK.map(async k => [k, (await db.cardStates.get(`cl:${k}`))])); const weak = ms.filter(([, st]) => st && (st.lapses > 0 || st.state === 3)).map(([k]) => k); runBuild(shuffle([...shuffle(weak).slice(0, 2), ...shuffle(allK)]).filter((k, i, a) => a.indexOf(k) === i).slice(0, 3)); };
     $('[data-comb]', root).onclick = () => runCombined('all');
     $$('[data-ready]', root).forEach(b => b.onclick = () => runReady(b.dataset.ready));
     $$('[data-qb]', root).forEach(b => b.onclick = () => runQB(b.dataset.qb));
@@ -655,6 +826,7 @@ $$('.tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.tab; $('#roo
   try {
     [D.search, D.refs, D.lessons, D.stories, D.course] = await Promise.all([j('data/search.json'), j('data/refs.json'), j('data/lessons.json'), j('data/stories.json'), j('data/course.json')]);
     V = await getSetting('variant', 'max');
+    navigator.storage?.persist?.().catch(() => {});
     render();
   } catch (e) { $('#root').innerHTML = `<div class="card">Could not load Flight Deck data (${esc(e.message)}). Open it once while online.</div>`; }
 })();
