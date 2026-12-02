@@ -4,7 +4,7 @@
 // unavailable. Everything the app needs (HTML/CSS/JS/data) lives in one
 // file, so caching that one file is enough for full offline use.
 
-const CACHE_VERSION = 'v19';
+const CACHE_VERSION = 'v20';
 const CACHE_NAME = 'b737-qbank-' + CACHE_VERSION;
 
 // Cache the page itself under both its real URL and the scope root, so a
@@ -21,6 +21,10 @@ const PRECACHE_URLS = [
   APP_URL + 'flight-deck/app.js',
   APP_URL + 'flight-deck/app.css',
   APP_URL + 'flight-deck/data/course.json',
+  APP_URL + 'flight-deck/vendor/gsap.min.js',
+  APP_URL + 'flight-deck/vendor/Draggable.min.js',
+  APP_URL + 'flight-deck/vendor/Flip.min.js',
+  APP_URL + 'flight-deck/vendor/DrawSVGPlugin.min.js',
   APP_URL + 'flight-deck/vendor/dexie.mjs',
   APP_URL + 'flight-deck/vendor/ts-fsrs.mjs',
   APP_URL + 'flight-deck/data/search.json',

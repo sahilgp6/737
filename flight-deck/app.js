@@ -22,6 +22,13 @@ const ICON = {
   flag: '<svg viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>'
 };
 
+// ---------- animation (GSAP, off when Reduce Motion is on) ----------
+const G = window.gsap; const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (G) G.registerPlugin(...['Draggable', 'Flip', 'DrawSVGPlugin'].map(n => window[n]).filter(Boolean));
+const anim = fn => { if (G && !RM) { try { fn(G); } catch (e) { console.warn(e); } } };
+if (G) G.config({ nullTargetWarn: false });
+const FLIP = window.Flip, DRAG = window.Draggable;
+
 // ---------- storage and scheduling ----------
 const db = new Dexie('flightdeck');
 db.version(1).stores({ cardStates: 'cardId,due', reviewLogs: '++id,cardId,at', lessonProgress: 'lessonId', settings: 'key' });
@@ -98,8 +105,11 @@ function screen({ title = '', runner = false } = {}) {
   document.body.append(el);
   const s = { el, body: $('.sbody', el), foot: $('.foot', el) };
   s.close = () => { const i = stack.indexOf(s); if (i < 0) return; stack.splice(i, 1); el.classList.add('out'); setTimeout(() => el.remove(), 220); if (!stack.length) render(); };
-  s.progress = p => { const b = $('.bar i', el); if (b) b.style.width = Math.round(Math.min(1, p) * 100) + '%'; };
-  s.show = (html, foot = '', cls = '') => { s.body.innerHTML = `<div class="step wrap">${html}</div>`; if (s.foot) { s.foot.className = 'foot ' + cls; s.foot.innerHTML = `<div class="wrap">${foot}</div>`; } s.body.scrollTop = 0; };
+  s.progress = p => { const b = $('.bar i', el); if (!b) return; const w = Math.round(Math.min(1, p) * 100) + '%'; if (G && !RM) G.to(b, { width: w, duration: .45, ease: 'power2.out' }); else b.style.width = w; };
+  s.show = (html, foot = '', cls = '') => {
+    s.body.innerHTML = `<div class="step wrap">${html}</div>`; if (s.foot) { s.foot.className = 'foot ' + cls; s.foot.innerHTML = `<div class="wrap">${foot}</div>`; } s.body.scrollTop = 0;
+    anim(g => { const st = $('.step', s.body); g.from(st, { y: 16, opacity: 0, duration: .3, ease: 'power2.out' }); g.from(st.querySelectorAll(':scope > h1, :scope > .q, .celebrate .big'), { y: 12, opacity: 0, duration: .4, delay: .06, ease: 'power3.out' }); g.from(st.querySelectorAll('.opts .opt'), { y: 10, opacity: 0, duration: .25, stagger: .04, delay: .1 }); if (cls) g.from(s.foot.querySelector('.wrap'), { y: 18, opacity: 0, duration: .25 }); });
+  };
   $('[data-back]', el).onclick = () => history.back();
   el.addEventListener('click', e => { const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item); const f = e.target.closest('[data-fail]'); if (f) openFailureRef(f.dataset.fail); });
   stack.push(s); history.pushState({ fd: stack.length }, '');
@@ -116,9 +126,11 @@ function ask(S, { label, q, html = '', options, correct, why = '', src, guess = 
   $$('.opt', S.body).forEach(b => b.onclick = () => { if (answered) return; $$('.opt', S.body).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = +b.dataset.i; $('[data-go]', S.foot).disabled = false; });
   $('[data-go]', S.foot).onclick = () => {
     if (answered) return; answered = true; const ok = sel === correct;
-    $(`.opt[data-i="${correct}"]`, S.body).classList.add('ok'); if (!ok) $(`.opt[data-i="${sel}"]`, S.body).classList.add('no');
+    const okEl = $(`.opt[data-i="${correct}"]`, S.body); okEl.classList.add('ok'); const noEl = ok ? null : $(`.opt[data-i="${sel}"]`, S.body); if (noEl) noEl.classList.add('no');
+    anim(g => { g.fromTo(okEl, { scale: 1 }, { scale: 1.035, duration: .12, yoyo: true, repeat: 1 }); if (noEl) g.fromTo(noEl, { x: 0 }, { x: 7, duration: .05, yoyo: true, repeat: 5, clearProps: 'x' }); });
     S.foot.className = 'foot ' + (ok ? 'ok' : 'no');
     S.foot.innerHTML = `<div class="wrap"><div class="fbh">${ok ? 'Correct' : guess ? 'Not this time' : 'Not quite'}</div>${!ok && !guess ? '<p>This one comes back at the end.</p>' : ''}${why ? `<p>${esc(why)}</p>` : ''}${src ? `<p>${srcTag(src)}</p>` : ''}<button class="btn ${ok ? 'grn' : 'red'}" data-go>Continue</button></div>`;
+    anim(g => g.from(S.foot.querySelector('.wrap'), { y: 20, opacity: 0, duration: .25 }));
     $('[data-go]', S.foot).onclick = () => done(ok);
   };
 }
@@ -153,17 +165,111 @@ async function runQueue(S, steps) {
 
 // ---------- live schematics: cause and effect, built only from quoted FCOM text ----------
 const SCHEMS = {"press": {"title": "Pressurization control", "states": {"auto": {"btn": "Normal", "lamps": [["AUTO FAIL", "amber", 0], ["ALTN", "green", 0], ["MANUAL", "green", 0]], "act": ["c1", "ov", "cab"], "bad": [], "flows": ["f1", "fo"], "say": "One auto controller drives the outflow valve. The other waits as backup.", "q": {"text": "The AUTO system consists of two identical controllers, with one controller alternately sequenced as the primary operational controller for each new flight. The other automatic controller is immediately available as a backup.", "src": {"manual": "FCOM", "variant": "max", "ref": "2.40.4"}}}, "fail": {"btn": "Controller fails", "lamps": [["AUTO FAIL", "amber", 1], ["ALTN", "green", 1], ["MANUAL", "green", 0]], "act": ["c2", "ov", "cab"], "bad": ["c1"], "flows": ["f2", "fo"], "say": "The primary controller fails: AUTO FAIL lights and control moves to the backup on its own.", "q": {"text": "With illumination of the AUTO FAIL light, the pressure control automatically transfers to the other auto controller (ALTN mode).", "src": {"manual": "FCOM", "variant": "max", "ref": "2.40.6"}}}, "altn": {"btn": "Select ALTN", "lamps": [["AUTO FAIL", "amber", 0], ["ALTN", "green", 1], ["MANUAL", "green", 0]], "act": ["c2", "ov", "cab"], "bad": ["c1"], "flows": ["f2", "fo"], "say": "You select ALTN: AUTO FAIL goes out, ALTN stays on. One channel is left.", "q": {"text": "Moving the pressurization mode selector to the ALTN position extinguishes the AUTO FAIL light, however the ALTN light remains illuminated to indicate single channel operation.", "src": {"manual": "FCOM", "variant": "max", "ref": "2.40.6"}}}, "man": {"btn": "Select MAN", "lamps": [["AUTO FAIL", "amber", 0], ["ALTN", "green", 0], ["MANUAL", "green", 1]], "act": ["m", "ov", "cab"], "bad": [], "flows": ["fm", "fo"], "say": "MAN: you drive the valve yourself, through a separate DC motor on the DC standby system.", "q": {"text": "In MAN mode, a separate DC motor, powered by the DC standby system, drives the outflow valve at a faster rate than during AUTO or ALTN modes. In MAN mode, the outflow valve full range of motion takes up to 20 seconds.", "src": {"manual": "FCOM", "variant": "max", "ref": "2.40.7"}}}}, "boxes": {"c1": [6, 10, 130, 40, "Auto controller 1", ""], "c2": [6, 64, 130, 40, "Auto controller 2", ""], "m": [6, 118, 130, 40, "MAN: DC motor", "DC standby system"], "ov": [214, 64, 120, 40, "Outflow valve", ""], "cab": [214, 150, 120, 44, "Cabin pressure", ""]}, "paths": {"f1": "M136 30 C180 30 180 84 214 84", "f2": "M136 84 L214 84", "fm": "M136 138 C180 138 180 84 214 84", "fo": "M274 104 L274 150"}}, "fuel": {"title": "Fuel feed", "states": {"normal": {"btn": "Center tank has fuel", "lamps": [["L MAIN LOW PRESS", "amber", 0], ["CROSSFEED VALVE OPEN", "blue", 0], ["R MAIN LOW PRESS", "amber", 0]], "act": ["ct", "e1", "e2", "m1", "m2"], "bad": [], "flows": ["c1", "c2"], "say": "All pumps on, but the center pumps push harder, so center fuel goes to both engines first.", "q": {"text": "Center tank pumps produce higher pressure than main tank pumps.", "src": {"manual": "FCOM", "variant": "max", "ref": "12.20.2"}}}, "mains": {"btn": "Center tank empty", "lamps": [["L MAIN LOW PRESS", "amber", 0], ["CROSSFEED VALVE OPEN", "blue", 0], ["R MAIN LOW PRESS", "amber", 0]], "act": ["m1", "m2", "e1", "e2"], "bad": [], "flows": ["l1", "l2"], "say": "With the center tank near empty, each engine is fed from its own main tank.", "q": {"text": "The engines are normally then pressure fed from their respective main tanks.", "src": {"manual": "FCOM", "variant": "max", "ref": "12.20.1"}}}, "xfeed": {"btn": "Crossfeed open", "lamps": [["L MAIN LOW PRESS", "amber", 0], ["CROSSFEED VALVE OPEN", "blue", 1], ["R MAIN LOW PRESS", "amber", 1]], "act": ["m1", "e1", "e2", "xv"], "bad": ["m2"], "flows": ["l1", "x"], "say": "Main tank 1 pumps feed both engines through the open crossfeed valve. Keep it up and an imbalance builds.", "q": {"text": "Fuel pressure can be provided from a main tank with operating fuel pumps to both engines by opening the fuel crossfeed valve.", "src": {"manual": "FCOM", "variant": "max", "ref": "12.20.2"}}}, "suction": {"btn": "Main pumps low", "lamps": [["L MAIN LOW PRESS", "amber", 1], ["CROSSFEED VALVE OPEN", "blue", 0], ["R MAIN LOW PRESS", "amber", 1]], "act": ["e1", "e2"], "bad": ["m1", "m2"], "flows": ["s1", "s2"], "say": "Pump pressure low: each engine sucks fuel from its own main tank through a bypass line. At high altitude air in the line can cut fuel flow.", "q": {"text": "When main tank fuel pump pressure is low, each engine can draw fuel from its corresponding main tank through a suction feed line that bypasses the pumps.", "src": {"manual": "FCOM", "variant": "max", "ref": "12.20.2"}}}}, "boxes": {"m1": [6, 120, 96, 44, "Main tank 1", "2 AC pumps"], "ct": [122, 120, 96, 44, "Center tank", "2 AC pumps"], "m2": [238, 120, 96, 44, "Main tank 2", "2 AC pumps"], "e1": [6, 10, 96, 40, "Engine 1", ""], "e2": [238, 10, 96, 40, "Engine 2", ""], "xv": [136, 60, 68, 30, "Crossfeed", ""]}, "paths": {"c1": "M170 120 C170 80 54 90 54 50", "c2": "M170 120 C170 80 286 90 286 50", "l1": "M54 120 L54 50", "l2": "M286 120 L286 50", "x": "M54 75 L136 75 M204 75 L286 75 M286 75 L286 50", "s1": "M40 120 C30 90 30 70 40 50", "s2": "M300 120 C310 90 310 70 300 50"}}, "start": {"title": "Engine start", "states": {"grd": {"btn": "Start switch GRD", "lamps": [["START VALVE OPEN", "amber", 1], ["ENG VALVE CLOSED", "blue", 1]], "act": ["air", "sv", "st", "n2"], "bad": [], "flows": ["a", "b", "c"], "say": "GRD: battery power closes the engine bleed valve and opens the start valve. Bleed air turns the starter, which turns N2.", "q": {"text": "In the GRD position, the engine start switch uses battery power to close the engine bleed air valve and open the start valve to allow pressure to rotate the starter.", "src": {"manual": "FCOM", "variant": "max", "ref": "7.20.9"}}}, "idle": {"btn": "Start lever IDLE", "lamps": [["START VALVE OPEN", "amber", 1], ["ENG VALVE CLOSED", "blue", 0]], "act": ["air", "sv", "st", "n2", "fv", "ig"], "bad": [], "flows": ["a", "b", "c", "d", "e"], "say": "Start lever IDLE: after a short TCMA and EOS test, the spar and engine fuel valves open and the EEC supplies fuel and ignition.", "q": {"text": "Once the test is complete, the engine start sequence continues, the fuel valves on the wing spar and engine opens, and causes the EEC to supply fuel and ignition to the combustor where the fuel ignites.", "src": {"manual": "FCOM", "variant": "max", "ref": "7.20.9"}}}, "cutout": {"btn": "Starter cutout", "lamps": [["START VALVE OPEN", "amber", 0], ["ENG VALVE CLOSED", "blue", 0]], "act": ["n2", "fv", "ig"], "bad": [], "flows": ["d", "e"], "say": "About 63% N2: the start switch returns to OFF and the start valve closes. The engine runs on its own.", "q": {"text": "At starter cutout speed (approximately 63% N2), power is removed from the start switch holding solenoid.", "src": {"manual": "FCOM", "variant": "max", "ref": "7.20.9"}}}}, "boxes": {"air": [6, 10, 120, 44, "Bleed air", "APU, cart or other engine"], "sv": [6, 84, 120, 36, "Start valve", ""], "st": [6, 150, 120, 40, "Starter", ""], "n2": [150, 150, 90, 40, "N2 rotor", ""], "fv": [214, 10, 120, 44, "Spar and engine", "fuel valves"], "ig": [214, 84, 120, 36, "Fuel and ignition", ""]}, "paths": {"a": "M66 54 L66 84", "b": "M66 120 L66 150", "c": "M126 170 L150 170", "d": "M274 54 L274 84", "e": "M274 120 C274 150 250 170 240 170"}}, "bleed": {"title": "Bleed air", "states": {"normal": {"btn": "Normal", "lamps": [["BLEED 1", "amber", 0], ["DUAL BLEED", "amber", 0], ["BLEED 2", "amber", 0]], "act": ["e1", "e2", "v1", "v2"], "bad": [], "flows": ["a1", "a2"], "say": "Both engine bleeds ON, packs AUTO: the isolation valve stays closed and each side runs on its own engine.", "q": {"text": "With the isolation valve switch in AUTO, both engine BLEED air switches ON, and both air conditioning pack switches AUTO or HIGH, the isolation valve is closed.", "src": {"manual": "FCOM", "variant": "max", "ref": "2.20.2"}}}, "packoff": {"btn": "A pack or bleed OFF", "lamps": [["BLEED 1", "amber", 0], ["DUAL BLEED", "amber", 0], ["BLEED 2", "amber", 0]], "act": ["e1", "e2", "v1", "v2", "iso"], "bad": [], "flows": ["a1", "a2", "i"], "say": "Any engine bleed or pack switch OFF: the isolation valve opens and joins the two sides.", "q": {"text": "The isolation valve opens if either engine bleed air switch or air conditioning pack switch is positioned OFF.", "src": {"manual": "FCOM", "variant": "max", "ref": "2.20.2"}}}, "apu": {"btn": "APU bleed open", "lamps": [["BLEED 1", "amber", 0], ["DUAL BLEED", "amber", 1], ["BLEED 2", "amber", 0]], "act": ["apu", "e1", "v1", "iso"], "bad": [], "flows": ["p", "a1", "i"], "say": "APU bleed valve open with an engine bleed that could backpressure the APU: DUAL BLEED. Limit thrust to idle.", "q": {"text": "The DUAL BLEED light illuminates whenever the APU bleed air valve is open and the position of the engine BLEED air switches and isolation valve would permit possible backpressure of the APU.", "src": {"manual": "FCOM", "variant": "max", "ref": "2.20.3"}}}, "hot": {"btn": "Bleed overheat", "lamps": [["BLEED 1", "amber", 1], ["DUAL BLEED", "amber", 0], ["BLEED 2", "amber", 0]], "act": ["e2", "v2"], "bad": ["v1"], "flows": ["a2"], "say": "Bleed temperature or pressure past the limit: BLEED lights and that engine bleed valve closes on its own.", "q": {"text": "Bleed sensors illuminate the respective BLEED light when engine bleed air temperature or pressure exceeds a predetermined limit.", "src": {"manual": "FCOM", "variant": "max", "ref": "2.20.2"}}}}, "boxes": {"e1": [6, 10, 96, 40, "Engine 1", "4th / 10th stage"], "e2": [238, 10, 96, 40, "Engine 2", "4th / 10th stage"], "v1": [6, 84, 96, 36, "Bleed valve 1", ""], "v2": [238, 84, 96, 36, "Bleed valve 2", ""], "iso": [122, 150, 96, 40, "Isolation valve", ""], "apu": [122, 10, 96, 40, "APU", "bleed valve"]}, "paths": {"a1": "M54 50 L54 84 M54 120 L54 170 L122 170", "a2": "M286 50 L286 84 M286 120 L286 170 L218 170", "i": "M122 170 L218 170", "p": "M170 50 C170 100 120 120 100 170"}}, "start_ng": {"title": "Engine start", "states": {"grd": {"btn": "Start switch GRD", "lamps": [["START VALVE OPEN", "amber", 1], ["ENG VALVE CLOSED", "blue", 1]], "act": ["air", "sv", "st", "n2"], "bad": [], "flows": ["a", "b", "c"], "say": "GRD: battery power closes the engine bleed valve and opens the start valve. Bleed air turns the starter, which turns N2. START VALVE OPEN shows on the upper display.", "q": {"text": "In the GRD position, the engine start switch uses battery power to close the engine bleed air valve and open the start valve to allow pressure to rotate the starter.", "src": {"manual": "FCOM", "variant": "ng", "ref": "7.20.9"}}}, "idle": {"btn": "Start lever IDLE", "lamps": [["START VALVE OPEN", "amber", 1], ["ENG VALVE CLOSED", "blue", 0]], "act": ["air", "sv", "st", "n2", "fv", "ig"], "bad": [], "flows": ["a", "b", "c", "d", "e"], "say": "At 25% N2 or max motoring, start lever IDLE: the spar and engine fuel valves open and the EEC supplies fuel and ignition.", "q": {"text": "When the engine accelerates to the recommended value (25% N2 or max motoring), moving the engine start lever to the IDLE position opens the fuel valves on the wing spar and engine, and causes the EEC to supply fuel and ignition to the combustor where the fuel ignites.", "src": {"manual": "FCOM", "variant": "ng", "ref": "7.20.9"}}}, "cutout": {"btn": "Starter cutout", "lamps": [["START VALVE OPEN", "amber", 0], ["ENG VALVE CLOSED", "blue", 0]], "act": ["n2", "fv", "ig"], "bad": [], "flows": ["d", "e"], "say": "About 56% N2: the start switch returns to OFF, the bleed valve returns to its selected position and the start valve closes.", "q": {"text": "At starter cutout speed (approximately 56% N2), power is removed from the start switch holding solenoid.", "src": {"manual": "FCOM", "variant": "ng", "ref": "7.20.9"}}}}, "boxes": {"air": [6, 10, 120, 44, "Bleed air", "APU, cart or other engine"], "sv": [6, 84, 120, 36, "Start valve", ""], "st": [6, 150, 120, 40, "Starter", ""], "n2": [150, 150, 90, 40, "N2 rotor", ""], "fv": [214, 10, 120, 44, "Spar and engine", "fuel valves"], "ig": [214, 84, 120, 36, "Fuel and ignition", ""]}, "paths": {"a": "M66 54 L66 84", "b": "M66 120 L66 150", "c": "M126 170 L150 170", "d": "M274 54 L274 84", "e": "M274 120 C274 150 250 170 240 170"}}, "bleed_ng": {"title": "Bleed air", "states": {"normal": {"btn": "Normal", "lamps": [["BLEED TRIP OFF 1", "amber", 0], ["DUAL BLEED", "amber", 0], ["BLEED TRIP OFF 2", "amber", 0]], "act": ["e1", "e2", "v1", "v2"], "bad": [], "flows": ["a1", "a2"], "say": "Both engine bleeds ON, packs AUTO: the isolation valve stays closed and each side runs on its own engine.", "q": {"text": "With the isolation valve switch in AUTO, both engine BLEED air switches ON, and both air conditioning pack switches AUTO or HIGH, the isolation valve is closed.", "src": {"manual": "FCOM", "variant": "ng", "ref": "2.20.2"}}}, "packoff": {"btn": "A pack or bleed OFF", "lamps": [["BLEED TRIP OFF 1", "amber", 0], ["DUAL BLEED", "amber", 0], ["BLEED TRIP OFF 2", "amber", 0]], "act": ["e1", "e2", "v1", "v2", "iso"], "bad": [], "flows": ["a1", "a2", "i"], "say": "Any engine bleed or pack switch OFF: the isolation valve opens and joins the two sides.", "q": {"text": "The isolation valve opens if either engine BLEED air switch or air conditioning pack switch is positioned OFF.", "src": {"manual": "FCOM", "variant": "ng", "ref": "2.20.2"}}}, "apu": {"btn": "APU bleed open", "lamps": [["BLEED TRIP OFF 1", "amber", 0], ["DUAL BLEED", "amber", 1], ["BLEED TRIP OFF 2", "amber", 0]], "act": ["apu", "e1", "v1", "iso"], "bad": [], "flows": ["p", "a1", "i"], "say": "APU bleed valve open with an engine bleed that could backpressure the APU: DUAL BLEED. Limit thrust to idle.", "q": {"text": "The DUAL BLEED light illuminates whenever the APU bleed air valve is open and the position of the engine BLEED air switches and isolation valve would permit possible backpressure of the APU.", "src": {"manual": "FCOM", "variant": "ng", "ref": "2.20.2"}}}, "hot": {"btn": "Bleed overheat", "lamps": [["BLEED TRIP OFF 1", "amber", 1], ["DUAL BLEED", "amber", 0], ["BLEED TRIP OFF 2", "amber", 0]], "act": ["e2", "v2"], "bad": ["v1"], "flows": ["a2"], "say": "Bleed temperature or pressure past the limit: BLEED TRIP OFF lights and that engine bleed valve closes on its own.", "q": {"text": "Bleed trip sensors illuminate the respective BLEED TRIP OFF light when engine bleed air temperature or pressure exceeds a predetermined limit.", "src": {"manual": "FCOM", "variant": "ng", "ref": "2.20.1"}}}}, "boxes": {"e1": [6, 10, 96, 40, "Engine 1", "5th / 9th stage"], "e2": [238, 10, 96, 40, "Engine 2", "5th / 9th stage"], "v1": [6, 84, 96, 36, "Bleed valve 1", ""], "v2": [238, 84, 96, 36, "Bleed valve 2", ""], "iso": [122, 150, 96, 40, "Isolation valve", ""], "apu": [122, 10, 96, 40, "APU", "bleed valve"]}, "paths": {"a1": "M54 50 L54 84 M54 120 L54 170 L122 170", "a2": "M286 50 L286 84 M286 120 L286 170 L218 170", "i": "M122 170 L218 170", "p": "M170 50 C170 100 120 120 100 170"}}};
-function schematic(id, state, v = V) {
-  const sc = SCHEMS[v === 'ng' && SCHEMS[id + '_ng'] ? id + '_ng' : id]; if (!sc) return ''; state = state || Object.keys(sc.states)[0]; const s = sc.states[state];
-  const box = (k, b) => `<rect class="box ${s.bad.includes(k) ? 'bad' : s.act.includes(k) ? 'act' : ''}" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="10"/><text x="${b[0] + b[2] / 2}" y="${b[1] + b[3] / 2 + (b[5] ? -2 : 4)}" text-anchor="middle">${esc(b[4])}</text>${b[5] ? `<text x="${b[0] + b[2] / 2}" y="${b[1] + b[3] / 2 + 12}" text-anchor="middle" style="font-size:10px;fill:#97a3b1">${esc(b[5])}</text>` : ''}${s.bad.includes(k) ? `<path d="M${b[0] + 8} ${b[1] + 8}L${b[0] + b[2] - 8} ${b[1] + b[3] - 8}M${b[0] + b[2] - 8} ${b[1] + 8}L${b[0] + 8} ${b[1] + b[3] - 8}" stroke="#ff5a4d" stroke-width="3"/>` : ''}`;
-  return `<div class="schem" data-schem="${id}" data-v="${v}">
-  <div class="annun" style="margin:0 0 8px">${s.lamps.map(l => `<div class="lamp ${l[1]}${l[2] ? ' on' : ''}" style="min-width:84px">${esc(l[0])}</div>`).join('')}</div>
-  <svg viewBox="0 0 340 200" role="img" aria-label="${esc(sc.title)}: ${esc(s.btn)}">${Object.entries(sc.paths).map(([k, d]) => `<path class="flow ${s.flows.includes(k) ? 'act' : ''}" d="${d}"/>`).join('')}${Object.entries(sc.boxes).map(([k, b]) => box(k, b)).join('')}</svg>
-  <p style="margin:8px 4px 4px;font-weight:600">${esc(s.say)}</p>
-  <div class="pills" style="margin:8px 0">${Object.entries(sc.states).map(([k, v]) => `<button class="chip" data-st="${k}" aria-pressed="${k === state}" style="${k === state ? 'border-color:var(--amb);color:var(--amb)' : ''}">${esc(v.btn)}</button>`).join('')}</div>
-  ${srcBox(`${s.q.src.manual} ${s.q.src.ref} · ${s.q.src.variant.toUpperCase()}`, [s.q])}</div>`;
+// controls you operate; each position maps to a state whose words are quoted from the FCOM
+const CTL = {
+  press: { init: { mode: 'AUTO', fail: 0 }, controls: [{ k: 'mode', label: 'Pressurization mode selector', pos: ['AUTO', 'ALTN', 'MAN'], kind: 'rotary' }], inject: [{ k: 'fail', on: 'Fail the primary controller', off: 'Restore the controller' }],
+    resolve: (c, sc, v) => c.mode === 'MAN' ? ['man', c.fail ? { bad: ['c1'] } : null] : c.mode === 'ALTN' ? (c.fail ? ['altn'] : ['altn', { bad: [], lamps: [['AUTO FAIL', 'amber', 0], ['ALTN', 'green', 1], ['MANUAL', 'green', 0]], say: 'ALTN selected: the other auto controller runs the outflow valve.', q: ALTN_Q(v) }]) : c.fail ? ['fail'] : ['auto'],
+    walk: [{ mode: 'AUTO', fail: 0 }, { mode: 'AUTO', fail: 1 }, { mode: 'ALTN', fail: 1 }, { mode: 'MAN', fail: 1 }] },
+  start: { init: { sw: 'OFF', lever: 'CUTOFF', n2: 0 }, controls: [{ k: 'sw', label: 'Engine start switch', pos: ['OFF', 'GRD'], kind: 'toggle' }, { k: 'lever', label: 'Engine start lever', pos: ['CUTOFF', 'IDLE'], kind: 'toggle' }],
+    resolve: c => c.sw === 'GRD' ? [c.lever === 'IDLE' ? 'idle' : 'grd'] : c.lever === 'IDLE' && c.n2 >= 50 ? ['cutout'] : ['grd', { act: [], bad: [], flows: [], lamps: [['START VALVE OPEN', 'amber', 0], ['ENG VALVE CLOSED', 'blue', 0]], say: 'Start switch OFF, start lever CUTOFF. Turn the start switch to GRD.', q: null }],
+    walk: [{ sw: 'OFF', lever: 'CUTOFF', n2: 0 }, { sw: 'GRD', lever: 'CUTOFF', n2: 0 }, { sw: 'GRD', lever: 'IDLE', n2: 25 }] },
+  bleed: { init: { pack: 'AUTO' }, controls: [{ k: 'pack', label: 'L PACK switch', pos: ['AUTO', 'OFF'], kind: 'toggle' }], situations: ['apu', 'hot'],
+    resolve: c => [c.pack === 'OFF' ? 'packoff' : 'normal'], walk: [{ pack: 'AUTO' }, { pack: 'OFF' }, { sit: 'apu' }, { sit: 'hot' }] },
+  fuel: { init: { sit: 'normal' }, situations: ['normal', 'mains', 'xfeed', 'suction'], walk: [{ sit: 'normal' }, { sit: 'mains' }, { sit: 'xfeed' }, { sit: 'suction' }] }
+};
+const ALTN_Q = v => D.items.get('item.2.alternate-altn-light')?.[v]?.quotes?.[0] || null;
+const cutN2 = v => v === 'ng' ? 56 : 63;   // starter cutout, FCOM 7.20 (MAX about 63%, NG about 56%)
+function schemFor(id, v, c) {
+  const sc = SCHEMS[v === 'ng' && SCHEMS[id + '_ng'] ? id + '_ng' : id]; const cf = CTL[id] || {};
+  let key, ov = null;
+  if (c.sit || !cf.resolve) key = c.sit || Object.keys(sc.states)[0]; else [key, ov] = cf.resolve(c, sc, v);
+  return { sc, key, s: { ...sc.states[key], ...(ov || {}) } };
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; const box = b.closest('[data-schem]'); box.outerHTML = schematic(box.dataset.schem, b.dataset.st, box.dataset.v); });
+function ctlWidget(w, c) {
+  const i = Math.max(0, w.pos.indexOf(c[w.k]));
+  if (w.kind === 'rotary') return `<div class="ctl rot" data-c="${w.k}"><div class="dial" style="transform:rotate(${(i - 1) * 50}deg)"><i></i></div><div class="rlabs">${w.pos.map((p, k) => `<button data-set="${w.k}:${p}" aria-pressed="${k === i}">${p}</button>`).join('')}</div><div class="cap">${esc(w.label)}</div></div>`;
+  return `<div class="ctl tog" data-c="${w.k}"><button class="lab" data-set="${w.k}:${w.pos[1]}" aria-pressed="${i === 1}">${w.pos[1]}</button><div class="trk"><div class="knob" style="transform:translateY(${i === 1 ? 0 : 34}px)"></div></div><button class="lab" data-set="${w.k}:${w.pos[0]}" aria-pressed="${i === 0}">${w.pos[0]}</button><div class="cap">${esc(w.label)}</div></div>`;
+}
+function schematic(id, state, v = V, ctl = null) {
+  const cf = CTL[id] || {}; const c = ctl || { ...(cf.init || {}), ...(state ? { sit: state } : {}) };
+  const sc0 = SCHEMS[v === 'ng' && SCHEMS[id + '_ng'] ? id + '_ng' : id]; if (!sc0) return '';
+  const { sc, s } = schemFor(id, v, c);
+  const box = (k, b) => `<rect class="box ${s.bad.includes(k) ? 'bad' : s.act.includes(k) ? 'act' : ''}" data-k="${k}" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="10"/><text x="${b[0] + b[2] / 2}" y="${b[1] + b[3] / 2 + (b[5] ? -2 : 4)}" text-anchor="middle">${esc(b[4])}</text>${b[5] ? `<text class="sub" x="${b[0] + b[2] / 2}" y="${b[1] + b[3] / 2 + 12}" text-anchor="middle">${esc(b[5])}</text>` : ''}`;
+  const sits = cf.situations || [];
+  return `<div class="schem" data-schem="${id}" data-v="${v}" data-ctl='${esc(JSON.stringify(c))}'>
+  <div class="annun" style="margin:0 0 8px">${s.lamps.map(l => `<div class="lamp ${l[1]}${l[2] ? ' on' : ''}" data-l="${esc(l[0])}" style="min-width:84px">${esc(l[0])}</div>`).join('')}</div>
+  <svg viewBox="0 0 340 200" role="img" aria-label="${esc(sc.title)}">${Object.entries(sc.paths).map(([k, d]) => `<path class="flow ${s.flows.includes(k) ? 'act' : ''}" data-k="${k}" d="${d}"/>`).join('')}${Object.entries(sc.boxes).map(([k, b]) => box(k, b)).join('')}</svg>
+  ${id === 'start' ? `<div class="n2g"><span class="muted">N2</span> <b data-n2>${Math.round(c.n2 || 0)}</b>% <span class="muted" style="font-size:12px">(moving gauge is an illustration; 25% and ${cutN2(v)}% are the FCOM values)</span></div>` : ''}
+  <p class="say">${esc(s.say)}</p><p class="hint" data-hint></p>
+  ${(cf.controls || []).length || (cf.inject || []).length ? `<div class="ctls">${(cf.controls || []).map(w => ctlWidget(w, c)).join('')}${(cf.inject || []).map(x => `<button class="chip inj" data-inj="${x.k}">${esc(c[x.k] ? x.off : x.on)}</button>`).join('')}</div>` : ''}
+  ${sits.length ? `<div class="k" style="margin-top:6px">${cf.controls ? 'Or a situation' : 'Situation'}</div><div class="pills" style="margin:6px 0">${sits.map(k => `<button class="chip" data-sit="${k}" aria-pressed="${c.sit === k}" style="${c.sit === k ? 'border-color:var(--amb);color:var(--amb)' : ''}">${esc(sc.states[k].btn)}</button>`).join('')}</div>` : ''}
+  <button class="chip walk" data-walk>▶ Walk me through</button>
+  ${s.q ? srcBox(`${s.q.src.manual} ${s.q.src.ref} · ${s.q.src.variant.toUpperCase()}`, [s.q]) : ''}</div>`;
+}
+const ctlOf = el => JSON.parse(el.dataset.ctl);
+function schemGo(el, c, opts = {}) {
+  const id = el.dataset.schem, v = el.dataset.v; const old = schemFor(id, v, ctlOf(el)).s;
+  const t = document.createElement('div'); t.innerHTML = schematic(id, null, v, c); const nu = t.firstElementChild;
+  el.replaceWith(nu); initSchem(nu, opts.walking);
+  const now = schemFor(id, v, c).s;
+  anim(g => {
+    now.flows.filter(k => !old.flows.includes(k)).forEach(k => { const pth = nu.querySelector(`path[data-k="${k}"]`); if (!pth) return; const cl = pth.cloneNode(); cl.setAttribute('class', 'flowpulse'); pth.after(cl); g.fromTo(cl, { drawSVG: '0%' }, { drawSVG: '100%', duration: .7, ease: 'power1.inOut', onComplete: () => g.to(cl, { opacity: 0, duration: .4, onComplete: () => cl.remove() }) }); });
+    now.lamps.forEach(l => { const was = old.lamps.find(x => x[0] === l[0]); if (l[2] && !(was && was[2])) { const el2 = nu.querySelector(`.lamp[data-l="${CSS.escape(l[0])}"]`); if (el2) g.fromTo(el2, { scale: .9, opacity: .3 }, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(3)' }); } });
+    [...now.act, ...now.bad].filter(k => !old.act.includes(k) && !old.bad.includes(k)).forEach(k => { const r = nu.querySelector(`rect[data-k="${k}"]`); if (r) g.from(r, { opacity: .2, duration: .4 }); });
+    g.from(nu.querySelector('.say'), { opacity: 0, y: 6, duration: .3 });
+  });
+  // engine start: N2 rises, then the start switch returns to OFF at cutout
+  if (id === 'start') {
+    const n2el = () => nu.querySelector('[data-n2]'); const tween = (to, dur, then) => { const o = { n: c.n2 || 0 }; if (!G || RM) { c.n2 = to; nu.dataset.ctl = JSON.stringify(c); if (n2el()) n2el().textContent = to; then && then(); return; } G.to(o, { n: to, duration: dur, ease: 'power1.inOut', onUpdate: () => { c.n2 = o.n; nu.dataset.ctl = JSON.stringify(c); if (n2el()) n2el().textContent = Math.round(o.n); }, onComplete: then }); };
+    if (c.sw === 'GRD' && c.lever === 'CUTOFF' && (c.n2 || 0) < 25) tween(25, 1.6, () => hint(nu, 'N2 at 25%: you can move the start lever to IDLE.'));
+    if (c.sw === 'GRD' && c.lever === 'IDLE') tween(cutN2(v), 2.4, () => { if (!nu.isConnected) return; const c2 = { ...c, sw: 'OFF', n2: cutN2(v) }; const nx = nu._next; const btxt = nu.querySelector('[data-walk]')?.textContent; const n3 = schemGo(nu, c2, opts); if (nx) { n3._next = nx; const b = n3.querySelector('[data-walk]'); if (b) { b.dataset.walk = 'next'; b.textContent = btxt; } } });
+  }
+  return nu;
+}
+const hint = (el, t) => { const h = el.querySelector('[data-hint]'); if (h) { h.textContent = t; anim(g => g.fromTo(h, { opacity: 0 }, { opacity: 1, duration: .3 })); } };
+function setCtl(el, k, val) {
+  const id = el.dataset.schem; const c = { ...ctlOf(el) }; delete c.sit;
+  if (id === 'start') {
+    if (k === 'lever' && val === 'IDLE' && (c.sw !== 'GRD' || (c.n2 || 0) < 25)) return hint(el, c.sw !== 'GRD' ? 'Turn the start switch to GRD first.' : 'Wait for 25% N2 or max motoring.');
+    if (k === 'sw' && val === 'OFF' && c.lever === 'IDLE' && (c.n2 || 0) < cutN2(el.dataset.v)) return hint(el, 'The start switch returns to OFF by itself at starter cutout.');
+    if (k === 'sw' && val === 'GRD' && c.lever === 'IDLE') return hint(el, 'Move the start lever to CUTOFF first.');
+    if (k === 'lever' && val === 'CUTOFF') c.n2 = c.sw === 'GRD' ? Math.min(c.n2 || 0, 25) : 0;
+    if (k === 'sw' && val === 'OFF') c.n2 = 0;
+  }
+  c[k] = val; return schemGo(el, c);
+}
+function initSchem(el, walking = false) {
+  if (el.dataset.init) return; el.dataset.init = 1;
+  el.addEventListener('click', e => {
+    const t = e.target.closest('[data-set],[data-inj],[data-sit],[data-walk]'); if (!t) return; e.stopPropagation();
+    if (t.dataset.walk === 'next') return el._next && el._next(el);
+    if (t.dataset.walk !== undefined) return walkSchem(el);
+    if (t.dataset.set) { const [k, val] = t.dataset.set.split(':'); return setCtl(el, k, val); }
+    if (t.dataset.inj) { const c = { ...ctlOf(el) }; delete c.sit; c[t.dataset.inj] = c[t.dataset.inj] ? 0 : 1; return schemGo(el, c); }
+    if (t.dataset.sit) { const c = { ...(CTL[el.dataset.schem]?.init || {}), ...ctlOf(el), sit: t.dataset.sit }; return schemGo(el, c); }
+  });
+  if (!DRAG || !G) return;
+  const cf = CTL[el.dataset.schem] || {};
+  $$('.ctl.tog', el).forEach(w => { const def = cf.controls.find(x => x.k === w.dataset.c); const knob = $('.knob', w);
+    G.set(knob, { y: ctlOf(el)[def.k] === def.pos[1] ? 0 : 34, clearProps: 'transform' }); G.set(knob, { y: ctlOf(el)[def.k] === def.pos[1] ? 0 : 34 });
+    DRAG.create(knob, { type: 'y', bounds: { minY: 0, maxY: 34 }, onRelease() { const val = this.y < 17 ? def.pos[1] : def.pos[0]; if (val === ctlOf(el)[def.k]) G.to(knob, { y: val === def.pos[1] ? 0 : 34, duration: .15 }); else if (!setCtl(el, def.k, val)) G.to(knob, { y: ctlOf(el)[def.k] === def.pos[1] ? 0 : 34, duration: .2 }); } }); });
+  $$('.ctl.rot', el).forEach(w => { const def = cf.controls.find(x => x.k === w.dataset.c); const dial = $('.dial', w); const i0 = def.pos.indexOf(ctlOf(el)[def.k]);
+    G.set(dial, { rotation: (i0 - 1) * 50 });
+    DRAG.create(dial, { type: 'rotation', bounds: { minRotation: -50, maxRotation: 50 }, onRelease() { const i = Math.round(this.rotation / 50) + 1; G.to(dial, { rotation: (i - 1) * 50, duration: .15 }); if (def.pos[i] !== ctlOf(el)[def.k]) setCtl(el, def.k, def.pos[i]); } }); });
+}
+function walkSchem(el) {
+  const id = el.dataset.schem; const steps = CTL[id]?.walk || []; let i = 0;
+  const stepTo = from => {
+    if (!from.isConnected) return; if (i >= steps.length) i = 0;
+    const c = { ...(CTL[id].init || {}), ...steps[i] }; if (!steps[i].sit) delete c.sit;
+    const cur = schemGo(from, c, { walking: true }); i++;
+    cur._next = stepTo;
+    const btn = cur.querySelector('[data-walk]'); if (btn) { btn.dataset.walk = 'next'; btn.textContent = i < steps.length ? `▶ Next stage (${i} of ${steps.length})` : '↺ Walk me through again'; }
+  };
+  stepTo(el);
+}
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) (n.matches?.('.schem') ? [n] : [...n.querySelectorAll?.('.schem') || []]).forEach(x => initSchem(x)); }).observe(document.body, { childList: true, subtree: true });
+
 // schematic per checklist title; on the NG only those whose every quote is also in the NG FCOM
 const SCHEM_FOR_TITLE = { 'AUTO FAIL or Unscheduled Pressurization Change': 'press', 'CABIN ALTITUDE WARNING or Rapid Depressurization': 'press', 'FUEL PUMP LOW PRESSURE': 'fuel', 'CONFIG': 'fuel', 'IMBAL': 'fuel', 'START VALVE OPEN': 'start', 'Aborted Engine Start': 'start', 'BLEED': 'bleed', 'BLEED TRIP OFF': 'bleed', 'DUAL BLEED': 'bleed', 'WING-BODY OVERHEAT': 'bleed' };
 const SCHEM_NG = new Set(['press', 'fuel', 'start', 'bleed']);
@@ -577,24 +683,51 @@ async function runBrief(unit) {
 // ---------- ordering drills: memory items and checklist build ----------
 function orderTask(S, { label, q, html = '', lines, src }) {
   return new Promise(done => {
-    const items = lines.map((t, i) => ({ t, i })); const bank = shuffle(items); const picked = [];
-    const draw = () => {
-      S.show(`<div class="k">${esc(label)}</div><div class="q">${esc(q)}</div>${html}<p class="muted">Tap the lines in order. Tap a placed line to take it back.</p>
-        <div class="list">${picked.map((x, k) => `<button class="li ord" data-back-i="${k}"><span class="n">${k + 1}</span><span>${esc(x.t)}</span></button>`).join('') || '<div class="muted" style="padding:10px">Nothing placed yet.</div>'}</div>
-        <div class="opts" style="margin-top:12px">${bank.map((x, k) => `<button class="opt" data-pick="${k}">${esc(x.t)}</button>`).join('')}</div>`,
-        `<button class="btn amb" data-go ${bank.length ? 'disabled' : ''}>Check</button>`);
-      $$('[data-pick]', S.body).forEach(b => b.onclick = () => { picked.push(bank.splice(+b.dataset.pick, 1)[0]); draw(); });
-      $$('[data-back-i]', S.body).forEach(b => b.onclick = () => { bank.push(picked.splice(+b.dataset.backI, 1)[0]); draw(); });
-      $('[data-go]', S.foot).onclick = () => {
-        const ok = picked.every((x, k) => x.t === lines[k]);
-        S.show(`<div class="k">${esc(label)}</div><div class="q">${esc(q)}</div><div class="list">${lines.map((t, k) => { const mine = picked[k]?.t === t; return `<div class="li ${mine ? 'okl' : 'nol'}"><span class="n">${k + 1}</span><span>${esc(t)}${mine ? '' : `<br><span class="muted">You put: ${esc(picked[k]?.t || '')}</span>`}</span></div>`; }).join('')}</div>${src ? srcTag(src) : ''}`,
-          `<div class="fbh">${ok ? 'Correct order' : 'Not in order'}</div><button class="btn ${ok ? 'grn' : 'red'}" data-go>Continue</button>`, ok ? 'ok' : 'no');
-        $('[data-go]', S.foot).onclick = () => done(ok);
+    let order = shuffle(lines.map((t, i) => ({ t, i })));
+    if (lines.length > 1 && order.every((x, k) => x.t === lines[k])) order.push(order.shift());
+    const row = x => `<div class="orow" data-t="${esc(x.t)}"><span class="grip" aria-hidden="true">⋮⋮</span><span class="n"></span><span class="ot">${esc(x.t)}</span><span class="ud"><button data-up aria-label="Move up">▲</button><button data-dn aria-label="Move down">▼</button></span></div>`;
+    S.show(`<div class="k">${esc(label)}</div><div class="q">${esc(q)}</div>${html}<p class="muted">Drag each line by its handle into order, or use the arrows.</p><div class="olist">${order.map(row).join('')}</div>`, `<button class="btn amb" data-go>Check</button>`);
+    const box = $('.olist', S.body); const rows = () => $$('.orow', box);
+    const renum = () => rows().forEach((r, k) => { $('.n', r).textContent = k + 1; });
+    renum();
+    const flipMove = fn => { const st = FLIP && !RM ? FLIP.getState(rows()) : null; fn(); renum(); if (st) FLIP.from(st, { duration: .22, ease: 'power2.out' }); };
+    rows().forEach(r => {
+      $('[data-up]', r).onclick = () => { const p = r.previousElementSibling; if (p) flipMove(() => box.insertBefore(r, p)); };
+      $('[data-dn]', r).onclick = () => { const n = r.nextElementSibling; if (n) flipMove(() => box.insertBefore(n, r)); };
+      if (DRAG && G) DRAG.create(r, {
+        type: 'y', trigger: $('.grip', r), zIndexBoost: true, cursor: 'grab',
+        onPress() { r.classList.add('drag'); },
+        onDrag() {
+          const me = r.getBoundingClientRect(), cy = (me.top + me.bottom) / 2;
+          const p = r.previousElementSibling, n = r.nextElementSibling; let other = null, before = true;
+          if (p) { const b = p.getBoundingClientRect(); if (cy < b.top + b.height / 2) other = p; }
+          if (!other && n) { const b = n.getBoundingClientRect(); if (cy > b.top + b.height / 2) { other = n; before = false; } }
+          if (!other) return;
+          const top0 = r.getBoundingClientRect().top; const st = FLIP && !RM ? FLIP.getState(other) : null;
+          before ? box.insertBefore(r, other) : box.insertBefore(other, r);
+          const top1 = r.getBoundingClientRect().top; G.set(r, { y: '+=' + (top0 - top1) }); this.update();
+          if (st) FLIP.from(st, { duration: .18, ease: 'power1.out' }); renum();
+        },
+        onRelease() { r.classList.remove('drag'); G.to(r, { y: 0, duration: RM ? 0 : .18, ease: 'power2.out' }); }
+      });
+    });
+    $('[data-go]', S.foot).onclick = () => {
+      const got = rows().map(r => r.dataset.t); const ok = got.every((t, k) => t === lines[k]);
+      rows().forEach((r, k) => { r.classList.add(got[k] === lines[k] ? 'okr' : 'nor'); $('.ud', r).remove(); DRAG?.get(r)?.kill(); });
+      anim(g => g.fromTo(rows().filter(r => r.classList.contains('nor')), { x: 0 }, { x: 7, duration: .05, yoyo: true, repeat: 5, clearProps: 'x' }));
+      const settle = () => {
+        flipMove(() => { const m = new Map(rows().map(r => [r, r.dataset.t])); const used = new Set(); lines.forEach(t => { const r = [...m.keys()].find(x => !used.has(x) && m.get(x) === t); used.add(r); box.append(r); }); });
+        rows().forEach((r, k) => { const was = got.indexOf(r.dataset.t); r.classList.toggle('okr', was === k); r.classList.toggle('nor', was !== k); if (was !== k) $('.ot', r).insertAdjacentHTML('beforeend', `<br><span class="muted">You had it at ${was + 1}</span>`); });
       };
+      setTimeout(settle, RM ? 0 : 450);
+      S.foot.className = 'foot ' + (ok ? 'ok' : 'no');
+      S.foot.innerHTML = `<div class="wrap"><div class="fbh">${ok ? 'Correct order' : 'Not in order: here is the right order'}</div>${src ? `<p>${srcTag(src)}</p>` : ''}<button class="btn ${ok ? 'grn' : 'red'}" data-go>Continue</button></div>`;
+      anim(g => g.from(S.foot.querySelector('.wrap'), { y: 20, opacity: 0, duration: .25 }));
+      $('[data-go]', S.foot).onclick = () => done(ok);
     };
-    draw();
   });
 }
+
 const iaOrder = c => iaLines(c).map(lineText);
 async function iaDrill(S, k, label = 'Immediate action items') {
   const c = CL(k); const ok = await orderTask(S, { label: `${label} · ${c.variant.toUpperCase()}`, q: c.title, lines: iaOrder(c), src: { manual: 'QRH', ref: c.ref, variant: c.variant } });
@@ -827,6 +960,7 @@ $$('.tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.tab; $('#roo
     [D.search, D.refs, D.lessons, D.stories, D.course] = await Promise.all([j('data/search.json'), j('data/refs.json'), j('data/lessons.json'), j('data/stories.json'), j('data/course.json')]);
     V = await getSetting('variant', 'max');
     navigator.storage?.persist?.().catch(() => {});
+    loadChapter(2).catch(() => {});
     render();
   } catch (e) { $('#root').innerHTML = `<div class="card">Could not load Flight Deck data (${esc(e.message)}). Open it once while online.</div>`; }
 })();

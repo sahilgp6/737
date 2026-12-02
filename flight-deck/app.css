@@ -123,3 +123,33 @@ mark.dng{background:#073a57;color:#9fe0ff;border-radius:4px;padding:0 2px}
 .li.ord{width:100%;text-align:left;cursor:pointer}
 .li.okl{border-left:3px solid var(--grn)}
 .li.nol{border-left:3px solid #ff6b5a}
+/* drag to reorder */
+.olist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.orow{display:flex;align-items:center;gap:10px;background:#141a22;border:1px solid #2a3442;border-radius:14px;padding:10px 8px 10px 4px;position:relative;touch-action:pan-y}
+.orow.drag{border-color:var(--amb);box-shadow:0 10px 30px rgba(0,0,0,.5);background:#1b222c}
+.orow .grip{touch-action:none;padding:10px 8px;color:#6b7686;font-weight:800;letter-spacing:-2px;cursor:grab;user-select:none}
+.orow .n{min-width:22px;color:var(--amb);font-weight:800;font-family:'JetBrains Mono',monospace}
+.orow .ot{flex:1;font-weight:600;line-height:1.35}
+.orow .ud{display:flex;flex-direction:column;gap:4px}
+.orow .ud button{background:#0f141b;border:1px solid #2a3442;color:#9aa6b4;border-radius:8px;width:34px;height:26px;font-size:11px}
+.orow.okr{border-color:var(--grn)}
+.orow.nor{border-color:#ff6b5a}
+/* operable schematic controls */
+.schem .say{margin:8px 4px 2px;font-weight:600}
+.schem .hint{margin:0 4px 6px;color:var(--amb);font-size:14px;min-height:1px}
+.schem .n2g{margin:6px 4px 0;font-family:'JetBrains Mono',monospace}
+.schem .n2g b{color:var(--grn);font-size:20px}
+.schem .flowpulse{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;opacity:.9}
+.ctls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:10px 0}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:92px}
+.ctl .cap{font-size:11px;color:#9aa6b4;text-align:center;max-width:110px;text-transform:uppercase;letter-spacing:.06em}
+.ctl .lab{background:none;border:0;color:#6b7686;font:700 12px 'JetBrains Mono',monospace;padding:2px 6px}
+.ctl .lab[aria-pressed="true"],.rlabs button[aria-pressed="true"]{color:var(--amb)}
+.ctl.tog .trk{width:30px;height:64px;border-radius:15px;background:#0b0f14;border:1px solid #2a3442;position:relative}
+.ctl.tog .knob{position:absolute;left:3px;top:3px;width:22px;height:24px;border-radius:8px;background:linear-gradient(#d7dde5,#8b95a3);box-shadow:0 2px 6px rgba(0,0,0,.6);touch-action:none;cursor:grab}
+.ctl.rot .dial{width:64px;height:64px;border-radius:50%;background:radial-gradient(#3a4452,#151b23);border:2px solid #2a3442;position:relative;touch-action:none;cursor:grab}
+.ctl.rot .dial i{position:absolute;left:50%;top:4px;width:4px;height:24px;margin-left:-2px;border-radius:2px;background:var(--amb)}
+.rlabs{display:flex;gap:4px}
+.rlabs button{background:none;border:0;color:#6b7686;font:700 12px 'JetBrains Mono',monospace;padding:2px 4px}
+.chip.inj{border-color:#ff6b5a;color:#ff8a6b}
+.chip.walk{margin:6px 0 4px;border-color:var(--grn);color:var(--grn)}
