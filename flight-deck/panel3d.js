@@ -75,9 +75,19 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
     m.position.copy(P(x + w / 2, y + h / 2, .5)); root.add(m); handles[id] = m;
   }
   const sync = () => {
-    for (const [id, o] of Object.entries(lights)) { const on = !!st.lights[id]; o.dim.visible = !on; o.lit.visible = on; }
+    for (const [id, o] of Object.entries(lights)) { const v = st.lights[id]; const on = !!v, dim = v === 'dim';
+      o.dim.visible = !on || dim; o.dim.material.opacity = dim ? .3 : .8; o.lit.visible = on; o.lit.material.opacity = dim ? .28 : .55; }
     for (const [id, m] of Object.entries(handles)) m.visible = !!st.handles[id];
   };
+  const valve = {}; // valve state per logic light: 'closed' | 'open' | 'transit'
+  const runLogic = (knobId) => {
+    for (const [lid, L] of Object.entries(s.logic || {})) {
+      if (L.knob !== knobId) continue; const want = st.knobs[L.knob] === L.open ? 'open' : 'closed';
+      if (valve[lid] === want) continue; valve[lid] = 'transit'; st.lights[lid] = 1; sync(); dirty = true; onChange({ kind: 'light', id: lid, on: 1, why: 'valve in transit' });
+      clearTimeout(L._t); L._t = setTimeout(() => { if (L.fail) return; valve[lid] = want; st.lights[lid] = want === 'open' ? 'dim' : 0; sync(); dirty = true; onChange({ kind: 'light', id: lid, on: st.lights[lid] }); }, (L.transit || 1.5) * 1000);
+    }
+  };
+  for (const [lid, L] of Object.entries(s.logic || {})) { const open = st.knobs[L.knob] === L.open; valve[lid] = open ? 'open' : 'closed'; st.lights[lid] = open ? 'dim' : 0; }
   sync();
 
   // sizing
@@ -108,8 +118,8 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
     if (d.moved) return;
     const { kind, id } = d.h.object.userData;
     if (kind === 'toggle') { const t = s.toggles[id]; const nx = t.pos[(t.pos.indexOf(st.toggles[id]) + 1) % t.pos.length]; st.toggles[id] = nx; onChange({ kind, id, pos: nx, label: t.labels[nx] }); }
-    else if (kind === 'knob') { const k = s.knobs[id], p = Object.keys(k.angles); const nx = p[(p.indexOf(st.knobs[id]) + 1) % p.length]; st.knobs[id] = nx; onChange({ kind, id, pos: nx, label: nx }); }
-    else if (kind === 'light') { st.lights[id] = !st.lights[id]; sync(); onChange({ kind, id, on: st.lights[id] }); }
+    else if (kind === 'knob') { const k = s.knobs[id], p = Object.keys(k.angles); const nx = p[(p.indexOf(st.knobs[id]) + 1) % p.length]; st.knobs[id] = nx; onChange({ kind, id, pos: nx, label: nx }); runLogic(id); }
+    else if (kind === 'light') { if ((s.logic || {})[id]) return; st.lights[id] = !st.lights[id]; sync(); onChange({ kind, id, on: st.lights[id] }); }
     dirty = true;
   };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('pointerleave', () => { if (drag && !drag.spring && !drag.h) end(); });

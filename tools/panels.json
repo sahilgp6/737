@@ -186,6 +186,14 @@
      "OPEN": 90
     }
    }
+  },
+  "logic": {
+   "xvalve": {
+    "knob": "xfeed",
+    "open": "OPEN",
+    "transit": 1.5,
+    "ref": "FCOM 13.20 Crossfeed VALVE OPEN Light: Extinguished - crossfeed valve is closed. Illuminated (blue) - bright - crossfeed valve is in transit, or valve position and CROSSFEED selector disagree; dim - crossfeed valve is open"
+   }
   }
  },
  "bleed": {
