@@ -8,8 +8,8 @@ def tog_mask(shape, t):
     m = np.zeros(shape[:2], np.uint8); cx, cy, base = t['x'], t['y'], t['base']
     if t.get('h'):
         s = -1 if base == 'left' else 1
-        x0, x1 = sorted([cx + s * 12, cx + s * 39])
-        cv2.rectangle(m, (x0, cy - 17), (x1, cy + 33), 255, -1)
+        x0, x1 = sorted([cx + s * t.get('from', 12), cx + s * t.get('len', 39)])
+        cv2.rectangle(m, (x0, cy - t.get('up', 17)), (x1, cy + t.get('down', 33)), 255, -1)
         return m
     s = -1 if base == 'up' else 1
     y0, y1 = sorted([cy + s * 9, cy + s * 41])
@@ -27,6 +27,11 @@ def knob_mask(shape, k):
 
 for name, sp in SPEC.items():
     img = cv2.imread(os.path.join(D, name + '.jpg')); H, W = img.shape[:2]
+    for f in sp.get('fix', []):  # legend corrections where the poster is wrong
+        x0, y0, x1, y1 = f['clear']; ring = img[y0 - 3:y1 + 3, x0 - 3:x1 + 3].reshape(-1, 3); br = ring.mean(axis=1)
+        img[y0:y1, x0:x1] = np.median(ring[br < np.percentile(br, 40)], axis=0)
+        a, b, c, d = f['copy']; X0, Y0, X1, Y1 = f['to']
+        img[Y0:Y1, X0:X1] = cv2.resize(cv2.imread(os.path.join(D, name + '.jpg'))[b:d, a:c], (X1 - X0, Y1 - Y0), interpolation=cv2.INTER_AREA)
     remove = np.zeros((H, W), np.uint8); sprites = {}
     for pid, t in sp.get('toggles', {}).items():
         m = tog_mask(img.shape, t); remove |= m
@@ -44,10 +49,14 @@ for name, sp in SPEC.items():
         m = cv2.dilate(tog_mask(img.shape, t), np.ones((5, 5), np.uint8)); ring = cv2.dilate(m, np.ones((15, 15), np.uint8)) & ~m
         px = img[ring > 0]; br = px.mean(axis=1); keep = px[br >= np.percentile(br, 60)]
         col = np.median(keep, axis=0)
-        if t.get('h'):  # round guard ring is symmetric: fill from the mirror image of the clean side
+        if t.get('h') and t.get('fill') != 'flat':  # round guard ring is symmetric: fill from the mirror image of the clean side
             cx = t['x']; ys, xs = np.nonzero(m); mx = 2 * cx - xs; ok = (mx >= 0) & (mx < W)
             bg[ys[ok], xs[ok]] = img[ys[ok], mx[ok]]
-        else: bg[m > 0] = col
+        else:
+            bg[m > 0] = col
+            if t.get('ring'):  # rebuild a round bezel inside radius 'ring' from its clean mirror half
+                cx, cy = t['x'], t['y']; ys, xs = np.nonzero(m); k = (xs - cx) ** 2 + (ys - cy) ** 2 <= t['ring'] ** 2
+                bg[ys[k], xs[k]] = img[ys[k], 2 * cx - xs[k]]
     cv2.imwrite(os.path.join(D, name + '-bg.jpg'), bg, [cv2.IMWRITE_JPEG_QUALITY, 86])
     out = {}
     for pid, ((x, y, w, h), m) in sprites.items():

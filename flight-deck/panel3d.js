@@ -1,0 +1,133 @@
+// 3D panels: poster artwork as the panel face, switches and knobs as real 3D parts that move and cast shadows.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const GLOW = { amber: 0xffb43a, blue: 0x5c9cff, green: 0x63f06f, red: 0xff4a3a };
+const TILT = 50 * Math.PI / 180; // bat angle from the panel normal
+
+function glowTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const r = g.createRadialGradient(32, 32, 6, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.55, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t;
+}
+
+export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = {}, onChange = () => {} } = {}) {
+  const s = spec[name], W = s.w, H = s.h;
+  const st = { lights: { ...(state.lights || {}) }, toggles: {}, knobs: {}, handles: { ...(state.handles || {}) } };
+  for (const [id, t] of Object.entries(s.toggles || {})) st.toggles[id] = (state.toggles || {})[id] || t.start || t.base;
+  for (const [id, k] of Object.entries(s.knobs || {})) st.knobs[id] = (state.knobs || {})[id] || k.base;
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+  el.appendChild(renderer.domElement); renderer.domElement.style.cssText = 'width:100%;height:auto;display:block;touch-action:pan-y;border-radius:6px';
+  const scene = new THREE.Scene();
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
+  const FOV = 24, dist = (H / 2) / Math.tan(FOV / 2 * Math.PI / 180) * 1.02;
+  const cam = new THREE.PerspectiveCamera(FOV, W / H, 10, dist * 3); cam.position.set(0, 0, dist);
+  const root = new THREE.Group(); scene.add(root);
+  const P = (x, y, z = 0) => new THREE.Vector3(x - W / 2, H / 2 - y, z);
+  const TL = new THREE.TextureLoader(); const tex = u => { const t = TL.load(base + u, () => dirty = true); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+
+  // face: exact artwork (unlit), plus a transparent plane that only shows shadows
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex(`${name}-bg.jpg`) })); root.add(face);
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.ShadowMaterial({ opacity: .38 })); shade.position.z = .2; shade.receiveShadow = true; root.add(shade);
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-W * .35, H * .45, dist * .5); sun.castShadow = true;
+  Object.assign(sun.shadow.camera, { left: -W / 2, right: W / 2, top: H / 2, bottom: -H / 2, near: 1, far: dist * 2 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -.0005;
+  root.add(sun); root.add(sun.target); scene.add(new THREE.AmbientLight(0xffffff, .7));
+
+  const pick = []; const anim = []; // anim: {obj, prop:'x'|'y'|'z', get target}
+  // annunciator lights
+  const gt = glowTex(); const lights = {};
+  for (const [id, [x, y, w, h, col]] of Object.entries(s.lights || {})) {
+    const g = new THREE.Group(); g.position.copy(P(x + w / 2, y + h / 2, .4));
+    const dim = new THREE.Mesh(new THREE.PlaneGeometry(w - 4, h - 4), new THREE.MeshBasicMaterial({ color: 0x050505, transparent: true, opacity: .8 }));
+    const lit = new THREE.Mesh(new THREE.PlaneGeometry(w + 26, h + 26), new THREE.MeshBasicMaterial({ map: gt, color: GLOW[col], transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }));
+    lit.position.z = .1; g.add(dim, lit); dim.userData = lit.userData = { kind: 'light', id }; pick.push(dim, lit); root.add(g); lights[id] = { dim, lit };
+  }
+  // toggle switches: chrome bat pivoting on the poster's nut
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xf2f4f6, metalness: 1, roughness: .2, envMapIntensity: 1.1 });
+  const ang = (t, p) => p === 'mid' ? 0 : (t.h ? (p === 'right' ? 1 : -1) : (p === 'down' ? 1 : -1)) * TILT;
+  for (const [id, t] of Object.entries(s.toggles || {})) {
+    const piv = new THREE.Group(); piv.position.copy(P(t.x, t.y, 6)); root.add(piv);
+    const L = 52, shaft = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 7.5, L, 32), chrome); shaft.rotation.x = Math.PI / 2; shaft.position.z = L / 2;
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(8.5, 32, 20), chrome); ball.position.z = L; ball.scale.set(1, 1, 1.35);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 5, 6), chrome); collar.rotation.x = Math.PI / 2; collar.position.z = -3;
+    for (const m of [shaft, ball]) { m.castShadow = true; m.userData = { kind: 'toggle', id }; pick.push(m); piv.add(m); }
+    const hit = new THREE.Mesh(new THREE.PlaneGeometry(t.h ? 110 : 46, t.h ? 46 : 110), new THREE.MeshBasicMaterial({ visible: false })); hit.position.z = 1; hit.userData = { kind: 'toggle', id }; piv.add(hit); pick.push(hit);
+    anim.push({ obj: piv.rotation, prop: t.h ? 'y' : 'x', target: () => ang(t, st.toggles[id]) });
+    piv.rotation[t.h ? 'y' : 'x'] = ang(t, st.toggles[id]);
+  }
+  // knobs: metal body plus the poster's own knob face on top
+  const metal = new THREE.MeshStandardMaterial({ color: 0x9a9c9e, metalness: .85, roughness: .35 });
+  for (const [id, k] of Object.entries(s.knobs || {})) {
+    const [sx, sy, sw, sh] = s.sprites[id]; const piv = new THREE.Group(); piv.position.copy(P(k.x, k.y, 0)); root.add(piv);
+    const hgt = 12; const body = new THREE.Mesh(new THREE.CylinderGeometry(k.r - 1, k.r + 1, hgt, 48), metal); body.rotation.x = Math.PI / 2; body.position.z = hgt / 2; body.castShadow = true;
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: tex(`${name}-${id}.png`), transparent: true, alphaTest: .5 }));
+    top.position.set(sx + sw / 2 - k.x, -(sy + sh / 2 - k.y), hgt + .3); top.castShadow = true;
+    for (const m of [body, top]) { m.userData = { kind: 'knob', id }; pick.push(m); piv.add(m); }
+    const a = p => -((k.angles[p] || 0) - (k.angles[k.base] || 0)) * Math.PI / 180;
+    anim.push({ obj: piv.rotation, prop: 'z', target: () => a(st.knobs[id]) }); piv.rotation.z = a(st.knobs[id]);
+  }
+  const handles = {};
+  for (const [id, [x, y, w, h]] of Object.entries(s.handles || {})) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w + 30, h + 30), new THREE.MeshBasicMaterial({ map: gt, color: 0xff5a3a, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false }));
+    m.position.copy(P(x + w / 2, y + h / 2, .5)); root.add(m); handles[id] = m;
+  }
+  const sync = () => {
+    for (const [id, o] of Object.entries(lights)) { const on = !!st.lights[id]; o.dim.visible = !on; o.lit.visible = on; }
+    for (const [id, m] of Object.entries(handles)) m.visible = !!st.handles[id];
+  };
+  sync();
+
+  // sizing
+  let dirty = true;
+  const size = () => { const w = el.clientWidth || 320; renderer.setSize(w, w * H / W, false); dirty = true; };
+  const ro = new ResizeObserver(size); ro.observe(el); size();
+
+  // interaction: tap parts; drag empty area to tilt; spring switches act while held
+  const ray = new THREE.Raycaster(), v = new THREE.Vector2();
+  const hitAt = e => { const r = renderer.domElement.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(v, cam); const h = ray.intersectObjects(pick, false).find(i => i.object.visible || i.object.userData.kind === 'toggle'); return h; };
+  const local = h => root.worldToLocal(h.point.clone());
+  let drag = null, tilt = { x: 0, y: 0 }, tiltT = { x: 0, y: 0 };
+  const cv = renderer.domElement;
+  cv.addEventListener('pointerdown', e => {
+    const h = hitAt(e); drag = { x: e.clientX, y: e.clientY, moved: false, h, t0: Date.now() };
+    if (h && h.object.userData.kind === 'toggle') { const id = h.object.userData.id, t = s.toggles[id];
+      if (t.spring) { const p = local(h); const tp = P(t.x, t.y); const side = t.h ? (p.x < tp.x ? 'left' : 'right') : (p.y > tp.y ? 'up' : 'down'); st.toggles[id] = side; drag.spring = id; onChange({ kind: 'toggle', id, pos: side, label: t.labels[side], held: true }); dirty = true; } }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag || drag.spring) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.hypot(dx, dy) > 6) drag.moved = true;
+    if (drag.moved && !drag.h) { tiltT.y = Math.max(-.32, Math.min(.32, dx / 300)); tiltT.x = Math.max(-.32, Math.min(.32, dy / 300)); dirty = true; }
+  });
+  const end = () => {
+    if (!drag) return; const d = drag; drag = null;
+    if (d.spring) { const id = d.spring, t = s.toggles[id]; setTimeout(() => { st.toggles[id] = t.spring; dirty = true; onChange({ kind: 'toggle', id, pos: t.spring, label: t.labels[t.spring], released: true }); }, Math.max(0, 700 - (Date.now() - d.t0))); return; }
+    if (!d.h) { tiltT.x = tiltT.y = 0; dirty = true; return; }
+    if (d.moved) return;
+    const { kind, id } = d.h.object.userData;
+    if (kind === 'toggle') { const t = s.toggles[id]; const nx = t.pos[(t.pos.indexOf(st.toggles[id]) + 1) % t.pos.length]; st.toggles[id] = nx; onChange({ kind, id, pos: nx, label: t.labels[nx] }); }
+    else if (kind === 'knob') { const k = s.knobs[id], p = Object.keys(k.angles); const nx = p[(p.indexOf(st.knobs[id]) + 1) % p.length]; st.knobs[id] = nx; onChange({ kind, id, pos: nx, label: nx }); }
+    else if (kind === 'light') { st.lights[id] = !st.lights[id]; sync(); onChange({ kind, id, on: st.lights[id] }); }
+    dirty = true;
+  };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('pointerleave', () => { if (drag && !drag.spring && !drag.h) end(); });
+
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let alive = true;
+  const loop = () => {
+    if (!alive) return; requestAnimationFrame(loop);
+    let moving = false; const f = RM ? 1 : .28;
+    for (const a of anim) { const tg = a.target(), c = a.obj[a.prop]; if (Math.abs(tg - c) > .001) { a.obj[a.prop] = c + (tg - c) * f; moving = true; } else a.obj[a.prop] = tg; }
+    for (const k of ['x', 'y']) { const c = tilt[k], tg = tiltT[k]; if (Math.abs(tg - c) > .0005) { tilt[k] = c + (tg - c) * .2; moving = true; } else tilt[k] = tg; }
+    root.rotation.set(tilt.x, tilt.y, 0);
+    if (moving || dirty) { renderer.render(scene, cam); dirty = false; }
+  };
+  loop();
+  return {
+    state: st,
+    set(next) { for (const g of ['lights', 'toggles', 'knobs', 'handles']) Object.assign(st[g], next[g] || {}); sync(); dirty = true; },
+    destroy() { alive = false; ro.disconnect(); renderer.dispose(); el.removeChild(cv); }
+  };
+}
