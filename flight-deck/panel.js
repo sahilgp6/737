@@ -265,11 +265,11 @@ export function photoPanel(spec, name, state = {}, base = 'assets/panels/') {
   }
   for (const [id, [x, y, w, h]] of Object.entries(s.handles || {})) if ((state.handles || {})[id]) out.push(`<rect data-part="${id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#FF5A3A" opacity=".45" filter="url(#pg${u})" style="mix-blend-mode:screen"/>`);
   for (const [id, t] of Object.entries(s.toggles || {})) {
-    const [x, y, w, h] = s.sprites[id]; const pos = (state.toggles || {})[id] || t.base;
+    const [x, y, w, h] = s.sprites[id]; const pos = (state.toggles || {})[id] || t.start || t.base;
     const href = `${base}${name}-${id}.png`;
     let tf = '';
     if (pos === 'mid') { out.push(`<g data-part="${id}" data-pos="mid" class="ptog"><image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" clip-path="circle(18px at ${t.x - x}px ${t.y - y}px)"/><ellipse cx="${t.x}" cy="${t.y + 1}" rx="9" ry="10" fill="url(#chromeP${u})" stroke="#555" stroke-width="1"/></g>`); continue; }
-    if (pos !== t.base) tf = ` transform="translate(0 ${2 * t.y}) scale(1 -1)"`;
+    if (pos !== t.base) tf = t.h ? ` transform="translate(${2 * t.x} 0) scale(-1 1)"` : ` transform="translate(0 ${2 * t.y}) scale(1 -1)"`;
     out.push(`<g data-part="${id}" data-pos="${pos}" class="ptog"${tf}><image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}"/></g>`);
   }
   for (const [id, k] of Object.entries(s.knobs || {})) {

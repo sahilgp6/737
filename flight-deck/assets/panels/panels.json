@@ -516,7 +516,33 @@
     }
    }
   },
+  "toggles": {
+   "valve": {
+    "x": 397,
+    "y": 327,
+    "h": 1,
+    "base": "left",
+    "pos": [
+     "mid",
+     "left",
+     "right"
+    ],
+    "spring": "mid",
+    "labels": {
+     "left": "CLOSE",
+     "mid": "CENTER",
+     "right": "OPEN"
+    },
+    "start": "mid"
+   }
+  },
   "sprites": {
+   "valve": [
+    343,
+    305,
+    108,
+    44
+   ],
    "mode": [
     320,
     434,

@@ -6,6 +6,11 @@ SPEC = json.load(open(os.path.join(os.path.dirname(__file__), 'panels.json')))
 
 def tog_mask(shape, t):
     m = np.zeros(shape[:2], np.uint8); cx, cy, base = t['x'], t['y'], t['base']
+    if t.get('h'):
+        s = -1 if base == 'left' else 1
+        x0, x1 = sorted([cx + s * 12, cx + s * 39])
+        cv2.rectangle(m, (x0, cy - 17), (x1, cy + 33), 255, -1)
+        return m
     s = -1 if base == 'up' else 1
     y0, y1 = sorted([cy + s * 9, cy + s * 41])
     cv2.rectangle(m, (cx - 15, y0), (cx + 16, y1), 255, -1)
@@ -26,7 +31,7 @@ for name, sp in SPEC.items():
     for pid, t in sp.get('toggles', {}).items():
         m = tog_mask(img.shape, t); remove |= m
         # sprite: bat plus nut, as a box around the nut
-        box = (t['x'] - 22, t['y'] - 54, 44, 108)
+        box = (t['x'] - 54, t['y'] - 22, 108, 44) if t.get('h') else (t['x'] - 22, t['y'] - 54, 44, 108)
         sm = m.copy(); cv2.circle(sm, (t['x'], t['y']), 17, 255, -1); sprites[pid] = (box, sm)
     for pid, k in sp.get('knobs', {}).items():
         m = knob_mask(img.shape, k); remove |= m
@@ -38,7 +43,11 @@ for name, sp in SPEC.items():
     for pid, t in sp.get('toggles', {}).items():
         m = cv2.dilate(tog_mask(img.shape, t), np.ones((5, 5), np.uint8)); ring = cv2.dilate(m, np.ones((15, 15), np.uint8)) & ~m
         px = img[ring > 0]; br = px.mean(axis=1); keep = px[br >= np.percentile(br, 60)]
-        col = np.median(keep, axis=0); bg[m > 0] = col
+        col = np.median(keep, axis=0)
+        if t.get('h'):  # round guard ring is symmetric: fill from the mirror image of the clean side
+            cx = t['x']; ys, xs = np.nonzero(m); mx = 2 * cx - xs; ok = (mx >= 0) & (mx < W)
+            bg[ys[ok], xs[ok]] = img[ys[ok], mx[ok]]
+        else: bg[m > 0] = col
     cv2.imwrite(os.path.join(D, name + '-bg.jpg'), bg, [cv2.IMWRITE_JPEG_QUALITY, 86])
     out = {}
     for pid, ((x, y, w, h), m) in sprites.items():
