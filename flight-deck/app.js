@@ -197,12 +197,12 @@ function schematic(id, state, v = V, ctl = null) {
   const box = (k, b) => `<rect class="box ${s.bad.includes(k) ? 'bad' : s.act.includes(k) ? 'act' : ''}" data-k="${k}" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="10"/><text x="${b[0] + b[2] / 2}" y="${b[1] + b[3] / 2 + (b[5] ? -2 : 4)}" text-anchor="middle">${esc(b[4])}</text>${b[5] ? `<text class="sub" x="${b[0] + b[2] / 2}" y="${b[1] + b[3] / 2 + 12}" text-anchor="middle">${esc(b[5])}</text>` : ''}`;
   const sits = cf.situations || [];
   return `<div class="schem" data-schem="${id}" data-v="${v}" data-ctl='${esc(JSON.stringify(c))}'>
-  <div class="annun" style="margin:0 0 8px">${s.lamps.map(l => `<div class="lamp ${l[1]}${l[2] ? ' on' : ''}" data-l="${esc(l[0])}" style="min-width:84px">${esc(l[0])}</div>`).join('')}</div>
+  ${p3HTML(id, v)}${p3HideLamps(id, v, sc) ? '' : `<div class="annun" style="margin:0 0 8px">${s.lamps.map(l => `<div class="lamp ${l[1]}${l[2] ? ' on' : ''}" data-l="${esc(l[0])}" style="min-width:84px">${esc(l[0])}</div>`).join('')}</div>`}
   <svg viewBox="0 0 340 200" role="img" aria-label="${esc(sc.title)}">${Object.entries(sc.paths).map(([k, d]) => `<path class="flow ${s.flows.includes(k) ? 'act' : ''}" data-k="${k}" d="${d}"/>`).join('')}${Object.entries(sc.boxes).map(([k, b]) => box(k, b)).join('')}</svg>
   ${id === 'start' ? `<div class="n2g"><span class="muted">N2</span> <b data-n2>${Math.round(c.n2 || 0)}</b>% <span class="muted" style="font-size:12px">(moving gauge is an illustration; 25% and ${cutN2(v)}% are the FCOM values)</span></div>` : ''}
   <p class="say">${esc(s.say)}</p><p class="hint" data-hint></p>
-  ${(cf.controls || []).length || (cf.inject || []).length ? `<div class="ctls">${(cf.controls || []).map(w => ctlWidget(w, c)).join('')}${(cf.inject || []).map(x => `<button class="chip inj" data-inj="${x.k}">${esc(c[x.k] ? x.off : x.on)}</button>`).join('')}</div>` : ''}
-  ${sits.length ? `<div class="k" style="margin-top:6px">${cf.controls ? 'Or a situation' : 'Situation'}</div><div class="pills" style="margin:6px 0">${sits.map(k => `<button class="chip" data-sit="${k}" aria-pressed="${c.sit === k}" style="${c.sit === k ? 'border-color:var(--amb);color:var(--amb)' : ''}">${esc(sc.states[k].btn)}</button>`).join('')}</div>` : ''}
+  ${!p3On(id, v) && ((cf.controls || []).length || (cf.inject || []).length) ? `<div class="ctls">${(cf.controls || []).map(w => ctlWidget(w, c)).join('')}${(cf.inject || []).map(x => `<button class="chip inj" data-inj="${x.k}">${esc(c[x.k] ? x.off : x.on)}</button>`).join('')}</div>` : ''}
+  ${sits.length ? `<div class="k" style="margin-top:6px">${cf.controls ? 'Or a situation' : 'Situation'}</div><div class="pills" style="margin:6px 0">${sits.map(k => `<button class="chip" data-sit="${k}" aria-pressed="${c.sit === k}" style="${c.sit === k ? 'border-color:var(--amb);color:var(--ambink)' : ''}">${esc(sc.states[k].btn)}</button>`).join('')}</div>` : ''}
   <button class="chip walk" data-walk>▶ Walk me through</button>
   ${s.q ? srcBox(`${s.q.src.manual} ${s.q.src.ref} · ${s.q.src.variant.toUpperCase()}`, [s.q]) : ''}</div>`;
 }
@@ -210,7 +210,9 @@ const ctlOf = el => JSON.parse(el.dataset.ctl);
 function schemGo(el, c, opts = {}) {
   const id = el.dataset.schem, v = el.dataset.v; const old = schemFor(id, v, ctlOf(el)).s;
   const t = document.createElement('div'); t.innerHTML = schematic(id, null, v, c); const nu = t.firstElementChild;
-  el.replaceWith(nu); initSchem(nu, opts.walking);
+  const oldPw = el.querySelector('.p3wrap'); el.replaceWith(nu);
+  const npw = nu.querySelector('.p3wrap'); if (oldPw && npw) npw.replaceWith(oldPw);
+  initSchem(nu, opts.walking); p3Sync(nu, c);
   const now = schemFor(id, v, c).s;
   anim(g => {
     now.flows.filter(k => !old.flows.includes(k)).forEach(k => { const pth = nu.querySelector(`path[data-k="${k}"]`); if (!pth) return; const cl = pth.cloneNode(); cl.setAttribute('class', 'flowpulse'); pth.after(cl); g.fromTo(cl, { drawSVG: '0%' }, { drawSVG: '100%', duration: .7, ease: 'power1.inOut', onComplete: () => g.to(cl, { opacity: 0, duration: .4, onComplete: () => cl.remove() }) }); });
@@ -240,6 +242,7 @@ function setCtl(el, k, val) {
 }
 function initSchem(el, walking = false) {
   if (el.dataset.init) return; el.dataset.init = 1;
+  const pw = el.querySelector('.p3wrap'); if (pw && !pw._p) p3Mount(pw);
   el.addEventListener('click', e => {
     const t = e.target.closest('[data-set],[data-inj],[data-sit],[data-walk]'); if (!t) return; e.stopPropagation();
     if (t.dataset.walk === 'next') return el._next && el._next(el);
@@ -269,6 +272,76 @@ function walkSchem(el) {
   stepTo(el);
 }
 new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) (n.matches?.('.schem') ? [n] : [...n.querySelectorAll?.('.schem') || []]).forEach(x => initSchem(x)); }).observe(document.body, { childList: true, subtree: true });
+
+// ---------- 3D panels: aircraft panel artwork, switches and knobs that move, lights from FCOM logic (systems.js) ----------
+const P3_NG_ONLY = new Set(['bleed']);   // the MAX bleed panel has different lights (no BLEED TRIP OFF)
+const p3On = (id, v) => ['fuel', 'press', 'start', 'bleed'].includes(id) && !(v === 'max' && P3_NG_ONLY.has(id));
+const P3_LEGENDS = { press: ['AUTO FAIL', 'ALTN', 'MANUAL', 'OFF SCHED DESCENT'], fuel: ['ENG VALVE CLOSED', 'SPAR VALVE CLOSED', 'FILTER BYPASS', 'VALVE OPEN', 'LOW PRESSURE'], bleed: ['DUAL BLEED', 'RAM DOOR FULL OPEN', 'PACK', 'WING-BODY OVERHEAT', 'BLEED TRIP OFF'], start: [] };
+const p3HideLamps = (id, v, sc) => p3On(id, v) && Object.values(sc.states).every(st => st.lamps.every(l => P3_LEGENDS[id].includes(l[0])));
+const p3HTML = (id, v) => p3On(id, v) ? `<div class="p3wrap" data-p3="${id}"><div class="p3"><div class="p3load">LOADING PANEL</div></div><div class="p3msg" aria-live="polite"></div><div class="p3c"></div>${v === 'max' ? '<p class="p3note">Panel artwork is from the 737NG.</p>' : ''}</div>` : '';
+let P3LIB = null;
+const p3Lib = () => P3LIB || (P3LIB = Promise.all([import('./panel3d.js'), import('./systems.js'), fetch('assets/panels/panels.json').then(r => r.json())]));
+// normal configuration for each panel when a lesson opens it
+const P3_INIT = { fuel: { toggles: { ctrL: 'down', ctrR: 'down', m1a: 'down', m1f: 'down', m2f: 'down', m2a: 'down' } },
+  bleed: { toggles: { recirc: 'down', lpack: 'mid', rpack: 'mid', iso: 'mid', bleed1: 'down', bleed2: 'down', apu: 'up' } }, press: {}, start: {} };
+const P3_COND = { fuel: { lever1: 'IDLE', lever2: 'IDLE' }, bleed: { phase: 'cruise' } };
+const P3_NAMES = { ctrL: 'CTR L pump', ctrR: 'CTR R pump', m1a: 'No. 1 AFT pump', m1f: 'No. 1 FWD pump', m2f: 'No. 2 FWD pump', m2a: 'No. 2 AFT pump', xfeed: 'Crossfeed selector', lpack: 'L PACK', rpack: 'R PACK', iso: 'Isolation valve', bleed1: 'Engine 1 BLEED', bleed2: 'Engine 2 BLEED', apu: 'APU BLEED', gasper: 'Gasper fan', recirc: 'Recirc fan', reset: 'TRIP RESET', ovht: 'OVHT TEST', mode: 'Pressurization mode selector', valve: 'Outflow valve switch', start1: 'Engine 1 start switch', start2: 'Engine 2 start switch', ign: 'Ignition select' };
+const P3_LIGHTS = { eng1: 'ENG VALVE CLOSED (1)', eng2: 'ENG VALVE CLOSED (2)', spar1: 'SPAR VALVE CLOSED (1)', spar2: 'SPAR VALVE CLOSED (2)', xvalve: 'Crossfeed VALVE OPEN', fb1: 'FILTER BYPASS (1)', fb2: 'FILTER BYPASS (2)', ctrl: 'CTR L LOW PRESSURE', ctrr: 'CTR R LOW PRESSURE', m1a: 'No. 1 AFT LOW PRESSURE', m1f: 'No. 1 FWD LOW PRESSURE', m2f: 'No. 2 FWD LOW PRESSURE', m2a: 'No. 2 AFT LOW PRESSURE', dual: 'DUAL BLEED', ram1: 'RAM DOOR FULL OPEN (L)', ram2: 'RAM DOOR FULL OPEN (R)', pack1: 'PACK (L)', pack2: 'PACK (R)', wbo1: 'WING-BODY OVERHEAT (L)', wbo2: 'WING-BODY OVERHEAT (R)', bleed1: 'BLEED TRIP OFF (1)', bleed2: 'BLEED TRIP OFF (2)', autofail: 'AUTO FAIL', offsched: 'OFF SCHED DESCENT', altn: 'ALTN', manual: 'MANUAL' };
+function p3FromCtl(id, c, cur = {}) {
+  if (id === 'press') return { knobs: { mode: c.mode || 'AUTO' } };
+  if (id === 'start') { const k = cur.knobs?.start1; return { knobs: { start1: c.sw === 'GRD' ? 'GRD' : k === 'GRD' || !k ? 'OFF' : k } }; }
+  if (id === 'bleed') { const t = cur.toggles?.lpack; return c.pack === 'OFF' ? { toggles: { lpack: 'up' } } : { toggles: { lpack: t === 'down' ? 'down' : 'mid' } }; }
+  if (id === 'fuel' && c.sit) return { knobs: { xfeed: c.sit === 'xfeed' ? 'OPEN' : 'CLOSED' } };
+  return {};
+}
+function p3CondFromCtl(id, c, cur = {}) {
+  if (id === 'press') return { ctl: c.fail ? (cur.ctl === 'two' ? 'two' : 'one') : 'ok' };
+  if (id === 'start') return { lever1: c.lever || 'CUTOFF' };
+  return {};
+}
+const p3Say = (pw, t) => { const m = pw.querySelector('.p3msg'); if (m) m.textContent = t; };
+async function p3Mount(pw) {
+  pw._p = 'loading';
+  let lib; try { lib = await p3Lib(); } catch (e) { pw.querySelector('.p3').innerHTML = '<div class="p3load">PANEL NOT AVAILABLE OFFLINE YET</div>'; pw._p = null; P3LIB = null; return; }
+  const [{ mountPanel3D }, { SYSTEMS, condDefaults, condsHTML }, spec] = lib;
+  if (!pw.isConnected) { pw._p = null; return; }
+  const id = pw.dataset.p3, sys = SYSTEMS[id], sch = pw.closest('.schem'); const c0 = sch ? ctlOf(sch) : {};
+  const conds = { ...condDefaults(sys), ...(P3_COND[id] || {}) }; Object.assign(conds, p3CondFromCtl(id, c0, conds));
+  const init = JSON.parse(JSON.stringify(P3_INIT[id] || {})); const fc = p3FromCtl(id, c0, init);
+  for (const g of ['toggles', 'knobs']) if (fc[g]) init[g] = { ...(init[g] || {}), ...fc[g] };
+  const box = pw.querySelector('.p3'); box.innerHTML = '';
+  const p = mountPanel3D(box, spec, id, { base: 'assets/panels/', system: sys, conds, state: init, onChange: e => p3Change(pw, e) });
+  pw._p = p; pw._c = conds;
+  const cc = pw.querySelector('.p3c'); cc.innerHTML = sys.conds.length ? `<div class="k" style="margin:10px 0 0">Conditions</div>${condsHTML(id, sys, conds)}` : '';
+  cc.addEventListener('change', e => { const i = e.target.closest('[data-c]'); if (i) p3Cond(pw, i.dataset.c, i.type === 'checkbox' ? i.checked : i.value, i); });
+}
+function p3Change(pw, e) {
+  const p = pw._p, id = pw.dataset.p3, sch = pw.closest('.schem');
+  if (e.kind === 'light') { p3Say(pw, e.system ? `${P3_LIGHTS[e.id] || e.id}: this light follows the system. Change a switch or a condition.` : ''); return; }
+  p3Say(pw, `${e.kind === 'button' ? e.label : `${P3_NAMES[e.id] || e.id}: ${e.label}`}${e.held ? ' (held)' : e.released ? ' (released)' : ''}`);
+  if (!sch || !p || p === 'loading') return;
+  const c = ctlOf(sch);
+  if (id === 'press' && e.kind === 'knob' && e.id === 'mode' && c.mode !== e.pos) setCtl(sch, 'mode', e.pos);
+  if (id === 'start' && e.kind === 'knob' && e.id === 'start1') {
+    const want = e.pos === 'GRD' ? 'GRD' : 'OFF';
+    if (want !== c.sw && !setCtl(sch, 'sw', want)) p.set({ knobs: { start1: c.sw === 'GRD' ? 'GRD' : 'OFF' } });
+  }
+  if (id === 'bleed' && e.kind === 'toggle' && e.id === 'lpack') { const want = e.pos === 'up' ? 'OFF' : 'AUTO'; if (want !== c.pack) setCtl(sch, 'pack', want); }
+}
+function p3Cond(pw, k, val, inp) {
+  const p = pw._p, id = pw.dataset.p3, sch = pw.closest('.schem'); if (!p || p === 'loading') return;
+  if (sch && id === 'start' && k === 'lever1') { if (!setCtl(sch, 'lever', val)) { inp.value = pw._c.lever1; return; } }
+  if (sch && id === 'press' && k === 'ctl') { const c = ctlOf(sch); const f = val === 'ok' ? 0 : 1; if (f !== (c.fail || 0)) { pw._c.ctl = val; p.setConds({ ctl: val }); const c2 = { ...c, fail: f }; delete c2.sit; schemGo(sch, c2); return; } }
+  pw._c[k] = val; p.setConds({ [k]: val });
+}
+function p3Sync(nu, c) {
+  const pw = nu.querySelector('.p3wrap'); const p = pw?._p; if (!p || p === 'loading') return;
+  const id = pw.dataset.p3; const was = p.state.knobs?.start1; p.set(p3FromCtl(id, c, p.state));
+  if (id === 'start' && was === 'GRD' && p.state.knobs.start1 === 'OFF') p3Say(pw, 'Engine 1 start switch: OFF. It returns by itself at starter cutout.');
+  const cd = p3CondFromCtl(id, c, pw._c); Object.assign(pw._c, cd); p.setConds(cd);
+  for (const [k, v] of Object.entries(cd)) { const i = pw.querySelector(`[data-c="${k}"]`); if (i) i.value = v; }
+}
+new MutationObserver(ms => { for (const m of ms) for (const n of m.removedNodes) if (n.nodeType === 1) (n.matches?.('.p3wrap') ? [n] : [...n.querySelectorAll?.('.p3wrap') || []]).forEach(pw => setTimeout(() => { if (!pw.isConnected && pw._p && pw._p !== 'loading') { pw._p.destroy(); pw._p = null; } }, 0)); }).observe(document.documentElement, { childList: true, subtree: true });
 
 // schematic per checklist title; on the NG only those whose every quote is also in the NG FCOM
 const SCHEM_FOR_TITLE = { 'AUTO FAIL or Unscheduled Pressurization Change': 'press', 'CABIN ALTITUDE WARNING or Rapid Depressurization': 'press', 'FUEL PUMP LOW PRESSURE': 'fuel', 'CONFIG': 'fuel', 'IMBAL': 'fuel', 'START VALVE OPEN': 'start', 'Aborted Engine Start': 'start', 'BLEED': 'bleed', 'BLEED TRIP OFF': 'bleed', 'DUAL BLEED': 'bleed', 'WING-BODY OVERHEAT': 'bleed' };
@@ -360,7 +433,7 @@ async function runFailure(key, other = null, u = null) {
     }
   }
   const ia = iaLines(c);
-  if (ia.length) steps.push({ teach: () => teach(S, `<div class="k" style="color:var(--amb)">Immediate action items · learn these by heart</div><h1>${esc(c.title)}</h1><div class="list">${ia.map(lineHTML).join('')}</div>${srcTag(src)}`) });
+  if (ia.length) steps.push({ teach: () => teach(S, `<div class="k" style="color:var(--ambink)">Immediate action items · learn these by heart</div><h1>${esc(c.title)}</h1><div class="list">${ia.map(lineHTML).join('')}</div>${srcTag(src)}`) });
   const acts = c.lines.filter(isAct);
   for (let i = 1; i <= Math.min(acts.length - 1, 10); i++) steps.push({ ask: () => nextStepAsk(c, i, `QRH ${c.ref} · what comes next?`), onAnswer: (ok, t) => { if (!t) grade(`cl:${key}`, ok ? Rating.Good : Rating.Again); } });
   if (other) { steps.push({ teach: () => teach(S, compareHTML(c, CL(other))) }); difFail(c, CL(other)).slice(0, 3).forEach((d, i) => steps.push({ ask: () => ({ label: 'MAX or NG?', q: 'Which checklist has this line?', html: `<div class="card">${esc(d.text)}</div>`, options: ['MAX', 'NG', 'Both'], correct: ['MAX', 'NG', 'Both'].indexOf(d.ans), why: d.why }), onAnswer: (ok, t) => { if (!t) grade(`dif:f:${key}|${other}:${i}`, ok ? Rating.Good : Rating.Again); } })); }
@@ -373,7 +446,7 @@ async function runFailure(key, other = null, u = null) {
 }
 function recall(S, cardId, label, q, answer, lampHTML = '') {
   return new Promise(res => {
-    S.show(`<div class="k" style="color:var(--amb)">${esc(label)}</div>${lampHTML ? `<div class="annun">${lampHTML}</div>` : ''}<div class="q">${esc(q)}</div><p class="muted">Say it out loud, then reveal.</p>`, `<button class="btn amb" data-go>Reveal</button>`);
+    S.show(`<div class="k" style="color:var(--ambink)">${esc(label)}</div>${lampHTML ? `<div class="annun">${lampHTML}</div>` : ''}<div class="q">${esc(q)}</div><p class="muted">Say it out loud, then reveal.</p>`, `<button class="btn amb" data-go>Reveal</button>`);
     $('[data-go]', S.foot).onclick = () => {
       S.show(`<div class="k">${esc(label)}</div><div class="q">${esc(q)}</div>${answer}`, `<div class="grid2"><button class="btn red" data-g="${Rating.Again}">Missed</button><button class="btn grn" data-g="${Rating.Good}">Got it</button></div>`);
       $$('[data-g]', S.foot).forEach(b => b.onclick = () => grade(cardId, +b.dataset.g).then(() => res(+b.dataset.g !== Rating.Again)));
@@ -880,13 +953,13 @@ async function render() {
     const lb = await getSetting('lastBackup', 0); const stale = (await db.cardStates.count()) > 0 && Date.now() - lb > 7 * 864e5;
     const tiles = COURSE().map(c => { const us = c.parts.flatMap(p => p.units); const d = us.filter(u => done.has(u.id)).length; return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === focus}" style="${c.key === focus ? 'border-color:var(--amb)' : ''}"><b>${esc(c.title)}</b><div class="prog"><i style="width:${Math.round(d / us.length * 100)}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units</span></button>`; }).join('');
     root.innerHTML = `<div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })} · <span style="color:var(--amb)">${st} day streak</span></span><span class="tag both">MAX + NG</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })} · <span style="color:var(--ambink)">${st} day streak</span></span><span class="tag both">MAX + NG</span></div>
     <h1>${esc(cy.title)}</h1><p class="soft">${cy.systems.map(s => esc(s.title)).join(' · ')}</p>
     <div class="hero"><span class="k">Today's session</span><h2>${nu ? `${esc(fc.title)}: ${esc(nu.title)}` : `${esc(fc.title)}: every unit done`}</h2>
       <div class="pills"><span class="pill">${Math.min(due, budget)} reviews</span>${nus.length ? `<span class="pill">${nus.length} new unit${nus.length > 1 ? 's' : ''}</span>` : ''}</div>
       <div class="seg" role="group" aria-label="Session length">${[5, 12, 20].map(m => `<button data-m="${m}" aria-pressed="${m === mins}">${m} min</button>`).join('')}</div>
       <button class="btn dark" data-start ${!due && !nus.length ? 'disabled' : ''}>Start</button></div>
-    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">Sim date</span><input type="date" data-simdate value="${pc ? pc.date : ''}" style="background:#0f141b;color:inherit;border:1px solid #2a3442;border-radius:10px;padding:6px 8px"></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">Sim date</span><input type="date" data-simdate value="${pc ? pc.date : ''}" style="background:var(--card2);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:6px 8px;font-size:16px"></div>
       ${pc ? `<p style="margin:8px 0 0"><b>${pc.daysLeft} day${pc.daysLeft === 1 ? '' : 's'} left</b> · ${pc.left} of ${pc.total} units to go · ${pc.perDay} a day</p><p style="margin:4px 0 0;color:${pc.behind ? '#ff8a6b' : 'var(--grn)'}">${pc.left === 0 ? 'Every unit done. Keep up the reviews.' : pc.behind ? `Behind plan by ${pc.behind} unit${pc.behind > 1 ? 's' : ''}` : 'On track'}</p>` : '<p class="muted" style="margin:6px 0 0">Set the date of your FSTD session and Today will pace the units to finish by then.</p>'}</div>
     <span class="k">Focus system</span><div class="grid2" style="margin-top:8px">${tiles}</div>
     <button class="row" data-backup style="margin-top:16px"><span class="tag ${stale ? 'm-new' : ''}">SAVE</span><span><b>Back up your progress</b><br><span class="muted" style="font-size:13px">${lb ? `Last backup ${new Date(lb).toLocaleDateString('en-GB')}` : 'Never backed up'}${stale ? ' · due' : ''}</span></span><span class="chev">›</span></button>
@@ -909,7 +982,7 @@ async function render() {
         out.push(`<button class="node${alt++ % 2 ? ' off' : ''} ${d ? 'done' : nx ? 'next' : ''}" data-u="${esc(u.id)}" aria-label="${esc(u.title)}${d ? ', done' : nx ? ', next' : ''}"><span class="b">${d ? ICON.check : nx ? ICON.play : unitIcon(u)}</span><span class="t"><b>${esc(u.title)}</b><span>${sub}${m ? ` <span class="tag m-${m}">${m}</span>` : ''}</span></span></button>`);
       }
     }
-    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)} · MAX and NG together</span></div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${COURSE().map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === focus}" style="${x.key === focus ? 'border-color:var(--amb);color:var(--amb)' : ''}">${esc(x.title)}</button>`).join('')}</div>${out.join('')}<p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
+    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)} · MAX and NG together</span></div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${COURSE().map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === focus}" style="${x.key === focus ? 'border-color:var(--amb);color:var(--ambink)' : ''}">${esc(x.title)}</button>`).join('')}</div>${out.join('')}<p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
     $$('[data-u]', root).forEach(b => b.onclick = () => runUnit(all.find(u => u.id === b.dataset.u)));
   }

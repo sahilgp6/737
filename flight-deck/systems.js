@@ -93,7 +93,10 @@ export const SYSTEMS = {
     },
   },
 
-  start: { conds: [], lights: () => ({}) },
+  start: {
+    conds: [{ id: 'lever1', label: 'Engine 1 start lever', opts: [['CUTOFF', 'CUTOFF'], ['IDLE', 'IDLE']], def: 'CUTOFF' }],
+    lights: () => ({}),
+  },
 
   fire: {
     conds: [

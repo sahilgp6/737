@@ -1,6 +1,6 @@
 // 3D panels: poster artwork as the panel face, switches and knobs as real 3D parts that move and cast shadows.
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import * as THREE from './vendor/three/three.module.min.js';
+import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 
 const GLOW = { amber: 0xffb43a, blue: 0x5c9cff, green: 0x63f06f, red: 0xff4a3a };
 const TILT = 50 * Math.PI / 180; // bat angle from the panel normal
@@ -140,8 +140,15 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
     if (!d.h) { tiltT.x = tiltT.y = 0; dirty = true; return; }
     if (d.moved) return;
     const { kind, id } = d.h.object.userData;
-    if (kind === 'toggle') { const t = s.toggles[id]; const nx = t.pos[(t.pos.indexOf(st.toggles[id]) + 1) % t.pos.length]; st.toggles[id] = nx; onChange({ kind, id, pos: nx, label: t.labels[nx] }); compute(); }
-    else if (kind === 'knob') { const k = s.knobs[id], p = Object.keys(k.angles); const nx = p[(p.indexOf(st.knobs[id]) + 1) % p.length]; st.knobs[id] = nx; onChange({ kind, id, pos: nx, label: nx }); compute(); }
+    if (kind === 'toggle') { const t = s.toggles[id]; const order = t.h ? ['left', 'mid', 'right'] : ['up', 'mid', 'down']; const p = order.filter(o => t.pos.includes(o));
+      // tap above (or left of) the nut to move the switch that way, below (or right) to move it the other way
+      const lp = local(d.h), np = P(t.x, t.y); const dd = t.h ? lp.x - np.x : np.y - lp.y; const i = p.indexOf(st.toggles[id]);
+      const nx = Math.abs(dd) < 6 ? p[(i + 1) % p.length] : p[Math.max(0, Math.min(p.length - 1, i + (dd < 0 ? -1 : 1)))];
+      if (nx === st.toggles[id]) return; st.toggles[id] = nx; onChange({ kind, id, pos: nx, label: t.labels[nx] }); compute(); }
+    else if (kind === 'knob') { const k = s.knobs[id], p = Object.keys(k.angles).sort((a, b) => k.angles[a] - k.angles[b]); const i = p.indexOf(st.knobs[id]);
+      // tap the left side to turn it anticlockwise, the right side to turn it clockwise, the centre to step on
+      const dx = local(d.h).x - P(k.x, k.y).x; const nx = Math.abs(dx) < k.r * .2 ? p[(i + 1) % p.length] : p[Math.max(0, Math.min(p.length - 1, i + (dx < 0 ? -1 : 1)))];
+      if (nx === st.knobs[id]) return; st.knobs[id] = nx; onChange({ kind, id, pos: nx, label: nx }); compute(); }
     else if (kind === 'light') { if (sysLight(id)) { onChange({ kind, id, on: st.lights[id], system: true }); return; } st.lights[id] = !st.lights[id]; sync(); onChange({ kind, id, on: st.lights[id] }); }
     dirty = true;
   };
