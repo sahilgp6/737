@@ -1,0 +1,17 @@
+{
+ "fuel": {"w": 505, "h": 850,
+  "lights": {"eng1": [76,49,85,40,"blue"], "spar1": [76,96,85,40,"blue"], "eng2": [372,47,85,40,"blue"], "spar2": [372,94,85,40,"blue"], "fb1": [68,243,94,46,"amber"], "fb2": [364,241,94,46,"amber"], "xvalve": [221,237,87,45,"blue"], "ctrl": [175,410,90,47,"amber"], "ctrr": [275,407,91,48,"amber"], "m1a": [56,595,92,49,"amber"], "m1f": [153,594,90,47,"amber"], "m2f": [298,596,92,45,"amber"], "m2a": [395,595,90,45,"amber"]},
+  "toggles": {"ctrL": {"x":225,"y":537,"base":"up","pos":["up","down"],"labels":{"up":"OFF","down":"ON"}}, "ctrR": {"x":318,"y":537,"base":"up","pos":["up","down"],"labels":{"up":"OFF","down":"ON"}}, "m1a": {"x":104,"y":726,"base":"up","pos":["up","down"],"labels":{"up":"OFF","down":"ON"}}, "m1f": {"x":197,"y":726,"base":"up","pos":["up","down"],"labels":{"up":"OFF","down":"ON"}}, "m2f": {"x":346,"y":725,"base":"up","pos":["up","down"],"labels":{"up":"OFF","down":"ON"}}, "m2a": {"x":438,"y":724,"base":"up","pos":["up","down"],"labels":{"up":"OFF","down":"ON"}}},
+  "knobs": {"xfeed": {"x":264,"y":353,"r":50,"base":"CLOSED","angles":{"CLOSED":0,"OPEN":90}}}},
+ "bleed": {"w": 570, "h": 745,
+  "lights": {"dual": [71,6,95,45,"amber"], "ram1": [165,6,90,42,"blue"], "ram2": [352,5,90,42,"blue"], "pack1": [104,449,98,47,"amber"], "wbo1": [104,499,98,47,"amber"], "bleed1": [104,550,98,48,"amber"], "pack2": [314,449,99,47,"amber"], "wbo2": [314,499,99,47,"amber"], "bleed2": [314,550,99,48,"amber"]},
+  "toggles": {"gasper": {"x":95,"y":118,"base":"down","pos":["up","down"],"labels":{"up":"OFF","down":"ON"}}, "recirc": {"x":430,"y":116,"base":"down","pos":["up","down"],"labels":{"up":"OFF","down":"AUTO"}}, "lpack": {"x":95,"y":387,"base":"down","pos":["up","mid","down"],"labels":{"up":"OFF","mid":"AUTO","down":"HIGH"}}, "rpack": {"x":429,"y":395,"base":"up","pos":["up","mid","down"],"labels":{"up":"OFF","mid":"AUTO","down":"HIGH"}}, "iso": {"x":262,"y":421,"base":"down","pos":["up","mid","down"],"labels":{"up":"CLOSE","mid":"AUTO","down":"OPEN"}}, "bleed1": {"x":93,"y":664,"base":"up","pos":["up","down"],"labels":{"up":"OFF","down":"ON"}}, "apu": {"x":215,"y":664,"base":"up","pos":["up","down"],"labels":{"up":"OFF","down":"ON"}}, "bleed2": {"x":430,"y":662,"base":"up","pos":["up","down"],"labels":{"up":"OFF","down":"ON"}}}},
+ "press": {"w": 575, "h": 650,
+  "lights": {"autofail": [74,14,90,46,"amber"], "offsched": [162,14,95,46,"amber"], "altn": [258,13,92,47,"green"], "manual": [348,12,96,48,"green"]},
+  "knobs": {"mode": {"x":398,"y":512,"r":48,"bar":[-23,-54,23,74],"barRot":-30,"base":"AUTO","angles":{"AUTO":0,"ALTN":30,"MAN":69}}}},
+ "start": {"w": 560, "h": 235,
+  "knobs": {"start1": {"x":95,"y":117,"r":47,"bar":[-27,-47,27,76],"base":"OFF","angles":{"GRD":-55,"OFF":0,"CONT":45,"FLT":75}}, "start2": {"x":477,"y":115,"r":47,"bar":[-27,-47,27,76],"base":"OFF","angles":{"GRD":-55,"OFF":0,"CONT":45,"FLT":75}}}},
+ "fire": {"w": 1260, "h": 390,
+  "lights": {"ovht1": [144,206,90,42,"amber"], "wheel": [436,68,100,52,"red"], "fault": [436,132,100,40,"amber"], "apudet": [436,198,100,40,"amber"], "apubot": [436,262,100,36,"amber"], "ovht2": [754,206,100,46,"amber"], "bot1": [936,61,100,52,"amber"], "bot2": [1063,61,100,52,"amber"]},
+  "handles": {"fire1": [272,150,78,236], "fireapu": [592,150,80,236], "fire2": [912,140,78,246]}}
+}

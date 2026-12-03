@@ -249,3 +249,33 @@ export function engineDisplay(s = {}, night = false) {
   b.push(text(222, 186, 'N2', { size: 9, anchor: 'start' }), `<rect x="240" y="172" width="40" height="18" fill="#000" stroke="#FFF" stroke-width="1.2"/><rect x="286" y="172" width="40" height="18" fill="#000" stroke="#FFF" stroke-width="1.2"/>`, text(260, 186, st.n2[0].toFixed(1), { size: 11 }), text(306, 186, st.n2[1].toFixed(1), { size: 11 }));
   return frame(W, H, b.join(''), night);
 }
+
+// ---------- PANELS FROM THE POSTER (identical artwork, moving parts as sprites) ----------
+// spec: assets/panels/panels.json (built by tools/make_panels.py). state: { lights:{id:1}, toggles:{id:'up'|'mid'|'down'}, knobs:{id:'POS'}, handles:{id:1} }
+export function photoPanel(spec, name, state = {}, base = 'assets/panels/') {
+  const s = spec[name]; const W = s.w, H = s.h; const u = ++uid; const out = [];
+  const glow = { amber: '#FFB43A', blue: '#5C9CFF', green: '#63F06F', red: '#FF4A3A' };
+  out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="ppanel" data-panel="${name}" role="img"><defs><filter id="pg${u}" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="6"/></filter></defs>`);
+  out.push(`<image href="${base}${name}-bg.jpg" x="0" y="0" width="${W}" height="${H}"/>`);
+  for (const [id, [x, y, w, h, col]] of Object.entries(s.lights || {})) {
+    const lit = !!(state.lights || {})[id];
+    out.push(`<g data-part="${id}" data-lit="${lit ? 1 : 0}" class="plight">${lit
+      ? `<rect x="${x - 6}" y="${y - 6}" width="${w + 12}" height="${h + 12}" rx="8" fill="${glow[col]}" opacity=".35" filter="url(#pg${u})" style="mix-blend-mode:screen"/>`
+      : `<rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" rx="3" fill="#050505" opacity="${col === 'blue' ? .78 : .8}"/>`}</g>`);
+  }
+  for (const [id, [x, y, w, h]] of Object.entries(s.handles || {})) if ((state.handles || {})[id]) out.push(`<rect data-part="${id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#FF5A3A" opacity=".45" filter="url(#pg${u})" style="mix-blend-mode:screen"/>`);
+  for (const [id, t] of Object.entries(s.toggles || {})) {
+    const [x, y, w, h] = s.sprites[id]; const pos = (state.toggles || {})[id] || t.base;
+    const href = `${base}${name}-${id}.png`;
+    let tf = '';
+    if (pos === 'mid') { out.push(`<g data-part="${id}" data-pos="mid" class="ptog"><image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" clip-path="circle(18px at ${t.x - x}px ${t.y - y}px)"/><ellipse cx="${t.x}" cy="${t.y + 1}" rx="9" ry="10" fill="url(#chromeP${u})" stroke="#555" stroke-width="1"/></g>`); continue; }
+    if (pos !== t.base) tf = ` transform="translate(0 ${2 * t.y}) scale(1 -1)"`;
+    out.push(`<g data-part="${id}" data-pos="${pos}" class="ptog"${tf}><image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}"/></g>`);
+  }
+  for (const [id, k] of Object.entries(s.knobs || {})) {
+    const [x, y, w, h] = s.sprites[id]; const pos = (state.knobs || {})[id] || k.base; const a = (k.angles[pos] || 0) - (k.angles[k.base] || 0);
+    out.push(`<g data-part="${id}" data-pos="${pos}" class="pknob" transform="rotate(${a} ${k.x} ${k.y})"><image href="${base}${name}-${id}.png" x="${x}" y="${y}" width="${w}" height="${h}"/></g>`);
+  }
+  out.push(`<defs><radialGradient id="chromeP${u}" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#C9CCCE"/><stop offset="1" stop-color="#6E7173"/></radialGradient></defs></svg>`);
+  return out.join('');
+}
