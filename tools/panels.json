@@ -187,13 +187,20 @@
     }
    }
   },
-  "logic": {
-   "xvalve": {
-    "knob": "xfeed",
-    "open": "OPEN",
-    "transit": 1.5,
-    "ref": "FCOM 13.20 Crossfeed VALVE OPEN Light: Extinguished - crossfeed valve is closed. Illuminated (blue) - bright - crossfeed valve is in transit, or valve position and CROSSFEED selector disagree; dim - crossfeed valve is open"
-   }
+  "recolor": {
+   "region": [
+    0,
+    293,
+    505,
+    850
+   ],
+   "protect": [
+    [
+     265,
+     128,
+     100
+    ]
+   ]
   }
  },
  "bleed": {
@@ -374,6 +381,29 @@
      "up": "OFF",
      "down": "ON"
     }
+   }
+  },
+  "recolor": {
+   "protect": [
+    [
+     252,
+     232,
+     84
+    ]
+   ]
+  },
+  "buttons": {
+   "reset": {
+    "x": 258,
+    "y": 553,
+    "r": 15,
+    "label": "TRIP RESET"
+   },
+   "ovht": {
+    "x": 430,
+    "y": 252,
+    "r": 15,
+    "label": "OVHT TEST"
    }
   }
  },
@@ -576,6 +606,30 @@
     110,
     50,
     "amber"
+   ],
+   "extL": [
+    1089,
+    246,
+    32,
+    32,
+    "green",
+    "round"
+   ],
+   "extR": [
+    1146,
+    246,
+    32,
+    32,
+    "green",
+    "round"
+   ],
+   "extA": [
+    1119,
+    287,
+    32,
+    32,
+    "green",
+    "round"
    ]
   },
   "handles": {
@@ -619,7 +673,133 @@
      1090,
      82
     ]
+   },
+   {
+    "note": "FCOM legend is DISCHARGED; poster prints DISCHARGE",
+    "append": [
+     942,
+     86,
+     1035,
+     100
+    ],
+    "glyph": [
+     943,
+     953
+    ],
+    "clear": [
+     942,
+     85,
+     1043,
+     101
+    ],
+    "cx": 992,
+    "w": 94
+   },
+   {
+    "note": "FCOM legend is DISCHARGED; poster prints DISCHARGE",
+    "append": [
+     1070,
+     85,
+     1163,
+     100
+    ],
+    "glyph": [
+     1071,
+     1080
+    ],
+    "clear": [
+     1069,
+     84,
+     1167,
+     101
+    ],
+    "cx": 1119,
+    "w": 94
    }
-  ]
+  ],
+  "toggles": {
+   "det1": {
+    "x": 176,
+    "y": 122,
+    "h": 1,
+    "drawn": "down",
+    "base": "mid",
+    "hw": 17,
+    "len": 42,
+    "ring": 30,
+    "pos": [
+     "left",
+     "mid",
+     "right"
+    ],
+    "labels": {
+     "left": "A",
+     "mid": "NORMAL",
+     "right": "B"
+    }
+   },
+   "test": {
+    "x": 182,
+    "y": 308,
+    "h": 1,
+    "drawn": "down",
+    "base": "mid",
+    "hw": 17,
+    "len": 42,
+    "ring": 30,
+    "pos": [
+     "mid",
+     "left",
+     "right"
+    ],
+    "labels": {
+     "left": "FAULT/INOP",
+     "mid": "CENTER",
+     "right": "OVHT/FIRE"
+    },
+    "spring": "mid"
+   },
+   "det2": {
+    "x": 820,
+    "y": 122,
+    "h": 1,
+    "drawn": "down",
+    "base": "mid",
+    "hw": 17,
+    "len": 42,
+    "ring": 30,
+    "pos": [
+     "left",
+     "mid",
+     "right"
+    ],
+    "labels": {
+     "left": "A",
+     "mid": "NORMAL",
+     "right": "B"
+    }
+   },
+   "ext": {
+    "x": 1135,
+    "y": 190,
+    "h": 1,
+    "drawn": "down",
+    "base": "mid",
+    "hw": 13,
+    "len": 36,
+    "ring": 20,
+    "pos": [
+     "mid",
+     "left",
+     "right"
+    ],
+    "labels": {
+     "left": "1",
+     "mid": "CENTER",
+     "right": "2"
+    },
+    "spring": "mid"
+   }
+  }
  }
 }
