@@ -23,6 +23,7 @@ const ICON = {
 };
 
 // ---------- animation (GSAP, off when Reduce Motion is on) ----------
+const T = { snap: .12, detent: .16, fb: .22, screen: .28, cam: .6 }; // motion tokens (DESIGN.md)
 const G = window.gsap; const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (G) G.registerPlugin(...['Draggable', 'Flip', 'DrawSVGPlugin'].map(n => window[n]).filter(Boolean));
 const anim = fn => { if (G && !RM) { try { fn(G); } catch (e) { console.warn(e); } } };
@@ -105,10 +106,10 @@ function screen({ title = '', runner = false } = {}) {
   document.body.append(el);
   const s = { el, body: $('.sbody', el), foot: $('.foot', el) };
   s.close = () => { const i = stack.indexOf(s); if (i < 0) return; stack.splice(i, 1); el.classList.add('out'); setTimeout(() => el.remove(), 220); if (!stack.length) render(); };
-  s.progress = p => { const b = $('.bar i', el); if (!b) return; const w = Math.round(Math.min(1, p) * 100) + '%'; if (G && !RM) G.to(b, { width: w, duration: .45, ease: 'power2.out' }); else b.style.width = w; };
+  s.progress = p => { const b = $('.bar i', el); if (!b) return; const w = Math.round(Math.min(1, p) * 100) + '%'; if (G && !RM) G.to(b, { width: w, duration: T.screen, ease: 'power2.out' }); else b.style.width = w; };
   s.show = (html, foot = '', cls = '') => {
     s.body.innerHTML = `<div class="step wrap">${html}</div>`; if (s.foot) { s.foot.className = 'foot ' + cls; s.foot.innerHTML = `<div class="wrap">${foot}</div>`; } s.body.scrollTop = 0;
-    anim(g => { const st = $('.step', s.body); g.from(st, { y: 16, opacity: 0, duration: .3, ease: 'power2.out' }); g.from(st.querySelectorAll(':scope > h1, :scope > .q, .celebrate .big'), { y: 12, opacity: 0, duration: .4, delay: .06, ease: 'power3.out' }); g.from(st.querySelectorAll('.opts .opt'), { y: 10, opacity: 0, duration: .25, stagger: .04, delay: .1 }); if (cls) g.from(s.foot.querySelector('.wrap'), { y: 18, opacity: 0, duration: .25 }); });
+    anim(g => { const st = $('.step', s.body); g.from(st, { y: 16, opacity: 0, duration: T.screen, ease: 'power2.out' }); g.from(st.querySelectorAll(':scope > h1, :scope > .q, .celebrate .big'), { y: 12, opacity: 0, duration: T.screen, delay: .06, ease: 'power3.out' }); g.from(st.querySelectorAll('.opts .opt'), { y: 10, opacity: 0, duration: T.fb, stagger: .04, delay: .1 }); if (cls) g.from(s.foot.querySelector('.wrap'), { y: 18, opacity: 0, duration: T.fb }); });
   };
   $('[data-back]', el).onclick = () => history.back();
   el.addEventListener('click', e => { const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item); const f = e.target.closest('[data-fail]'); if (f) openFailureRef(f.dataset.fail); });
@@ -127,10 +128,10 @@ function ask(S, { label, q, html = '', options, correct, why = '', src, guess = 
   $('[data-go]', S.foot).onclick = () => {
     if (answered) return; answered = true; const ok = sel === correct;
     const okEl = $(`.opt[data-i="${correct}"]`, S.body); okEl.classList.add('ok'); const noEl = ok ? null : $(`.opt[data-i="${sel}"]`, S.body); if (noEl) noEl.classList.add('no');
-    anim(g => { g.fromTo(okEl, { scale: 1 }, { scale: 1.035, duration: .12, yoyo: true, repeat: 1 }); if (noEl) g.fromTo(noEl, { x: 0 }, { x: 7, duration: .05, yoyo: true, repeat: 5, clearProps: 'x' }); });
+    anim(g => { g.fromTo(okEl, { scale: 1 }, { scale: 1.035, duration: T.snap, yoyo: true, repeat: 1 }); if (noEl) g.fromTo(noEl, { x: 0 }, { x: 7, duration: .05, yoyo: true, repeat: 5, clearProps: 'x' }); });
     S.foot.className = 'foot ' + (ok ? 'ok' : 'no');
     S.foot.innerHTML = `<div class="wrap"><div class="fbh">${ok ? 'Correct' : guess ? 'Not this time' : 'Not quite'}</div>${!ok && !guess ? '<p>This one comes back at the end.</p>' : ''}${why ? `<p>${esc(why)}</p>` : ''}${src ? `<p>${srcTag(src)}</p>` : ''}<button class="btn ${ok ? 'grn' : 'red'}" data-go>Continue</button></div>`;
-    anim(g => g.from(S.foot.querySelector('.wrap'), { y: 20, opacity: 0, duration: .25 }));
+    anim(g => g.from(S.foot.querySelector('.wrap'), { y: 20, opacity: 0, duration: T.fb }));
     $('[data-go]', S.foot).onclick = () => done(ok);
   };
 }
@@ -210,15 +211,15 @@ const ctlOf = el => JSON.parse(el.dataset.ctl);
 function schemGo(el, c, opts = {}) {
   const id = el.dataset.schem, v = el.dataset.v; const old = schemFor(id, v, ctlOf(el)).s;
   const t = document.createElement('div'); t.innerHTML = schematic(id, null, v, c); const nu = t.firstElementChild;
-  const oldPw = el.querySelector('.p3wrap'); el.replaceWith(nu);
+  const prevC = ctlOf(el); const oldPw = el.querySelector('.p3wrap'); el.replaceWith(nu);
   const npw = nu.querySelector('.p3wrap'); if (oldPw && npw) npw.replaceWith(oldPw);
-  initSchem(nu, opts.walking); p3Sync(nu, c);
+  initSchem(nu, opts.walking); p3Sync(nu, c, prevC, opts.walking);
   const now = schemFor(id, v, c).s;
   anim(g => {
-    now.flows.filter(k => !old.flows.includes(k)).forEach(k => { const pth = nu.querySelector(`path[data-k="${k}"]`); if (!pth) return; const cl = pth.cloneNode(); cl.setAttribute('class', 'flowpulse'); pth.after(cl); g.fromTo(cl, { drawSVG: '0%' }, { drawSVG: '100%', duration: .7, ease: 'power1.inOut', onComplete: () => g.to(cl, { opacity: 0, duration: .4, onComplete: () => cl.remove() }) }); });
-    now.lamps.forEach(l => { const was = old.lamps.find(x => x[0] === l[0]); if (l[2] && !(was && was[2])) { const el2 = nu.querySelector(`.lamp[data-l="${CSS.escape(l[0])}"]`); if (el2) g.fromTo(el2, { scale: .9, opacity: .3 }, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(3)' }); } });
-    [...now.act, ...now.bad].filter(k => !old.act.includes(k) && !old.bad.includes(k)).forEach(k => { const r = nu.querySelector(`rect[data-k="${k}"]`); if (r) g.from(r, { opacity: .2, duration: .4 }); });
-    g.from(nu.querySelector('.say'), { opacity: 0, y: 6, duration: .3 });
+    now.flows.filter(k => !old.flows.includes(k)).forEach(k => { const pth = nu.querySelector(`path[data-k="${k}"]`); if (!pth) return; const cl = pth.cloneNode(); cl.setAttribute('class', 'flowpulse'); pth.after(cl); g.fromTo(cl, { drawSVG: '0%' }, { drawSVG: '100%', duration: T.cam, ease: 'power1.inOut', onComplete: () => g.to(cl, { opacity: 0, duration: T.screen, onComplete: () => cl.remove() }) }); });
+    now.lamps.forEach(l => { const was = old.lamps.find(x => x[0] === l[0]); if (l[2] && !(was && was[2])) { const el2 = nu.querySelector(`.lamp[data-l="${CSS.escape(l[0])}"]`); if (el2) g.fromTo(el2, { scale: .9, opacity: .3 }, { scale: 1, opacity: 1, duration: T.fb, ease: 'back.out(3)' }); } });
+    [...now.act, ...now.bad].filter(k => !old.act.includes(k) && !old.bad.includes(k)).forEach(k => { const r = nu.querySelector(`rect[data-k="${k}"]`); if (r) g.from(r, { opacity: .2, duration: T.screen }); });
+    g.from(nu.querySelector('.say'), { opacity: 0, y: 6, duration: T.screen });
   });
   // engine start: N2 rises, then the start switch returns to OFF at cutout
   if (id === 'start') {
@@ -228,7 +229,7 @@ function schemGo(el, c, opts = {}) {
   }
   return nu;
 }
-const hint = (el, t) => { const h = el.querySelector('[data-hint]'); if (h) { h.textContent = t; anim(g => g.fromTo(h, { opacity: 0 }, { opacity: 1, duration: .3 })); } };
+const hint = (el, t) => { p3HintMark(el, t); const h = el.querySelector('[data-hint]'); if (h) { h.textContent = t; anim(g => g.fromTo(h, { opacity: 0 }, { opacity: 1, duration: T.screen })); } };
 function setCtl(el, k, val) {
   const id = el.dataset.schem; const c = { ...ctlOf(el) }; delete c.sit;
   if (id === 'start') {
@@ -255,10 +256,10 @@ function initSchem(el, walking = false) {
   const cf = CTL[el.dataset.schem] || {};
   $$('.ctl.tog', el).forEach(w => { const def = cf.controls.find(x => x.k === w.dataset.c); const knob = $('.knob', w);
     G.set(knob, { y: ctlOf(el)[def.k] === def.pos[1] ? 0 : 34, clearProps: 'transform' }); G.set(knob, { y: ctlOf(el)[def.k] === def.pos[1] ? 0 : 34 });
-    DRAG.create(knob, { type: 'y', bounds: { minY: 0, maxY: 34 }, onRelease() { const val = this.y < 17 ? def.pos[1] : def.pos[0]; if (val === ctlOf(el)[def.k]) G.to(knob, { y: val === def.pos[1] ? 0 : 34, duration: .15 }); else if (!setCtl(el, def.k, val)) G.to(knob, { y: ctlOf(el)[def.k] === def.pos[1] ? 0 : 34, duration: .2 }); } }); });
+    DRAG.create(knob, { type: 'y', bounds: { minY: 0, maxY: 34 }, onRelease() { const val = this.y < 17 ? def.pos[1] : def.pos[0]; if (val === ctlOf(el)[def.k]) G.to(knob, { y: val === def.pos[1] ? 0 : 34, duration: T.detent }); else if (!setCtl(el, def.k, val)) G.to(knob, { y: ctlOf(el)[def.k] === def.pos[1] ? 0 : 34, duration: T.fb }); } }); });
   $$('.ctl.rot', el).forEach(w => { const def = cf.controls.find(x => x.k === w.dataset.c); const dial = $('.dial', w); const i0 = def.pos.indexOf(ctlOf(el)[def.k]);
     G.set(dial, { rotation: (i0 - 1) * 50 });
-    DRAG.create(dial, { type: 'rotation', bounds: { minRotation: -50, maxRotation: 50 }, onRelease() { const i = Math.round(this.rotation / 50) + 1; G.to(dial, { rotation: (i - 1) * 50, duration: .15 }); if (def.pos[i] !== ctlOf(el)[def.k]) setCtl(el, def.k, def.pos[i]); } }); });
+    DRAG.create(dial, { type: 'rotation', bounds: { minRotation: -50, maxRotation: 50 }, onRelease() { const i = Math.round(this.rotation / 50) + 1; G.to(dial, { rotation: (i - 1) * 50, duration: T.detent }); if (def.pos[i] !== ctlOf(el)[def.k]) setCtl(el, def.k, def.pos[i]); } }); });
 }
 function walkSchem(el) {
   const id = el.dataset.schem; const steps = CTL[id]?.walk || []; let i = 0;
@@ -314,6 +315,7 @@ async function p3Mount(pw) {
   pw._p = p; pw._c = conds;
   const cc = pw.querySelector('.p3c'); cc.innerHTML = sys.conds.length ? `<div class="k" style="margin:10px 0 0">Conditions</div>${condsHTML(id, sys, conds)}` : '';
   cc.addEventListener('change', e => { const i = e.target.closest('[data-c]'); if (i) p3Cond(pw, i.dataset.c, i.type === 'checkbox' ? i.checked : i.value, i); });
+  p3Guide(pw, c0);
 }
 function p3Change(pw, e) {
   const p = pw._p, id = pw.dataset.p3, sch = pw.closest('.schem');
@@ -334,8 +336,29 @@ function p3Cond(pw, k, val, inp) {
   if (sch && id === 'press' && k === 'ctl') { const c = ctlOf(sch); const f = val === 'ok' ? 0 : 1; if (f !== (c.fail || 0)) { pw._c.ctl = val; p.setConds({ ctl: val }); const c2 = { ...c, fail: f }; delete c2.sit; schemGo(sch, c2); return; } }
   pw._c[k] = val; p.setConds({ [k]: val });
 }
-function p3Sync(nu, c) {
+// the part each schematic control moves; '@' is a condition in the conditions box
+const P3_PART = { start: { sw: 'start1', lever: '@lever1' }, press: { mode: 'mode', fail: '@ctl' }, bleed: { pack: 'lpack' }, fuel: { sit: 'xfeed' } };
+function p3Mark(pw, part) {
+  const p = pw._p; if (!p || p === 'loading') return;
+  pw.querySelectorAll('.p3c .next').forEach(x => x.classList.remove('next'));
+  if (part && part[0] === '@') { p.mark(null); pw.querySelector(`.p3c [data-c="${part.slice(1)}"]`)?.closest('label')?.classList.add('next'); }
+  else p.mark(part || null);
+}
+// magenta marker on the next thing to do (start sequence)
+function p3Guide(pw, c) {
+  const id = pw.dataset.p3;
+  if (id === 'start') { if (c.lever !== 'IDLE' && c.sw !== 'GRD') return p3Mark(pw, 'start1'); if (c.sw === 'GRD' && c.lever !== 'IDLE' && (c.n2 || 0) >= 25) return p3Mark(pw, '@lever1'); }
+  p3Mark(pw, null);
+}
+function p3HintMark(el, t) {
+  const pw = el.querySelector('.p3wrap'); if (!pw) return;
+  if (/start switch/i.test(t) && !/by itself/i.test(t)) p3Mark(pw, 'start1'); else if (/start lever/i.test(t)) p3Mark(pw, '@lever1');
+}
+function p3Sync(nu, c, prev = {}, walking = false) {
   const pw = nu.querySelector('.p3wrap'); const p = pw?._p; if (!p || p === 'loading') return;
+  if (walking) { const ch = Object.keys(P3_PART[pw.dataset.p3] || {}).find(k => (c[k] || '') !== (prev[k] || '')); const part = ch && P3_PART[pw.dataset.p3][ch];
+    if (part && part[0] !== '@' && !RM) { p.focus(part); clearTimeout(pw._ft); pw._ft = setTimeout(() => p.focus(null), 1800); } if (part) { p3Mark(pw, part); setTimeout(() => p3Guide(pw, ctlOf(pw.closest('.schem') || nu)), 1800); } }
+  else setTimeout(() => p3Guide(pw, c), 0);
   const id = pw.dataset.p3; const was = p.state.knobs?.start1; p.set(p3FromCtl(id, c, p.state));
   if (id === 'start' && was === 'GRD' && p.state.knobs.start1 === 'OFF') p3Say(pw, 'Engine 1 start switch: OFF. It returns by itself at starter cutout.');
   const cd = p3CondFromCtl(id, c, pw._c); Object.assign(pw._c, cd); p.setConds(cd);
@@ -362,9 +385,9 @@ async function runLesson(id) {
   await getItems(l.ties.filter(t => t.startsWith('item.')));
   const S = screen({ runner: true }); const steps = [];
   steps.push({ ask: () => ({ guess: true, label: `Lesson ${l.id} · ${l.title}`, q: l.hook.question, options: l.hook.options, correct: l.hook.correct }) });
-  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)}</div><h1>${esc(l.title)}</h1><p style="font-size:17px">${esc(l.teach.prose)}</p>${(l.variants || []).length === 2 ? '<p class="muted"><span class="tag both">MAX = NG</span> Every quote in this lesson is word for word the same in the MAX and NG FCOMs.</p>' : ''}${schOk(l.schematic) ? `<h2>See it happen</h2>${schematic(l.schematic)}` : ''}${srcBox((l.builtFrom || []).map(b => `${b.manual} ${b.ref}`).join(', '), l.teach.quotes)}`) });
-  l.teach.quotes.forEach((q, i) => steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)} · in the manual's words · ${i + 1} of ${l.teach.quotes.length}</div><div class="card" style="font-size:18px;line-height:1.5">“${esc(q.text)}”<p style="margin:10px 0 0">${srcTag(q.src)}</p></div>`) }));
-  if (l.memoryAid) steps.push({ teach: () => teach(S, `<div class="k">Remember it</div><div class="aid"><div class="tagline">MEMORY AID · NOT MANUAL TEXT</div><p style="font-size:19px;font-weight:700;margin:8px 0 0">${esc(l.memoryAid.text)}</p></div>`) });
+  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)}</div><h1>${esc(l.title)}</h1><p style="font-size:16px">${esc(l.teach.prose)}</p>${(l.variants || []).length === 2 ? '<p class="muted"><span class="tag both">MAX = NG</span> Every quote in this lesson is word for word the same in the MAX and NG FCOMs.</p>' : ''}${schOk(l.schematic) ? `<h2>See it happen</h2>${schematic(l.schematic)}` : ''}${srcBox((l.builtFrom || []).map(b => `${b.manual} ${b.ref}`).join(', '), l.teach.quotes)}`) });
+  l.teach.quotes.forEach((q, i) => steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)} · in the manual's words · ${i + 1} of ${l.teach.quotes.length}</div><div class="card" style="font-size:20px;line-height:1.45">“${esc(q.text)}”<p style="margin:10px 0 0">${srcTag(q.src)}</p></div>`) }));
+  if (l.memoryAid) steps.push({ teach: () => teach(S, `<div class="k">Remember it</div><div class="aid"><div class="tagline">MEMORY AID · NOT MANUAL TEXT</div><p style="font-size:20px;font-weight:700;margin:8px 0 0">${esc(l.memoryAid.text)}</p></div>`) });
   steps.push({ teach: () => teach(S, `<div class="k">Takeaways</div><div class="list">${l.takeaways.map(t => `<div class="li"><span class="n">✓</span><span>${esc(t)}</span></div>`).join('')}</div>${l.ties.length ? `<p class="muted" style="margin-top:12px">On the panel:</p>${l.ties.map(t => `<button class="chip" data-item="${t}">${esc(shortName(D.items.get(t)?.title || t))}</button>`).join('')}` : ''}`) });
   (l.check || []).forEach((c, i) => steps.push({ ask: () => ({ label: 'Check', q: c.prompt, options: c.options, correct: c.correct, src: l.builtFrom?.[0] }), onAnswer: (ok, t) => { if (!t) grade(`chk:${l.id}:${i}`, ok ? Rating.Good : Rating.Again); } }));
   const r = await runQueue(S, steps);
@@ -405,7 +428,7 @@ const iaLines = c => c.lines.filter(x => x.immediate && x.t !== 'end' && x.t !==
 function nextStepAsk(c, i, label) {
   const acts = c.lines.filter(isAct);
   const opts = shuffle([acts[i], ...shuffle(acts.filter((x, n) => n !== i && lineText(x) !== lineText(acts[i]))).slice(0, 2)]);
-  return { label, html: `<div class="list">${acts.slice(Math.max(0, i - 2), i).map(lineHTML).join('')}</div>`, options: opts.map(lineText), correct: opts.indexOf(acts[i]), src: { manual: 'QRH', ref: c.ref, variant: c.variant } };
+  return { label, html: `<div class="list">${acts.slice(Math.max(0, i - 2), i).map(lineHTML).join('')}<div class="li nextstep"><span class="n">▶</span><span>Next step?</span></div></div>`, options: opts.map(lineText), correct: opts.indexOf(acts[i]), src: { manual: 'QRH', ref: c.ref, variant: c.variant } };
 }
 async function runFailure(key, other = null, u = null) {
   const c = CL(key); const sy = sysOf(key);
@@ -421,9 +444,9 @@ async function runFailure(key, other = null, u = null) {
     steps.push({ ask: () => ({ guess: true, label: `QRH ${c.ref}`, q: lights.length ? 'These come on. What has happened?' : `${c.title}: what has happened?`, html: lampRow, options: opts, correct: opts.indexOf(c.condition) }), onAnswer: ok => grade(`fg:${key}`, ok ? Rating.Good : Rating.Again) });
   }
   const sch = c.variant === V && schOk(SCHEM_FOR_TITLE[c.title]);
-  steps.push({ teach: () => teach(S, `<div class="k">${u ? typeTag(u) : `QRH ${esc(c.ref)}`} · what it is</div><h1>${esc(c.title)}</h1>${lampRow}${c.condition ? `<p style="font-size:17px"><b>When:</b> ${bul(c.condition)}</p>` : ''}${c.objective ? `<p style="font-size:17px"><b>Goal:</b> ${esc(c.objective)}</p>` : ''}${srcTag(src)}${sch ? `<h2>See it happen</h2>${schematic(sch)}` : ''}`) });
+  steps.push({ teach: () => teach(S, `<div class="k">${u ? typeTag(u) : `QRH ${esc(c.ref)}`} · what it is</div><h1>${esc(c.title)}</h1>${lampRow}${c.condition ? `<p style="font-size:16px"><b>When:</b> ${bul(c.condition)}</p>` : ''}${c.objective ? `<p style="font-size:16px"><b>Goal:</b> ${esc(c.objective)}</p>` : ''}${srcTag(src)}${sch ? `<h2>See it happen</h2>${schematic(sch)}` : ''}`) });
   if (why) {
-    steps.push({ teach: () => teach(S, `<div class="k">Why ${esc(shortName(lead.title))} comes on</div>${why.intro ? `<p style="font-size:17px">${esc(why.intro.text)}</p>` : ''}<div class="list">${why.quotes.slice(0, 8).map(q => `<div class="li"><span class="n">⚡</span><span>${esc(q.text)}</span></div>`).join('')}</div>${srcTag(why.quotes[0].src)}`) });
+    steps.push({ teach: () => teach(S, `<div class="k">Why ${esc(shortName(lead.title))} comes on</div>${why.intro ? `<p style="font-size:16px">${esc(why.intro.text)}</p>` : ''}<div class="list">${why.quotes.slice(0, 8).map(q => `<div class="li"><span class="n">⚡</span><span>${esc(q.text)}</span></div>`).join('')}</div>${srcTag(why.quotes[0].src)}`) });
     const lp = await lightPool(lead, V);
     const otherWhy = [...new Set(lp.flatMap(o => D.stories.find(x => x.item === o.id && x.variant === V)?.branches.find(b => b.key === 'why')?.quotes || []).map(q => q.text))].filter(t => !why.quotes.some(q => q.text === t));
     const right = pick(why.quotes.filter(q => !q.text.startsWith('*') && q.text.length > 25));
@@ -678,7 +701,7 @@ async function runLesson2(u) {
   al.forEach((o, i) => steps.push({ teach: () => teach(S, `<div class="k">In the manuals' words · ${i + 1} of ${al.length}</div>${pairHTML(o)}`) }));
   if (difs.length) steps.push({ teach: () => teach(S, `<div class="k">What differs</div><h1>${difs.length} difference${difs.length > 1 ? 's' : ''}</h1>${al.filter(o => !o.both).map(pairHTML).join('')}`) });
   const aids = [...new Set([A.memoryAid?.text, B.memoryAid?.text].filter(Boolean))];
-  if (aids.length) steps.push({ teach: () => teach(S, `<div class="k">Remember it</div><div class="aid"><div class="tagline">MEMORY AID · NOT MANUAL TEXT</div>${aids.map((t, i) => `<p style="font-size:19px;font-weight:700;margin:8px 0 0">${aids.length > 1 ? (i ? TAGS.ng : TAGS.max) + ' ' : ''}${esc(t)}</p>`).join('')}</div>`) });
+  if (aids.length) steps.push({ teach: () => teach(S, `<div class="k">Remember it</div><div class="aid"><div class="tagline">MEMORY AID · NOT MANUAL TEXT</div>${aids.map((t, i) => `<p style="font-size:20px;font-weight:700;margin:8px 0 0">${aids.length > 1 ? (i ? TAGS.ng : TAGS.max) + ' ' : ''}${esc(t)}</p>`).join('')}</div>`) });
   const tk = [...new Set([...A.takeaways, ...B.takeaways])];
   steps.push({ teach: () => teach(S, `<div class="k">Takeaways</div><div class="list">${tk.map(t => `<div class="li"><span class="n">✓</span><span>${esc(t)}</span></div>`).join('')}</div>`) });
   const checks = []; const seen = new Set();
@@ -727,7 +750,7 @@ async function runBrief(unit) {
   const nnc = (D.refs.rules.nnc || []).filter(q => q.src.variant === 'max');
   const S = screen({ runner: true }); const steps = [];
   steps.push({ teach: () => teach(S, `<div class="k">Failures to expect · MAX and NG</div><h1>${esc(cs.title)}</h1>
-    <p style="font-size:17px">The instructor can give you any of these ${fu.length} failures. How a failure shows up tells you your first move.</p>
+    <p style="font-size:16px">The instructor can give you any of these ${fu.length} failures. How a failure shows up tells you your first move.</p>
     <div class="list">${groups.map(p => `<div class="li"><span class="n">${p.units.length}</span><span><b>${esc(p.title)}</b><br><span class="muted">${esc(GROUP_TXT[p.group])}</span></span></div>`).join('')}</div>
     ${nnc.length ? `<details class="src" open><summary>QRH checklist instructions</summary>${nnc.map(q => `<p>“${esc(q.text)}”</p>`).join('')}<p>${srcTag(nnc[0].src)}</p></details>` : ''}`, 'Show me') });
   for (const p of groups) steps.push({ teach: () => teach(S, `<div class="k">${esc(p.title)} · ${p.units.length}</div><p class="soft">${esc(GROUP_TXT[p.group])}</p>
@@ -763,7 +786,7 @@ function orderTask(S, { label, q, html = '', lines, src }) {
     const box = $('.olist', S.body); const rows = () => $$('.orow', box);
     const renum = () => rows().forEach((r, k) => { $('.n', r).textContent = k + 1; });
     renum();
-    const flipMove = fn => { const st = FLIP && !RM ? FLIP.getState(rows()) : null; fn(); renum(); if (st) FLIP.from(st, { duration: .22, ease: 'power2.out' }); };
+    const flipMove = fn => { const st = FLIP && !RM ? FLIP.getState(rows()) : null; fn(); renum(); if (st) FLIP.from(st, { duration: T.fb, ease: 'power2.out' }); };
     rows().forEach(r => {
       $('[data-up]', r).onclick = () => { const p = r.previousElementSibling; if (p) flipMove(() => box.insertBefore(r, p)); };
       $('[data-dn]', r).onclick = () => { const n = r.nextElementSibling; if (n) flipMove(() => box.insertBefore(n, r)); };
@@ -779,9 +802,9 @@ function orderTask(S, { label, q, html = '', lines, src }) {
           const top0 = r.getBoundingClientRect().top; const st = FLIP && !RM ? FLIP.getState(other) : null;
           before ? box.insertBefore(r, other) : box.insertBefore(other, r);
           const top1 = r.getBoundingClientRect().top; G.set(r, { y: '+=' + (top0 - top1) }); this.update();
-          if (st) FLIP.from(st, { duration: .18, ease: 'power1.out' }); renum();
+          if (st) FLIP.from(st, { duration: T.fb, ease: 'power1.out' }); renum();
         },
-        onRelease() { r.classList.remove('drag'); G.to(r, { y: 0, duration: RM ? 0 : .18, ease: 'power2.out' }); }
+        onRelease() { r.classList.remove('drag'); G.to(r, { y: 0, duration: RM ? 0 : T.fb, ease: 'power2.out' }); }
       });
     });
     $('[data-go]', S.foot).onclick = () => {
@@ -795,7 +818,7 @@ function orderTask(S, { label, q, html = '', lines, src }) {
       setTimeout(settle, RM ? 0 : 450);
       S.foot.className = 'foot ' + (ok ? 'ok' : 'no');
       S.foot.innerHTML = `<div class="wrap"><div class="fbh">${ok ? 'Correct order' : 'Not in order: here is the right order'}</div>${src ? `<p>${srcTag(src)}</p>` : ''}<button class="btn ${ok ? 'grn' : 'red'}" data-go>Continue</button></div>`;
-      anim(g => g.from(S.foot.querySelector('.wrap'), { y: 20, opacity: 0, duration: .25 }));
+      anim(g => g.from(S.foot.querySelector('.wrap'), { y: 20, opacity: 0, duration: T.fb }));
       $('[data-go]', S.foot).onclick = () => done(ok);
     };
   });
@@ -816,6 +839,30 @@ async function runBuild(keys) {
 }
 
 // ---------- sim session: failures arrive, you act, then a debrief ----------
+
+// ---------- master caution entry (FCOM Warning Systems: system annunciators and related amber lights) ----------
+const SIXPACK = [['FLT CONT', 'ELEC'], ['IRS', 'APU'], ['FUEL', 'OVHT/DET'], ['ANTI-ICE', 'ENG'], ['HYD', 'OVERHEAD'], ['DOORS', 'AIR COND']];
+const ANN_LIGHTS = {
+  ng: { 'FUEL': ['LOW PRESSURE', 'FILTER BYPASS'], 'OVHT/DET': ['ENG 1 OVERHEAT', 'ENG 2 OVERHEAT', 'APU DET INOP'], 'ANTI-ICE': ['WINDOW OVERHEAT', 'PROBE HEAT', 'COWL ANTI-ICE'], 'ENG': ['REVERSER', 'EEC ALTN MODE', 'ENGINE CONTROL'], 'AIR COND': ['DUAL BLEED', 'WING-BODY OVERHEAT', 'BLEED TRIP OFF', 'AUTO FAIL', 'OFF SCHED DESCENT', 'ZONE TEMP', 'PACK'] },
+  max: { 'FUEL': ['LOW PRESSURE', 'FILTER BYPASS'], 'OVHT/DET': ['ENG 1 OVERHEAT', 'ENG 2 OVERHEAT', 'APU DET INOP'], 'ANTI-ICE': ['WINDOW OVERHEAT', 'PROBE HEAT', 'ENG ANTI-ICE', 'COWL ANTI-ICE', 'COWL VALVE', 'WING L/R VALVE'], 'ENG': ['REVERSER LIMITED', 'EEC ALTN MODE', 'ENGINE CONTROL', 'REVERSER COMMAND', 'REVERSER AIR/GND'], 'AIR COND': ['ZONE TEMP', 'DUAL BLEED', 'PACK', 'WING-BODY OVERHEAT', 'BLEED', 'AUTO FAIL', 'OFF SCHED DESCENT'] } };
+const SYS_ANN = { fuel: ['FUEL'], press: ['AIR COND'], engine: ['ENG', 'OVHT/DET'], pitot: ['ANTI-ICE'] };
+const normL = t => shortName(t).toUpperCase().replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim();
+function annFor(c, v, sysKey) {
+  const names = (c.see || []).map(id => D.items.get(id)).filter(Boolean).map(it => normL(it.title));
+  for (const a of SYS_ANN[sysKey] || []) for (const L of ANN_LIGHTS[v][a] || []) if (names.some(n => n === L || n.endsWith(' ' + L) || n.startsWith(L + ' '))) return a;
+  return null;
+}
+const sixHTML = lit => `<div class="six">${[0, 1].map(side => `<div class="sixp">${SIXPACK.slice(side * 3, side * 3 + 3).flat().map(n => `<div class="lamp amber${n === lit ? ' on' : ''}">${n}</div>`).join('')}</div>`).join('')}</div>`;
+function mcEntry(S, ann) {
+  return new Promise(r => {
+    S.show(`<div class="mc-stage"><div class="k">A caution comes on</div>
+      <button class="lamp amber on mcbtn" data-mc>MASTER<br>CAUTION</button>${sixHTML(ann)}
+      <p class="soft" style="margin-top:12px">Read the system annunciator. Then push MASTER CAUTION to reset it.</p></div>`, '');
+    S.body.closest('.screen')?.classList.add('mc-dim');
+    $('[data-mc]', S.body).onclick = e => { const b = e.currentTarget; b.classList.remove('on'); $$('.six .lamp', S.body).forEach(l => l.classList.remove('on'));
+      S.body.closest('.screen')?.classList.remove('mc-dim'); setTimeout(r, 450); };
+  });
+}
 async function runSim(sysKey) {
   const v = Math.random() < 0.5 ? 'max' : 'ng'; const cy = ALLCY().find(c => c.variant === v);
   const keys = cy.systems.filter(s => sysKey === 'all' || s.key === sysKey).flatMap(s => s.checklists || []).filter(k => CL(k).verified && CL(k).condition);
@@ -827,7 +874,9 @@ async function runSim(sysKey) {
   const S = screen({ runner: true }); const log = []; const t0 = Date.now(); const steps = [];
   const scene = c => { const ls = (c.see || []).map(id => D.items.get(id)).filter(Boolean); return ls.length ? `<div class="annun">${ls.map(it => lamp(it)).join('')}</div>` : `<div class="card"><span class="muted">You notice:</span><br>${bul(c.condition)}</div>`; };
   const fm = c => c.lines.some(x => x.immediate) ? `From memory: ${lineText(iaLines(c)[0])}` : `Call for the ${c.title} checklist`;
+  const sysOfC = c => cy.systems.find(sy => (sy.checklists || []).some(k => CL(k) === c))?.key;
   const event = (c, n) => {
+    const ann = annFor(c, v, sysOfC(c)); if (ann) steps.push({ teach: () => mcEntry(S, ann) });
     const others = shuffle(keys.map(CL).filter(o => o.title !== c.title && o.condition));
     const t = shuffle([c.title, ...others.slice(0, 2).map(o => o.title)]);
     steps.push({ ask: () => ({ label: `Sim · ${v.toUpperCase()} · failure ${n}`, q: 'What has failed?', html: scene(c), options: t, correct: t.indexOf(c.title), src: { manual: 'QRH', ref: c.ref, variant: v } }), onAnswer: (ok, tr) => { if (!tr) { log.push([`Failure ${n}: name it`, c.title, ok]); grade(`fg:${keyOf(c)}`, ok ? Rating.Good : Rating.Again); } } });
@@ -838,7 +887,7 @@ async function runSim(sysKey) {
     const from = Math.max(1, acts.indexOf(c.lines[start]));
     for (let i = from; i < Math.min(acts.length, from + 3); i++) steps.push({ ask: () => nextStepAsk(c, i, `Sim · ${c.title} · read and do`), onAnswer: (ok, tr) => { if (!tr) { log.push([`Failure ${n}: checklist step`, lineText(acts[i]), ok]); grade(`cl:${keyOf(c)}`, ok ? Rating.Good : Rating.Again); } } });
   };
-  steps.push({ teach: () => teach(S, `<div class="k">Sim session · ${v.toUpperCase()}</div><h1>${sysKey === 'all' ? 'All cycle systems' : esc(cy.systems.find(s => s.key === sysKey).title)}</h1><p style="font-size:17px">Failures will come in one at a time. Name each one, make your first move, do the memory items if there are any, then run the checklist. A second failure may come in while you work.</p><p class="muted">Aircraft for this session: ${v.toUpperCase()}. The clock starts now.</p>`, 'Start') });
+  steps.push({ teach: () => teach(S, `<div class="k">Sim session · ${v.toUpperCase()}</div><h1>${sysKey === 'all' ? 'All cycle systems' : esc(cy.systems.find(s => s.key === sysKey).title)}</h1><p style="font-size:16px">Failures will come in one at a time. Name each one, make your first move, do the memory items if there are any, then run the checklist. A second failure may come in while you work.</p><p class="muted">Aircraft for this session: ${v.toUpperCase()}. The clock starts now.</p>`, 'Start') });
   event(a, 1);
   if (b) {
     steps.push({ ask: () => { const o = shuffle([a, b]); return { label: 'Sim · second failure', q: 'This also comes on. Which checklist comes first?', html: scene(b) + o.map(c => `<div class="card"><b>${esc(c.title)}</b> ${srcTag({ manual: 'QRH', ref: c.ref, variant: v })}</div>`).join(''), options: o.map(c => `${c.title} first`), correct: o.indexOf(d.first), why: d.why + (d.rule ? ` FCTM: “${D.refs.rules.priority[d.rule].text}”` : ''), src: d.rule ? D.refs.rules.priority[d.rule].src : undefined }; }, onAnswer: (ok, tr) => { if (!tr) log.push(['Priority of the two failures', `${d.first.title} first`, ok]); } });
@@ -874,7 +923,7 @@ async function openWeak() {
   const dif = rows.filter(r => r.id.startsWith('dif:')).length;
   S.body.innerHTML = `<div class="wrap"><h1>${rows.length ? `${rows.length} weak spots` : 'No weak spots yet'}</h1><p class="soft">Cards you have missed, most missed first.${dif ? ` ${dif} are MAX or NG mix-ups.` : ''}</p>
     ${rows.length ? `<button class="btn amb" data-drill style="margin:8px 0 14px">Drill these now</button>` : ''}
-    ${rows.map(r => `<div class="row" style="cursor:default"><span class="tag ${r.l > 2 ? 'm-new' : 'm-learning'}">${r.l}×</span><span><b>${esc(r.n[0])}</b><br><span class="muted" style="font-size:13px">${esc(r.n[1])}</span></span></div>`).join('')}</div>`;
+    ${rows.map(r => `<div class="row" style="cursor:default"><span class="tag ${r.l > 2 ? 'm-new' : 'm-learning'}">${r.l}×</span><span><b>${esc(r.n[0])}</b><br><span class="muted" style="font-size:14px">${esc(r.n[1])}</span></span></div>`).join('')}</div>`;
   const d = $('[data-drill]', S.body); if (d) d.onclick = () => runCards(rows.map(r => r.id).slice(0, 25), 'Weak spots');
 }
 async function runCards(ids, title) {
@@ -962,7 +1011,7 @@ async function render() {
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">Sim date</span><input type="date" data-simdate value="${pc ? pc.date : ''}" style="background:var(--card2);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:6px 8px;font-size:16px"></div>
       ${pc ? `<p style="margin:8px 0 0"><b>${pc.daysLeft} day${pc.daysLeft === 1 ? '' : 's'} left</b> · ${pc.left} of ${pc.total} units to go · ${pc.perDay} a day</p><p style="margin:4px 0 0;color:${pc.behind ? '#ff8a6b' : 'var(--grn)'}">${pc.left === 0 ? 'Every unit done. Keep up the reviews.' : pc.behind ? `Behind plan by ${pc.behind} unit${pc.behind > 1 ? 's' : ''}` : 'On track'}</p>` : '<p class="muted" style="margin:6px 0 0">Set the date of your FSTD session and Today will pace the units to finish by then.</p>'}</div>
     <span class="k">Focus system</span><div class="grid2" style="margin-top:8px">${tiles}</div>
-    <button class="row" data-backup style="margin-top:16px"><span class="tag ${stale ? 'm-new' : ''}">SAVE</span><span><b>Back up your progress</b><br><span class="muted" style="font-size:13px">${lb ? `Last backup ${new Date(lb).toLocaleDateString('en-GB')}` : 'Never backed up'}${stale ? ' · due' : ''}</span></span><span class="chev">›</span></button>
+    <button class="row" data-backup style="margin-top:16px"><span class="tag ${stale ? 'm-new' : ''}">SAVE</span><span><b>Back up your progress</b><br><span class="muted" style="font-size:14px">${lb ? `Last backup ${new Date(lb).toLocaleDateString('en-GB')}` : 'Never backed up'}${stale ? ' · due' : ''}</span></span><span class="chev">›</span></button>
     <a class="row" href="../index.html" style="margin-top:16px"><span class="tag">QB</span><b>Question Bank</b><span class="chev">›</span></a></div>`;
     $$('[data-m]', root).forEach(b => b.onclick = async () => { await setSetting('mins', +b.dataset.m); render(); });
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
@@ -974,7 +1023,7 @@ async function render() {
     const c = COURSE().find(x => x.key === focus); const all = c.parts.flatMap(p => p.units);
     let foundNext = false, alt = 0; const out = [];
     for (const p of c.parts) {
-      out.push(`<div class="part"><span class="k">${esc(p.title)}</span>${p.group ? `<p class="muted" style="margin:4px 0 0;font-size:13px">${esc(GROUP_TXT[p.group])}</p>` : ''}</div>`);
+      out.push(`<div class="part"><span class="k">${esc(p.title)}</span>${p.group ? `<p class="muted" style="margin:4px 0 0;font-size:14px">${esc(GROUP_TXT[p.group])}</p>` : ''}</div>`);
       for (const u of p.units) {
         const d = done.has(u.id); const nx = !d && !foundNext; if (nx) foundNext = true;
         const m = u.kind === 'failure' || u.kind === 'failure2' ? await mastery(failureCards(u.id)) : null;
@@ -993,16 +1042,16 @@ async function render() {
     const rows = [];
     for (const s of cy.systems) {
       const ms = await Promise.all(ALLCY().flatMap(c => c.systems).filter(x => x.key === s.key).flatMap(x => x.checklists || []).filter(k => CL(k).verified).map(k => mastery(failureCards(k)))); const n = t => ms.filter(m => m === t).length;
-      rows.push(`<div class="card"><b>${esc(s.title)}</b><div class="pills" style="margin:8px 0"><span class="tag m-solid">${n('solid')} solid</span><span class="tag m-learning">${n('learning')} learning</span><span class="tag m-new">${n('new')} new</span></div><div class="grid2"><button class="btn ghost" data-ready="${s.key}" style="min-height:48px;font-size:15px">Ready check</button><button class="btn ghost" data-qb="${s.key}" style="min-height:48px;font-size:15px">QB questions</button></div></div>`);
+      rows.push(`<div class="card"><b>${esc(s.title)}</b><div class="pills" style="margin:8px 0"><span class="tag m-solid">${n('solid')} solid</span><span class="tag m-learning">${n('learning')} learning</span><span class="tag m-new">${n('new')} new</span></div><div class="grid2"><button class="btn ghost" data-ready="${s.key}" style="min-height:48px;font-size:16px">Ready check</button><button class="btn ghost" data-qb="${s.key}" style="min-height:48px;font-size:16px">QB questions</button></div></div>`);
     }
     const simLog = await getSetting('simLog', []); const last = simLog[simLog.length - 1]; const weakN = (await weakCards()).length;
     root.innerHTML = `<div class="wrap"><span class="k">Practise</span><h1>Drill what matters</h1>
     <div class="card"><b>Sim session</b><p class="soft" style="margin:4px 0 8px">A failure comes in, then maybe a second. Name it, make your first move, memory items, checklist, then a debrief. MAX or NG at random.${last ? ` Last: ${last.ok}/${last.n}, ${last.v.toUpperCase()}.` : ''}</p>
       <div class="pills">${[['all', 'All systems'], ...cy.systems.map(x => [x.key, x.title])].map(([k, t]) => `<button class="chip" data-sim="${k}">${esc(t)}</button>`).join('')}</div></div>
-    <button class="row" data-weak><span class="tag ${weakN ? 'm-new' : ''}">${weakN}</span><span><b>Weak spots</b><br><span class="muted" style="font-size:13px">Everything you keep missing, in one place</span></span><span class="chev">›</span></button>
-    <button class="row" data-build><span class="tag amb">ORDER</span><span><b>Checklist build</b><br><span class="muted" style="font-size:13px">Put whole checklists back in order, 3 at a time</span></span><span class="chev">›</span></button>
-    <button class="row" data-ia><span class="tag amb">MEMORY</span><span><b>Immediate action items</b><br><span class="muted" style="font-size:13px">${iaKeys.length} checklists in this cycle, MAX and NG</span></span><span class="chev">›</span></button>
-    <button class="row" data-comb><span class="tag blu">FCTM</span><span><b>Combined failures</b><br><span class="muted" style="font-size:13px">Which checklist first?</span></span><span class="chev">›</span></button>
+    <button class="row" data-weak><span class="tag ${weakN ? 'm-new' : ''}">${weakN}</span><span><b>Weak spots</b><br><span class="muted" style="font-size:14px">Everything you keep missing, in one place</span></span><span class="chev">›</span></button>
+    <button class="row" data-build><span class="tag amb">ORDER</span><span><b>Checklist build</b><br><span class="muted" style="font-size:14px">Put whole checklists back in order, 3 at a time</span></span><span class="chev">›</span></button>
+    <button class="row" data-ia><span class="tag amb">MEMORY</span><span><b>Immediate action items</b><br><span class="muted" style="font-size:14px">${iaKeys.length} checklists in this cycle, MAX and NG</span></span><span class="chev">›</span></button>
+    <button class="row" data-comb><span class="tag blu">FCTM</span><span><b>Combined failures</b><br><span class="muted" style="font-size:14px">Which checklist first?</span></span><span class="chev">›</span></button>
     <h2>Mastery by system</h2>${rows.join('')}</div>`;
     $('[data-ia]', root).onclick = () => runIA(iaKeys);
     $$('[data-sim]', root).forEach(b => b.onclick = () => runSim(b.dataset.sim));

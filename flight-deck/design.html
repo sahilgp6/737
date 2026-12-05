@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Flight Deck design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=B612:wght@400;700&family=B612+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+  body{overflow:auto;height:auto;padding:0 0 60px}
+  .dwrap{max-width:560px;margin:0 auto;padding:calc(16px + var(--safe-t)) 16px 0}
+  .dsec{margin:28px 0 8px}
+  .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+  .sw div{border-radius:8px;border:1px solid var(--line);overflow:hidden;font:700 12px var(--mono)}
+  .sw i{display:block;height:44px}
+  .sw span{display:block;padding:6px 8px;color:var(--soft)}
+  .row2{display:flex;flex-wrap:wrap;gap:8px}
+  .tline{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding:8px 0}
+  .tline code{font:700 12px var(--mono);color:var(--mute);min-width:96px}
+  .motion{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;align-items:center;font-size:14px}
+  .motion b{font:700 12px var(--mono)}
+  .bar2{height:8px;border-radius:4px;background:var(--well);position:relative;overflow:hidden}
+  .bar2 i{position:absolute;inset:0;background:var(--ink);transform-origin:left;animation:grow var(--d) var(--e) infinite alternate}
+  @keyframes grow{from{transform:scaleX(.05)}to{transform:scaleX(1)}}
+  @media (prefers-reduced-motion:reduce){.bar2 i{animation:none}}
+</style>
+</head>
+<body>
+<div class="dwrap">
+  <div class="k">Flight Deck</div>
+  <h1>Design system</h1>
+  <p class="soft">The live components from DESIGN.md. Change your phone between light and dark mode to see both.</p>
+
+  <div class="dsec k">Surfaces and text</div>
+  <div class="sw" id="sw1"></div>
+  <div class="dsec k">Flight deck colour meanings</div>
+  <div class="sw" id="sw2"></div>
+
+  <div class="dsec k">Type</div>
+  <div class="tline"><code>display</code><span style="font:700 28px/1.15 var(--disp)">Engine start</span></div>
+  <div class="tline"><code>title</code><span class="q" style="margin:0">What has failed?</span></div>
+  <div class="tline"><code>body</code><span style="font-size:16px">The isolation valve opens and joins the two sides. Il1 O0 5S 8B</span></div>
+  <div class="tline"><code>small</code><span style="font-size:14px" class="soft">QRH reference and secondary lines</span></div>
+  <div class="tline"><code>placard</code><span class="k">Fuel pumps</span></div>
+  <div class="tline"><code>legend</code><span style="font:700 12px var(--mono)">LOW PRESSURE</span></div>
+  <div class="tline"><code>readout</code><span style="font:700 20px var(--mono)">63.0 %N2</span></div>
+
+  <div class="dsec k">Pushbuttons</div>
+  <div style="display:grid;gap:12px">
+    <button class="btn amb">Continue</button>
+    <button class="btn grn">Correct. Continue</button>
+    <button class="btn red">Got it</button>
+    <button class="btn amb" disabled>Check</button>
+    <button class="btn ghost">Another</button>
+  </div>
+
+  <div class="dsec k">Annunciator lights</div>
+  <div class="annun">
+    <div class="lamp amber">LOW PRESSURE</div><div class="lamp amber on">LOW PRESSURE</div>
+    <div class="lamp blue on dim">VALVE OPEN</div><div class="lamp blue on">VALVE OPEN</div>
+    <div class="lamp green on">ALTN</div><div class="lamp red on">ENG 1 OVERHEAT</div>
+  </div>
+
+  <div class="dsec k">Master caution and system annunciators</div>
+  <div style="text-align:center"><button class="lamp amber on mcbtn">MASTER<br>CAUTION</button></div>
+  <div id="six"></div>
+
+  <div class="dsec k">Next step marker</div>
+  <div class="list">
+    <div class="li"><span class="n">1</span><span>Autothrottle (if engaged) . . . . . Disengage</span></div>
+    <div class="li nextstep"><span class="n">▶</span><span>Next step?</span></div>
+  </div>
+
+  <div class="dsec k">Answer options</div>
+  <div class="opts">
+    <button class="opt">FUEL PUMP LOW PRESSURE</button>
+    <button class="opt sel">CROSSFEED VALVE OPEN</button>
+    <button class="opt ok">ENG VALVE CLOSED</button>
+    <button class="opt no">FILTER BYPASS</button>
+  </div>
+
+  <div class="dsec k">Tags</div>
+  <div class="row2"><span class="tag max">MAX</span><span class="tag ng">NG</span><span class="tag both">BOTH</span><span class="tag amb">QRH 7.18</span><span class="tag">FCOM 2.20.2</span></div>
+
+  <div class="dsec k">Display unit</div>
+  <div class="schem" style="padding:8px"><div class="n2g"><span class="muted">N2</span> <b>63</b>% <span class="muted" style="font-size:12px">(illustration; 25% and 63% are the FCOM values)</span></div></div>
+
+  <div class="dsec k">Aircraft panel with conditions</div>
+  <div class="p3wrap" data-p3="fuel"><div class="p3"><div class="p3load">LOADING PANEL</div></div><div class="p3msg"></div><div class="p3c"></div></div>
+
+  <div class="dsec k">Motion tokens</div>
+  <div class="motion" id="mo"></div>
+</div>
+<script type="module">
+const css = getComputedStyle(document.documentElement);
+const sw = (el, list) => document.getElementById(el).innerHTML = list.map(([n, v]) => `<div><i style="background:${v}"></i><span>${n}</span></div>`).join('');
+sw('sw1', [['canvas', 'var(--bg)'], ['surface', 'var(--card)'], ['raised', 'var(--card2)'], ['well', 'var(--well)'], ['hairline', 'var(--line)'], ['ink', 'var(--ink)'], ['ink soft', 'var(--soft)'], ['ink mute', 'var(--mute)'], ['panel grey', 'var(--panel)'], ['pushbutton', 'var(--pb)']]);
+sw('sw2', [['warning red', 'var(--red)'], ['caution amber', 'var(--amb)'], ['advisory blue', '#5C9CFF'], ['engaged green', 'var(--grn)'], ['select cyan', '#3FD0E0'], ['target magenta', 'var(--magenta)']]);
+const SIX = [['FLT CONT', 'ELEC'], ['IRS', 'APU'], ['FUEL', 'OVHT/DET'], ['ANTI-ICE', 'ENG'], ['HYD', 'OVERHEAD'], ['DOORS', 'AIR COND']];
+document.getElementById('six').innerHTML = `<div class="six">${[0, 1].map(s => `<div class="sixp">${SIX.slice(s * 3, s * 3 + 3).flat().map(n => `<div class="lamp amber${n === 'FUEL' ? ' on' : ''}">${n}</div>`).join('')}</div>`).join('')}</div>`;
+document.getElementById('mo').innerHTML = [['switch-snap', '120ms', 'cubic-bezier(.2,.9,.3,1.2)'], ['knob-detent', '160ms', 'cubic-bezier(.2,.9,.3,1.2)'], ['light-on', '0ms', 'steps(1)'], ['feedback', '220ms', 'cubic-bezier(.2,.7,.2,1)'], ['screen', '280ms', 'cubic-bezier(.2,.7,.2,1)'], ['camera', '600ms', 'cubic-bezier(.2,.7,.2,1)']]
+  .map(([n, d, e]) => `<b>${n}</b><div><div class="bar2" style="--d:${d === '0ms' ? '1s' : d};--e:${e}"><i></i></div><span class="muted" style="font-size:12px">${d}</span></div>`).join('');
+const [{ mountPanel3D }, { SYSTEMS, condDefaults, condsHTML }, spec] = await Promise.all([import('./panel3d.js'), import('./systems.js'), fetch('assets/panels/panels.json').then(r => r.json())]);
+const pw = document.querySelector('.p3wrap'), sys = SYSTEMS.fuel, c = { ...condDefaults(sys), lever1: 'IDLE', lever2: 'IDLE' };
+const box = pw.querySelector('.p3'); box.innerHTML = '';
+const p = mountPanel3D(box, spec, 'fuel', { system: sys, conds: c, state: { toggles: { ctrL: 'down', ctrR: 'down', m1a: 'down', m1f: 'down', m2f: 'down', m2a: 'down' } }, onChange: e => pw.querySelector('.p3msg').textContent = e.label ? `${e.id}: ${e.label}` : '' });
+pw.querySelector('.p3c').innerHTML = condsHTML('fuel', sys, c);
+pw.querySelector('.p3c').addEventListener('change', e => { const i = e.target.closest('[data-c]'); if (i) p.setConds({ [i.dataset.c]: i.type === 'checkbox' ? i.checked : i.value }); });
+p.mark('xfeed');
+</script>
+</body>
+</html>

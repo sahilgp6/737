@@ -40,6 +40,13 @@ export const SYSTEMS = {
         ctrr: ON(st, 'ctrR') && (c.ctrfuel === 'no' || pumpLow('ctrr')) ? 1 : 0,
       };
     },
+    // fuel moves along the panel lines: a side has pump pressure and its engine runs; the crossfeed line when the valve is open
+    flows(st, c, v) {
+      const pr = (ids) => ids.some(id => ON(st, id) && c.pumpfail !== id.toLowerCase());
+      const ctr = c.ctrfuel === 'yes' && (ON(st, 'ctrL') && c.pumpfail !== 'ctrl' || ON(st, 'ctrR') && c.pumpfail !== 'ctrr');
+      const L = (pr(['m1a', 'm1f']) || ctr) && v.eng1 === 'open', R = (pr(['m2a', 'm2f']) || ctr) && v.eng2 === 'open';
+      return { left: L, right: R, xfeed: v.xfeed === 'open' && (L || R) };
+    },
     notes: {
       ctrl: 'Center tank pump switch ON with no fuel in the tank gives low output pressure, so the light comes on.',
       ctrr: 'Center tank pump switch ON with no fuel in the tank gives low output pressure, so the light comes on.',
@@ -50,6 +57,7 @@ export const SYSTEMS = {
     conds: [
       { id: 'phase', label: 'Airplane', opts: [['gnd', 'On the ground'], ['slow', 'In flight, flaps not up'], ['cruise', 'In flight, flaps up']], def: 'gnd' },
       { id: 'apu', label: 'APU', opts: [['off', 'Not running'], ['run', 'Running']], def: 'off' },
+      { id: 'eng', label: 'Engines', opts: [['run', 'Running'], ['off', 'Shut down']], def: 'run' },
       { id: 'btrip1', label: 'Engine 1 bleed overtemperature or overpressure', chk: true },
       { id: 'btrip2', label: 'Engine 2 bleed overtemperature or overpressure', chk: true },
       { id: 'ptrip1', label: 'Left pack trips off', chk: true },
@@ -73,6 +81,12 @@ export const SYSTEMS = {
         wbo1: c.leak1 || btn.ovht ? 1 : 0, wbo2: c.leak2 || btn.ovht ? 1 : 0,
         _iso: iso,
       };
+    },
+    // bleed air moves along the panel lines from each open source
+    flows(st, c) {
+      const iso = st.toggles.iso === 'up' ? false : st.toggles.iso === 'down' ? true : !(ON(st, 'bleed1') && ON(st, 'bleed2') && st.toggles.lpack !== 'up' && st.toggles.rpack !== 'up');
+      const L = ON(st, 'bleed1') && c.eng !== 'off', R = ON(st, 'bleed2') && c.eng !== 'off', A = ON(st, 'apu') && c.apu === 'run';
+      return { left: L, right: R, apu: A, iso: iso && (L || R || A) };
     },
   },
 

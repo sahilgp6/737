@@ -53,19 +53,19 @@ typography:
     lineHeight: 1.22
     letterSpacing: 0.2px
   body:
-    fontFamily: "Inter, -apple-system, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next, Inter, -apple-system, sans-serif"
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: 0
   body-strong:
-    fontFamily: "Inter, -apple-system, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next, Inter, -apple-system, sans-serif"
     fontSize: 16px
     fontWeight: 600
     lineHeight: 1.4
     letterSpacing: 0
   small:
-    fontFamily: "Inter, -apple-system, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next, Inter, -apple-system, sans-serif"
     fontSize: 14px
     fontWeight: 500
     lineHeight: 1.4
@@ -133,11 +133,11 @@ components:
     rounded: "{rounded.hardware}"
     padding: 6px 12px
   pushbutton-primary:
-    backgroundColor: "{colors.caution-amber}"
-    textColor: "#1A1200"
-    typography: "{typography.body-strong}"
-    rounded: "{rounded.card}"
-    padding: 16px 20px
+    backgroundColor: "#555D62"
+    textColor: "{colors.legend}"
+    typography: "{typography.placard}"
+    rounded: "{rounded.hardware}"
+    padding: 18px 20px
   pushbutton-ghost:
     backgroundColor: "{colors.surface-day}"
     textColor: "{colors.ink-day}"
@@ -215,7 +215,7 @@ These follow the Boeing flight deck. Each colour has one meaning, and the app ne
 ### Font family
 - B612 (designed by Airbus for cockpit displays) for display text, titles and placards.
 - B612 Mono for light legends, readouts and tags.
-- Inter for body text.
+- Atkinson Hyperlegible Next for body text. It was designed for low-vision readers by the Braille Institute: each letter and figure has its own shape (I l 1, O 0, 5 S, 8 B), which matters for light legends, step numbers and limits.
 
 ### Hierarchy
 | Token | Use |
@@ -248,9 +248,21 @@ These follow the Boeing flight deck. Each colour has one meaning, and the app ne
 **Display unit**: black glass with B612 Mono readouts. Used for moving values such as N2 during a start.
 
 ### Buttons
-- `{components.pushbutton-primary}`: one per screen, at the bottom: Check, Continue, Got it.
+- `{components.pushbutton-primary}`: a Boeing-style momentary pushbutton. Panel-grey body, white uppercase B612 legend, and a light bar along the top. The bar lights white while you press it. After an answer the bar shows the result: green for correct, red for wrong. One per screen, at the bottom: Check, Continue, Got it.
 - `{components.pushbutton-ghost}`: secondary actions.
 - A button moves down 3px when pressed. Minimum height 56px.
+
+### Master caution entry
+- In a sim session a failure starts like the aircraft: the screen goes dark, MASTER CAUTION and the system annunciator come on (steady, as the FCOM says). Read the annunciator, then push MASTER CAUTION to reset both. Annunciator groups come from the FCOM Warning Systems lists, by type. No aural: the 737 master caution has none.
+
+### Next step marker
+- Magenta, as the FMC active leg. A pulsing ring on the 3D panel control to move next, an outline on the condition to change next, or a dashed "Next step?" row in a checklist.
+
+### Flow
+- When a system has flow, moving white dashes run along the panel's own white lines (fuel manifold, bleed ducts). No colour: flow is not an annunciator. Off with reduced motion.
+
+### Camera
+- In a walk-through the camera moves to the control that changed (`{motion.camera}`), then back.
 
 ### Cards and answer options
 - `{components.card}`: hairline border, no shadow except the 3px base edge on answer options.
@@ -277,7 +289,7 @@ Use only `{spacing.*}` values: 4, 8, 12, 16, 24, 32px.
 
 ## 6. Depth and Elevation
 
-- Flat surfaces. Depth comes only from the hardware: the 3D panel, switch shadows, lens glow, and the 3px base edge of buttons and answer options.
+- Flat surfaces. The Today card is a panel-grey placard, not an amber block. Depth comes only from the hardware: the 3D panel, switch shadows, lens glow, and the 3px base edge of buttons and answer options.
 - No drop shadows on cards. No gradients on surfaces.
 - Panels have a thin light top edge and a dark bottom edge, as a mounted panel does.
 
@@ -332,7 +344,9 @@ Use only `{spacing.*}` values: 4, 8, 12, 16, 24, 32px.
 3. Check day and night mode, and reduced motion.
 4. Check every new fact against the FCOM text before it ships.
 
-## Known deviations (to decide)
-- The primary button is amber, but amber means caution. Options: keep it (familiar), or change it to a Boeing-style white-legend pushbutton on panel grey.
-- The app uses 18 different animation durations, 13 corner radii and 14 font sizes. The tokens above reduce these to 6 durations, 4 radii and 8 type styles.
-- The flat annunciator rows in the old diagrams use a different lit style from the 3D panel lights.
+## Decisions log
+- Primary button: Boeing pushbutton, not amber. Amber is for cautions only.
+- Motion, radius and type values reduced to the tokens above.
+- Flat annunciator rows use the same lens and glow as the 3D panel lights.
+- Body font: Atkinson Hyperlegible Next (was Inter).
+- Live style page: flight-deck/design.html shows every component in day and night mode.

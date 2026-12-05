@@ -2,6 +2,20 @@
 import * as THREE from './vendor/three/three.module.min.js';
 import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 
+let AC = null; // switch click, synthesized (no recordings)
+function click(hard = 1) {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, n = AC.sampleRate * .018, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
+    const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'bandpass'; f.frequency.value = 2400 * hard; f.Q.value = 1.2; g.gain.value = .22;
+    src.buffer = b; src.connect(f).connect(g).connect(AC.destination); src.start(t);
+    if (navigator.vibrate) navigator.vibrate(8);
+  } catch (e) {}
+}
+function stripeTex() {
+  const c = document.createElement('canvas'); c.width = 32; c.height = 4; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 32, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.55, 'rgba(255,255,255,.95)'); gr.addColorStop(.7, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 32, 4); const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; return t;
+}
 const GLOW = { amber: 0xffb43a, blue: 0x5c9cff, green: 0x63f06f, red: 0xff4a3a };
 const TILT = 50 * Math.PI / 180; // bat angle from the panel normal
 
@@ -12,7 +26,7 @@ function glowTex() {
 }
 
 export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = {}, onChange = () => {}, system = null, conds = {} } = {}) {
-  const s = spec[name], W = s.w, H = s.h; let dirty = true;
+  const s = spec[name], W = s.w, H = s.h; let dirty = true; const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const st = { lights: { ...(state.lights || {}) }, toggles: {}, knobs: {}, handles: { ...(state.handles || {}) } };
   for (const [id, t] of Object.entries(s.toggles || {})) st.toggles[id] = (state.toggles || {})[id] || t.start || t.base;
   for (const [id, k] of Object.entries(s.knobs || {})) st.knobs[id] = (state.knobs || {})[id] || k.base;
@@ -76,6 +90,23 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
     const m = new THREE.Mesh(new THREE.CircleGeometry(b.r + 6, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0 }));
     m.position.copy(P(b.x, b.y, .6)); m.userData = { kind: 'button', id }; pick.push(m); root.add(m); btnMesh[id] = m; btn[id] = false;
   }
+  // flows along the panel's own lines
+  const flows = {}; const flowMats = [];
+  for (const [fid, f] of Object.entries(s.flows || {})) {
+    const g = new THREE.Group(); g.visible = false; root.add(g); flows[fid] = g;
+    for (let i = 0; i < f.pts.length - 1; i++) {
+      const [x0, y0] = f.pts[i], [x1, y1] = f.pts[i + 1]; const len = Math.hypot(x1 - x0, y1 - y0);
+      const t = stripeTex(); t.repeat.x = len / 22; const mat = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .9 });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(len + (f.w || 5), f.w || 5), mat); m.position.copy(P((x0 + x1) / 2, (y0 + y1) / 2, .35)); m.rotation.z = -Math.atan2(y1 - y0, x1 - x0);
+      g.add(m); flowMats.push(t);
+    }
+  }
+  // magenta marker: the next thing to move
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1, 1.14, 48), new THREE.MeshBasicMaterial({ color: 0xE04FD0, transparent: true, opacity: .95, depthWrite: false }));
+  ring.visible = false; root.add(ring);
+  const partAt = id => { const t = (s.toggles || {})[id], k = (s.knobs || {})[id], b = (s.buttons || {})[id], l = (s.lights || {})[id];
+    if (t) return [t.x, t.y, 30]; if (k) return [k.x, k.y, k.r + 12]; if (b) return [b.x, b.y, b.r + 12]; if (l) return [l[0] + l[2] / 2, l[1] + l[3] / 2, Math.max(l[2], l[3]) / 2 + 10]; return null; };
+  const camT = { x: 0, y: 0, z: 0 };
   const handles = {};
   for (const [id, [x, y, w, h]] of Object.entries(s.handles || {})) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w + 30, h + 30), new THREE.MeshBasicMaterial({ map: gt, color: 0xff5a3a, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -105,6 +136,7 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
     const out = system.lights(st, C, valve, latch, btn);
     for (const [k, v] of Object.entries(out)) if (k[0] !== '_') st.lights[k] = v;
     if (out._handles) Object.assign(st.handles, out._handles);
+    if (system.flows) { const fl = system.flows(st, C, valve, latch); for (const [fid, g] of Object.entries(flows)) g.visible = !!fl[fid] && !RM; }
     sync(); dirty = true;
   };
   const sysLight = id => system && id in system.lights(st, C, valve, latch, btn);
@@ -123,7 +155,7 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
   cv.addEventListener('pointerdown', e => {
     const h = hitAt(e); drag = { x: e.clientX, y: e.clientY, moved: false, h, t0: Date.now() };
     if (h && h.object.userData.kind === 'toggle') { const id = h.object.userData.id, t = s.toggles[id];
-      if (t.spring) { const p = local(h); const tp = P(t.x, t.y); const side = t.h ? (p.x < tp.x ? 'left' : 'right') : (p.y > tp.y ? 'up' : 'down'); st.toggles[id] = side; drag.spring = id; onChange({ kind: 'toggle', id, pos: side, label: t.labels[side], held: true }); compute(); } }
+      if (t.spring) { const p = local(h); const tp = P(t.x, t.y); const side = t.h ? (p.x < tp.x ? 'left' : 'right') : (p.y > tp.y ? 'up' : 'down'); st.toggles[id] = side; click(1); drag.spring = id; onChange({ kind: 'toggle', id, pos: side, label: t.labels[side], held: true }); compute(); } }
     if (h && h.object.userData.kind === 'button') { const id = h.object.userData.id; btn[id] = true; drag.button = id; onChange({ kind: 'button', id, label: s.buttons[id].label, held: true }); compute(); }
   });
   cv.addEventListener('pointermove', e => {
@@ -144,17 +176,16 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
       // tap above (or left of) the nut to move the switch that way, below (or right) to move it the other way
       const lp = local(d.h), np = P(t.x, t.y); const dd = t.h ? lp.x - np.x : np.y - lp.y; const i = p.indexOf(st.toggles[id]);
       const nx = Math.abs(dd) < 6 ? p[(i + 1) % p.length] : p[Math.max(0, Math.min(p.length - 1, i + (dd < 0 ? -1 : 1)))];
-      if (nx === st.toggles[id]) return; st.toggles[id] = nx; onChange({ kind, id, pos: nx, label: t.labels[nx] }); compute(); }
+      if (nx === st.toggles[id]) return; st.toggles[id] = nx; click(1); onChange({ kind, id, pos: nx, label: t.labels[nx] }); compute(); }
     else if (kind === 'knob') { const k = s.knobs[id], p = Object.keys(k.angles).sort((a, b) => k.angles[a] - k.angles[b]); const i = p.indexOf(st.knobs[id]);
       // tap the left side to turn it anticlockwise, the right side to turn it clockwise, the centre to step on
       const dx = local(d.h).x - P(k.x, k.y).x; const nx = Math.abs(dx) < k.r * .2 ? p[(i + 1) % p.length] : p[Math.max(0, Math.min(p.length - 1, i + (dx < 0 ? -1 : 1)))];
-      if (nx === st.knobs[id]) return; st.knobs[id] = nx; onChange({ kind, id, pos: nx, label: nx }); compute(); }
+      if (nx === st.knobs[id]) return; st.knobs[id] = nx; click(.7); onChange({ kind, id, pos: nx, label: nx }); compute(); }
     else if (kind === 'light') { if (sysLight(id)) { onChange({ kind, id, on: st.lights[id], system: true }); return; } st.lights[id] = !st.lights[id]; sync(); onChange({ kind, id, on: st.lights[id] }); }
     dirty = true;
   };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('pointerleave', () => { if (drag && !drag.spring && !drag.h) end(); });
 
-  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let alive = true;
   const loop = () => {
     if (!alive) return; requestAnimationFrame(loop);
@@ -162,6 +193,12 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
     for (const a of anim) { const tg = a.target(), c = a.obj[a.prop]; if (Math.abs(tg - c) > .001) { a.obj[a.prop] = c + (tg - c) * f; moving = true; } else a.obj[a.prop] = tg; }
     for (const k of ['x', 'y']) { const c = tilt[k], tg = tiltT[k]; if (Math.abs(tg - c) > .0005) { tilt[k] = c + (tg - c) * .2; moving = true; } else tilt[k] = tg; }
     root.rotation.set(tilt.x, tilt.y, 0);
+    const now = performance.now();
+    if (!RM) for (const t of flowMats) t.offset.x = -(now / 1000) * 1.6 % 1;
+    if (Object.values(flows).some(g => g.visible)) moving = true;
+    if (ring.visible) { ring.material.opacity = .55 + .4 * Math.abs(Math.sin(now / 380)); moving = true; }
+    const cz = dist * (1 - camT.z), cf = RM ? 1 : .09;
+    for (const [k, v] of [['x', camT.x], ['y', camT.y], ['z', cz]]) { const c = cam.position[k]; if (Math.abs(v - c) > .3) { cam.position[k] = c + (v - c) * cf; moving = true; } else cam.position[k] = v; }
     if (moving || dirty) { renderer.render(scene, cam); dirty = false; }
   };
   loop();
@@ -169,6 +206,8 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
     state: st,
     set(next) { for (const g of ['lights', 'toggles', 'knobs', 'handles']) Object.assign(st[g], next[g] || {}); compute(); },
     setConds(next) { Object.assign(C, next); compute(); },
+    mark(id) { const a = id && partAt(id); if (!a) { ring.visible = false; dirty = true; return; } ring.position.copy(P(a[0], a[1], .8)); ring.scale.set(a[2], a[2], 1); ring.visible = true; dirty = true; },
+    focus(id, zoom = .45) { const a = id && partAt(id); if (!a) { camT.x = camT.y = camT.z = 0; dirty = true; return; } const v = P(a[0], a[1]); camT.x = v.x; camT.y = v.y; camT.z = zoom; dirty = true; },
     lightsNow() { return { ...st.lights }; },
     destroy() { alive = false; ro.disconnect(); renderer.dispose(); el.removeChild(cv); }
   };
