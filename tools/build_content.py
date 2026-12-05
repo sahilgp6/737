@@ -17,7 +17,8 @@ SRC_FILES = {('FCOM', 'max'): ['MAX_FCOM_sys_raw.txt', 'MAX_FCOM.txt'],
              ('FCOM', 'ng'): ['NG_FCOM_raw.txt', 'NG_FCOM.txt'],
              ('QRH', 'max'): ['MAX_QRH.txt', 'MAX_QRH_raw.txt'], ('QRH', 'ng'): ['NG_QRH.txt', 'NG_QRH_raw.txt'],
              ('FCTM', None): ['MAX_FCTM.txt'],
-             ('MEL', 'max'): ['MAX_MEL.txt'], ('MEL', 'ng'): ['NG_MEL_raw.txt', 'NG_MEL.txt']}
+             ('MEL', 'max'): ['MAX_MEL.txt'], ('MEL', 'ng'): ['NG_MEL_raw.txt', 'NG_MEL.txt'],
+             ('OMA', None): ['OMA.txt']}
 errors = []
 
 def load(p): return json.load(open(p, encoding='utf-8'))

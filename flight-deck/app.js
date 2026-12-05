@@ -849,6 +849,8 @@ const SYS_ANN = { fuel: ['FUEL'], press: ['AIR COND'], engine: ['ENG', 'OVHT/DET
 const normL = t => shortName(t).toUpperCase().replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim();
 function annFor(c, v, sysKey) {
   const names = (c.see || []).map(id => D.items.get(id)).filter(Boolean).map(it => normL(it.title));
+  // fuel pump LOW PRESSURE: MASTER CAUTION needs one center light for 10 s or two lights in one main tank (FCOM 12.10); a single main light shows only on recall. The checklist covers all cases, so no master caution entry.
+  if (sysKey === 'fuel' && names.some(n => n.includes('LOW PRESSURE'))) return null;
   for (const a of SYS_ANN[sysKey] || []) for (const L of ANN_LIGHTS[v][a] || []) if (names.some(n => n === L || n.endsWith(' ' + L) || n.startsWith(L + ' '))) return a;
   return null;
 }
