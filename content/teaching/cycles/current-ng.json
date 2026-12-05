@@ -25,6 +25,8 @@
     "qrhc.ng.7.37.reverser-unlocked-in-flight",
     "qrhc.ng.7.38.start-valve-open",
     "qrhc.ng.7.40.volcanic-ash",
+    "qrhc.ng.3.1.engine-cowl-anti-ice",
+    "qrhc.ng.3.3.ice-crystal-icing",
     "qrhc.ng.8.2.engine-fire-or-engine-severe-damage-or-s",
     "qrhc.ng.8.6.engine-overheat",
     "qrhc.ng.8.8.engine-tailpipe-fire",
@@ -51,6 +53,8 @@
     "item.8.engine-bottle-discharged-light"
    ],
    "qrh": [
+    "qrh.ng.3.1",
+    "qrh.ng.3.3",
     "qrh.ng.7.1",
     "qrh.ng.7.2",
     "qrh.ng.7.6",
@@ -109,7 +113,8 @@
     "qrhc.ng.2.14.off-schedule-descent",
     "qrhc.ng.2.16.pack",
     "qrhc.ng.2.20.wing-body-overheat",
-    "qrhc.ng.2.26.zone-temp"
+    "qrhc.ng.2.26.zone-temp",
+    "qrhc.ng.0.1.emergency-descent"
    ],
    "items": [
     "item.2.auto-fail-light",
@@ -127,6 +132,7 @@
     "item.2.pack-light"
    ],
    "qrh": [
+    "qrh.ng.0.1",
     "qrh.ng.2.1",
     "qrh.ng.2.4",
     "qrh.ng.2.8",

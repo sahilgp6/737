@@ -1,0 +1,3234 @@
+[
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "L.10.1",
+"sentences": 49,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "L.10.2",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 1
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "L.10.3",
+"sentences": 3,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "L.10.4",
+"sentences": 3,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "L.10.6",
+"sentences": 5,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "L.10.7",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "L.10.8",
+"sentences": 6,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.4",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.5",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 3
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.6",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.13",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.14",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 1
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.15",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.16",
+"sentences": 5,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.17",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.18",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.27",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 2
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.28",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.29",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.30",
+"sentences": 8,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.31",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 4
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.33",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 1
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.35",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.36",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.37",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.38",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 1
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.39",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.40",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.42",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 6
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.43",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.44",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.46",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 1
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.48",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.49",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.52",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.54",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.56",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.57",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 2
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.58",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.59",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.60",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 3
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.61",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 1
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "NP.21.62",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.2.1",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.2.2",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.2.3",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.2.4",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.2.5",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.2.6",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.3.1",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.7.5",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.10.1",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.10.2",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.12.1",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 2
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.12.2",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.12.4",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 4
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.12.5",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.12.6",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.2",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.3",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.4",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.5",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.7",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.9",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.10",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.11",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.12",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.15",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.16",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.17",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 3
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.18",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.19",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.20",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.21",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.22",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 3
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.23",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.24",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.25",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.26",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.27",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.28",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "SP.16.29",
+"sentences": 3,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.10.1",
+"sentences": 2,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.10.2",
+"sentences": 8,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.10.3",
+"sentences": 1,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.10.4",
+"sentences": 8,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.10.5",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.10.6",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.10.7",
+"sentences": 3,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.10.8",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.10.9",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 2
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.10.10",
+"sentences": 10,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.10.11",
+"sentences": 6,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.20.1",
+"sentences": 4,
+"covered": 2,
+"tailSpecific": 9
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.20.2",
+"sentences": 12,
+"covered": 4,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.20.5",
+"sentences": 2,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.31.1",
+"sentences": 15,
+"covered": 10,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.31.2",
+"sentences": 18,
+"covered": 6,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.31.3",
+"sentences": 4,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.31.5",
+"sentences": 19,
+"covered": 8,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.31.6",
+"sentences": 18,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.31.7",
+"sentences": 13,
+"covered": 6,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.31.8",
+"sentences": 6,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.40.1",
+"sentences": 12,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.40.3",
+"sentences": 9,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.40.4",
+"sentences": 6,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.40.5",
+"sentences": 15,
+"covered": 5,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.40.6",
+"sentences": 5,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.40.7",
+"sentences": 8,
+"covered": 4,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "3.10.1",
+"sentences": 5,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "3.10.3",
+"sentences": 4,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "3.20.1",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "3.20.5",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 3
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "3.20.6",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 11
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.11.2",
+"sentences": 5,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.11.3",
+"sentences": 7,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.11.4",
+"sentences": 7,
+"covered": 5,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.11.5",
+"sentences": 3,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.11.6",
+"sentences": 5,
+"covered": 3,
+"tailSpecific": 1
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.11.7",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 3
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.11.8",
+"sentences": 7,
+"covered": 5,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.11.9",
+"sentences": 3,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.11.11",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 1
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.11.12",
+"sentences": 3,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.11.13",
+"sentences": 6,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.11.14",
+"sentences": 4,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.11.15",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.11.16",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 5
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.11.17",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.11.18",
+"sentences": 1,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.11.19",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 3
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.15.1",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.15.2",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.15.3",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 2
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.15.4",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.15.5",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.15.6",
+"sentences": 6,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.15.7",
+"sentences": 2,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.15.8",
+"sentences": 7,
+"covered": 5,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.15.9",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.20.1",
+"sentences": 19,
+"covered": 8,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.20.2",
+"sentences": 22,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.20.3",
+"sentences": 14,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.20.4",
+"sentences": 19,
+"covered": 8,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.20.5",
+"sentences": 7,
+"covered": 6,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.20.7",
+"sentences": 22,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.20.9",
+"sentences": 20,
+"covered": 10,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.20.10",
+"sentences": 14,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.20.13",
+"sentences": 16,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.20.14",
+"sentences": 10,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "7.20.16",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "10.11.6",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "10.11.38",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "10.11.42",
+"sentences": 1,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "10.16.16",
+"sentences": 1,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "10.16.17",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 1
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "10.21.12",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "10.21.13",
+"sentences": 10,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "10.21.14",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 7
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "10.21.15",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "10.31.2",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "10.31.3",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 2
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "10.41.2",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "12.10.1",
+"sentences": 2,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "12.10.2",
+"sentences": 8,
+"covered": 4,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "12.10.3",
+"sentences": 5,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "12.10.4",
+"sentences": 2,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "12.10.5",
+"sentences": 3,
+"covered": 1,
+"tailSpecific": 1
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "12.10.7",
+"sentences": 9,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "12.10.8",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 3
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "12.10.9",
+"sentences": 4,
+"covered": 2,
+"tailSpecific": 2
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "12.10.10",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "12.20.1",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 6
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "12.20.2",
+"sentences": 22,
+"covered": 7,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "12.20.3",
+"sentences": 19,
+"covered": 4,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "12.20.4",
+"sentences": 8,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "15.10.3",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 1
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "15.20.1",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "15.20.6",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 8
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "L.10.1",
+"sentences": 51,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "L.10.2",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "L.10.3",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "L.10.4",
+"sentences": 3,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "L.10.6",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 3
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "L.10.8",
+"sentences": 6,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "L.10.9",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "L.10.10",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 1
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "L.10.11",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 6
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.4",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.5",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.6",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.13",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.15",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.16",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.17",
+"sentences": 5,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.28",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.29",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.30",
+"sentences": 8,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.31",
+"sentences": 4,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.32",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.33",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 1
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.35",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.36",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.39",
+"sentences": 6,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.40",
+"sentences": 6,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.43",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.49",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.51",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.53",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.54",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 5
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.55",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.56",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.57",
+"sentences": 3,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.58",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "NP.21.59",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.2.1",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.2.2",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.2.3",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.2.4",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.2.5",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.2.6",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.3.1",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.3.2",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.3.3",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.7.1",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.7.2",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.10.1",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.10.2",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 2
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.12.1",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.12.2",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 2
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.12.3",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.12.4",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.2",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.3",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.4",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.5",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.7",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.9",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.10",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.11",
+"sentences": 7,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.12",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.13",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.15",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.16",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.18",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 4
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.20",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.21",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.22",
+"sentences": 2,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.23",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.24",
+"sentences": 8,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.25",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.27",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.28",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "SP.16.29",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.10.2",
+"sentences": 2,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.10.3",
+"sentences": 3,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.10.4",
+"sentences": 2,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.10.5",
+"sentences": 1,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.10.6",
+"sentences": 1,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.10.7",
+"sentences": 9,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.10.8",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.10.10",
+"sentences": 8,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.10.11",
+"sentences": 2,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.10.12",
+"sentences": 3,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.10.13",
+"sentences": 6,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.10.15",
+"sentences": 4,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.10.16",
+"sentences": 3,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.10.17",
+"sentences": 12,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.10.18",
+"sentences": 6,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.20.1",
+"sentences": 3,
+"covered": 2,
+"tailSpecific": 7
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.20.2",
+"sentences": 13,
+"covered": 6,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.20.3",
+"sentences": 13,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.20.4",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.20.9",
+"sentences": 2,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.30.1",
+"sentences": 17,
+"covered": 12,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.30.2",
+"sentences": 18,
+"covered": 4,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.30.3",
+"sentences": 6,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.30.5",
+"sentences": 19,
+"covered": 8,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.30.6",
+"sentences": 12,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.30.7",
+"sentences": 15,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.30.8",
+"sentences": 13,
+"covered": 6,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.30.9",
+"sentences": 9,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.40.1",
+"sentences": 13,
+"covered": 5,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.40.3",
+"sentences": 9,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.40.4",
+"sentences": 7,
+"covered": 4,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.40.5",
+"sentences": 15,
+"covered": 5,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.40.6",
+"sentences": 5,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.40.7",
+"sentences": 8,
+"covered": 4,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "3.10.1",
+"sentences": 5,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "3.10.3",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 4
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "3.10.4",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 3
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "3.20.1",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "3.20.4",
+"sentences": 10,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.3",
+"sentences": 3,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.4",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 5
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.5",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 1
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.6",
+"sentences": 3,
+"covered": 3,
+"tailSpecific": 4
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.7",
+"sentences": 2,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.8",
+"sentences": 4,
+"covered": 3,
+"tailSpecific": 1
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.9",
+"sentences": 2,
+"covered": 2,
+"tailSpecific": 2
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.10",
+"sentences": 7,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.11",
+"sentences": 4,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.13",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.14",
+"sentences": 3,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.15",
+"sentences": 3,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.16",
+"sentences": 6,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.17",
+"sentences": 6,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.18",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 3
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.19",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 5
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.20",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.21",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.22",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.23",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 4
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.24",
+"sentences": 5,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.25",
+"sentences": 6,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.26",
+"sentences": 2,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.27",
+"sentences": 2,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.10.28",
+"sentences": 5,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.20.1",
+"sentences": 20,
+"covered": 7,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.20.2",
+"sentences": 19,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.20.3",
+"sentences": 11,
+"covered": 2,
+"tailSpecific": 5
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.20.4",
+"sentences": 14,
+"covered": 8,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.20.5",
+"sentences": 15,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.20.7",
+"sentences": 20,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.20.9",
+"sentences": 23,
+"covered": 7,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.20.10",
+"sentences": 16,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.20.11",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.20.13",
+"sentences": 16,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "7.20.14",
+"sentences": 12,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.10.6",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.10.12",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 1
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.10.13",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.10.32",
+"sentences": 1,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.10.49",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.10.53",
+"sentences": 1,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.10.54",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.15.19",
+"sentences": 1,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.20.3",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.20.8",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.20.9",
+"sentences": 10,
+"covered": 8,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.20.10",
+"sentences": 5,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.20.11",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.30.2",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.30.4",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 2
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.40.2",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.42.5",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 2
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "10.42.21",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "12.10.1",
+"sentences": 2,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "12.10.2",
+"sentences": 9,
+"covered": 5,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "12.10.3",
+"sentences": 3,
+"covered": 2,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "12.10.4",
+"sentences": 2,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "12.10.7",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 2
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "12.10.8",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 6
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "12.10.9",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 6
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "12.10.11",
+"sentences": 8,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "12.10.12",
+"sentences": 0,
+"covered": 0,
+"tailSpecific": 2
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "12.10.13",
+"sentences": 5,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "12.10.14",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "12.20.1",
+"sentences": 11,
+"covered": 5,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "12.20.2",
+"sentences": 23,
+"covered": 16,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "12.20.3",
+"sentences": 18,
+"covered": 8,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "12.20.4",
+"sentences": 8,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "15.10.3",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "15.20.1",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "15.20.2",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "15.20.6",
+"sentences": 6,
+"covered": 6,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Ice Crystal Icing",
+"sentences": 13,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Static Port Obstructions",
+"sentences": 7,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Setting the Cabin Pressure Control System",
+"sentences": 7,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Engine Out Taxi or Single Engine Taxi",
+"sentences": 10,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Engine Failure Recognition",
+"sentences": 5,
+"covered": 3,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Rotation and Liftoff - One Engine Inoperative",
+"sentences": 15,
+"covered": 1,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Initial Climb - One Engine Inoperative",
+"sentences": 21,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Immediate Turn after Takeoff - One Engine Inoperative",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Autopilot Engagement - One Engine Inoperative",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Flap Retraction - One Engine Inoperative",
+"sentences": 18,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Flaps Up - One Engine Inoperative",
+"sentences": 10,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Engine Failure During a Reduced Thrust (ATM) Takeoff",
+"sentences": 13,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Engine Icing During Climb",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Engine Inoperative Climb",
+"sentences": 7,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Low Fuel Temperature",
+"sentences": 26,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Engine Inoperative Cruise/Driftdown",
+"sentences": 27,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Engine Icing During Descent",
+"sentences": 8,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Engine Failure On Final Approach",
+"sentences": 13,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Circling Approach - One Engine Inoperative",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Go-Around and Missed Approach - One Engine Inoperative",
+"sentences": 10,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Engine Failure During Go-Around and Missed Approach",
+"sentences": 8,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Reverse Thrust Operation",
+"sentences": 37,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Engine Out Familiarization",
+"sentences": 25,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Rapid Descent",
+"sentences": 53,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Cabin Altitude Warning",
+"sentences": 14,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Fuel Burn-Off",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Engine Oil System Indications",
+"sentences": 6,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Engine Failure versus Engine Fire After Takeoff",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Engine Tailpipe Fire",
+"sentences": 6,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Loss of Engine Thrust Control",
+"sentences": 13,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Loss of Thrust on Both Engines",
+"sentences": 24,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Airspeed Unreliable",
+"sentences": 58,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Altitude Unreliable",
+"sentences": 6,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Fuel Balance",
+"sentences": 15,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Fuel Leak",
+"sentences": 35,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Low Fuel",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "OMA",
+"variant": null,
+"ref": "Chapter 12",
+"sentences": 129,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "MEL",
+"variant": "max",
+"ref": "ATA 21, 28, 30, 34, 36, 71-80",
+"sentences": 209,
+"covered": 0,
+"tailSpecific": 0
+}
+]

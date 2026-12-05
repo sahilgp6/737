@@ -423,6 +423,27 @@ async function runLights(unit) {
   await finishUnit(S, unit.id, unit.title, `Right first time: ${r.firstRight} of ${r.asked}.`, cards);
 }
 
+
+// ---------- fact cards: every remaining sentence of the manuals for the cycle systems (tools/gen_facts.py) ----------
+let FACTS = null;
+const factsData = async () => FACTS || (FACTS = fetch('data/facts.json').then(r => r.json()).then(a => new Map(a.map(f => [f.id, f]))));
+const factSrc = f => f.srcs.map(srcTag).join(' ');
+function factStep(f, label) {
+  if (f.kind === 'cloze') {
+    const t = f.text, [a, b] = f.blank; const opts = shuffle([f.answer, ...f.distractors]);
+    return { ask: () => ({ label, q: 'Fill the gap', html: `<div class="card" style="font-size:18px;line-height:1.5">${esc(t.slice(0, a))}<span class="gap">______</span>${esc(t.slice(b))}</div>`,
+      options: opts, correct: opts.indexOf(f.answer), why: t, src: f.srcs[0] }), onAnswer: (ok, tr) => { if (!tr) grade(`fx:${f.id}`, ok ? Rating.Good : Rating.Again); } };
+  }
+  return { teach: () => recall(null, `fx:${f.id}`, label, f.prompt, `<div class="list">${f.quotes.map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)}</span></div>`).join('')}</div><p>${factSrc(f)}</p>`) };
+}
+async function runFacts(unit) {
+  const F = await factsData(); const fs = unit.facts.map(id => F.get(id)).filter(Boolean); if (!fs.length) return;
+  const S = screen({ runner: true }); const label = unit.title;
+  const steps = fs.map(f => { const st = factStep(f, label); if (st.teach) st.teach = () => recallS(S, f, label); return st; });
+  const r = await runQueue(S, steps);
+  await finishUnit(S, unit.id, unit.title, `${fs.length} facts from ${esc([...new Set(fs.flatMap(f => f.srcs.map(x => x.manual)))].join(', '))}.`, fs.map(f => `fx:${f.id}`));
+}
+const recallS = (S, f, label) => recall(S, `fx:${f.id}`, label, f.prompt, `<div class="list">${f.quotes.map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)}</span></div>`).join('')}</div><p>${factSrc(f)}</p>`);
 const sysOf = key => ALLCY().flatMap(c => c.systems).find(s => (s.checklists || []).includes(key) && (s.checklists || []).every(k => CL(k).variant === CL(key).variant));
 const iaLines = c => c.lines.filter(x => x.immediate && x.t !== 'end' && x.t !== 'divider');
 function nextStepAsk(c, i, label) {
@@ -532,6 +553,9 @@ async function buildReview(id) {
     const pool = await lightPool(it, v); return { ask: () => whichLight(it, pool, v, 'Review · which light is this?') };
   }
   if (type === 'dif') return buildDif(rest);
+  if (type === 'fx') { const f = (await factsData()).get(rest[0]); if (!f) return null; const label = `Review · ${f.section}`;
+    if (f.kind === 'cloze') { const st = factStep(f, label); return { ask: st.ask }; }
+    return { recall: [label, f.prompt, `<div class="list">${f.quotes.map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)}</span></div>`).join('')}</div><p>${factSrc(f)}</p>`] }; }
   const key = rest.join(':'); const c = CL(key); if (!c) return null;
   if (type === 'ia') return iaLines(c).length > 1 ? { order: key } : { recall: ['Review · immediate action items', c.title, `<div class="list">${iaLines(c).map(lineHTML).join('')}</div>`] };
   if (type === 'fg') { const others = (sysOf(key)?.checklists || []).filter(k => k !== key && CL(k).condition).map(CL); if (!c.condition || others.length < 2) return null; const opts = shuffle([c.condition, ...shuffle(others).slice(0, 2).map(o => o.condition)]); return { ask: () => ({ label: 'Review · what has happened?', q: c.title, options: opts, correct: opts.indexOf(c.condition), src: { manual: 'QRH', ref: c.ref, variant: c.variant } }) }; }
@@ -912,6 +936,7 @@ async function cardName(id) {
   if (type === 'c2i' || type === 'i2c') { const it = await getItem(rest[0]); return it && [`${shortName(it.title)}`, `Light · ${rest[1].toUpperCase()}`]; }
   if (['ia', 'cl', 'fg'].includes(type)) { const c = CL(rest.join(':')); return c && [c.title, `${{ ia: 'Memory items', cl: 'Checklist steps', fg: 'Recognising it' }[type]} · ${c.variant.toUpperCase()} QRH ${c.ref}`]; }
   if (type === 'chk') { const l = D.lessons.find(x => x.id === rest[0]); return l && [l.check?.[+rest[1]]?.prompt || l.title, `Lesson ${l.id}`]; }
+  if (type === 'fx') { const f = (await factsData()).get(rest[0]); return f && [(f.kind === 'cloze' ? f.text : f.prompt).slice(0, 90), `${f.section} · ${f.srcs.map(x => x.manual + ' ' + x.ref).join(', ')}`]; }
   if (type === 'dif') { const b = await buildDif(rest); return b && [b.ask().html.replace(/<[^>]+>/g, '').slice(0, 90), 'MAX or NG difference']; }
   return null;
 }
@@ -989,8 +1014,8 @@ async function runChain(units) { for (const u of units) { await runUnit(u); awai
 
 // ---------- tabs ----------
 let TAB = 'today';
-const unitIcon = u => ({ lesson2: ICON.book, failure2: ICON.hand, lesson: ICON.book, lights: ICON.bolt, failure: ICON.hand, brief: ICON.flag, combined: ICON.scale, ready: ICON.flag }[u.kind]);
-const runUnit = u => u.kind === 'lesson2' ? runLesson2(u) : u.kind === 'failure2' ? runFailure2(u) : u.kind === 'lesson' ? runLesson(u.id) : u.kind === 'lights' ? runLights(u) : u.kind === 'failure' ? runFailure(u.id) : u.kind === 'brief' ? runBrief(u) : u.kind === 'combined' ? runCombined(u.sys, u.id) : runReady(u.sys, u.id);
+const unitIcon = u => ({ lesson2: ICON.book, failure2: ICON.hand, lesson: ICON.book, lights: ICON.bolt, failure: ICON.hand, brief: ICON.flag, combined: ICON.scale, ready: ICON.flag, facts: ICON.book }[u.kind]);
+const runUnit = u => u.kind === 'facts' ? runFacts(u) : u.kind === 'lesson2' ? runLesson2(u) : u.kind === 'failure2' ? runFailure2(u) : u.kind === 'lesson' ? runLesson(u.id) : u.kind === 'lights' ? runLights(u) : u.kind === 'failure' ? runFailure(u.id) : u.kind === 'brief' ? runBrief(u) : u.kind === 'combined' ? runCombined(u.sys, u.id) : runReady(u.sys, u.id);
 const nextUnit = (key, done) => COURSE().find(x => x.key === key).parts.flatMap(p => p.units).find(u => !done.has(u.id)) || null;
 async function render() {
   const root = $('#root');
@@ -1029,7 +1054,7 @@ async function render() {
       for (const u of p.units) {
         const d = done.has(u.id); const nx = !d && !foundNext; if (nx) foundNext = true;
         const m = u.kind === 'failure' || u.kind === 'failure2' ? await mastery(failureCards(u.id)) : null;
-        const sub = u.kind === 'lesson2' ? `How it works ${u.max && u.ng && u.max !== u.ng ? '<span class="tag max">MAX</span> <span class="tag ng">NG</span> differences' : '<span class="tag both">MAX = NG</span>'}` : u.kind === 'failure' || u.kind === 'failure2' ? failSub(u) : u.kind === 'lights' ? `${u.items.length} lights` : u.kind === 'lesson' ? 'How it works' : u.kind === 'brief' ? 'Start here: how each failure shows up and your first move' : '';
+        const sub = u.kind === 'lesson2' ? `How it works ${u.max && u.ng && u.max !== u.ng ? '<span class="tag max">MAX</span> <span class="tag ng">NG</span> differences' : '<span class="tag both">MAX = NG</span>'}` : u.kind === 'failure' || u.kind === 'failure2' ? failSub(u) : u.kind === 'lights' ? `${u.items.length} lights` : u.kind === 'facts' ? `${u.facts.length} facts · ${esc(u.src || '')}` : u.kind === 'lesson' ? 'How it works' : u.kind === 'brief' ? 'Start here: how each failure shows up and your first move' : '';
         out.push(`<button class="node${alt++ % 2 ? ' off' : ''} ${d ? 'done' : nx ? 'next' : ''}" data-u="${esc(u.id)}" aria-label="${esc(u.title)}${d ? ', done' : nx ? ', next' : ''}"><span class="b">${d ? ICON.check : nx ? ICON.play : unitIcon(u)}</span><span class="t"><b>${esc(u.title)}</b><span>${sub}${m ? ` <span class="tag m-${m}">${m}</span>` : ''}</span></span></button>`);
       }
     }

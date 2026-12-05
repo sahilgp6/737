@@ -19,9 +19,9 @@ def cycle(V):
     man = stories.get('pressurization.json', [])
     PIT = ('PROBE HEAT', 'ALT DISAGREE', 'AOA DISAGREE', 'IAS DISAGREE')
     cy = {'id': f'cycle-current-{V}', 'title': 'FSTD cycle', 'source': 'A2 Normal and abnormal operations of systems', 'variant': V, 'systems': [
-        {'key': 'engine', 'title': 'Engine', 'ref': 'A2 a', 'checklists': by(lambda c: c['ref'].startswith('7.') and 'APU' not in T(c)) + by(lambda c: c['ref'].startswith('8.') and ('ENGINE' in T(c) or T(c).startswith('L/R'))), 'items': stories.get('z-auto-engine.json', [])},
+        {'key': 'engine', 'title': 'Engine', 'ref': 'A2 a', 'checklists': by(lambda c: c['ref'].startswith('7.') and 'APU' not in T(c)) + by(lambda c: c['ref'].startswith('3.') and (T(c).startswith('ENGINE') or T(c) == 'ICE CRYSTAL ICING')) + by(lambda c: c['ref'].startswith('8.') and ('ENGINE' in T(c) or T(c).startswith('L/R'))), 'items': stories.get('z-auto-engine.json', [])},
         {'key': 'pitot', 'title': 'Pitot / Static System', 'ref': 'A2 b', 'checklists': by(lambda c: T(c) in PIT or T(c).startswith('AIRSPEED UNRELIABLE')), 'items': stories.get('z-auto-pitot-static.json', [])},
-        {'key': 'press', 'title': 'Pressurisation and Air Conditioning', 'ref': 'A2 c', 'checklists': by(lambda c: c['ref'].startswith('2.')), 'items': list(dict.fromkeys(man + stories.get('z-auto-pressurisation-ac.json', [])))},
+        {'key': 'press', 'title': 'Pressurisation and Air Conditioning', 'ref': 'A2 c', 'checklists': by(lambda c: c['ref'].startswith('2.')) + by(lambda c: T(c) == 'EMERGENCY DESCENT'), 'items': list(dict.fromkeys(man + stories.get('z-auto-pressurisation-ac.json', [])))},
         {'key': 'fuel', 'title': 'Fuel System', 'ref': 'A2 d', 'checklists': by(lambda c: c['ref'].startswith('12.')), 'items': stories.get('z-auto-fuel.json', [])}]}
     for s in cy['systems']:
         s['qrh'] = sorted({f'qrh.{V}.' + mx[k]['ref'] for k in s['checklists']}, key=lambda i: [int(x) for x in i.split('.')[2:]])

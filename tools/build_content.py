@@ -36,6 +36,8 @@ cycles = [load(f) for f in sorted(glob.glob(f'{C}/teaching/cycles/*.json'))]
 panels = [load(f) for f in sorted(glob.glob(f'{C}/panels/*.json'))]
 stories = [s for f in sorted(glob.glob(f'{C}/verified/stories/*.json')) for s in load(f)]
 lessons = [l for f in sorted(glob.glob(f'{C}/teaching/lessons/*.json')) for l in load(f)]
+FACTS = json.load(open(f'{C}/verified/facts/facts.json')) if os.path.exists(f'{C}/verified/facts/facts.json') else []
+
 
 # 1. schema and unique ids
 ids = {}
@@ -130,6 +132,13 @@ if '--src' in sys.argv:
         for _k, _st in _sc['states'].items(): check(_st['q'], f'schematic {_id}.{_k}')
     for grp in rules.values():
         for q in grp: check(q, 'rules')
+    for f in FACTS:
+        for q in f['quotes']: check(q, f['id'])
+    # nothing left out: every in-scope sentence of the manuals must be taught somewhere
+    import subprocess
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'gen_facts.py'), '--src', d, '--check'], capture_output=True, text=True)
+    print(r.stdout.strip().split('\n')[-1])
+    if r.returncode: err('coverage: ' + r.stdout.strip().split('\n')[-1])
     for k, cl in qrh_cl.items():
         if not cl.get('verified'): continue
         s = {'manual': 'QRH', 'variant': cl['variant'], 'ref': cl['ref']}
@@ -174,6 +183,7 @@ json.dump(idx, open(f'{OUT}/search.json', 'w', encoding='utf-8'), ensure_ascii=F
 json.dump(stories, open(f'{OUT}/stories.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 json.dump(panels, open(f'{OUT}/panels.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 if lessons: json.dump(lessons, open(f'{OUT}/lessons.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+if FACTS: json.dump(FACTS, open(f'{OUT}/facts.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 # course per cycle system and variant: how it works, lights, failures to expect, put it together
 def light_items(sy, V):
     chs = {'engine': (7, 8), 'pitot': (3, 10), 'press': (2, 15), 'fuel': (12,)}[sy['key']]
@@ -201,6 +211,22 @@ def failure_unit(k, keys):
     group = 'memory' if ia else 'alert' if see else 'sent' if sent else 'notice'
     return {'kind': 'failure', 'id': k, 'title': c['title'], 'ref': c['ref'], 'ia': bool(ia), 'first': first, 'see': see, 'seeT': [clean(ids[i]['title']) for i in see], 'sentFrom': sent, 'land': land, 'group': group, 'when': c.get('condition')}
 GROUPS = [('memory', 'Act from memory'), ('alert', 'A light or alert names it'), ('notice', 'Spot it from the condition'), ('sent', 'Checklists you are sent to')]
+def fact_parts(K, V):
+    fs = [f for f in FACTS if f['sys'] == K and (V == 'both' or V in f['variants'])]
+    by = {}
+    for f in fs: by.setdefault(f['section'], []).append(f)
+    parts = []
+    order = ['Limitations', 'Normal procedures', 'Supplementary procedures', 'System description', 'MEL (MAX)', 'Operations manual: fuel']
+    secs = sorted(by, key=lambda x: (order.index(x) if x in order else 6, x))
+    units = []
+    for sec in secs:
+        L_ = by[sec]; n = (len(L_) + 9) // 10
+        for i in range(n):
+            ch = L_[i * 10:(i + 1) * 10]
+            src = ', '.join(dict.fromkeys(x['manual'] for f in ch for x in f['srcs']))
+            units.append({'kind': 'facts', 'id': f"facts-{K}-{V}-{len(units) + 1}", 'title': sec.replace('Training manual: ', 'FCTM: ') + (f' {i + 1}' if n > 1 else ''), 'src': src, 'facts': [f['id'] for f in ch]})
+    if units: parts.append({'title': f'Everything else in the manuals ({len(fs)} facts)', 'units': units})
+    return parts
 courses = []
 for cy in cycles:
     V = cy.get('variant', 'max')
@@ -218,6 +244,7 @@ for cy in cycles:
         for g, t in GROUPS:
             us = [u for u in fu if u['group'] == g]
             if us: parts.append({'title': t, 'group': g, 'units': us})
+        parts += fact_parts(sy['key'], V)
         parts.append({'title': 'Put it together', 'units': [{'kind': 'combined', 'id': f"combined-{sy['key']}-{V}", 'sys': sy['key'], 'title': 'Combined failures'}, {'kind': 'ready', 'id': f"ready-{sy['key']}-{V}", 'sys': sy['key'], 'title': 'Ready check'}]})
         courses.append({'key': sy['key'], 'variant': V, 'title': sy['title'], 'ref': sy['ref'], 'parts': parts})
 # combined course: MAX and NG taught together, differences highlighted in the app
@@ -259,6 +286,7 @@ for cy in [c for c in cycles if c.get('variant') == 'max']:
         for g, t in GROUPS:
             us = [u for u in fu if u['group'] == g]
             if us: parts.append({'title': t, 'group': g, 'units': us})
+        parts += fact_parts(K, 'both')
         parts.append({'title': 'Put it together', 'units': [{'kind': 'combined', 'id': f'combined-{K}-both', 'sys': K, 'title': 'Combined failures'}, {'kind': 'ready', 'id': f'ready-{K}-both', 'sys': K, 'title': 'Ready check'}]})
         courses.append({'key': K, 'variant': 'both', 'title': sy['title'], 'ref': sy['ref'], 'parts': parts})
 json.dump(courses, open(f'{OUT}/course.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

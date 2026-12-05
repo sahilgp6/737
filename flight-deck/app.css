@@ -193,3 +193,5 @@ h1,h2,.shead h3,.q{letter-spacing:.01em}
 .screen.mc-dim{background:#050607}
 .screen.mc-dim .wrap>*:not(.mc-stage){opacity:.2}
 @media (prefers-reduced-motion:reduce){.conds label.next{animation:none}}
+
+.gap{display:inline-block;min-width:64px;border-bottom:2px solid var(--magenta);margin:0 2px;color:var(--magenta)}
