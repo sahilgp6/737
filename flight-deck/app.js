@@ -203,7 +203,7 @@ function schematic(id, state, v = V, ctl = null) {
   ${id === 'start' ? `<div class="n2g"><span class="muted">N2</span> <b data-n2>${Math.round(c.n2 || 0)}</b>% <span class="muted" style="font-size:12px">(moving gauge is an illustration; 25% and ${cutN2(v)}% are the FCOM values)</span></div>` : ''}
   <p class="say">${esc(s.say)}</p><p class="hint" data-hint></p>
   ${!p3On(id, v) && ((cf.controls || []).length || (cf.inject || []).length) ? `<div class="ctls">${(cf.controls || []).map(w => ctlWidget(w, c)).join('')}${(cf.inject || []).map(x => `<button class="chip inj" data-inj="${x.k}">${esc(c[x.k] ? x.off : x.on)}</button>`).join('')}</div>` : ''}
-  ${sits.length ? `<div class="k" style="margin-top:6px">${cf.controls ? 'Or a situation' : 'Situation'}</div><div class="pills" style="margin:6px 0">${sits.map(k => `<button class="chip" data-sit="${k}" aria-pressed="${c.sit === k}" style="${c.sit === k ? 'border-color:var(--amb);color:var(--ambink)' : ''}">${esc(sc.states[k].btn)}</button>`).join('')}</div>` : ''}
+  ${sits.length ? `<div class="k" style="margin-top:6px">${cf.controls ? 'Or a situation' : 'Situation'}</div><div class="pills" style="margin:6px 0">${sits.map(k => `<button class="chip" data-sit="${k}" aria-pressed="${c.sit === k}" style="${c.sit === k ? 'border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}">${esc(sc.states[k].btn)}</button>`).join('')}</div>` : ''}
   <button class="chip walk" data-walk>▶ Walk me through</button>
   ${s.q ? srcBox(`${s.q.src.manual} ${s.q.src.ref} · ${s.q.src.variant.toUpperCase()}`, [s.q]) : ''}</div>`;
 }
@@ -1030,11 +1030,11 @@ async function render() {
     const due = (await dueCards()).length, st = await streak();
     const fc = COURSE().find(c => c.key === focus); const pc = await pace(done); const nNew = pc ? Math.max(1, Math.min(6, pc.perDay)) : 1; const nus = nextUnits(focus, done, nNew); const nu = nus[0]; const budget = Math.round(mins * 2.5);
     const lb = await getSetting('lastBackup', 0); const stale = (await db.cardStates.count()) > 0 && Date.now() - lb > 7 * 864e5;
-    const tiles = COURSE().map(c => { const us = c.parts.flatMap(p => p.units); const d = us.filter(u => done.has(u.id)).length; return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === focus}" style="${c.key === focus ? 'border-color:var(--amb)' : ''}"><b>${esc(c.title)}</b><div class="prog"><i style="width:${Math.round(d / us.length * 100)}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units</span></button>`; }).join('');
+    const tiles = COURSE().map(c => { const us = c.parts.flatMap(p => p.units); const d = us.filter(u => done.has(u.id)).length; return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === focus}" style="${c.key === focus ? 'border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}"><b>${esc(c.title)}</b><div class="prog"><i style="width:${Math.round(d / us.length * 100)}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units</span></button>`; }).join('');
     root.innerHTML = `<div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })} · <span style="color:var(--ambink)">${st} day streak</span></span><span class="tag both">MAX + NG</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })} · <span>${st} day streak</span></span><span class="tag both">MAX + NG</span></div>
     <h1>${esc(cy.title)}</h1><p class="soft">${cy.systems.map(s => esc(s.title)).join(' · ')}</p>
-    <div class="hero"><span class="k">Today's session</span><h2>${nu ? `${esc(fc.title)}: ${esc(nu.title)}` : `${esc(fc.title)}: every unit done`}</h2>
+    <div class="hero"><h2>${nu ? `${esc(fc.title)}: ${esc(nu.title)}` : `${esc(fc.title)}: every unit done`}</h2>
       <div class="pills"><span class="pill">${Math.min(due, budget)} reviews</span>${nus.length ? `<span class="pill">${nus.length} new unit${nus.length > 1 ? 's' : ''}</span>` : ''}</div>
       <div class="seg" role="group" aria-label="Session length">${[5, 12, 20].map(m => `<button data-m="${m}" aria-pressed="${m === mins}">${m} min</button>`).join('')}</div>
       <button class="btn dark" data-start ${!due && !nus.length ? 'disabled' : ''}>Start</button></div>
@@ -1051,17 +1051,20 @@ async function render() {
   }
   if (TAB === 'learn') {
     const c = COURSE().find(x => x.key === focus); const all = c.parts.flatMap(p => p.units);
-    let foundNext = false, alt = 0; const out = [];
+    let foundNext = false, alt = 0; const out = []; const nextId = all.find(u => !done.has(u.id))?.id;
     for (const p of c.parts) {
-      out.push(`<div class="part"><span class="k">${esc(p.title)}</span>${p.group ? `<p class="muted" style="margin:4px 0 0;font-size:14px">${esc(GROUP_TXT[p.group])}</p>` : ''}</div>`);
+      const big = p.units.length > 8 && p.units.every(u => u.kind === 'facts');
+      if (big) { const nd = p.units.filter(u => done.has(u.id)).length; out.push(`<details class="more"${p.units.some(u => u.id === nextId) ? ' open' : ''}><summary><span class="k">${esc(p.title)}</span><span class="muted">${nd} of ${p.units.length} units done · tap to show</span></summary>`); }
+      else out.push(`<div class="part"><span class="k">${esc(p.title)}</span>${p.group ? `<p class="muted" style="margin:4px 0 0;font-size:14px">${esc(GROUP_TXT[p.group])}</p>` : ''}</div>`);
       for (const u of p.units) {
         const d = done.has(u.id); const nx = !d && !foundNext; if (nx) foundNext = true;
         const m = u.kind === 'failure' || u.kind === 'failure2' ? await mastery(failureCards(u.id)) : null;
         const sub = u.kind === 'lesson2' ? `How it works ${u.max && u.ng && u.max !== u.ng ? '<span class="tag max">MAX</span> <span class="tag ng">NG</span> differences' : '<span class="tag both">MAX = NG</span>'}` : u.kind === 'failure' || u.kind === 'failure2' ? failSub(u) : u.kind === 'lights' ? `${u.items.length} lights` : u.kind === 'facts' ? `${u.facts.length} facts · ${esc(u.src || '')}` : u.kind === 'lesson' ? 'How it works' : u.kind === 'brief' ? 'Start here: how each failure shows up and your first move' : '';
         out.push(`<button class="node${alt++ % 2 ? ' off' : ''} ${d ? 'done' : nx ? 'next' : ''}" data-u="${esc(u.id)}" aria-label="${esc(u.title)}${d ? ', done' : nx ? ', next' : ''}"><span class="b">${d ? ICON.check : nx ? ICON.play : unitIcon(u)}</span><span class="t"><b>${esc(u.title)}</b><span>${sub}${m ? ` <span class="tag m-${m}">${m}</span>` : ''}</span></span></button>`);
       }
+      if (big) out.push('</details>');
     }
-    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)} · MAX and NG together</span></div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${COURSE().map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === focus}" style="${x.key === focus ? 'border-color:var(--amb);color:var(--ambink)' : ''}">${esc(x.title)}</button>`).join('')}</div>${out.join('')}<p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
+    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)} · MAX and NG together</span></div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${COURSE().map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === focus}" style="${x.key === focus ? 'border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}">${esc(x.title)}</button>`).join('')}</div>${out.join('')}<p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
     $$('[data-u]', root).forEach(b => b.onclick = () => runUnit(all.find(u => u.id === b.dataset.u)));
   }
