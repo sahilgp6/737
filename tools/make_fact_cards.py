@@ -151,6 +151,44 @@ for c in cards:
     prompt = c.get('prompt') or ('Complete from the manual: ' + qs[0]['text'][:max(30, len(qs[0]['text']) // 2)].rsplit(' ', 1)[0] + ' …')
     ok.append({k: v for k, v in c.items() if k not in ('text', 'blank', 'answer', 'distractors')} | {'kind': 'recall', 'prompt': prompt, 'quotes': qs}); fixed += 1
 print('repaired into verbatim pieces:', fixed, 'dropped:', dropped); cards = ok
+
+# ---- no self-graded cards: every recall card becomes multiple choice ----
+# sentence cards: complete the sentence; the wrong endings come from other sentences of the same system and source
+# MEL cards: the dispatch conditions (or crew operations) of this item, against those of other items in the same ATA chapter
+def split_pt(t):
+    w = t.split(' '); n = len(w)
+    for k in range(int(n * .45), max(3, int(n * .3)), -1):
+        if w[k - 1].lower() in ('is', 'are', 'the', 'to', 'when', 'if', 'and', 'or', 'with', 'by', 'for', 'of', 'a', 'an', 'in', 'on', 'at', 'must', 'can', 'will', 'should', 'be', 'that', 'than'): return ' '.join(w[:k]), ' '.join(w[k:])
+    k = max(3, int(n * .45)); return ' '.join(w[:k]), ' '.join(w[k:])
+CUT = lambda x, n=210: x if len(x) <= n else x[:n].rsplit(' ', 1)[0] + ' …'
+ends = collections.defaultdict(list)
+for c in cards:
+    if c['kind'] != 'recall' or c['srcs'][0]['manual'] == 'MEL': continue
+    t = max((q['text'] for q in c['quotes']), key=len); a, b = split_pt(t); c['_stem'], c['_end'], c['_t'] = a, b, t
+    ends[(c['sys'], c['srcs'][0]['manual'])].append((c['id'], b))
+melpool = collections.defaultdict(list)
+for c in cards:
+    if c['kind'] == 'recall' and c['srcs'][0]['manual'] == 'MEL':
+        kind_ = 'O' if '(O)' in c['prompt'] else 'P'
+        melpool[(c['srcs'][0]['ref'][:2], kind_)].append((c['id'], ' '.join(q['text'] for q in c['quotes'])))
+out = []
+for c in cards:
+    if c['kind'] != 'recall': out.append(c); continue
+    if c['srcs'][0]['manual'] == 'MEL':
+        kind_ = 'O' if '(O)' in c['prompt'] else 'P'; me = ' '.join(q['text'] for q in c['quotes'])
+        pool = [t for i, t in melpool[(c['srcs'][0]['ref'][:2], kind_)] if i != c['id'] and key(t[:120]) != key(me[:120])]
+        if len(pool) < 2: pool += [t for (a_, k_), L in melpool.items() if k_ == kind_ for i, t in L if i != c['id'] and key(t[:120]) != key(me[:120])]
+        random.shuffle(pool); pool = sorted(pool[:12], key=lambda t: abs(len(t) - len(me)))[:2]
+        if len(pool) < 2: continue
+        q = c['prompt'].replace(': when may it be inoperative?', ': which are the dispatch conditions?').replace(': what does the crew do (O)?', ': which is the crew procedure (O)?')
+        out.append({k: v for k, v in c.items()} | {'kind': 'mcq', 'prompt': q, 'answer': CUT(me), 'distractors': [CUT(x) for x in pool]}); continue
+    t, a, b = c['_t'], c['_stem'], c['_end']
+    pool = [e for i, e in ends[(c['sys'], c['srcs'][0]['manual'])] if i != c['id'] and key(e) != key(b) and key(e) not in key(t)]
+    random.shuffle(pool); pool = sorted(pool[:20], key=lambda e: abs(len(e) - len(b)))[:2]
+    if len(pool) < 2: continue
+    man = c['srcs'][0]['manual']
+    out.append({k: v for k, v in c.items() if not k.startswith('_')} | {'kind': 'mcq', 'prompt': f'Complete from the {man}: {a} …', 'answer': CUT(b), 'distractors': [CUT(x) for x in pool]})
+print('recall cards now multiple choice; left without a question:', len(cards) - len(out)); cards = out
 json.dump(cards, open(f'{ROOT}/content/verified/facts/facts.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 c = collections.Counter((x['kind']) for x in cards); s = collections.Counter(x['sys'] for x in cards)
 print(len(cards), dict(c), dict(s))

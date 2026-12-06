@@ -434,16 +434,16 @@ function factStep(f, label) {
     return { ask: () => ({ label, q: 'Fill the gap', html: `<div class="card" style="font-size:18px;line-height:1.5">${esc(t.slice(0, a))}<span class="gap">______</span>${esc(t.slice(b))}</div>`,
       options: opts, correct: opts.indexOf(f.answer), why: t, src: f.srcs[0] }), onAnswer: (ok, tr) => { if (!tr) grade(`fx:${f.id}`, ok ? Rating.Good : Rating.Again); } };
   }
-  return { teach: () => recall(null, `fx:${f.id}`, label, f.prompt, `<div class="list">${f.quotes.map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)}</span></div>`).join('')}</div><p>${factSrc(f)}</p>`) };
+  const opts = shuffle([f.answer, ...f.distractors]);
+  return { ask: () => ({ label, q: f.prompt, options: opts, correct: opts.indexOf(f.answer), html: '', why: f.quotes.map(q => q.text).join(' '), src: f.srcs[0] }), onAnswer: (ok, tr) => { if (!tr) grade(`fx:${f.id}`, ok ? Rating.Good : Rating.Again); } };
 }
 async function runFacts(unit) {
   const F = await factsData(); const fs = unit.facts.map(id => F.get(id)).filter(Boolean); if (!fs.length) return;
   const S = screen({ runner: true }); const label = unit.title;
-  const steps = fs.map(f => { const st = factStep(f, label); if (st.teach) st.teach = () => recallS(S, f, label); return st; });
+  const steps = fs.map(f => factStep(f, label));
   const r = await runQueue(S, steps);
   await finishUnit(S, unit.id, unit.title, `${fs.length} facts from ${esc([...new Set(fs.flatMap(f => f.srcs.map(x => x.manual)))].join(', '))}.`, fs.map(f => `fx:${f.id}`));
 }
-const recallS = (S, f, label) => recall(S, `fx:${f.id}`, label, f.prompt, `<div class="list">${f.quotes.map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)}</span></div>`).join('')}</div><p>${factSrc(f)}</p>`);
 const sysOf = key => ALLCY().flatMap(c => c.systems).find(s => (s.checklists || []).includes(key) && (s.checklists || []).every(k => CL(k).variant === CL(key).variant));
 const iaLines = c => c.lines.filter(x => x.immediate && x.t !== 'end' && x.t !== 'divider');
 function nextStepAsk(c, i, label) {
@@ -487,15 +487,6 @@ async function runFailure(key, other = null, u = null) {
   if (ia.length > 1) steps.push({ teach: () => iaDrill(S, key, 'From memory') });
   const r = await runQueue(S, steps);
   await finishUnit(S, key, c.title, r.asked ? `Right first time: ${r.firstRight} of ${r.asked}.` : '', [...failureCards(key), ...(other ? [...failureCards(other), ...difFail(c, CL(other)).slice(0, 3).map((_, i) => `dif:f:${key}|${other}:${i}`)] : []), ...lights.filter(it => it[V]).map(it => `c2i:${it.id}:${V}`)]);
-}
-function recall(S, cardId, label, q, answer, lampHTML = '') {
-  return new Promise(res => {
-    S.show(`<div class="k" style="color:var(--ambink)">${esc(label)}</div>${lampHTML ? `<div class="annun">${lampHTML}</div>` : ''}<div class="q">${esc(q)}</div><p class="muted">Say it out loud, then reveal.</p>`, `<button class="btn amb" data-go>Reveal</button>`);
-    $('[data-go]', S.foot).onclick = () => {
-      S.show(`<div class="k">${esc(label)}</div><div class="q">${esc(q)}</div>${answer}`, `<div class="grid2"><button class="btn red" data-g="${Rating.Again}">Missed</button><button class="btn grn" data-g="${Rating.Good}">Got it</button></div>`);
-      $$('[data-g]', S.foot).forEach(b => b.onclick = () => grade(cardId, +b.dataset.g).then(() => res(+b.dataset.g !== Rating.Again)));
-    };
-  });
 }
 
 // combined failures: only pairs the manuals settle
@@ -544,20 +535,34 @@ async function runReady(sysKey, uid) {
 }
 
 // reviews: mistakes first; a missed card repeats once in the session
+// a light: which condition turns it on (wrong answers: the conditions of other lights in the same system)
+function i2cAsk(it, pool, v) {
+  const mine = trigOf(it, v); const others = pool.map(o => trigOf(o, v)).filter(t => t && t !== mine);
+  if (!mine || others.length < 2) return null;
+  const opts = shuffle([mine, ...pickLike(mine, others)]);
+  return { ask: () => ({ label: 'Review · when does it come on?', q: shortName(it.title), html: `<div class="annun">${lamp(it)}</div>`, options: opts, correct: opts.indexOf(mine), why: it[v].quotes.map(q => q.text).join(' '), src: it[v].quotes[0]?.src }) };
+}
+const actText = l => l.text || [l.control, l.action].filter(Boolean).join(' . . . ');
+// a one-line immediate action (wrong answers: immediate actions of other checklists)
+function iaOneAsk(key, label) {
+  const c = CL(key); const mine = iaLines(c).map(actText).join(' '); if (!mine) return null;
+  const others = Object.keys(D.refs.checklists).filter(k => k !== key && CL(k).variant === c.variant).map(k => iaLines(CL(k)).map(actText).join(' ')).filter(t => t && t !== mine);
+  if (others.length < 2) return null; const opts = shuffle([mine, ...pickLike(mine, [...new Set(others)])]);
+  return { ask: () => ({ label, q: `${c.title}: what is the immediate action?`, options: opts, correct: opts.indexOf(mine), src: { manual: 'QRH', ref: c.ref, variant: c.variant } }) };
+}
 async function buildReview(id) {
   const [type, ...rest] = id.split(':');
   if (type === 'chk') { const [lid, i] = rest; const l = D.lessons.find(x => x.id === lid); const c = l?.check?.[+i]; return c && { ask: () => ({ label: `Review · lesson ${lid}`, q: c.prompt, options: c.options, correct: c.correct, src: l.builtFrom?.[0] }) }; }
   if (type === 'c2i' || type === 'i2c') {
     const [iid, v] = rest; const it = await getItem(iid); if (!it?.[v]) return null;
-    if (type === 'i2c') return { recall: ['Review · recall every condition', it.title, `<div class="list">${it[v].quotes.map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)}</span></div>`).join('')}</div>`, lamp(it)] };
-    const pool = await lightPool(it, v); return { ask: () => whichLight(it, pool, v, 'Review · which light is this?') };
+    const pool = await lightPool(it, v);
+    if (type === 'i2c') return i2cAsk(it, pool, v); return { ask: () => whichLight(it, pool, v, 'Review · which light is this?') };
   }
   if (type === 'dif') return buildDif(rest);
   if (type === 'fx') { const f = (await factsData()).get(rest[0]); if (!f) return null; const label = `Review · ${f.section}`;
-    if (f.kind === 'cloze') { const st = factStep(f, label); return { ask: st.ask }; }
-    return { recall: [label, f.prompt, `<div class="list">${f.quotes.map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)}</span></div>`).join('')}</div><p>${factSrc(f)}</p>`] }; }
+    return { ask: factStep(f, label).ask }; }
   const key = rest.join(':'); const c = CL(key); if (!c) return null;
-  if (type === 'ia') return iaLines(c).length > 1 ? { order: key } : { recall: ['Review · immediate action items', c.title, `<div class="list">${iaLines(c).map(lineHTML).join('')}</div>`] };
+  if (type === 'ia') return iaLines(c).length > 1 ? { order: key } : iaOneAsk(key, 'Review · immediate action items');
   if (type === 'fg') { const others = (sysOf(key)?.checklists || []).filter(k => k !== key && CL(k).condition).map(CL); if (!c.condition || others.length < 2) return null; const opts = shuffle([c.condition, ...shuffle(others).slice(0, 2).map(o => o.condition)]); return { ask: () => ({ label: 'Review · what has happened?', q: c.title, options: opts, correct: opts.indexOf(c.condition), src: { manual: 'QRH', ref: c.ref, variant: c.variant } }) }; }
   if (type === 'cl') { const n = c.lines.filter(isAct).length; if (n < 3) return null; const i = 1 + Math.floor(Math.random() * (n - 1)); return { ask: () => nextStepAsk(c, i, `Review · ${c.title} · what comes next?`) }; }
   return null;
@@ -568,7 +573,6 @@ async function runReview(n, then) {
   for (const id of ids) {
     const b = await buildReview(id); if (!b) continue;
     if (b.order) steps.push({ teach: async () => { total++; if (await iaDrill(S, b.order, 'Review · memory items')) right++; } });
-    else if (b.recall) steps.push({ teach: async () => { total++; if (await recall(S, id, ...b.recall)) right++; } });
     else steps.push({ ...b, onAnswer: (ok, t) => { if (!t) { total++; if (ok) right++; grade(id, ok ? Rating.Good : Rating.Again); } } });
   }
   if (!steps.length) { closeS(S); if (then) setTimeout(then, 260); return; }
@@ -578,7 +582,7 @@ async function runReview(n, then) {
 }
 async function runIA(keys) {
   const S = screen({ runner: true }); let right = 0;
-  await runQueue(S, shuffle(keys).map(k => ({ teach: async () => { if (iaLines(CL(k)).length > 1) { if (await iaDrill(S, k)) right++; } else { const c = CL(k); if (await recall(S, `ia:${k}`, `Immediate action items · ${c.variant.toUpperCase()}`, c.title, `<div class="list">${iaLines(c).map(lineHTML).join('')}</div>`)) right++; } } })));
+  await runQueue(S, shuffle(keys).map(k => ({ teach: async () => { if (iaLines(CL(k)).length > 1) { if (await iaDrill(S, k)) right++; } else { const a = iaOneAsk(k, `Immediate action items · ${CL(k).variant.toUpperCase()}`); if (a) { const ok = await askP(S, a.ask()); grade(`ia:${k}`, ok ? Rating.Good : Rating.Again); if (ok) right++; } } } })));
   S.progress(1); S.show(`<div class="celebrate"><div class="big">${right}/${keys.length}</div><h1>Immediate action items</h1><p class="muted">Each one is now in your spaced reviews.</p></div>`, `<button class="btn amb" data-go>Done</button>`); $('[data-go]', S.foot).onclick = () => closeS(S);
 }
 async function runQB(key) {
@@ -957,7 +961,6 @@ async function runCards(ids, title) {
   const S = screen({ runner: true }); let right = 0, total = 0; const steps = [];
   for (const id of ids) { const b = await buildReview(id); if (!b) continue;
     if (b.order) steps.push({ teach: async () => { total++; if (await iaDrill(S, b.order, 'Review · memory items')) right++; } });
-    else if (b.recall) steps.push({ teach: async () => { total++; if (await recall(S, id, ...b.recall)) right++; } });
     else steps.push({ ...b, onAnswer: (ok, t) => { if (!t) { total++; if (ok) right++; grade(id, ok ? Rating.Good : Rating.Again); } } }); }
   await runQueue(S, steps); S.progress(1);
   S.show(`<div class="celebrate"><div class="big">${right}/${total}</div><h1>${esc(title)}</h1></div>`, `<button class="btn amb" data-go>Done</button>`); $('[data-go]', S.foot).onclick = () => closeS(S);
