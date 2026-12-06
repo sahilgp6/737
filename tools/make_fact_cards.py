@@ -24,6 +24,28 @@ for f in raw:
     else:
         merged[k] = {**f, 'variants': [f['variant']] if f['variant'] else ['max', 'ng'], 'srcs': [src], 'texts': [f['text']]}
 
+
+# ---- plan: removed / explained / taught (tools/fact_plan.py) ----
+import fact_plan as FP
+import glob as _g
+LES = [l for f in sorted(_g.glob(f'{ROOT}/content/teaching/lessons/*.json')) for l in json.load(open(f))]
+LT = {}
+for l in LES:
+    W, N = FP.lesson_text(l); LT[l['id']] = (l['system'], l.get('variants', ['max']), W, N)
+plan = {}           # merged key -> decision
+prev_off = {}
+for k, m in merged.items():
+    t = m.get('text') or m.get('prompt', '')
+    if m.get('kind') != 'recall':
+        pk = (m['srcs'][0]['manual'], m['srcs'][0]['ref'])
+        why = FP.removed(t, prev_off.get(pk, False), shared=m['section'] in ('Limitations', 'Normal procedures', 'Supplementary procedures'), sys_=m['sys'])
+        prev_off[pk] = bool(why and why.startswith('about another'))
+        if why: plan[k] = {'state': 'removed', 'reason': why}; continue
+        ex = FP.explained(t, m['sys'], m['variants'], LT)
+        if ex: plan[k] = {'state': 'explained', 'lesson': ex[0], 'match': round(ex[1], 2)}; continue
+    plan[k] = {'state': 'taught', 'unit': FP.route(m)}
+print('plan:', collections.Counter(p['state'] for p in plan.values()))
+
 UNIT = r'(?:\s?(?:%|°C|°F|psid|psi|feet|ft|knots|kts|kgs|kg|kilograms|lbs|lb|seconds|second|minutes|minute|hours|degrees|°|nm|units|sea level feet/minute|feet per minute|fpm))'
 NUM = re.compile(r'(?<![\w.,/-])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(' + UNIT + r')(?![\w])')
 BARE = re.compile(r'(?<![\w.,/-])(\d{2,3}(?:,\d{3})*|\d+\.\d+)(?![\w.]|\.\d)')
@@ -103,21 +125,6 @@ def cloze(m):
         if len(d) == 2: return x.start(), x.end(), d
     return None
 
-cards = []
-for m in merged.values():
-    cid = 'fx' + hashlib.md5(json.dumps([m.get('text') or m['prompt'], m['srcs']], ensure_ascii=False).encode()).hexdigest()[:10]
-    base = {'id': cid, 'sys': m['sys'], 'section': m['section'], 'variants': m['variants'], 'srcs': m['srcs']}
-    if m.get('kind') == 'recall':
-        cards.append({**base, 'kind': 'recall', 'prompt': m['prompt'], 'quotes': [{'text': q, 'src': m['srcs'][0]} for q in m['quotes']]}); continue
-    c = cloze(m)
-    quotes = [{'text': tx, 'src': s} for tx, s in zip(m['texts'], m['srcs'])]
-    if c:
-        a, b, d = c
-        cards.append({**base, 'kind': 'cloze', 'text': m['text'], 'blank': [a, b], 'answer': m['text'][a:b], 'distractors': d, 'quotes': quotes})
-    else:
-        cut = m['text'].rfind(' ', 0, max(50, int(len(m['text']) * .55)))
-        cards.append({**base, 'kind': 'recall', 'prompt': 'Complete the sentence: ' + m['text'][:cut] + ' …', 'quotes': quotes})
-# keep only cards whose every quote is verbatim in the manual text (same test as build_content.py)
 import sys as _s
 SRC = '/home/claude/src'
 FILES = {('FCOM', 'max'): ['MAX_FCOM_sys_raw.txt', 'MAX_FCOM.txt'], ('FCOM', 'ng'): ['NG_FCOM_raw.txt', 'NG_FCOM.txt'], ('FCTM', None): ['MAX_FCTM.txt'], ('MEL', 'max'): ['MAX_MEL.txt'], ('OMA', None): ['OMA.txt']}
@@ -129,6 +136,52 @@ def text(m, v):
         st = '\n'.join(l for l in raw.split('\n') if not re.search(r'VT-[A-Z]{3}|\b\d{5}\b', l))
         TX[(m, v)] = nrm(raw) + ' ' + nrm(st)
     return TX[(m, v)]
+
+# ---- steps in order: consecutive imperative sentences of one procedure (same manual, page or FCTM section, same aircraft) ----
+keys = list(merged)
+groups = []; cur = []
+def can_order(k):
+    m = merged[k]; t = m.get('text', '')
+    if plan[k]['state'] != 'taught' or m.get('kind') == 'recall': return False
+    if not (m['section'] in ('Normal procedures', 'Supplementary procedures') or m['section'].startswith('Training manual')): return False
+    if not (FP.IMPER.match(t) and not re.match(r'^(?:•\s*)?(Do not|Avoid|Consider|Use)\b', t) and len(t) <= 260): return False
+    return nrm(t) in text(m['srcs'][0]['manual'], m['srcs'][0].get('variant')) and all(nrm(x) in text(sr['manual'], sr.get('variant')) for x, sr in zip(m['texts'], m['srcs']))
+sig = lambda k: (merged[k]['srcs'][0]['manual'], merged[k]['sys'], merged[k]['section'], merged[k]['srcs'][0]['ref'], tuple(merged[k]['variants']))
+for i, k in enumerate(keys):
+    if can_order(k) and cur and sig(cur[-1]) == sig(k) and keys.index(cur[-1]) == i - 1: cur.append(k)
+    else:
+        if len(cur) >= 3: groups.append(cur)
+        cur = [k] if can_order(k) else []
+if len(cur) >= 3: groups.append(cur)
+in_order = {}
+order_groups = []
+for g in groups:
+    for j in range(0, len(g), 6):
+        ch = g[j:j + 6]
+        if len(ch) < 3:
+            if order_groups and len(order_groups[-1]) + len(ch) <= 8: order_groups[-1] += ch
+            continue
+        order_groups.append(ch)
+for g in order_groups:
+    for k in g: in_order[k] = g
+print('order drills:', len(order_groups), 'sentences in them:', len(in_order))
+
+cards = []
+for k, m in merged.items():
+    if plan[k]['state'] != 'taught' or k in in_order: continue
+    cid = 'fx' + hashlib.md5(json.dumps([m.get('text') or m['prompt'], m['srcs']], ensure_ascii=False).encode()).hexdigest()[:10]
+    base = {'mk': k, 'id': cid, 'sys': m['sys'], 'section': m['section'], 'variants': m['variants'], 'srcs': m['srcs']}
+    if m.get('kind') == 'recall':
+        cards.append({**base, 'kind': 'recall', 'prompt': m['prompt'], 'quotes': [{'text': q, 'src': m['srcs'][0]} for q in m['quotes']]}); continue
+    c = cloze(m)
+    quotes = [{'text': tx, 'src': s} for tx, s in zip(m['texts'], m['srcs'])]
+    if c:
+        a, b, d = c
+        cards.append({**base, 'kind': 'cloze', 'text': m['text'], 'blank': [a, b], 'answer': m['text'][a:b], 'distractors': d, 'quotes': quotes})
+    else:
+        cut = m['text'].rfind(' ', 0, max(50, int(len(m['text']) * .55)))
+        cards.append({**base, 'kind': 'recall', 'prompt': 'Complete the sentence: ' + m['text'][:cut] + ' …', 'quotes': quotes})
+# keep only cards whose every quote is verbatim in the manual text (same test as build_content.py)
 def pieces(t, T):
     # split a joined sentence into the longest runs that are verbatim in the manual
     w = nrm(t).split(' '); out = []; i = 0
@@ -189,6 +242,33 @@ for c in cards:
     man = c['srcs'][0]['manual']
     out.append({k: v for k, v in c.items() if not k.startswith('_')} | {'kind': 'mcq', 'prompt': f'Complete from the {man}: {a} …', 'answer': CUT(b), 'distractors': [CUT(x) for x in pool]})
 print('recall cards now multiple choice; left without a question:', len(cards) - len(out)); cards = out
+# ---- order drills ----
+for g in order_groups:
+    m0 = merged[g[0]]; man = m0['srcs'][0]['manual']
+    where = m0['section'].replace('Training manual: ', 'FCTM, ') if man == 'FCTM' else f"{man} {m0['srcs'][0]['ref']} ({m0['section'].lower()})"
+    cid = 'fo' + hashlib.md5(json.dumps([merged[k]['text'] for k in g] + [m0['srcs']], ensure_ascii=False).encode()).hexdigest()[:10]
+    cards.append({'mk': g[0], 'mks': g, 'id': cid, 'sys': m0['sys'], 'section': m0['section'], 'variants': m0['variants'], 'srcs': m0['srcs'], 'kind': 'order',
+                  'prompt': f'Put these steps in the order the manual gives them: {where}', 'items': [merged[k]['text'] for k in g],
+                  'quotes': [{'text': tx, 'src': sr} for k in g for tx, sr in zip(merged[k]['texts'], merged[k]['srcs'])]})
+
+# ---- unit, format, priority; the plan for every manual sentence ----
+by_k = {}
+for c in cards:
+    c['unit'] = plan[c['mk']]['unit']
+    c['fmt'], c['prio'] = FP.fmt_prio(c)
+    for k in c.get('mks', [c['mk']]): by_k[k] = c['id']
+for k, p in plan.items():
+    if p['state'] == 'taught':
+        if k not in by_k: raise SystemExit(f'no card for a taught sentence: {k}')
+        p['card'] = by_k[k]
+out_plan = []
+for k, m in merged.items():
+    p = plan[k]
+    for tx, sr in zip(m.get('texts') or [m.get('prompt')], m['srcs']):
+        out_plan.append({'manual': sr['manual'], 'variant': sr.get('variant'), 'ref': sr['ref'], 'sys': m['sys'], 'section': m['section'], 'text': tx, **p})
+json.dump(out_plan, open(f'{ROOT}/content/verified/facts/plan.json', 'w'), ensure_ascii=False, indent=0)
+cards = [{k: v for k, v in c.items() if k not in ('mk', 'mks')} for c in cards]
+print('formats:', dict(collections.Counter(c['fmt'] for c in cards)), 'units:', len({c['unit'] for c in cards}))
 json.dump(cards, open(f'{ROOT}/content/verified/facts/facts.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 c = collections.Counter((x['kind']) for x in cards); s = collections.Counter(x['sys'] for x in cards)
 print(len(cards), dict(c), dict(s))

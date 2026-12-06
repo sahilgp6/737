@@ -205,3 +205,7 @@ h1,h2,.shead h3,.q{letter-spacing:.01em}
 .more summary{position:relative}
 .more[open] summary::after{content:'▴'}
 .more .node{margin-left:8px;margin-right:8px}
+/* more manual facts from a finished unit */
+.morefx{display:flex;align-items:center;justify-content:space-between;gap:10px;width:calc(100% - 70px);margin:0 0 6px 70px;padding:10px 14px;min-height:48px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--ink);font-size:15px;text-align:left}
+.morefx .muted{font-size:13px;white-space:nowrap}
+.node.off + .morefx{margin-left:126px;width:calc(100% - 126px)}

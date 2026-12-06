@@ -232,7 +232,13 @@ print('OMA sentences', sum(OMA_COV.values()), 'MEL cards', n_mel)
 if A.check:
     # MEL recall prompts are not sentences of the text: count a MEL item as covered when its card exists
     have_mel = {q.get('src', {}).get('ref') for f in json.load(open(os.path.join(APP, 'facts.json'))) for q in f['quotes'] if q['src']['manual'] == 'MEL'}
-    left = [f for f in facts if not (f['manual'] == 'MEL' and f['ref'] in have_mel)]
+    # a sentence a lesson explains in other words, or that is a heading or about another system, is decided in plan.json (tools/fact_plan.py)
+    PL = {(p['manual'], p['variant'], key(p['text'] or '')): p for p in json.load(open(os.path.join(ROOT, 'content/verified/facts/plan.json')))}
+    LIDS = {l['id'] for l in json.load(open(os.path.join(APP, 'lessons.json')))}
+    def decided(f):
+        p = PL.get((f['manual'], f['variant'], key(f.get('text') or f.get('prompt') or '')))
+        return p and ((p['state'] == 'explained' and p['lesson'] in LIDS) or (p['state'] == 'removed' and p.get('reason')))
+    left = [f for f in facts if not (f['manual'] == 'MEL' and f['ref'] in have_mel) and not decided(f)]
     print(f'coverage check: {len(left)} in-scope manual sentences or MEL items are not taught')
     for f in left[:20]: print('  ', f['manual'], f.get('variant'), f['ref'], f.get('text', f.get('prompt'))[:120])
     sys.exit(1 if left else 0)

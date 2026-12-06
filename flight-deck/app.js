@@ -380,7 +380,7 @@ function finishUnit(S, id, title, summary, cards) {
   })();
 }
 
-async function runLesson(id) {
+async function runLesson(id, u = null) {
   const l = D.lessons.find(x => x.id === id); if (!l) return;
   await getItems(l.ties.filter(t => t.startsWith('item.')));
   const S = screen({ runner: true }); const steps = [];
@@ -390,6 +390,7 @@ async function runLesson(id) {
   if (l.memoryAid) steps.push({ teach: () => teach(S, `<div class="k">Remember it</div><div class="aid"><div class="tagline">MEMORY AID · NOT MANUAL TEXT</div><p style="font-size:20px;font-weight:700;margin:8px 0 0">${esc(l.memoryAid.text)}</p></div>`) });
   steps.push({ teach: () => teach(S, `<div class="k">Takeaways</div><div class="list">${l.takeaways.map(t => `<div class="li"><span class="n">✓</span><span>${esc(t)}</span></div>`).join('')}</div>${l.ties.length ? `<p class="muted" style="margin-top:12px">On the panel:</p>${l.ties.map(t => `<button class="chip" data-item="${t}">${esc(shortName(D.items.get(t)?.title || t))}</button>`).join('')}` : ''}`) });
   (l.check || []).forEach((c, i) => steps.push({ ask: () => ({ label: 'Check', q: c.prompt, options: c.options, correct: c.correct, src: l.builtFrom?.[0] }), onAnswer: (ok, t) => { if (!t) grade(`chk:${l.id}:${i}`, ok ? Rating.Good : Rating.Again); } }));
+  steps.push(...await lessonExtras(S, u, l.title, (l.variants || []).length === 1 ? l.variants[0] : null));
   const r = await runQueue(S, steps);
   const items = l.ties.filter(t => t.startsWith('item.') && D.items.get(t)?.[V]);
   await finishUnit(S, l.id, l.title, r.asked ? `Right first time: ${r.firstRight} of ${r.asked}.` : '', [...items.flatMap(t => [`c2i:${t}:${V}`, `i2c:${t}:${V}`]), ...(l.check || []).map((_, i) => `chk:${l.id}:${i}`)]);
@@ -424,25 +425,123 @@ async function runLights(unit) {
 }
 
 
-// ---------- fact cards: every remaining sentence of the manuals for the cycle systems (tools/gen_facts.py) ----------
+// ---------- manual facts: every sentence of the manuals for the cycle systems, taught with its unit (tools/make_fact_cards.py) ----------
 let FACTS = null;
 const factsData = async () => FACTS || (FACTS = fetch('data/facts.json').then(r => r.json()).then(a => new Map(a.map(f => [f.id, f]))));
-const factSrc = f => f.srcs.map(srcTag).join(' ');
+const FMT_LABEL = { value: 'Numbers and limits', logic: 'Switches, lights and valves', order: 'Steps in order', mel: 'Dispatch with an item inoperative', desc: 'How it works' };
+// a fact step: multiple choice (complete the sentence, fill the gap, dispatch conditions) or put the steps in order
 function factStep(f, label) {
+  const lab = `${label} · ${FMT_LABEL[f.fmt] || f.section}${f.variants.length === 1 ? ` · ${f.variants[0].toUpperCase()} only` : ''}`;
+  if (f.kind === 'order') return { teach: async S => { const ok = await orderTask(S, { label: lab, q: f.prompt, lines: f.items, src: f.srcs[0] }); await grade(`fx:${f.id}`, ok ? Rating.Good : Rating.Again); return ok; }, order: true };
   if (f.kind === 'cloze') {
     const t = f.text, [a, b] = f.blank; const opts = shuffle([f.answer, ...f.distractors]);
-    return { ask: () => ({ label, q: 'Fill the gap', html: `<div class="card" style="font-size:18px;line-height:1.5">${esc(t.slice(0, a))}<span class="gap">______</span>${esc(t.slice(b))}</div>`,
+    return { ask: () => ({ label: lab, q: 'Fill the gap', html: `<div class="card" style="font-size:18px;line-height:1.5">${esc(t.slice(0, a))}<span class="gap">______</span>${esc(t.slice(b))}</div>`,
       options: opts, correct: opts.indexOf(f.answer), why: t, src: f.srcs[0] }), onAnswer: (ok, tr) => { if (!tr) grade(`fx:${f.id}`, ok ? Rating.Good : Rating.Again); } };
   }
   const opts = shuffle([f.answer, ...f.distractors]);
-  return { ask: () => ({ label, q: f.prompt, options: opts, correct: opts.indexOf(f.answer), html: '', why: f.quotes.map(q => q.text).join(' '), src: f.srcs[0] }), onAnswer: (ok, tr) => { if (!tr) grade(`fx:${f.id}`, ok ? Rating.Good : Rating.Again); } };
+  return { ask: () => ({ label: lab, q: f.prompt, options: opts, correct: opts.indexOf(f.answer), html: '', why: f.quotes.map(q => q.text).join(' '), src: f.srcs[0] }), onAnswer: (ok, tr) => { if (!tr) grade(`fx:${f.id}`, ok ? Rating.Good : Rating.Again); } };
 }
+// runQueue takes {teach} and {ask}; an order step becomes a teach step bound to the screen
+const qStep = (S, st) => st.order ? { teach: () => st.teach(S) } : st;
+// the priority facts a unit teaches at its end: numbers and limits first, then switch and valve logic, steps in order, MEL; manual order inside each
+const PRIO_N = 6;
+async function unitFacts(u) { const F = await factsData(); return (u.facts || []).map(id => F.get(id)).filter(Boolean); }
+const prioFacts = (fs, n = PRIO_N) => fs.map((f, i) => [f, i]).sort((x, y) => (y[0].prio - x[0].prio) || (x[1] - y[1])).slice(0, n).sort((x, y) => x[1] - y[1]).map(x => x[0]);
+async function knownSet() { return new Set(await db.cardStates.toCollection().primaryKeys()); }
 async function runFacts(unit) {
-  const F = await factsData(); const fs = unit.facts.map(id => F.get(id)).filter(Boolean); if (!fs.length) return;
-  const S = screen({ runner: true }); const label = unit.title;
-  const steps = fs.map(f => factStep(f, label));
+  const fs = await unitFacts(unit); if (!fs.length) return;
+  const S = screen({ runner: true });
+  await runQueue(S, fs.map(f => qStep(S, factStep(f, unit.title))));
+  await finishUnit(S, unit.id, unit.title, `${fs.length} facts.`, []);
+}
+// a topic unit: what it covers, then its priority facts; the rest arrive day by day in Today
+async function runTopic(u) {
+  const fs = await unitFacts(u); if (!fs.length) return;
+  const known = await knownSet(); const first = prioFacts(fs.filter(f => !known.has(`fx:${f.id}`)), 8);
+  const srcs = [...new Set(fs.flatMap(f => f.srcs.map(x => x.manual)))].join(', ');
+  const by = Object.entries(fs.reduce((m, f) => (m[f.fmt] = (m[f.fmt] || 0) + 1, m), {}));
+  const S = screen({ runner: true }); const steps = [];
+  steps.push({ teach: () => teach(S, `<div class="k">From the manuals · ${esc(srcs)}</div><h1>${esc(u.title)}</h1><p style="font-size:16px">${fs.length} facts, each in the manual's own words. You get the most important ${first.length} now. The others come in Today, a few each day, until you have them all.</p><div class="list">${by.map(([k, n]) => `<div class="li"><span class="n">${n}</span><span>${esc(FMT_LABEL[k] || k)}</span></div>`).join('')}</div>`, 'Start') });
+  first.forEach(f => steps.push(qStep(S, factStep(f, u.title))));
   const r = await runQueue(S, steps);
-  await finishUnit(S, unit.id, unit.title, `${fs.length} facts from ${esc([...new Set(fs.flatMap(f => f.srcs.map(x => x.manual)))].join(', '))}.`, fs.map(f => `fx:${f.id}`));
+  await finishUnit(S, u.id, u.title, `Right first time: ${r.firstRight} of ${r.asked}. ${fs.length - first.length} more facts from this unit come in Today.`, []);
+}
+// more facts from one unit, on demand (Learn) or as the daily drip (Today)
+async function runMoreFacts(fs, title) {
+  if (!fs.length) return;
+  const S = screen({ runner: true });
+  const r = await runQueue(S, fs.map(f => qStep(S, factStep(f, title))));
+  S.progress(1); S.show(`<div class="celebrate"><div class="big">${r.firstRight}/${r.asked + fs.filter(f => f.kind === 'order').length}</div><h1>${esc(title)}</h1><p class="muted">Each fact is now in your spaced reviews.</p></div>`, `<button class="btn amb" data-go>Continue</button>`);
+  await new Promise(res => { $('[data-go]', S.foot).onclick = res; }); closeS(S);
+  await bumpFactDay(fs.length);
+}
+// facts of finished units that are not yet in the reviews, focus system first, in course order and priority
+async function pendingFacts(done, focus) {
+  const known = await knownSet(); const F = await factsData();
+  const order = [COURSE().find(c => c.key === focus), ...COURSE().filter(c => c.key !== focus)].filter(Boolean);
+  const out = [];
+  for (const c of order) for (const p of c.parts) for (const u of p.units) {
+    if (!done.has(u.id) || !(u.facts || []).length) continue;
+    const fs = u.facts.map(id => F.get(id)).filter(f => f && !known.has(`fx:${f.id}`));
+    out.push(...prioFacts(fs, fs.length).map(f => ({ f, u })));
+  }
+  return out;
+}
+const allFactIds = () => [...new Set(COURSE().flatMap(c => c.parts.flatMap(p => p.units.flatMap(u => u.facts || []))))];
+const today0 = () => new Date().toDateString();
+async function factDay() { const d = await getSetting('factDay', null); return d && d.d === today0() ? d.n : 0; }
+async function bumpFactDay(n) { await setSetting('factDay', { d: today0(), n: (await factDay()) + n }); }
+// new facts a day: 10, or more when the sim date needs it
+async function factQuota() {
+  const sd = await getSetting('simDate', null); const known = await knownSet();
+  const left = allFactIds().filter(id => !known.has(`fx:${id}`)).length;
+  if (!sd) return Math.min(10, left);
+  const days = Math.max(1, Math.round((new Date(sd.date + 'T00:00').getTime() - new Date(today0()).getTime()) / 864e5));
+  return Math.min(left, Math.max(10, Math.ceil(left / days)));
+}
+
+// ---------- panel tasks: set the real panel so a condition is true; the panel lights follow FCOM logic (systems.js) ----------
+let PT = null;
+const ptData = async () => PT || (PT = j('data/panel_tasks.json').then(a => new Map(a.map(t => [t.id, t]))));
+function ptMet(t, p) {
+  const st = p.state, L = p.lightsNow();
+  for (const g of ['toggles', 'knobs']) for (const [k, ok] of Object.entries(t.goal[g] || {})) if (!ok.includes(st[g][k])) return false;
+  for (const [k, v] of Object.entries(t.goal.lights || {})) if ((L[k] || 0) !== v) return false;
+  return true;
+}
+function panelTask(S, t, label) {
+  return new Promise(async done => {
+    const tv = t.variants.includes(V) ? V : t.variants[0]; const qs = t.quotes.filter(q => q.src.variant === tv);
+    S.show(`<div class="k">${esc(label)}</div><div class="q">${esc(t.task)}</div><p class="soft" style="margin:6px 0 10px">${esc(t.situation)}</p><div class="p3wrap" data-p3t="${t.panel}"><div class="p3"><div class="p3load">LOADING PANEL</div></div><div class="p3msg" aria-live="polite"></div>${tv === 'max' ? '<p class="p3note">Panel artwork is from the 737NG.</p>' : ''}</div><div data-fb></div>`, `<button class="btn amb" data-go>Check</button>`);
+    const pw = $('.p3wrap', S.body); let p = null, tries = 0;
+    try {
+      const [{ mountPanel3D }, { SYSTEMS, condDefaults }, spec] = await p3Lib(); const sys = SYSTEMS[t.panel];
+      const box = $('.p3', pw); box.innerHTML = '';
+      p = mountPanel3D(box, spec, t.panel, { base: 'assets/panels/', system: sys, conds: { ...condDefaults(sys), ...t.conds }, state: JSON.parse(JSON.stringify(t.start)), onChange: e => p3Say(pw, e.kind === 'light' ? (e.system ? `${P3_LIGHTS[e.id] || e.id}: this light follows the system.` : '') : `${e.kind === 'button' ? e.label : `${P3_NAMES[e.id] || e.id}: ${e.label}`}`) });
+      pw._p = p;
+    } catch (e) { $('.p3', pw).innerHTML = '<div class="p3load">PANEL NOT AVAILABLE OFFLINE YET</div>'; }
+    const finish = ok => {
+      S.foot.className = 'foot ' + (ok ? 'ok' : 'no');
+      S.foot.innerHTML = `<div class="wrap"><div class="fbh">${ok ? 'Correct' : 'Here is the answer'}</div><p>${esc(t.done)}</p>${qs.map(q => `<p>“${esc(q.text)}” ${srcTag(q.src)}</p>`).join('')}<button class="btn" data-go>Continue</button></div>`;
+      $('[data-go]', S.foot).onclick = () => done(ok && tries === 0);
+    };
+    $('[data-go]', S.foot).onclick = () => {
+      if (!p) return finish(false);
+      if (ptMet(t, p)) return finish(true);
+      tries++;
+      if (tries >= 2) return finish(false);
+      $('[data-fb]', S.body).innerHTML = '<div class="card" style="border-color:var(--red)"><b>Not yet.</b> Look at the lights, then try again.</div>';
+    };
+  });
+}
+const ptStep = (S, t, label) => ({ teach: async () => { const ok = await panelTask(S, t, label); await grade(`pt:${t.id}`, ok ? Rating.Good : Rating.Again); return ok; } });
+// a lesson's panel tasks and its priority facts, after its own checks
+async function lessonExtras(S, u, label, v = null) {
+  const steps = []; const T_ = await ptData();
+  for (const id of u?.tasks || []) { const t = T_.get(id); if (t && (!v || t.variants.includes(v))) steps.push(ptStep(S, t, `On the panel${t.variants.length === 1 ? ' · ' + t.variants[0].toUpperCase() : ''}`)); }
+  const fs = (await unitFacts(u || {})).filter(f => !v || f.variants.includes(v)); const known = await knownSet();
+  for (const f of prioFacts(fs.filter(f => !known.has(`fx:${f.id}`)))) steps.push(qStep(S, factStep(f, `From the manuals · ${label}`)));
+  return steps;
 }
 const sysOf = key => ALLCY().flatMap(c => c.systems).find(s => (s.checklists || []).includes(key) && (s.checklists || []).every(k => CL(k).variant === CL(key).variant));
 const iaLines = c => c.lines.filter(x => x.immediate && x.t !== 'end' && x.t !== 'divider');
@@ -559,8 +658,9 @@ async function buildReview(id) {
     if (type === 'i2c') return i2cAsk(it, pool, v); return { ask: () => whichLight(it, pool, v, 'Review · which light is this?') };
   }
   if (type === 'dif') return buildDif(rest);
-  if (type === 'fx') { const f = (await factsData()).get(rest[0]); if (!f) return null; const label = `Review · ${f.section}`;
-    return { ask: factStep(f, label).ask }; }
+  if (type === 'fx') { const f = (await factsData()).get(rest[0]); if (!f) return null; const st = factStep(f, 'Review');
+    return st.order ? { run: S => st.teach(S) } : { ask: st.ask }; }
+  if (type === 'pt') { const t = (await ptData()).get(rest[0]); if (!t) return null; return { run: async S => { const ok = await panelTask(S, t, 'Review · on the panel'); await grade(id, ok ? Rating.Good : Rating.Again); return ok; } }; }
   const key = rest.join(':'); const c = CL(key); if (!c) return null;
   if (type === 'ia') return iaLines(c).length > 1 ? { order: key } : iaOneAsk(key, 'Review · immediate action items');
   if (type === 'fg') { const others = (sysOf(key)?.checklists || []).filter(k => k !== key && CL(k).condition).map(CL); if (!c.condition || others.length < 2) return null; const opts = shuffle([c.condition, ...shuffle(others).slice(0, 2).map(o => o.condition)]); return { ask: () => ({ label: 'Review · what has happened?', q: c.title, options: opts, correct: opts.indexOf(c.condition), src: { manual: 'QRH', ref: c.ref, variant: c.variant } }) }; }
@@ -573,6 +673,7 @@ async function runReview(n, then) {
   for (const id of ids) {
     const b = await buildReview(id); if (!b) continue;
     if (b.order) steps.push({ teach: async () => { total++; if (await iaDrill(S, b.order, 'Review · memory items')) right++; } });
+    else if (b.run) steps.push({ teach: async () => { total++; if (await b.run(S)) right++; } });
     else steps.push({ ...b, onAnswer: (ok, t) => { if (!t) { total++; if (ok) right++; grade(id, ok ? Rating.Good : Rating.Again); } } });
   }
   if (!steps.length) { closeS(S); if (then) setTimeout(then, 260); return; }
@@ -719,7 +820,7 @@ async function runFailure2(u) {
   await withV(CL(key).variant, () => runFailure(key, other, u));
 }
 async function runLesson2(u) {
-  if (!u.ng || !u.max || u.max === u.ng) return withV(u.max ? 'max' : 'ng', () => runLesson(u.max || u.ng));
+  if (!u.ng || !u.max || u.max === u.ng) return withV(u.max ? 'max' : 'ng', () => runLesson(u.max || u.ng, u));
   const A = D.lessons.find(x => x.id === u.max), B = D.lessons.find(x => x.id === u.ng);
   await getItems([...A.ties, ...B.ties].filter(t => t.startsWith('item.')));
   const S = screen({ runner: true }); const steps = []; const al = alignQuotes(A.teach.quotes, B.teach.quotes); const difs = pairDifs(al);
@@ -741,6 +842,7 @@ async function runLesson2(u) {
   });
   checks.forEach(k => steps.push({ ask: () => ({ label: 'Check', q: k.prompt, options: k.c.options, correct: k.c.correct, src: k.src }), onAnswer: (ok, t) => { if (!t) grade(k.id, ok ? Rating.Good : Rating.Again); } }));
   difs.slice(0, 4).forEach((d, i) => steps.push({ ask: () => ({ label: 'MAX or NG?', q: 'Which FCOM says this?', html: `<div class="card">“${esc(d.text)}”</div>`, options: ['MAX', 'NG', 'Both'], correct: ['MAX', 'NG', 'Both'].indexOf(d.ans), why: d.why }), onAnswer: (ok, t) => { if (!t) grade(`dif:l:${u.id}:${i}`, ok ? Rating.Good : Rating.Again); } }));
+  steps.push(...await lessonExtras(S, u, A.title));
   const r = await runQueue(S, steps);
   const its = [...new Set([...A.ties, ...B.ties])].filter(t => t.startsWith('item.'));
   await finishUnit(S, u.id, A.title, r.asked ? `Right first time: ${r.firstRight} of ${r.asked}.` : '', [...checks.map(k => k.id), ...difs.slice(0, 4).map((_, i) => `dif:l:${u.id}:${i}`), ...its.flatMap(t => ['max', 'ng'].filter(v => D.items.get(t)?.[v]).map(v => `c2i:${t}:${v}`))]);
@@ -941,6 +1043,7 @@ async function cardName(id) {
   if (['ia', 'cl', 'fg'].includes(type)) { const c = CL(rest.join(':')); return c && [c.title, `${{ ia: 'Memory items', cl: 'Checklist steps', fg: 'Recognising it' }[type]} · ${c.variant.toUpperCase()} QRH ${c.ref}`]; }
   if (type === 'chk') { const l = D.lessons.find(x => x.id === rest[0]); return l && [l.check?.[+rest[1]]?.prompt || l.title, `Lesson ${l.id}`]; }
   if (type === 'fx') { const f = (await factsData()).get(rest[0]); return f && [(f.kind === 'cloze' ? f.text : f.prompt).slice(0, 90), `${f.section} · ${f.srcs.map(x => x.manual + ' ' + x.ref).join(', ')}`]; }
+  if (type === 'pt') { const t = (await ptData()).get(rest[0]); return t && [t.task, 'On the panel']; }
   if (type === 'dif') { const b = await buildDif(rest); return b && [b.ask().html.replace(/<[^>]+>/g, '').slice(0, 90), 'MAX or NG difference']; }
   return null;
 }
@@ -961,6 +1064,7 @@ async function runCards(ids, title) {
   const S = screen({ runner: true }); let right = 0, total = 0; const steps = [];
   for (const id of ids) { const b = await buildReview(id); if (!b) continue;
     if (b.order) steps.push({ teach: async () => { total++; if (await iaDrill(S, b.order, 'Review · memory items')) right++; } });
+    else if (b.run) steps.push({ teach: async () => { total++; if (await b.run(S)) right++; } });
     else steps.push({ ...b, onAnswer: (ok, t) => { if (!t) { total++; if (ok) right++; grade(id, ok ? Rating.Good : Rating.Again); } } }); }
   await runQueue(S, steps); S.progress(1);
   S.show(`<div class="celebrate"><div class="big">${right}/${total}</div><h1>${esc(title)}</h1></div>`, `<button class="btn amb" data-go>Done</button>`); $('[data-go]', S.foot).onclick = () => closeS(S);
@@ -1010,15 +1114,16 @@ async function pace(done) {
   const perDay = daysLeft ? Math.ceil(left / daysLeft) : left;
   const span = Math.max(1, Math.round((end - sd.startDay) / day)); const gone = Math.min(span, Math.max(0, Math.round((today - sd.startDay) / day)));
   const expected = Math.floor(sd.startDone + (total - sd.startDone) * gone / span); const behind = Math.max(0, expected - did);
-  return { date: sd.date, daysLeft, left, perDay, behind, total, did };
+  const known = await knownSet(); const fa = allFactIds(); const fKnown = fa.filter(id => known.has(`fx:${id}`)).length;
+  return { date: sd.date, daysLeft, left, perDay, behind, total, did, fKnown, fTotal: fa.length, fDay: await factQuota() };
 }
 const nextUnits = (focus, done, n) => { const order = [COURSE().find(c => c.key === focus), ...COURSE().filter(c => c.key !== focus)]; return order.flatMap(c => c.parts.flatMap(p => p.units)).filter(u => !done.has(u.id)).slice(0, n); };
 async function runChain(units) { for (const u of units) { await runUnit(u); await new Promise(r => setTimeout(r, 320)); } }
 
 // ---------- tabs ----------
 let TAB = 'today';
-const unitIcon = u => ({ lesson2: ICON.book, failure2: ICON.hand, lesson: ICON.book, lights: ICON.bolt, failure: ICON.hand, brief: ICON.flag, combined: ICON.scale, ready: ICON.flag, facts: ICON.book }[u.kind]);
-const runUnit = u => u.kind === 'facts' ? runFacts(u) : u.kind === 'lesson2' ? runLesson2(u) : u.kind === 'failure2' ? runFailure2(u) : u.kind === 'lesson' ? runLesson(u.id) : u.kind === 'lights' ? runLights(u) : u.kind === 'failure' ? runFailure(u.id) : u.kind === 'brief' ? runBrief(u) : u.kind === 'combined' ? runCombined(u.sys, u.id) : runReady(u.sys, u.id);
+const unitIcon = u => ({ topic: ICON.book, lesson2: ICON.book, failure2: ICON.hand, lesson: ICON.book, lights: ICON.bolt, failure: ICON.hand, brief: ICON.flag, combined: ICON.scale, ready: ICON.flag, facts: ICON.book }[u.kind]);
+const runUnit = u => u.kind === 'topic' ? runTopic(u) : u.kind === 'facts' ? runFacts(u) : u.kind === 'lesson2' ? runLesson2(u) : u.kind === 'failure2' ? runFailure2(u) : u.kind === 'lesson' ? runLesson(u.id, u) : u.kind === 'lights' ? runLights(u) : u.kind === 'failure' ? runFailure(u.id) : u.kind === 'brief' ? runBrief(u) : u.kind === 'combined' ? runCombined(u.sys, u.id) : runReady(u.sys, u.id);
 const nextUnit = (key, done) => COURSE().find(x => x.key === key).parts.flatMap(p => p.units).find(u => !done.has(u.id)) || null;
 async function render() {
   const root = $('#root');
@@ -1029,44 +1134,47 @@ async function render() {
   if (TAB === 'today') {
     const due = (await dueCards()).length, st = await streak();
     const fc = COURSE().find(c => c.key === focus); const pc = await pace(done); const nNew = pc ? Math.max(1, Math.min(6, pc.perDay)) : 1; const nus = nextUnits(focus, done, nNew); const nu = nus[0]; const budget = Math.round(mins * 2.5);
+    const pf = await pendingFacts(done, focus); const nF = Math.min(pf.length, Math.max(0, (await factQuota()) - (await factDay()))); const dripF = pf.slice(0, nF).map(x => x.f);
     const lb = await getSetting('lastBackup', 0); const stale = (await db.cardStates.count()) > 0 && Date.now() - lb > 7 * 864e5;
     const tiles = COURSE().map(c => { const us = c.parts.flatMap(p => p.units); const d = us.filter(u => done.has(u.id)).length; return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === focus}" style="${c.key === focus ? 'border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}"><b>${esc(c.title)}</b><div class="prog"><i style="width:${Math.round(d / us.length * 100)}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units</span></button>`; }).join('');
     root.innerHTML = `<div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })} · <span>${st} day streak</span></span><span class="tag both">MAX + NG</span></div>
     <h1>${esc(cy.title)}</h1><p class="soft">${cy.systems.map(s => esc(s.title)).join(' · ')}</p>
     <div class="hero"><h2>${nu ? `${esc(fc.title)}: ${esc(nu.title)}` : `${esc(fc.title)}: every unit done`}</h2>
-      <div class="pills"><span class="pill">${Math.min(due, budget)} reviews</span>${nus.length ? `<span class="pill">${nus.length} new unit${nus.length > 1 ? 's' : ''}</span>` : ''}</div>
+      <div class="pills"><span class="pill">${Math.min(due, budget)} reviews</span>${nF ? `<span class="pill">${nF} new fact${nF > 1 ? 's' : ''}</span>` : ''}${nus.length ? `<span class="pill">${nus.length} new unit${nus.length > 1 ? 's' : ''}</span>` : ''}</div>
       <div class="seg" role="group" aria-label="Session length">${[5, 12, 20].map(m => `<button data-m="${m}" aria-pressed="${m === mins}">${m} min</button>`).join('')}</div>
-      <button class="btn dark" data-start ${!due && !nus.length ? 'disabled' : ''}>Start</button></div>
+      <button class="btn dark" data-start ${!due && !nus.length && !nF ? 'disabled' : ''}>Start</button></div>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">Sim date</span><input type="date" data-simdate value="${pc ? pc.date : ''}" style="background:var(--card2);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:6px 8px;font-size:16px"></div>
-      ${pc ? `<p style="margin:8px 0 0"><b>${pc.daysLeft} day${pc.daysLeft === 1 ? '' : 's'} left</b> · ${pc.left} of ${pc.total} units to go · ${pc.perDay} a day</p><p style="margin:4px 0 0;color:${pc.behind ? '#ff8a6b' : 'var(--grn)'}">${pc.left === 0 ? 'Every unit done. Keep up the reviews.' : pc.behind ? `Behind plan by ${pc.behind} unit${pc.behind > 1 ? 's' : ''}` : 'On track'}</p>` : '<p class="muted" style="margin:6px 0 0">Set the date of your FSTD session and Today will pace the units to finish by then.</p>'}</div>
+      ${pc ? `<p style="margin:8px 0 0"><b>${pc.daysLeft} day${pc.daysLeft === 1 ? '' : 's'} left</b> · ${pc.left} of ${pc.total} units to go · ${pc.perDay} a day</p><p style="margin:4px 0 0">${pc.fKnown} of ${pc.fTotal} manual facts learned · ${pc.fDay} new a day</p><p style="margin:4px 0 0;color:${pc.behind ? '#ff8a6b' : 'var(--grn)'}">${pc.left === 0 ? 'Every unit done. Keep up the reviews.' : pc.behind ? `Behind plan by ${pc.behind} unit${pc.behind > 1 ? 's' : ''}` : 'On track'}</p>` : '<p class="muted" style="margin:6px 0 0">Set the date of your FSTD session and Today will pace the units to finish by then.</p>'}</div>
     <span class="k">Focus system</span><div class="grid2" style="margin-top:8px">${tiles}</div>
     <button class="row" data-backup style="margin-top:16px"><span class="tag ${stale ? 'm-new' : ''}">SAVE</span><span><b>Back up your progress</b><br><span class="muted" style="font-size:14px">${lb ? `Last backup ${new Date(lb).toLocaleDateString('en-GB')}` : 'Never backed up'}${stale ? ' · due' : ''}</span></span><span class="chev">›</span></button>
     <a class="row" href="../index.html" style="margin-top:16px"><span class="tag">QB</span><b>Question Bank</b><span class="chev">›</span></a></div>`;
     $$('[data-m]', root).forEach(b => b.onclick = async () => { await setSetting('mins', +b.dataset.m); render(); });
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
-    $('[data-start]', root).onclick = () => { const go = () => nus.length && runChain(nus); due ? runReview(budget, nus.length ? go : null) : go(); };
+    $('[data-start]', root).onclick = () => { const go = async () => { if (dripF.length) { await runMoreFacts(dripF, 'New facts from the manuals'); await new Promise(r => setTimeout(r, 320)); } if (nus.length) runChain(nus); }; due ? runReview(budget, nus.length || dripF.length ? go : null) : go(); };
     $('[data-backup]', root).onclick = openBackup;
     $('[data-simdate]', root).onchange = async e => { const v = e.target.value; if (!v) { await db.settings.delete('simDate'); return render(); } const units = COURSE().flatMap(c => c.parts.flatMap(p => p.units)); await setSetting('simDate', { date: v, startDay: new Date(new Date().toDateString()).getTime(), startDone: units.filter(u => done.has(u.id)).length }); render(); };
   }
   if (TAB === 'learn') {
     const c = COURSE().find(x => x.key === focus); const all = c.parts.flatMap(p => p.units);
-    let foundNext = false, alt = 0; const out = []; const nextId = all.find(u => !done.has(u.id))?.id;
+    let foundNext = false, alt = 0; const out = []; const known = await knownSet(); const F = await factsData();
+    const fLeft = u => (u.facts || []).filter(id => !known.has(`fx:${id}`));
     for (const p of c.parts) {
-      const big = p.units.length > 8 && p.units.every(u => u.kind === 'facts');
-      if (big) { const nd = p.units.filter(u => done.has(u.id)).length; out.push(`<details class="more"${p.units.some(u => u.id === nextId) ? ' open' : ''}><summary><span class="k">${esc(p.title)}</span><span class="muted">${nd} of ${p.units.length} units done · tap to show</span></summary>`); }
-      else out.push(`<div class="part"><span class="k">${esc(p.title)}</span>${p.group ? `<p class="muted" style="margin:4px 0 0;font-size:14px">${esc(GROUP_TXT[p.group])}</p>` : ''}</div>`);
+      out.push(`<div class="part"><span class="k">${esc(p.title)}</span>${p.group ? `<p class="muted" style="margin:4px 0 0;font-size:14px">${esc(GROUP_TXT[p.group])}</p>` : ''}</div>`);
       for (const u of p.units) {
         const d = done.has(u.id); const nx = !d && !foundNext; if (nx) foundNext = true;
         const m = u.kind === 'failure' || u.kind === 'failure2' ? await mastery(failureCards(u.id)) : null;
-        const sub = u.kind === 'lesson2' ? `How it works ${u.max && u.ng && u.max !== u.ng ? '<span class="tag max">MAX</span> <span class="tag ng">NG</span> differences' : '<span class="tag both">MAX = NG</span>'}` : u.kind === 'failure' || u.kind === 'failure2' ? failSub(u) : u.kind === 'lights' ? `${u.items.length} lights` : u.kind === 'facts' ? `${u.facts.length} facts · ${esc(u.src || '')}` : u.kind === 'lesson' ? 'How it works' : u.kind === 'brief' ? 'Start here: how each failure shows up and your first move' : '';
+        const nf = (u.facts || []).length, nk = nf - fLeft(u).length;
+        const fsub = nf ? ` · ${nk ? `${nk} of ${nf}` : nf} manual fact${nf > 1 ? 's' : ''}${(u.tasks || []).length ? ` · ${u.tasks.length} panel task${u.tasks.length > 1 ? 's' : ''}` : ''}` : (u.tasks || []).length ? ` · ${u.tasks.length} panel task${u.tasks.length > 1 ? 's' : ''}` : '';
+        const sub = (u.kind === 'lesson2' ? `How it works ${u.max && u.ng && u.max !== u.ng ? '<span class="tag max">MAX</span> <span class="tag ng">NG</span> differences' : '<span class="tag both">MAX = NG</span>'}` : u.kind === 'failure' || u.kind === 'failure2' ? failSub(u) : u.kind === 'lights' ? `${u.items.length} lights` : u.kind === 'topic' ? esc([...new Set(u.facts.map(id => F.get(id)?.srcs[0].manual).filter(Boolean))].join(', ')) : u.kind === 'lesson' ? 'How it works' : u.kind === 'brief' ? 'Start here: how each failure shows up and your first move' : '') + fsub;
         out.push(`<button class="node${alt++ % 2 ? ' off' : ''} ${d ? 'done' : nx ? 'next' : ''}" data-u="${esc(u.id)}" aria-label="${esc(u.title)}${d ? ', done' : nx ? ', next' : ''}"><span class="b">${d ? ICON.check : nx ? ICON.play : unitIcon(u)}</span><span class="t"><b>${esc(u.title)}</b><span>${sub}${m ? ` <span class="tag m-${m}">${m}</span>` : ''}</span></span></button>`);
+        if (d && fLeft(u).length) out.push(`<button class="morefx" data-mf="${esc(u.id)}">Learn ${Math.min(10, fLeft(u).length)} more fact${fLeft(u).length > 1 ? 's' : ''} from this unit <span class="muted">${fLeft(u).length} left</span></button>`);
       }
-      if (big) out.push('</details>');
     }
     root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)} · MAX and NG together</span></div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${COURSE().map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === focus}" style="${x.key === focus ? 'border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}">${esc(x.title)}</button>`).join('')}</div>${out.join('')}<p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
     $$('[data-u]', root).forEach(b => b.onclick = () => runUnit(all.find(u => u.id === b.dataset.u)));
+    $$('[data-mf]', root).forEach(b => b.onclick = () => { const u = all.find(x => x.id === b.dataset.mf); runMoreFacts(prioFacts(fLeft(u).map(id => F.get(id)).filter(Boolean), 10), u.title); });
   }
   if (TAB === 'practise') {
     const iaSig = k => iaLines(CL(k)).map(lineText).join('|');

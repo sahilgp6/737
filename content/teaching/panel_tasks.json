@@ -1,0 +1,543 @@
+[
+ {
+  "id": "pt-fuel-ctr-empty",
+  "lesson": "F2",
+  "panel": "fuel",
+  "situation": "The center tank is empty. Both center tank pump switches are ON, so both CTR LOW PRESSURE lights are on.",
+  "task": "Make both center tank LOW PRESSURE lights go out. Keep the main tank pumps ON.",
+  "conds": {
+   "ctrfuel": "no"
+  },
+  "start": {
+   "toggles": {
+    "ctrL": "down",
+    "ctrR": "down",
+    "m1a": "down",
+    "m1f": "down",
+    "m2f": "down",
+    "m2a": "down"
+   }
+  },
+  "goal": {
+   "toggles": {
+    "ctrL": [
+     "up"
+    ],
+    "ctrR": [
+     "up"
+    ],
+    "m1a": [
+     "down"
+    ],
+    "m1f": [
+     "down"
+    ],
+    "m2f": [
+     "down"
+    ],
+    "m2a": [
+     "down"
+    ]
+   }
+  },
+  "done": "Center tank pump switches OFF. The center LOW PRESSURE light goes out when its switch is OFF.",
+  "quotes": [
+   {
+    "text": "Illuminated (amber) – fuel pump output pressure is low and FUEL PUMP switch is ON.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "12.10.2",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "Illuminated (amber) – fuel pump output pressure is low and FUEL PUMP switch is ON.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "12.10.2",
+     "variant": "ng"
+    }
+   },
+   {
+    "text": "Extinguished – fuel pump output pressure is normal, or FUEL PUMP switch is OFF.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "12.10.2",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "Extinguished – fuel pump output pressure is normal, or FUEL PUMP switch is OFF.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "12.10.2",
+     "variant": "ng"
+    }
+   }
+  ],
+  "variants": [
+   "max",
+   "ng"
+  ]
+ },
+ {
+  "id": "pt-fuel-main-off",
+  "lesson": "F2",
+  "panel": "fuel",
+  "situation": "All fuel pumps run normally. No pump has failed.",
+  "task": "Make the No. 1 AFT LOW PRESSURE light come on without a pump failure.",
+  "conds": {
+   "ctrfuel": "yes"
+  },
+  "start": {
+   "toggles": {
+    "ctrL": "down",
+    "ctrR": "down",
+    "m1a": "down",
+    "m1f": "down",
+    "m2f": "down",
+    "m2a": "down"
+   }
+  },
+  "goal": {
+   "toggles": {
+    "m1a": [
+     "up"
+    ],
+    "m1f": [
+     "down"
+    ],
+    "m2f": [
+     "down"
+    ],
+    "m2a": [
+     "down"
+    ]
+   }
+  },
+  "done": "No. 1 AFT pump switch OFF. A main tank LOW PRESSURE light also comes on when its switch is OFF. A center tank light does not.",
+  "quotes": [
+   {
+    "text": "Illuminated (amber) – fuel pump output pressure is low, or FUEL PUMP switch is OFF.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "12.10.3",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "Illuminated (amber) – fuel pump output pressure is low, or FUEL PUMP switch is OFF.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "12.10.3",
+     "variant": "ng"
+    }
+   }
+  ],
+  "variants": [
+   "max",
+   "ng"
+  ]
+ },
+ {
+  "id": "pt-fuel-xfeed",
+  "lesson": "F4",
+  "panel": "fuel",
+  "situation": "The crossfeed selector is closed. The VALVE OPEN light is off.",
+  "task": "Connect the engine No. 1 and No. 2 fuel feed lines.",
+  "conds": {},
+  "start": {
+   "knobs": {
+    "xfeed": "CLOSED"
+   }
+  },
+  "goal": {
+   "knobs": {
+    "xfeed": [
+     "OPEN"
+    ]
+   }
+  },
+  "done": "Crossfeed selector OPEN. The VALVE OPEN light is bright while the valve moves, then dim when the valve is open.",
+  "quotes": [
+   {
+    "text": "Open – connects engine No. 1 and No. 2 fuel feed lines.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "12.10.2",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "Open – connects engine No. 1 and No. 2 fuel feed lines.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "12.10.2",
+     "variant": "ng"
+    }
+   },
+   {
+    "text": "Illuminated (blue) – • bright – crossfeed valve is in transit, or valve position and CROSSFEED selector disagree. • dim – crossfeed valve is open.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "12.10.2",
+     "variant": "ng"
+    }
+   },
+   {
+    "text": "Illuminated (blue) – • bright – crossfeed valve is in transit, or valve position and CROSSFEED selector disagree • dim – crossfeed valve is open",
+    "src": {
+     "manual": "FCOM",
+     "ref": "12.10.2",
+     "variant": "max"
+    }
+   }
+  ],
+  "variants": [
+   "max",
+   "ng"
+  ]
+ },
+ {
+  "id": "pt-bleed-iso-auto",
+  "lesson": "A2",
+  "panel": "bleed",
+  "variants": [
+   "ng"
+  ],
+  "situation": "Both engine BLEED air switches are ON and both PACK switches are AUTO. The isolation valve switch is OPEN.",
+  "task": "Set the isolation valve switch so the valve closes by itself in this configuration.",
+  "conds": {
+   "phase": "cruise"
+  },
+  "start": {
+   "toggles": {
+    "iso": "down",
+    "bleed1": "down",
+    "bleed2": "down",
+    "lpack": "mid",
+    "rpack": "mid",
+    "apu": "up"
+   }
+  },
+  "goal": {
+   "toggles": {
+    "iso": [
+     "mid"
+    ],
+    "bleed1": [
+     "down"
+    ],
+    "bleed2": [
+     "down"
+    ],
+    "lpack": [
+     "mid",
+     "down"
+    ],
+    "rpack": [
+     "mid",
+     "down"
+    ]
+   }
+  },
+  "done": "Isolation valve switch AUTO. With both engine BLEED air switches ON and both PACK switches AUTO or HIGH, the valve closes.",
+  "quotes": [
+   {
+    "text": "closes isolation valve if both engine BLEED air switches are ON and both air conditioning PACK switches are AUTO or HIGH",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.1",
+     "variant": "ng"
+    }
+   },
+   {
+    "text": "opens isolation valve automatically if either engine BLEED air or air conditioning PACK switch positioned OFF",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.1",
+     "variant": "ng"
+    }
+   }
+  ]
+ },
+ {
+  "id": "pt-bleed-dual",
+  "lesson": "A2",
+  "panel": "bleed",
+  "variants": [
+   "ng"
+  ],
+  "situation": "On the ground. The APU runs and the APU BLEED air switch is ON. Both engine BLEED air switches are ON. DUAL BLEED is on.",
+  "task": "Keep the APU BLEED air switch ON and make the DUAL BLEED light go out.",
+  "conds": {
+   "phase": "gnd",
+   "apu": "run",
+   "eng": "run"
+  },
+  "start": {
+   "toggles": {
+    "iso": "mid",
+    "bleed1": "down",
+    "bleed2": "down",
+    "lpack": "mid",
+    "rpack": "mid",
+    "apu": "down"
+   }
+  },
+  "goal": {
+   "toggles": {
+    "apu": [
+     "down"
+    ]
+   },
+   "lights": {
+    "dual": 0
+   }
+  },
+  "done": "Engine No. 1 BLEED air switch OFF, and engine No. 2 BLEED air switch OFF or the isolation valve closed. Then DUAL BLEED goes out.",
+  "quotes": [
+   {
+    "text": "Illuminated (amber) – APU bleed air valve open and engine No. 1 BLEED air switch ON, or engine No. 2 BLEED air switch ON, APU bleed air valve and isolation valve open.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.1",
+     "variant": "ng"
+    }
+   }
+  ]
+ },
+ {
+  "id": "pt-press-altn",
+  "lesson": "J5",
+  "panel": "press",
+  "situation": "In flight with the mode selector in AUTO. One auto controller fails: AUTO FAIL and ALTN are on.",
+  "task": "Make the AUTO FAIL light go out. Keep automatic control.",
+  "conds": {
+   "ctl": "one"
+  },
+  "start": {
+   "knobs": {
+    "mode": "AUTO"
+   }
+  },
+  "goal": {
+   "knobs": {
+    "mode": [
+     "ALTN"
+    ]
+   }
+  },
+  "done": "Pressurization mode selector ALTN. The system stays automatic on the ALTN controller.",
+  "quotes": [
+   {
+    "text": "ALTN – pressurization system controlled automatically using ALTN controller.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.18",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "ALTN – pressurization system controlled automatically using ALTN controller.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.11",
+     "variant": "ng"
+    }
+   },
+   {
+    "text": "Illuminated (amber) – automatic pressurization system failure detected: • indicates a single controller failure when ALTN light is also illuminated",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.16",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "Illuminated (amber) – automatic pressurization system failure detected: • indicates a single controller failure when ALTN light is also illuminated",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.9",
+     "variant": "ng"
+    }
+   }
+  ],
+  "variants": [
+   "max",
+   "ng"
+  ]
+ },
+ {
+  "id": "pt-press-man",
+  "lesson": "J7",
+  "panel": "press",
+  "situation": "In flight. Both auto controllers fail: AUTO FAIL is on alone.",
+  "task": "Take control of the outflow valve yourself.",
+  "conds": {
+   "ctl": "two"
+  },
+  "start": {
+   "knobs": {
+    "mode": "AUTO"
+   }
+  },
+  "goal": {
+   "knobs": {
+    "mode": [
+     "MAN"
+    ]
+   }
+  },
+  "done": "Pressurization mode selector MAN. The outflow valve switch now controls the valve and both auto controllers are bypassed.",
+  "quotes": [
+   {
+    "text": "MAN – • pressurization system controlled manually by outflow valve switch • both auto controllers bypassed",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.18",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "MAN – • pressurization system controlled manually by outflow valve switch • both auto controllers bypassed",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.11",
+     "variant": "ng"
+    }
+   },
+   {
+    "text": "indicates a dual controller failure when illuminated alone",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.16",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "indicates a dual controller failure when illuminated alone",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.9",
+     "variant": "ng"
+    }
+   }
+  ],
+  "variants": [
+   "max",
+   "ng"
+  ]
+ },
+ {
+  "id": "pt-start-grd",
+  "lesson": "E5",
+  "panel": "start",
+  "situation": "Engine 1 is ready to start. The engine start switch is OFF.",
+  "task": "Open the engine 1 start valve.",
+  "conds": {
+   "lever1": "CUTOFF"
+  },
+  "start": {
+   "knobs": {
+    "start1": "OFF",
+    "start2": "OFF"
+   }
+  },
+  "goal": {
+   "knobs": {
+    "start1": [
+     "GRD"
+    ]
+   }
+  },
+  "done": "Engine 1 start switch GRD. It opens the start valve. It releases to OFF by itself at cutout.",
+  "quotes": [
+   {
+    "text": "GRD – • opens start valve • closes engine bleed valve",
+    "src": {
+     "manual": "FCOM",
+     "ref": "7.10.20",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "GRD – • opens start valve • closes engine bleed valve",
+    "src": {
+     "manual": "FCOM",
+     "ref": "7.15.1",
+     "variant": "ng"
+    }
+   },
+   {
+    "text": "• releases to OFF at start valve cutout.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "7.15.1",
+     "variant": "ng"
+    }
+   },
+   {
+    "text": "• releases to OFF at starter cutout",
+    "src": {
+     "manual": "FCOM",
+     "ref": "7.10.20",
+     "variant": "max"
+    }
+   }
+  ],
+  "variants": [
+   "max",
+   "ng"
+  ]
+ },
+ {
+  "id": "pt-start-flt",
+  "lesson": "E7",
+  "panel": "start",
+  "situation": "Both engines run with the start levers in IDLE. Both engine start switches are OFF.",
+  "task": "Give ignition to both igniters on both engines.",
+  "conds": {
+   "lever1": "IDLE"
+  },
+  "start": {
+   "knobs": {
+    "start1": "OFF",
+    "start2": "OFF"
+   }
+  },
+  "goal": {
+   "knobs": {
+    "start1": [
+     "FLT"
+    ],
+    "start2": [
+     "FLT"
+    ]
+   }
+  },
+  "done": "Both engine start switches FLT. FLT gives ignition to both igniters when the start lever is in IDLE.",
+  "quotes": [
+   {
+    "text": "FLT – provides ignition to both igniters when engine start lever is in IDLE.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "7.10.21",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "FLT – provides ignition to both igniters when engine start lever is in IDLE.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "7.15.1",
+     "variant": "ng"
+    }
+   }
+  ],
+  "variants": [
+   "max",
+   "ng"
+  ]
+ }
+]

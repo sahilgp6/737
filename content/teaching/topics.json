@@ -1,0 +1,20 @@
+[
+  {"id": "ET1", "system": "engine", "title": "Engine limitations and FCOM bulletins"},
+  {"id": "ET2", "system": "engine", "title": "Thrust reversers"},
+  {"id": "ET3", "system": "engine", "title": "Engine anti-ice and engine icing"},
+  {"id": "ET4", "system": "engine", "title": "One engine inoperative: takeoff and climb (FCTM)"},
+  {"id": "ET5", "system": "engine", "title": "One engine inoperative: cruise, approach, go-around and taxi (FCTM)"},
+  {"id": "ET6", "system": "engine", "title": "Loss of thrust, loss of thrust control and tailpipe fire (FCTM)"},
+  {"id": "ET7", "system": "engine", "title": "MEL: engine items (MAX)"},
+  {"id": "FT1", "system": "fuel", "title": "Fueling, fuel transfer and fuel balance"},
+  {"id": "FT2", "system": "fuel", "title": "Fuel leak and low fuel temperature (FCTM)"},
+  {"id": "FT3", "system": "fuel", "title": "Fuel policy and planning (OMA)"},
+  {"id": "FT4", "system": "fuel", "title": "MEL: fuel items (MAX)"},
+  {"id": "PT1", "system": "pitot", "title": "Airspeed and altitude unreliable (FCTM)"},
+  {"id": "PT2", "system": "pitot", "title": "MEL: air data and probe items (MAX)"},
+  {"id": "JT1", "system": "press", "title": "Rapid descent (FCTM)"},
+  {"id": "JT2", "system": "press", "title": "FCOM bulletins: cabin altitude warning, pressurization panel and packs"},
+  {"id": "JT3", "system": "press", "title": "No engine bleed and unpressurized takeoff, and adverse weather"},
+  {"id": "JT4", "system": "press", "title": "MEL: air conditioning and pressurization (MAX, ATA 21)"},
+  {"id": "JT5", "system": "press", "title": "MEL: pneumatic (MAX, ATA 36)"}
+]

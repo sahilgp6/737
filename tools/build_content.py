@@ -37,6 +37,9 @@ panels = [load(f) for f in sorted(glob.glob(f'{C}/panels/*.json'))]
 stories = [s for f in sorted(glob.glob(f'{C}/verified/stories/*.json')) for s in load(f)]
 lessons = [l for f in sorted(glob.glob(f'{C}/teaching/lessons/*.json')) for l in load(f)]
 FACTS = json.load(open(f'{C}/verified/facts/facts.json')) if os.path.exists(f'{C}/verified/facts/facts.json') else []
+PLAN = json.load(open(f'{C}/verified/facts/plan.json')) if os.path.exists(f'{C}/verified/facts/plan.json') else []
+TOPICS = load(f'{C}/teaching/topics.json') if os.path.exists(f'{C}/teaching/topics.json') else []
+PTASKS = load(f'{C}/teaching/panel_tasks.json') if os.path.exists(f'{C}/teaching/panel_tasks.json') else []
 
 
 # 1. schema and unique ids
@@ -134,6 +137,9 @@ if '--src' in sys.argv:
         for q in grp: check(q, 'rules')
     for f in FACTS:
         for q in f['quotes']: check(q, f['id'])
+    for t in PTASKS:
+        for q in t['quotes']: check(q, t['id'])
+        if not any(l['id'] == t['lesson'] or l['id'] == t['lesson'] + 'n' for l in lessons): err(f"{t['id']}: no lesson {t['lesson']}")
     # nothing left out: every in-scope sentence of the manuals must be taught somewhere
     import subprocess
     r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'gen_facts.py'), '--src', d, '--check'], capture_output=True, text=True)
@@ -211,22 +217,23 @@ def failure_unit(k, keys):
     group = 'memory' if ia else 'alert' if see else 'sent' if sent else 'notice'
     return {'kind': 'failure', 'id': k, 'title': c['title'], 'ref': c['ref'], 'ia': bool(ia), 'first': first, 'see': see, 'seeT': [clean(ids[i]['title']) for i in see], 'sentFrom': sent, 'land': land, 'group': group, 'when': c.get('condition')}
 GROUPS = [('memory', 'Act from memory'), ('alert', 'A light or alert names it'), ('notice', 'Spot it from the condition'), ('sent', 'Checklists you are sent to')]
-def fact_parts(K, V):
-    fs = [f for f in FACTS if f['sys'] == K and (V == 'both' or V in f['variants'])]
-    by = {}
-    for f in fs: by.setdefault(f['section'], []).append(f)
-    parts = []
-    order = ['Limitations', 'Normal procedures', 'Supplementary procedures', 'System description', 'MEL (MAX)', 'Operations manual: fuel']
-    secs = sorted(by, key=lambda x: (order.index(x) if x in order else 6, x))
-    units = []
-    for sec in secs:
-        L_ = by[sec]; n = (len(L_) + 9) // 10
-        for i in range(n):
-            ch = L_[i * 10:(i + 1) * 10]
-            src = ', '.join(dict.fromkeys(x['manual'] for f in ch for x in f['srcs']))
-            units.append({'kind': 'facts', 'id': f"facts-{K}-{V}-{len(units) + 1}", 'title': sec.replace('Training manual: ', 'FCTM: ') + (f' {i + 1}' if n > 1 else ''), 'src': src, 'facts': [f['id'] for f in ch]})
-    if units: parts.append({'title': f'Everything else in the manuals ({len(fs)} facts)', 'units': units})
-    return parts
+# every taught fact belongs to one unit: a lesson (base id, E5 for E5 and E5n) or a topic unit (content/teaching/topics.json)
+FBY = {}
+for f in FACTS: FBY.setdefault(f['unit'], []).append(f)
+TOP = {t['id']: t for t in TOPICS}
+for f in FACTS:
+    if f['unit'] not in TOP and not any(l['id'] in (f['unit'], f['unit'] + 'n') for l in lessons): err(f"{f['id']}: unit {f['unit']} does not exist")
+def unit_facts(base, V):
+    return [f['id'] for f in FBY.get(base, []) if V == 'both' or V in f['variants']]
+def topic_parts(K, V):
+    us = []
+    for t in TOPICS:
+        if t['system'] != K: continue
+        fs = unit_facts(t['id'], V)
+        if fs: us.append({'kind': 'topic', 'id': t['id'] + ('' if V == 'both' else f'-{V}'), 'title': t['title'], 'facts': fs})
+    return [{'title': 'Procedures, technique and dispatch', 'units': us}] if us else []
+def ptasks(base, V):
+    return [t['id'] for t in PTASKS if t['lesson'] == base and (V == 'both' or V in t['variants'])]
 courses = []
 for cy in cycles:
     V = cy.get('variant', 'max')
@@ -234,7 +241,8 @@ for cy in cycles:
         parts = []
         ls = sorted([l for l in lessons if l.get('system') == sy['key'] and V in l.get('variants', ['max'])], key=lambda l: l['order'])
         if ls:
-            parts.append({'title': 'How it works', 'units': [{'kind': 'lesson', 'id': l['id'], 'title': l['title']} for l in ls]})
+            parts.append({'title': 'How it works', 'units': [{'kind': 'lesson', 'id': l['id'], 'title': l['title'], 'facts': unit_facts(l['id'][:-1] if l['id'].endswith('n') else l['id'], V), 'tasks': ptasks(l['id'][:-1] if l['id'].endswith('n') else l['id'], V)} for l in ls]})
+            parts += topic_parts(sy['key'], V)
         li = light_items(sy, V)
         groups = [li[i:i + 5] for i in range(0, len(li), 5)]
         if groups: parts.append({'title': 'The lights and what they mean', 'units': [{'kind': 'lights', 'id': f"lights-{sy['key']}-{n + 1}" + ('' if V == 'max' else f'-{V}'), 'title': f"Lights {n + 1}: " + re.sub(r'\s*\(.*?\)|\s+Lights?$|\s+Alert$', '', ids[grp[0]]['title']).strip(), 'items': grp} for n, grp in enumerate(groups)]})
@@ -244,7 +252,6 @@ for cy in cycles:
         for g, t in GROUPS:
             us = [u for u in fu if u['group'] == g]
             if us: parts.append({'title': t, 'group': g, 'units': us})
-        parts += fact_parts(sy['key'], V)
         parts.append({'title': 'Put it together', 'units': [{'kind': 'combined', 'id': f"combined-{sy['key']}-{V}", 'sys': sy['key'], 'title': 'Combined failures'}, {'kind': 'ready', 'id': f"ready-{sy['key']}-{V}", 'sys': sy['key'], 'title': 'Ready check'}]})
         courses.append({'key': sy['key'], 'variant': V, 'title': sy['title'], 'ref': sy['ref'], 'parts': parts})
 # combined course: MAX and NG taught together, differences highlighted in the app
@@ -264,7 +271,9 @@ for cy in [c for c in cycles if c.get('variant') == 'max']:
             vs = l.get('variants', ['max'])
             if 'max' in vs: d['max'] = l['id']
             if 'ng' in vs: d['ng'] = l['id']
+        for b_, d in base.items(): d['facts'] = unit_facts(b_, 'both'); d['tasks'] = ptasks(b_, 'both')
         if base: parts.append({'title': 'How it works', 'units': list(base.values())})
+        parts += topic_parts(K, 'both')
         li = list(dict.fromkeys(light_items(sy, 'max') + light_items(sy, 'ng')))
         grp = [li[i:i + 5] for i in range(0, len(li), 5)]
         if grp: parts.append({'title': 'The lights and what they mean', 'units': [{'kind': 'lights', 'id': f"lights-{K}-{n + 1}-both", 'title': f"Lights {n + 1}: " + re.sub(r'\s*\(.*?\)|\s+Lights?$|\s+Alert$', '', ids[g[0]]['title']).strip(), 'items': g} for n, g in enumerate(grp)]})
@@ -286,9 +295,31 @@ for cy in [c for c in cycles if c.get('variant') == 'max']:
         for g, t in GROUPS:
             us = [u for u in fu if u['group'] == g]
             if us: parts.append({'title': t, 'group': g, 'units': us})
-        parts += fact_parts(K, 'both')
         parts.append({'title': 'Put it together', 'units': [{'kind': 'combined', 'id': f'combined-{K}-both', 'sys': K, 'title': 'Combined failures'}, {'kind': 'ready', 'id': f'ready-{K}-both', 'sys': K, 'title': 'Ready check'}]})
         courses.append({'key': K, 'variant': 'both', 'title': sy['title'], 'ref': sy['ref'], 'parts': parts})
+# nothing left out: every manual sentence in scope has a decision, every taught fact is in a unit of the combined course exactly once
+FIDS = {f['id'] for f in FACTS}; LIDS = {l['id'] for l in lessons}
+for p in PLAN:
+    st = p.get('state')
+    if st == 'taught' and p.get('card') not in FIDS: err(f"plan: taught sentence without its card: {p['text'][:80]}")
+    elif st == 'explained' and p.get('lesson') not in LIDS: err(f"plan: explained by a lesson that does not exist: {p['text'][:80]}")
+    elif st == 'removed' and not p.get('reason'): err(f"plan: removed without a reason: {p['text'][:80]}")
+    elif st not in ('taught', 'explained', 'removed'): err(f"plan: no decision: {p['text'][:80]}")
+RAW = json.load(open(f'{C}/verified/facts/raw.json')) if os.path.exists(f'{C}/verified/facts/raw.json') else []
+nk = lambda t: re.sub(r'[^a-z0-9]+', '', (t or '').lower())
+PK = {(p['manual'], p['variant'], nk(p['text'])) for p in PLAN}
+for r_ in RAW:
+    if (r_['manual'], r_['variant'], nk(r_.get('text') or r_.get('prompt'))) not in PK: err(f"plan: sentence missing from the plan: {r_['manual']} {r_.get('ref')} {(r_.get('text') or r_.get('prompt'))[:80]}")
+for c_ in [c for c in courses if c['variant'] == 'both']:
+    got = [fid for p in c_['parts'] for u in p['units'] for fid in u.get('facts', [])]
+    want = [f['id'] for f in FACTS if f['sys'] == c_['key']]
+    if sorted(got) != sorted(want): err(f"course {c_['key']}: {len(set(want) - set(got))} facts not in a unit, {len(got) - len(set(got))} in two units")
+    tk = [t for p in c_['parts'] for u in p['units'] for t in u.get('tasks', [])]
+    if c_['key'] in ('fuel', 'press', 'engine') and not tk: err(f"course {c_['key']}: no panel tasks")
+if errors:
+    print(f'{len(errors)} error(s):'); [print(' -', e) for e in errors[:50]]; sys.exit(1)
+print(f"plan: {len(PLAN)} manual sentences · taught {sum(p['state'] == 'taught' for p in PLAN)} · explained by a lesson {sum(p['state'] == 'explained' for p in PLAN)} · removed {sum(p['state'] == 'removed' for p in PLAN)}")
+json.dump(PTASKS, open(f'{OUT}/panel_tasks.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 json.dump(courses, open(f'{OUT}/course.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('course:', [(c['key'], c['variant'], sum(len(p['units']) for p in c['parts'])) for c in courses])
 for c in courses:
