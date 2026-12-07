@@ -5,11 +5,12 @@ import pymupdf as fitz, re, sys, os, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = sys.argv[1]; DPI = 180; S = 72 / DPI
 # panel boxes in page pixels at 180 dpi
-BOX = {'fuel_max': (1950, 2580, 2470, 3340), 'bleed_max': (3665, 2000, 4162, 2708), 'press_max': (3665, 2708, 4162, 3360), 'start_max': (2916, 3336, 3426, 3564)}
+BOX = {'fuel_max': (1950, 2580, 2470, 3340), 'bleed_max': (3665, 2000, 4162, 2708), 'press_max': (3665, 2708, 4162, 3360), 'start_max': (2916, 3336, 3426, 3564), 'fire_max': (2650, 6620, 3567, 6858)}
+DPIS = {'fire_max': 250}  # the fire panel is drawn small on the poster
 def clip(b): return fitz.Rect(b[0] * S, b[1] * S, b[2] * S, b[3] * S)
 full = fitz.open(SRC)
 for n, b in BOX.items():
-    full[0].get_pixmap(clip=clip(b), dpi=DPI).save(f'{ROOT}/tools/maxsrc/{n}.png')
+    full[0].get_pixmap(clip=clip(b), dpi=DPIS.get(n, DPI)).save(f'{ROOT}/tools/maxsrc/{n}.png')
 # clean layer: no shadings (switch bats, knob gradients), no raster shadows
 cl = fitz.open(SRC); pg = cl[0]
 strip = lambda s: re.sub(rb'(?s)\nBI\b.*?\bID\s.*?\sEI\b', b'\n', re.sub(rb'/[A-Za-z0-9_]+ sh\b', b'', s))  # shadings and inline images (soft shadows)
@@ -30,18 +31,18 @@ pg.add_redact_annot(pg.rect, fill=False)
 pg.apply_redactions(images=fitz.PDF_REDACT_IMAGE_REMOVE, graphics=fitz.PDF_REDACT_LINE_ART_NONE, text=fitz.PDF_REDACT_TEXT_NONE)
 os.makedirs(f'{ROOT}/tools/maxsrc', exist_ok=True)
 for n, b in BOX.items():
-    pg.get_pixmap(clip=clip(b), dpi=DPI).save(f'{ROOT}/tools/maxsrc/{n}-clean.png')
+    pg.get_pixmap(clip=clip(b), dpi=DPIS.get(n, DPI)).save(f'{ROOT}/tools/maxsrc/{n}-clean.png')
 print('ok', list(BOX))
 # thin outline strokes of the switch bats (0.25 pt, small): a mask per panel, painted out by make_max_panels.py
 import numpy as np, cv2
 D0 = fitz.open(SRC)[0].get_drawings()
 for n, b in BOX.items():
-    W, H = b[2] - b[0], b[3] - b[1]; m = np.zeros((H, W), np.uint8)
+    k_ = DPIS.get(n, DPI) / DPI; W, H = round((b[2] - b[0]) * k_), round((b[3] - b[1]) * k_); m = np.zeros((H, W), np.uint8)
     for d in D0:
         r = d['rect']
         if d['type'] != 's' or (d.get('width') or 1) > .35 or max(r.width, r.height) > 40: continue
         if not r.intersects(clip(b)): continue
-        P = lambda p: (int(round(p.x / S - b[0])), int(round(p.y / S - b[1])))
+        P = lambda p, k_=k_: (int(round((p.x / S - b[0]) * k_)), int(round((p.y / S - b[1]) * k_)))
         for it in d['items']:
             if it[0] == 'l': cv2.line(m, P(it[1]), P(it[2]), 255, 3)
             elif it[0] == 'c':

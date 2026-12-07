@@ -622,6 +622,23 @@
     },
     "start": "mid"
    }
+  },
+  "needles": {
+   "valve": {
+    "x": 389,
+    "y": 195,
+    "r0": 24,
+    "len": 40,
+    "w": 5,
+    "a0": -42,
+    "a1": 42,
+    "erase": {
+     "r": 37,
+     "half": "up",
+     "near": 40,
+     "span": 12
+    }
+   }
   }
  },
  "start": {
@@ -1534,6 +1551,21 @@
      "MAN": 59
     }
    }
+  },
+  "needles": {
+   "valve": {
+    "x": 378,
+    "y": 152,
+    "len": 27,
+    "w": 7,
+    "a0": -55,
+    "a1": 55,
+    "erase": {
+     "r": 30,
+     "half": "up"
+    },
+    "r0": 4
+   }
   }
  },
  "start_max": {
@@ -1597,5 +1629,222 @@
     }
    }
   }
+ },
+ "fire_max": {
+  "vector": true,
+  "w": 1275,
+  "h": 331,
+  "lights": {
+   "ovht1": [
+    101,
+    141,
+    128,
+    64,
+    "amber"
+   ],
+   "wheel": [
+    423,
+    25,
+    128,
+    64,
+    "red"
+   ],
+   "fault": [
+    423,
+    90,
+    129,
+    64,
+    "amber"
+   ],
+   "apudet": [
+    423,
+    155,
+    129,
+    64,
+    "amber"
+   ],
+   "apubot": [
+    423,
+    220,
+    129,
+    64,
+    "amber"
+   ],
+   "ovht2": [
+    737,
+    146,
+    128,
+    63,
+    "amber"
+   ],
+   "bot1": [
+    888,
+    23,
+    128,
+    64,
+    "amber"
+   ],
+   "bot2": [
+    1023,
+    23,
+    128,
+    64,
+    "amber"
+   ],
+   "extL": [
+    1070,
+    202,
+    61,
+    61,
+    "green",
+    "round"
+   ],
+   "extR": [
+    1140,
+    202,
+    60,
+    61,
+    "green",
+    "round"
+   ],
+   "extA": [
+    1106,
+    260,
+    61,
+    61,
+    "green",
+    "round"
+   ]
+  },
+  "handles": {
+   "fire1": [
+    282,
+    72,
+    73,
+    226
+   ],
+   "fireapu": [
+    597,
+    72,
+    77,
+    226
+   ],
+   "fire2": [
+    922,
+    72,
+    75,
+    226
+   ]
+  },
+  "handleSprites": true,
+  "toggles": {
+   "det1": {
+    "x": 163,
+    "y": 78,
+    "h": 1,
+    "base": "mid",
+    "pos": [
+     "left",
+     "mid",
+     "right"
+    ],
+    "labels": {
+     "left": "A",
+     "mid": "NORMAL",
+     "right": "B"
+    }
+   },
+   "test": {
+    "x": 165,
+    "y": 275,
+    "h": 1,
+    "base": "mid",
+    "pos": [
+     "mid",
+     "left",
+     "right"
+    ],
+    "spring": "mid",
+    "labels": {
+     "left": "FAULT/INOP",
+     "mid": "CENTER",
+     "right": "OVHT/FIRE"
+    }
+   },
+   "det2": {
+    "x": 799,
+    "y": 81,
+    "h": 1,
+    "base": "mid",
+    "pos": [
+     "left",
+     "mid",
+     "right"
+    ],
+    "labels": {
+     "left": "A",
+     "mid": "NORMAL",
+     "right": "B"
+    }
+   },
+   "ext": {
+    "x": 1133,
+    "y": 150,
+    "h": 1,
+    "base": "mid",
+    "pos": [
+     "mid",
+     "left",
+     "right"
+    ],
+    "spring": "mid",
+    "labels": {
+     "left": "1",
+     "mid": "CENTER",
+     "right": "2"
+    }
+   }
+  },
+  "legends": [
+   {
+    "note": "FCOM MAX 8.10: APU BOTTLE DISCHARGED (poster: DISCHAGE)",
+    "box": [
+     423,
+     220,
+     129,
+     64
+    ],
+    "lines": [
+     "APU BOTTLE",
+     "DISCHARGED"
+    ]
+   },
+   {
+    "note": "FCOM MAX 8.10: L BOTTLE DISCHARGED (poster: DISCHARGE)",
+    "box": [
+     888,
+     23,
+     128,
+     64
+    ],
+    "lines": [
+     "L BOTTLE",
+     "DISCHARGED"
+    ]
+   },
+   {
+    "note": "FCOM MAX 8.10: R BOTTLE DISCHARGED (poster: DISCHARGE)",
+    "box": [
+     1023,
+     23,
+     128,
+     64
+    ],
+    "lines": [
+     "R BOTTLE",
+     "DISCHARGED"
+    ]
+   }
+  ]
  }
 }

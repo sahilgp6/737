@@ -35,7 +35,7 @@ ex = [p for p in plan if p['state'] == 'explained']
 rm = [p for p in plan if p['state'] == 'removed']
 ex_rows = ''.join(f"<tr><td class=w>{e(p['text'])}</td><td>{e(src(p))}</td><td>{e(p['lesson'])} · {e(lessons[p['lesson']]['title'])}</td><td class=n>{round(p['match'] * 100)}%</td></tr>" for p in ex)
 rm_rows = ''.join(f"<tr><td class=w>{e(p['text'])}</td><td>{e(src(p))}</td><td class=w>{e(p['reason'])}</td></tr>" for p in rm)
-pt_rows = ''.join(f"<tr><td>{e(t['lesson'])}</td><td class=w>{e(t['task'])}</td><td>{e(', '.join(v.upper() for v in t['variants']))}</td><td class=w>{e('; '.join(sorted({src(q['src']) for q in t['quotes']})))}</td></tr>" for t in tasks)
+pt_rows = ''.join(f"<tr><td>{e(t.get('lesson') or 'QRH: ' + t.get('qrh', ''))}</td><td class=w>{e(t['task'])}</td><td>{e(', '.join(v.upper() for v in t['variants']))}</td><td class=w>{e('; '.join(sorted({src(q['src']) for q in t['quotes']})))}</td></tr>" for t in tasks)
 
 out = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flight Deck coverage</title>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=B612:wght@700&family=B612+Mono:wght@700&display=swap" rel="stylesheet">

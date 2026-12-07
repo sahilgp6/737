@@ -25,18 +25,31 @@ function glowTex() {
   g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t;
 }
 
+// one WebGL renderer per open panel is costly on phones (iOS allows few contexts): closed panels give theirs back for the next one
+const POOL = [];
+function getRenderer() {
+  const r = POOL.pop() || new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NoToneMapping;
+  if (!r.userData_env) { const pm = new THREE.PMREMGenerator(r); r.userData_env = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose(); }
+  return r;
+}
+function giveBack(r, scene) {
+  scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? [].concat(o.material) : []; for (const m of ms) { if (m.map) m.map.dispose(); m.dispose(); } });
+  r.renderLists.dispose();
+  if (POOL.length < 2) POOL.push(r); else { r.userData_env?.dispose(); r.dispose(); }
+}
+
 export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = {}, onChange = () => {}, system = null, conds = {} } = {}) {
   const s = spec[name], W = s.w, H = s.h; let dirty = true; const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const st = { lights: { ...(state.lights || {}) }, toggles: {}, knobs: {}, handles: { ...(state.handles || {}) } };
+  const st = { lights: { ...(state.lights || {}) }, toggles: {}, knobs: {}, handles: { ...(state.handles || {}) }, fh: { ...(state.fh || {}) }, needles: { ...(state.needles || {}) } };
   for (const [id, t] of Object.entries(s.toggles || {})) st.toggles[id] = (state.toggles || {})[id] || t.start || t.base;
   for (const [id, k] of Object.entries(s.knobs || {})) st.knobs[id] = (state.knobs || {})[id] || k.base;
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+  const renderer = getRenderer();
   el.appendChild(renderer.domElement); renderer.domElement.style.cssText = 'width:100%;height:auto;display:block;touch-action:pan-y;border-radius:6px';
   const scene = new THREE.Scene();
-  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
+  scene.environment = renderer.userData_env;
   const FOV = 9, dist = (H / 2) / Math.tan(FOV / 2 * Math.PI / 180) * 1.02;
   const cam = new THREE.PerspectiveCamera(FOV, W / H, 10, dist * 3); cam.position.set(0, 0, dist);
   const root = new THREE.Group(); scene.add(root);
@@ -104,13 +117,38 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
   // magenta marker: the next thing to move
   const ring = new THREE.Mesh(new THREE.RingGeometry(1, 1.14, 48), new THREE.MeshBasicMaterial({ color: 0xE04FD0, transparent: true, opacity: .95, depthWrite: false }));
   ring.visible = false; root.add(ring);
-  const partAt = id => { const t = (s.toggles || {})[id], k = (s.knobs || {})[id], b = (s.buttons || {})[id], l = (s.lights || {})[id];
+  const partAt = id => { const t = (s.toggles || {})[id], k = (s.knobs || {})[id], b = (s.buttons || {})[id], l = (s.lights || {})[id], hd = (s.handles || {})[id];
+    if (hd) return [hd[0] + hd[2] / 2, hd[1] + hd[3] / 2, Math.max(hd[2], hd[3]) / 2 + 10];
     if (t) return [t.x, t.y, 30]; if (k) return [k.x, k.y, k.r + 12]; if (b) return [b.x, b.y, b.r + 12]; if (l) return [l[0] + l[2] / 2, l[1] + l[3] / 2, Math.max(l[2], l[3]) / 2 + 10]; return null; };
   const camT = { x: 0, y: 0, z: 0 };
   const handles = {};
+  // fire switches: with sprites they are real parts: in, pulled up, turned left or right (FCOM 8.10)
+  const red = new THREE.MeshStandardMaterial({ color: 0xc8141c, metalness: .1, roughness: .45 });
   for (const [id, [x, y, w, h]] of Object.entries(s.handles || {})) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w + 30, h + 30), new THREE.MeshBasicMaterial({ map: gt, color: 0xff5a3a, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false }));
-    m.position.copy(P(x + w / 2, y + h / 2, .5)); root.add(m); handles[id] = m;
+    handles[id] = m;
+    if (s.handleSprites && s.sprites?.[id]) {
+      const [sx, sy, sw, sh] = s.sprites[id]; const piv = new THREE.Group(); piv.position.copy(P(x + w / 2, y + h / 2, 0)); root.add(piv);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w - 4, h - 4, 14), red); body.position.z = 7; body.castShadow = true;
+      const top = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: tex(`${name}-${id}.png`), transparent: true, alphaTest: .5 }));
+      top.position.set(sx + sw / 2 - (x + w / 2), -(sy + sh / 2 - (y + h / 2)), 14.3);
+      m.position.z = 14.6; piv.add(m);
+      for (const o of [body, top]) { o.userData = { kind: 'handle', id }; pick.push(o); piv.add(o); }
+      st.fh[id] = st.fh[id] || 'in';
+      anim.push({ obj: piv.position, prop: 'z', target: () => st.fh[id] === 'in' ? 0 : 24 });
+      anim.push({ obj: piv.scale, prop: 'x', target: () => st.fh[id] === 'in' ? 1 : 1.07 }); anim.push({ obj: piv.scale, prop: 'y', target: () => st.fh[id] === 'in' ? 1 : 1.07 });
+      anim.push({ obj: piv.rotation, prop: 'z', target: () => st.fh[id] === 'L' ? .5 : st.fh[id] === 'R' ? -.5 : 0 });
+    } else { m.position.copy(P(x + w / 2, y + h / 2, .5)); root.add(m); }
+  }
+  // gauge needles (outflow VALVE position): a value 0 to 1 between angles a0 and a1, moved by the system each frame
+  const needles = {};
+  for (const [id, n] of Object.entries(s.needles || {})) {
+    const sh = new THREE.Shape(); const r0 = n.r0 || 3; sh.moveTo(-n.w / 2, r0); sh.lineTo(n.w / 2, r0); sh.lineTo(n.w * .12, n.len); sh.lineTo(-n.w * .12, n.len); sh.closePath();
+    const piv = new THREE.Group(); piv.position.copy(P(n.x, n.y, .7)); root.add(piv);
+    piv.add(new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: 0xf4f4f0 })));
+    st.needles[id] = st.needles[id] ?? n.start ?? .5;
+    const angle = () => -((n.a0 + (n.a1 - n.a0) * st.needles[id]) * Math.PI / 180);
+    piv.rotation.z = angle(); anim.push({ obj: piv.rotation, prop: 'z', target: angle }); needles[id] = n;
   }
   const sync = () => {
     for (const [id, o] of Object.entries(lights)) { const v = st.lights[id]; const on = !!v, dim = v === 'dim';
@@ -151,22 +189,24 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
   const hitAt = e => { const r = renderer.domElement.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(v, cam); const h = ray.intersectObjects(pick, false).find(i => i.object.visible || i.object.userData.kind === 'toggle'); return h; };
   const local = h => root.worldToLocal(h.point.clone());
   let drag = null, tilt = { x: 0, y: 0 }, tiltT = { x: 0, y: 0 };
-  const cv = renderer.domElement;
-  cv.addEventListener('pointerdown', e => {
+  const cv = renderer.domElement; const handlers = []; const timers = new Set();
+  const on = (k, f) => { handlers.push([k, f]); cv.addEventListener(k, f); };
+  const later = (f, ms) => { const t = setTimeout(() => { timers.delete(t); if (alive) f(); }, ms); timers.add(t); return t; };
+  on('pointerdown', e => {
     const h = hitAt(e); drag = { x: e.clientX, y: e.clientY, moved: false, h, t0: Date.now() };
     if (h && h.object.userData.kind === 'toggle') { const id = h.object.userData.id, t = s.toggles[id];
       if (t.spring) { const p = local(h); const tp = P(t.x, t.y); const side = t.h ? (p.x < tp.x ? 'left' : 'right') : (p.y > tp.y ? 'up' : 'down'); st.toggles[id] = side; click(1); drag.spring = id; onChange({ kind: 'toggle', id, pos: side, label: t.labels[side], held: true }); compute(); } }
     if (h && h.object.userData.kind === 'button') { const id = h.object.userData.id; btn[id] = true; drag.button = id; onChange({ kind: 'button', id, label: s.buttons[id].label, held: true }); compute(); }
   });
-  cv.addEventListener('pointermove', e => {
+  on('pointermove', e => {
     if (!drag || drag.spring || drag.button) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (Math.hypot(dx, dy) > 6) drag.moved = true;
     if (drag.moved && !drag.h) { tiltT.y = Math.max(-.32, Math.min(.32, dx / 300)); tiltT.x = Math.max(-.32, Math.min(.32, dy / 300)); dirty = true; }
   });
   const end = () => {
     if (!drag) return; const d = drag; drag = null;
-    if (d.spring) { const id = d.spring, t = s.toggles[id]; setTimeout(() => { st.toggles[id] = t.spring; compute(); onChange({ kind: 'toggle', id, pos: t.spring, label: t.labels[t.spring], released: true }); }, Math.max(0, 700 - (Date.now() - d.t0))); return; }
-    if (d.button) { const id = d.button; setTimeout(() => { btn[id] = false;
+    if (d.spring) { const id = d.spring, t = s.toggles[id]; later(() => { st.toggles[id] = t.spring; compute(); onChange({ kind: 'toggle', id, pos: t.spring, label: t.labels[t.spring], released: true }); }, Math.max(0, 700 - (Date.now() - d.t0))); return; }
+    if (d.button) { const id = d.button; later(() => { btn[id] = false;
       if (system && system.resets && system.resets[id]) for (const lid of system.resets[id]) if (!system.latches[lid](C)) delete latch[lid];
       compute(); onChange({ kind: 'button', id, label: s.buttons[id].label, released: true }); }, Math.max(0, 300 - (Date.now() - d.t0))); return; }
     if (!d.h) { tiltT.x = tiltT.y = 0; dirty = true; return; }
@@ -181,10 +221,24 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
       // tap the left side to turn it anticlockwise, the right side to turn it clockwise, the centre to step on
       const dx = local(d.h).x - P(k.x, k.y).x; const nx = Math.abs(dx) < k.r * .2 ? p[(i + 1) % p.length] : p[Math.max(0, Math.min(p.length - 1, i + (dx < 0 ? -1 : 1)))];
       if (nx === st.knobs[id]) return; st.knobs[id] = nx; click(.7); onChange({ kind, id, pos: nx, label: nx }); compute(); }
+    else if (kind === 'handle') { const [hx, , hw] = s.handles[id]; const cur = st.fh[id];
+      if (cur === 'in') {
+        const free = st.handles[id] || (system?.unlocked && system.unlocked(id, st, C, st.lights));
+        if (!free) { onChange({ kind, id, locked: true }); return; }
+        st.fh[id] = 'up'; click(.6); onChange({ kind, id, pos: 'up' }); compute();
+      } else if (cur === 'up') {
+        const dx = local(d.h).x - P(hx + hw / 2, 0).x;
+        if (Math.abs(dx) < hw * .22) { st.fh[id] = 'in'; click(.6); onChange({ kind, id, pos: 'in' }); compute(); return; }
+        const side = dx < 0 ? 'L' : 'R'; st.fh[id] = side; click(.9); onChange({ kind, id, pos: side }); compute();
+        const keys = system?.discharge ? system.discharge(id, side) : [];
+        // the BOTTLE DISCHARGED light comes on a few seconds after the switch is turned (FCOM 8.20); 2 s here is not an aircraft figure
+        if (keys.length) later(() => { for (const k of keys) C[k] = true; compute(); onChange({ kind, id, discharged: side }); }, 2000);
+      } else { st.fh[id] = 'up'; click(.6); onChange({ kind, id, pos: 'up' }); compute(); }
+    }
     else if (kind === 'light') { if (sysLight(id)) { onChange({ kind, id, on: st.lights[id], system: true }); return; } st.lights[id] = !st.lights[id]; sync(); onChange({ kind, id, on: st.lights[id] }); }
     dirty = true;
   };
-  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('pointerleave', () => { if (drag && !drag.spring && !drag.h) end(); });
+  on('pointerup', end); on('pointercancel', end); on('pointerleave', () => { if (drag && !drag.spring && !drag.h) end(); });
 
   let alive = true;
   const loop = () => {
@@ -193,6 +247,8 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
     for (const a of anim) { const tg = a.target(), c = a.obj[a.prop]; if (Math.abs(tg - c) > .001) { a.obj[a.prop] = c + (tg - c) * f; moving = true; } else a.obj[a.prop] = tg; }
     for (const k of ['x', 'y']) { const c = tilt[k], tg = tiltT[k]; if (Math.abs(tg - c) > .0005) { tilt[k] = c + (tg - c) * .2; moving = true; } else tilt[k] = tg; }
     root.rotation.set(tilt.x, tilt.y, 0);
+    const tnow = performance.now(), dt = Math.min(.1, (tnow - (loop.t || tnow)) / 1000); loop.t = tnow;
+    if (system?.needles) for (const id of Object.keys(needles)) { const f = system.needles[id]; if (!f) continue; const nv = Math.max(0, Math.min(1, f(st, C, st.needles[id], dt))); if (nv !== st.needles[id]) { st.needles[id] = nv; moving = true; } }
     const now = performance.now();
     if (!RM) for (const t of flowMats) t.offset.x = -(now / 1000) * 1.6 % 1;
     if (Object.values(flows).some(g => g.visible)) moving = true;
@@ -204,11 +260,11 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
   loop();
   return {
     state: st,
-    set(next) { for (const g of ['lights', 'toggles', 'knobs', 'handles']) Object.assign(st[g], next[g] || {}); compute(); },
+    set(next) { for (const g of ['lights', 'toggles', 'knobs', 'handles', 'fh', 'needles']) Object.assign(st[g], next[g] || {}); compute(); },
     setConds(next) { Object.assign(C, next); compute(); },
     mark(id) { const a = id && partAt(id); if (!a) { ring.visible = false; dirty = true; return; } ring.position.copy(P(a[0], a[1], .8)); ring.scale.set(a[2], a[2], 1); ring.visible = true; dirty = true; },
     focus(id, zoom = .45) { const a = id && partAt(id); if (!a) { camT.x = camT.y = camT.z = 0; dirty = true; return; } const v = P(a[0], a[1]); camT.x = v.x; camT.y = v.y; camT.z = zoom; dirty = true; },
     lightsNow() { return { ...st.lights }; },
-    destroy() { alive = false; ro.disconnect(); renderer.dispose(); el.removeChild(cv); }
+    destroy() { alive = false; ro.disconnect(); for (const t of timers) clearTimeout(t); for (const t of Object.values(vt)) clearTimeout(t); for (const [k, f] of handlers) cv.removeEventListener(k, f); if (cv.parentNode === el) el.removeChild(cv); scene.environment = null; giveBack(renderer, scene); }
   };
 }

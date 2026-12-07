@@ -139,7 +139,8 @@ if '--src' in sys.argv:
         for q in f['quotes']: check(q, f['id'])
     for t in PTASKS:
         for q in t['quotes']: check(q, t['id'])
-        if not any(l['id'] == t['lesson'] or l['id'] == t['lesson'] + 'n' for l in lessons): err(f"{t['id']}: no lesson {t['lesson']}")
+        if 'lesson' in t and not any(l['id'] == t['lesson'] or l['id'] == t['lesson'] + 'n' for l in lessons): err(f"{t['id']}: no lesson {t['lesson']}")
+        if 'qrh' in t and not any(c['title'] == t['qrh'] for c in qrh_cl.values()): err(f"{t['id']}: no QRH checklist {t['qrh']}")
     # nothing left out: every in-scope sentence of the manuals must be taught somewhere
     import subprocess
     r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'gen_facts.py'), '--src', d, '--check'], capture_output=True, text=True)
@@ -238,7 +239,10 @@ def topic_parts(K, V):
             us.append({'kind': 'topic', 'id': t['id'] + (f'-{i + 1}' if n > 1 else '') + ('' if V == 'both' else f'-{V}'), 'title': t['title'] + (f' ({i + 1} of {n})' if n > 1 else ''), 'facts': fs[i * sz:(i + 1) * sz]})
     return [{'title': 'Procedures, technique and dispatch', 'units': us}] if us else []
 def ptasks(base, V):
-    return [t['id'] for t in PTASKS if t['lesson'] == base and (V == 'both' or V in t['variants'])]
+    return [t['id'] for t in PTASKS if t.get('lesson') == base and (V == 'both' or V in t['variants'])]
+def qtasks(title):  # panel tasks that belong to a QRH checklist (failure units)
+    t0 = re.sub(r'\s*\(QRH [\d.]+ version\)$', '', title or '')
+    return [t['id'] for t in PTASKS if t.get('qrh') == t0]
 courses = []
 for cy in cycles:
     V = cy.get('variant', 'max')
@@ -297,9 +301,9 @@ for cy in [c for c in cycles if c.get('variant') == 'max']:
         for u in fm:
             m = next((x for x in fn if x['id'] not in used and pair_title(x['title']) == pair_title(u['title'])), None)
             if m: used.add(m['id'])
-            fu.append({**u, 'kind': 'failure2', 'max': u['id'], 'ng': m['id'] if m else None, 'refs': {'max': u['ref'], 'ng': m['ref'] if m else None}, 'ngTitle': m['title'] if m else None})
+            fu.append({**u, 'kind': 'failure2', 'max': u['id'], 'ng': m['id'] if m else None, 'refs': {'max': u['ref'], 'ng': m['ref'] if m else None}, 'ngTitle': m['title'] if m else None, 'tasks': qtasks(u['title'])})
         for x in fn:
-            if x['id'] not in used: fu.append({**x, 'kind': 'failure2', 'max': None, 'ng': x['id'], 'refs': {'max': None, 'ng': x['ref']}})
+            if x['id'] not in used: fu.append({**x, 'kind': 'failure2', 'max': None, 'ng': x['id'], 'refs': {'max': None, 'ng': x['ref']}, 'tasks': qtasks(x['title'])})
         for u in fu:
             a, b = u['max'] and qrh_cl[u['max']], u['ng'] and qrh_cl[u['ng']]
             if a and b:

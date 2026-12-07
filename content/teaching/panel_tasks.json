@@ -703,5 +703,251 @@
   "variants": [
    "max"
   ]
+ },
+ {
+  "id": "pt-fire-pull",
+  "qrh": "ENGINE FIRE or Engine Severe Damage or Separation",
+  "panel": "fire",
+  "situation": "Engine 1 fire warning. The engine 1 fire switch is lit.",
+  "task": "Pull the engine 1 fire switch.",
+  "conds": {
+   "f1": true
+  },
+  "start": {},
+  "goal": {
+   "fh": {
+    "fire1": [
+     "up"
+    ]
+   }
+  },
+  "done": "Engine 1 fire switch up. The fire signal unlocks it. Up closes the fuel, hydraulic shutoff and engine bleed air valves and arms the bottles.",
+  "quotes": [
+   {
+    "text": "• unlocks related engine fire switch",
+    "src": {
+     "manual": "FCOM",
+     "ref": "8.10.2",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "• arms one discharge squib on each engine fire extinguisher",
+    "src": {
+     "manual": "FCOM",
+     "ref": "8.10.2",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "• closes fuel, hydraulic shutoff and engine bleed air valves",
+    "src": {
+     "manual": "FCOM",
+     "ref": "8.10.2",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "• unlocks related engine fire switch",
+    "src": {
+     "manual": "FCOM",
+     "ref": "8.10.2",
+     "variant": "ng"
+    }
+   },
+   {
+    "text": "• arms one discharge squib on each engine fire extinguisher",
+    "src": {
+     "manual": "FCOM",
+     "ref": "8.10.2",
+     "variant": "ng"
+    }
+   },
+   {
+    "text": "• closes fuel, hydraulic shutoff and engine bleed air valves",
+    "src": {
+     "manual": "FCOM",
+     "ref": "8.10.2",
+     "variant": "ng"
+    }
+   }
+  ],
+  "variants": [
+   "max",
+   "ng"
+  ]
+ },
+ {
+  "id": "pt-fire-disch",
+  "qrh": "ENGINE FIRE or Engine Severe Damage or Separation",
+  "panel": "fire",
+  "situation": "Engine 1 fire warning. The engine 1 fire switch is up.",
+  "task": "Discharge a fire bottle into engine 1.",
+  "conds": {
+   "f1": true
+  },
+  "start": {
+   "fh": {
+    "fire1": "up"
+   }
+  },
+  "goal": {
+   "fh": {
+    "fire1": [
+     "L",
+     "R"
+    ]
+   }
+  },
+  "done": "Engine 1 fire switch turned. Either bottle can go into either engine. The BOTTLE DISCHARGED light comes on a few seconds later.",
+  "quotes": [
+   {
+    "text": "Rotate (left or right) – discharges related fire bottle.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "8.10.2",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "The L or R BOTTLE DISCHARGED light illuminates a few seconds after the engine fire switch is rotated, indicating the bottle has discharged or pressure is low.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "8.20.2",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "Rotate (left or right) – discharges related fire bottle.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "8.10.2",
+     "variant": "ng"
+    }
+   },
+   {
+    "text": "The L or R BOTTLE DISCHARGED light illuminates a few seconds after the engine fire switch is rotated, indicating the bottle has discharged or pressure is low.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "8.20.2",
+     "variant": "ng"
+    }
+   }
+  ],
+  "variants": [
+   "max",
+   "ng"
+  ]
+ },
+ {
+  "id": "pt-fire-locked",
+  "qrh": "ENGINE FIRE or Engine Severe Damage or Separation",
+  "panel": "fire",
+  "situation": "No fire warning on engine 2. The ENG 2 OVERHEAT light is on.",
+  "task": "Pull the engine 2 fire switch.",
+  "conds": {
+   "o2": true
+  },
+  "start": {},
+  "goal": {
+   "fh": {
+    "fire2": [
+     "up"
+    ]
+   }
+  },
+  "done": "Engine 2 fire switch up. An ENG OVERHEAT light also unlocks the engine fire switch.",
+  "quotes": [
+   {
+    "text": "Illumination of an engine fire switch or ENG OVERHEAT light unlocks the engine fire switch.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "8.20.2",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "Illumination of an engine fire switch or ENG OVERHEAT light unlocks the engine fire switch.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "8.20.2",
+     "variant": "ng"
+    }
+   }
+  ],
+  "variants": [
+   "max",
+   "ng"
+  ]
+ },
+ {
+  "id": "pt-press-outflow",
+  "lesson": "J7",
+  "panel": "press",
+  "situation": "Both auto controllers have failed and the mode selector is in MAN. The outflow valve is half open.",
+  "task": "Drive the outflow valve fully open. Hold the switch until the VALVE indication shows fully open.",
+  "conds": {
+   "ctl": "two"
+  },
+  "start": {
+   "knobs": {
+    "mode": "MAN"
+   },
+   "needles": {
+    "valve": 0.5
+   }
+  },
+  "goal": {
+   "knobs": {
+    "mode": [
+     "MAN"
+    ]
+   },
+   "needles": {
+    "valve": [
+     0.98,
+     1
+    ]
+   }
+  },
+  "done": "Outflow valve switch held to OPEN. In MAN the valve moves only while you hold the switch, and full travel takes up to 20 seconds.",
+  "quotes": [
+   {
+    "text": "OPEN – opens outflow valve electrically with pressurization mode selector in MAN position.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.18",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "In MAN mode, the outflow valve full range of motion takes up to 20 seconds.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.40.7",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "OPEN – opens outflow valve electrically with pressurization mode selector in MAN position.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.11",
+     "variant": "ng"
+    }
+   },
+   {
+    "text": "In MAN mode, the outflow valve full range of motion takes up to 20 seconds.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.40.7",
+     "variant": "ng"
+    }
+   }
+  ],
+  "variants": [
+   "max",
+   "ng"
+  ]
  }
 ]

@@ -78,6 +78,8 @@ for name, sp in SPEC.items():
             if t.get('ring'):  # rebuild a round bezel inside radius 'ring' from its clean mirror half
                 cx, cy = t['x'], t['y']; ys, xs = np.nonzero(m); k = (xs - cx) ** 2 + (ys - cy) ** 2 <= t['ring'] ** 2
                 bg[ys[k], xs[k]] = img[ys[k], 2 * cx - xs[k]]
+    if sp.get('needles'):
+        from make_max_panels_lib import erase_needles; bg = erase_needles(bg, sp)
     cv2.imwrite(os.path.join(D, name + '-bg.jpg'), bg, [cv2.IMWRITE_JPEG_QUALITY, 86])
     out = {}
     for pid, ((x, y, w, h), m) in sprites.items():

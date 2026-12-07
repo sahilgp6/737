@@ -301,21 +301,23 @@ new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) i
 
 // ---------- 3D panels: aircraft panel artwork, switches and knobs that move, lights from FCOM logic (systems.js) ----------
 // each panel has MAX artwork (from the vector MAX poster) and NG artwork; the MAX bleed panel has its own logic (BLEED light, no RAM DOOR)
-const P3_MAX_ART = new Set(['fuel', 'press', 'start', 'bleed']);
-const p3On = (id, v) => ['fuel', 'press', 'start', 'bleed'].includes(id);
-const p3Art = (id, v) => v === 'max' && P3_MAX_ART.has(id) ? id + '_max' : id;
+const P3_MAX_ART = new Set(['fuel', 'press', 'start', 'bleed', 'fire']);
+const p3On = (id, v) => ['fuel', 'press', 'start', 'bleed', 'fire'].includes(id);
+// the fire panel uses the MAX drawing for both types (its switches move); the others use each type's own artwork
+const p3Art = (id, v) => id === 'fire' ? 'fire_max' : v === 'max' && P3_MAX_ART.has(id) ? id + '_max' : id;
+const p3Note = (id, v) => id === 'fire' && v === 'ng' ? '<p class="p3note">Panel artwork is from the 737 MAX. The NG fire panel has the same switches and lights.</p>' : '';
 const p3Sys = (SYSTEMS, id, v) => (v === 'max' && SYSTEMS[id + '_max']) || SYSTEMS[id];
 const P3_LEGENDS = { press: ['AUTO FAIL', 'ALTN', 'MANUAL', 'OFF SCHED DESCENT'], fuel: ['ENG VALVE CLOSED', 'SPAR VALVE CLOSED', 'FILTER BYPASS', 'VALVE OPEN', 'LOW PRESSURE'], bleed: ['DUAL BLEED', 'RAM DOOR FULL OPEN', 'PACK', 'WING-BODY OVERHEAT', 'BLEED TRIP OFF'], start: [] };
 const p3HideLamps = (id, v, sc) => p3On(id, v) && Object.values(sc.states).every(st => st.lamps.every(l => P3_LEGENDS[id].includes(l[0])));
-const p3HTML = (id, v) => p3On(id, v) ? `<div class="p3wrap" data-p3="${id}" data-p3v="${v}"><div class="p3"><div class="p3load">LOADING PANEL</div></div><div class="p3msg" aria-live="polite"></div><div class="p3c"></div>${v === 'max' && !P3_MAX_ART.has(id) ? '<p class="p3note">Panel artwork is from the 737NG.</p>' : ''}</div>` : '';
+const p3HTML = (id, v) => p3On(id, v) ? `<div class="p3wrap" data-p3="${id}" data-p3v="${v}"><div class="p3"><div class="p3load">LOADING PANEL</div></div><div class="p3msg" aria-live="polite"></div><div class="p3c"></div>${p3Note(id, v)}</div>` : '';
 let P3LIB = null;
 const p3Lib = () => P3LIB || (P3LIB = Promise.all([import('./panel3d.js'), import('./systems.js'), fetch('assets/panels/panels.json').then(r => r.json())]));
 // normal configuration for each panel when a lesson opens it
 const P3_INIT = { fuel: { toggles: { ctrL: 'down', ctrR: 'down', m1a: 'down', m1f: 'down', m2f: 'down', m2a: 'down' } },
   bleed: { toggles: { recirc: 'down', lpack: 'mid', rpack: 'mid', iso: 'mid', bleed1: 'down', bleed2: 'down', apu: 'up' } }, press: {}, start: {} };
 const P3_COND = { fuel: { lever1: 'IDLE', lever2: 'IDLE' }, bleed: { phase: 'cruise' } };
-const P3_NAMES = { recircL: 'L RECIRC FAN', recircR: 'R RECIRC FAN', ctrL: 'CTR L pump', ctrR: 'CTR R pump', m1a: 'No. 1 AFT pump', m1f: 'No. 1 FWD pump', m2f: 'No. 2 FWD pump', m2a: 'No. 2 AFT pump', xfeed: 'Crossfeed selector', lpack: 'L PACK', rpack: 'R PACK', iso: 'Isolation valve', bleed1: 'Engine 1 BLEED', bleed2: 'Engine 2 BLEED', apu: 'APU BLEED', gasper: 'Gasper fan', recirc: 'Recirc fan', reset: 'TRIP RESET', ovht: 'OVHT TEST', mode: 'Pressurization mode selector', valve: 'Outflow valve switch', start1: 'Engine 1 start switch', start2: 'Engine 2 start switch', ign: 'Ignition select' };
-const P3_LIGHTS = { eng1: 'ENG VALVE CLOSED (1)', eng2: 'ENG VALVE CLOSED (2)', spar1: 'SPAR VALVE CLOSED (1)', spar2: 'SPAR VALVE CLOSED (2)', xvalve: 'Crossfeed VALVE OPEN', fb1: 'FILTER BYPASS (1)', fb2: 'FILTER BYPASS (2)', ctrl: 'CTR L LOW PRESSURE', ctrr: 'CTR R LOW PRESSURE', m1a: 'No. 1 AFT LOW PRESSURE', m1f: 'No. 1 FWD LOW PRESSURE', m2f: 'No. 2 FWD LOW PRESSURE', m2a: 'No. 2 AFT LOW PRESSURE', dual: 'DUAL BLEED', ram1: 'RAM DOOR FULL OPEN (L)', ram2: 'RAM DOOR FULL OPEN (R)', pack1: 'PACK (L)', pack2: 'PACK (R)', wbo1: 'WING-BODY OVERHEAT (L)', wbo2: 'WING-BODY OVERHEAT (R)', bleed1: 'BLEED TRIP OFF (1)', bleed2: 'BLEED TRIP OFF (2)', autofail: 'AUTO FAIL', offsched: 'OFF SCHED DESCENT', altn: 'ALTN', manual: 'MANUAL' };
+const P3_NAMES = { fire1: 'Engine 1 fire switch', fire2: 'Engine 2 fire switch', fireapu: 'APU fire switch', det1: 'OVHT DET (engine 1)', det2: 'OVHT DET (engine 2)', test: 'Fire TEST switch', ext: 'EXT TEST switch', recircL: 'L RECIRC FAN', recircR: 'R RECIRC FAN', ctrL: 'CTR L pump', ctrR: 'CTR R pump', m1a: 'No. 1 AFT pump', m1f: 'No. 1 FWD pump', m2f: 'No. 2 FWD pump', m2a: 'No. 2 AFT pump', xfeed: 'Crossfeed selector', lpack: 'L PACK', rpack: 'R PACK', iso: 'Isolation valve', bleed1: 'Engine 1 BLEED', bleed2: 'Engine 2 BLEED', apu: 'APU BLEED', gasper: 'Gasper fan', recirc: 'Recirc fan', reset: 'TRIP RESET', ovht: 'OVHT TEST', mode: 'Pressurization mode selector', valve: 'Outflow valve switch', start1: 'Engine 1 start switch', start2: 'Engine 2 start switch', ign: 'Ignition select' };
+const P3_LIGHTS = { ovht1: 'ENG 1 OVERHEAT', ovht2: 'ENG 2 OVERHEAT', wheel: 'WHEEL WELL', fault: 'FAULT', apudet: 'APU DET INOP', apubot: 'APU BOTTLE DISCHARGED', bot1: 'L BOTTLE DISCHARGED', bot2: 'R BOTTLE DISCHARGED', extL: 'EXT TEST L', extR: 'EXT TEST R', extA: 'EXT TEST APU', eng1: 'ENG VALVE CLOSED (1)', eng2: 'ENG VALVE CLOSED (2)', spar1: 'SPAR VALVE CLOSED (1)', spar2: 'SPAR VALVE CLOSED (2)', xvalve: 'Crossfeed VALVE OPEN', fb1: 'FILTER BYPASS (1)', fb2: 'FILTER BYPASS (2)', ctrl: 'CTR L LOW PRESSURE', ctrr: 'CTR R LOW PRESSURE', m1a: 'No. 1 AFT LOW PRESSURE', m1f: 'No. 1 FWD LOW PRESSURE', m2f: 'No. 2 FWD LOW PRESSURE', m2a: 'No. 2 AFT LOW PRESSURE', dual: 'DUAL BLEED', ram1: 'RAM DOOR FULL OPEN (L)', ram2: 'RAM DOOR FULL OPEN (R)', pack1: 'PACK (L)', pack2: 'PACK (R)', wbo1: 'WING-BODY OVERHEAT (L)', wbo2: 'WING-BODY OVERHEAT (R)', bleed1: 'BLEED TRIP OFF (1)', bleed2: 'BLEED TRIP OFF (2)', autofail: 'AUTO FAIL', offsched: 'OFF SCHED DESCENT', altn: 'ALTN', manual: 'MANUAL' };
 function p3FromCtl(id, c, cur = {}) {
   if (id === 'press') return { knobs: { mode: c.mode || 'AUTO' } };
   if (id === 'start') { const k = cur.knobs?.start1; return { knobs: { start1: c.sw === 'GRD' ? 'GRD' : k === 'GRD' || !k ? 'OFF' : k } }; }
@@ -345,9 +347,20 @@ async function p3Mount(pw) {
   cc.addEventListener('change', e => { const i = e.target.closest('[data-c]'); if (i) p3Cond(pw, i.dataset.c, i.type === 'checkbox' ? i.checked : i.value, i); });
   p3Guide(pw, c0);
 }
+// fire switch messages, in the FCOM's words where it has them (FCOM 8.10, 8.20)
+function p3HandleMsg(e) {
+  const n = P3_NAMES[e.id] || e.id, eng = e.id !== 'fireapu';
+  if (e.locked) return `${n}: locked. In – normal position, mechanically locked if no fire signal. ${eng ? 'It unlocks when the switch or the ENG OVERHEAT light comes on, or with the lock override.' : 'It unlocks when the switch comes on, or with the lock override.'}`;
+  if (e.discharged) return `${n}: ${e.id === 'fireapu' ? 'APU' : e.discharged} BOTTLE DISCHARGED light on.`;
+  if (e.pos === 'up') return eng ? `${n}: up. Arms one discharge squib on each engine fire extinguisher, closes fuel, hydraulic shutoff and engine bleed air valves. Turn it left or right to discharge a bottle.` : `${n}: up. Arms the APU bottle squib, closes the fuel shutoff valve, APU bleed air valve and APU inlet door. Turn it to discharge.`;
+  if (e.pos === 'L' || e.pos === 'R') return eng ? `${n}: turned ${e.pos === 'L' ? 'left' : 'right'}. Discharges the ${e.pos} bottle into the engine.` : `${n}: turned. Discharges the APU fire bottle.`;
+  if (e.pos === 'in') return `${n}: in.`;
+  return n;
+}
 function p3Change(pw, e) {
   const p = pw._p, id = pw.dataset.p3, sch = pw.closest('.schem');
   if (e.kind === 'light') { p3Say(pw, e.system ? `${P3_LIGHTS[e.id] || e.id}: this light follows the system. Change a switch or a condition.` : ''); return; }
+  if (e.kind === 'handle') { p3Say(pw, p3HandleMsg(e)); return; }
   p3Say(pw, `${e.kind === 'button' ? e.label : `${P3_NAMES[e.id] || e.id}: ${e.label}`}${e.held ? ' (held)' : e.released ? ' (released)' : ''}`);
   if (!sch || !p || p === 'loading') return;
   const c = ctlOf(sch);
@@ -531,7 +544,7 @@ async function factQuota() {
 
 // ---------- panel explorer (Look up): any panel, every switch, the conditions box open ----------
 function openPanel(id) {
-  const S = screen({ title: { fuel: 'Fuel panel', bleed: 'Bleed air panel', press: 'Pressurization panel', start: 'Engine start panel' }[id] + ` · ${V.toUpperCase()}` });
+  const S = screen({ title: { fuel: 'Fuel panel', bleed: 'Bleed air panel', press: 'Pressurization panel', start: 'Engine start panel', fire: 'Fire protection panel' }[id] + ` · ${V.toUpperCase()}` });
   S.show(`<p class="soft" style="margin:0 0 10px">Set any switch. Change a condition below the panel. The lights follow the FCOM logic for the ${V.toUpperCase()}.</p>${p3HTML(id, V)}`);
   const pw = $('.p3wrap', S.body); p3Mount(pw);
 }
@@ -540,14 +553,15 @@ let PT = null;
 const ptData = async () => PT || (PT = j('data/panel_tasks.json').then(a => new Map(a.map(t => [t.id, t]))));
 function ptMet(t, p) {
   const st = p.state, L = p.lightsNow();
-  for (const g of ['toggles', 'knobs']) for (const [k, ok] of Object.entries(t.goal[g] || {})) if (!ok.includes(st[g][k])) return false;
+  for (const g of ['toggles', 'knobs', 'fh']) for (const [k, ok] of Object.entries(t.goal[g] || {})) if (!ok.includes(st[g][k])) return false;
   for (const [k, v] of Object.entries(t.goal.lights || {})) if ((L[k] || 0) !== v) return false;
+  for (const [k, [lo, hi]] of Object.entries(t.goal.needles || {})) { const v = st.needles?.[k] ?? -1; if (v < lo || v > hi) return false; }
   return true;
 }
 function panelTask(S, t, label) {
   return new Promise(async done => {
     const tv = t.variants.includes(V) ? V : t.variants[0]; const qs = t.quotes.filter(q => q.src.variant === tv);
-    S.show(`<div class="k">${esc(label)}</div><div class="q">${esc(t.task)}</div><p class="soft" style="margin:6px 0 10px">${esc(t.situation)}</p><div class="p3wrap" data-p3t="${t.panel}"><div class="p3"><div class="p3load">LOADING PANEL</div></div><div class="p3msg" aria-live="polite"></div>${tv === 'max' && !P3_MAX_ART.has(t.panel) ? '<p class="p3note">Panel artwork is from the 737NG.</p>' : ''}</div><div data-fb></div>`, `<button class="btn amb" data-go>Check</button>`);
+    S.show(`<div class="k">${esc(label)}</div><div class="q">${esc(t.task)}</div><p class="soft" style="margin:6px 0 10px">${esc(t.situation)}</p><div class="p3wrap" data-p3t="${t.panel}"><div class="p3"><div class="p3load">LOADING PANEL</div></div><div class="p3msg" aria-live="polite"></div>${p3Note(t.panel, tv)}</div><div data-fb></div>`, `<button class="btn amb" data-go>Check</button>`);
     const pw = $('.p3wrap', S.body); let p = null, tries = 0;
     try {
       const [{ mountPanel3D }, { SYSTEMS, condDefaults }, spec] = await p3Lib(); const sys = p3Sys(SYSTEMS, t.panel, tv);
@@ -570,6 +584,7 @@ function panelTask(S, t, label) {
     };
   });
 }
+const withVStep = (v, st) => ({ teach: () => withV(v, st.teach) });
 const ptRating = ok => ok === 'hard' ? Rating.Hard : ok ? Rating.Good : Rating.Again;
 const ptStep = (S, t, label) => ({ teach: async () => { const ok = await panelTask(S, t, label); await grade(`pt:${t.id}`, ptRating(ok)); return ok === true; } });
 // a lesson's panel tasks and its priority facts, after its own checks
@@ -621,6 +636,7 @@ async function runFailure(key, other = null, u = null) {
   const gd = lead ? storyFor(lead.id).branches.filter(b => ['ground', 'dispatch'].includes(b.key)) : [];
   if (gd.length) steps.push({ teach: () => teach(S, `<div class="k">On the ground and dispatch</div>${gd.map(b => `<h2>${esc(b.title)}</h2><div class="list">${(b.quotes || []).map(q => `<div class="li"><span class="n">•</span><span>${esc(q.text)} ${srcTag(q.src)}</span></div>`).join('')}</div>`).join('')}`) });
   if (ia.length > 1) steps.push({ teach: () => iaDrill(S, key, 'From memory') });
+  { const T_ = await ptData(); for (const id of u?.tasks || []) { const t = T_.get(id); if (t && t.variants.includes(c.variant)) steps.push(withVStep(c.variant, ptStep(S, t, `On the panel · QRH ${c.ref}`))); } }
   const r = await runQueue(S, steps);
   await finishUnit(S, key, c.title, r.asked ? `Right first time: ${r.firstRight} of ${r.asked}.` : '', [...failureCards(key), ...(other ? [...failureCards(other), ...difFail(c, CL(other)).slice(0, 3).map((_, i) => `dif:f:${key}|${other}:${i}`)] : []), ...lights.filter(it => it[V]).map(it => `c2i:${it.id}:${V}`)]);
 }
@@ -1243,7 +1259,7 @@ async function render() {
     $$('[data-qb]', root).forEach(b => b.onclick = () => runQB(b.dataset.qb));
   }
   if (TAB === 'lookup') {
-    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">Look up</span>${varSeg()}</div><h1>Find anything</h1><input class="search" id="q" type="search" placeholder="A light, alert or QRH checklist" aria-label="Search"><div class="k" style="margin:14px 0 6px">Panels: try any switch</div><div class="grid2">${[['fuel', 'Fuel'], ['bleed', 'Bleed air'], ['press', 'Pressurization'], ['start', 'Engine start']].map(([k, t]) => `<button class="tile" data-panel="${k}"><b>${t}</b><span class="muted" style="font-size:13px">${V.toUpperCase()} panel</span></button>`).join('')}</div><div id="res"></div>
+    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">Look up</span>${varSeg()}</div><h1>Find anything</h1><input class="search" id="q" type="search" placeholder="A light, alert or QRH checklist" aria-label="Search"><div class="k" style="margin:14px 0 6px">Panels: try any switch</div><div class="grid2">${[['fuel', 'Fuel'], ['bleed', 'Bleed air'], ['press', 'Pressurization'], ['start', 'Engine start'], ['fire', 'Fire protection']].map(([k, t]) => `<button class="tile" data-panel="${k}"><b>${t}</b><span class="muted" style="font-size:13px">${V.toUpperCase()} panel</span></button>`).join('')}</div><div id="res"></div>
     ${cy.systems.map(s => `<h2>${esc(s.title)}</h2>${(s.checklists || []).filter(k => CL(k).verified).map(k => `<button class="row" data-fail="${k}"><span class="tag amb">QRH ${esc(CL(k).ref)}</span><span>${esc(CL(k).title)}</span><span class="chev">›</span></button>`).join('')}`).join('')}</div>`;
     root.onclick = e => { const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item); const f = e.target.closest('[data-fail]'); if (f) openFailureRef(f.dataset.fail); const pn = e.target.closest('[data-panel]'); if (pn) openPanel(pn.dataset.panel); };
     $('#q', root).oninput = e => {

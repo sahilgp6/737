@@ -105,6 +105,10 @@ export const SYSTEMS = {
         offsched: c.abort && m !== 'MAN' && c.ctl !== 'two' ? 1 : 0,
       };
     },
+    // outflow VALVE position: the switch moves the valve only with the mode selector in MAN ("OPEN – opens outflow valve electrically
+    // with pressurization mode selector in MAN position"); "In MAN mode, the outflow valve full range of motion takes up to 20 seconds."
+    // (FCOM 2.10, 2.40). The needle moves toward the side the switch is marked (CLOSE left, OPEN right).
+    needles: { valve: (st, c, v, dt) => st.knobs.mode !== 'MAN' ? v : st.toggles.valve === 'right' ? v + dt / 20 : st.toggles.valve === 'left' ? v - dt / 20 : v },
   },
 
   start: {
@@ -122,7 +126,17 @@ export const SYSTEMS = {
       { id: 'lapu', label: 'APU detector loop fails', chk: true },
       { id: 'bL', label: 'L bottle discharged or low pressure', chk: true }, { id: 'bR', label: 'R bottle discharged or low pressure', chk: true },
       { id: 'bA', label: 'APU bottle discharged or low pressure', chk: true },
+      { id: 'ovr1', label: 'Lock override pressed, engine 1 fire switch', chk: true },
+      { id: 'ovr2', label: 'Lock override pressed, engine 2 fire switch', chk: true },
+      { id: 'ovrA', label: 'Lock override pressed, APU fire switch', chk: true },
     ],
+    // "Illumination of an engine fire switch or ENG OVERHEAT light unlocks the engine fire switch. The switches may also be unlocked
+    // manually." (FCOM 8.20) "Fire Switch Override: Push – unlocks fire switch." (FCOM 8.10). A lit switch is unlocked by the panel itself.
+    unlocked(id, st, c, L) { return id === 'fire1' ? !!(L.ovht1 || c.ovr1) : id === 'fire2' ? !!(L.ovht2 || c.ovr2) : !!c.ovrA; },
+    // "Rotating the engine fire switch electrically "fires" a squib, discharging the extinguishing agent into the related engine. Rotating
+    // the switch the other way discharges the remaining bottle." (FCOM 8.20) Left discharges the L bottle, right the R bottle, as the
+    // handle is marked (DISCH L, R). APU: "Rotate (left or right) – discharges APU fire bottle." (FCOM 8.10)
+    discharge(id, side) { return id === 'fireapu' ? ['disA'] : [side === 'L' ? 'disL' : 'disR']; },
     lights(st, c) {
       const t = st.toggles.test, ovhtTest = t === 'right', faultTest = t === 'left';
       // FAULT: OVHT DET NORMAL - both loops of an engine failed; A or B - the selected loop failed
@@ -133,7 +147,7 @@ export const SYSTEMS = {
         wheel: c.fww || ovhtTest ? 1 : 0,
         fault: faultTest || loopFault(st.toggles.det1, c.l1a, c.l1b) || loopFault(st.toggles.det2, c.l2a, c.l2b) ? 1 : 0,
         apudet: faultTest || c.lapu ? 1 : 0,
-        bot1: c.bL ? 1 : 0, bot2: c.bR ? 1 : 0, apubot: c.bA ? 1 : 0,
+        bot1: c.bL || c.disL ? 1 : 0, bot2: c.bR || c.disR ? 1 : 0, apubot: c.bA || c.disA ? 1 : 0,
         extL: ext ? 1 : 0, extR: ext ? 1 : 0, extA: ext ? 1 : 0,
         _handles: { fire1: c.f1 || ovhtTest, fireapu: c.fapu || ovhtTest, fire2: c.f2 || ovhtTest },
       };
