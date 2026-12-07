@@ -114,7 +114,8 @@
   "titles": [
    "FAULT - IRS",
    "ALIGN - IRS",
-   "IRS FAULT"
+   "IRS FAULT",
+   "IRS FAULT (QRH 11.14 version)"
   ]
  },
  {
@@ -1278,7 +1279,8 @@
   "ref": "10.14",
   "titles": [
    "DSPLY SOURCE",
-   "DISPLAY SOURCE"
+   "DISPLAY SOURCE",
+   "DISPLAY SOURCE (QRH 10.14 version)"
   ]
  },
  {
@@ -1793,7 +1795,8 @@
   "variant": "ng",
   "ref": "11.16",
   "titles": [
-   "UNABLE REQD NAV PERF - RNP"
+   "UNABLE REQD NAV PERF - RNP",
+   "UNABLE REQD NAV PERF - RNP (QRH 11.16 version)"
   ]
  },
  {
@@ -1955,7 +1958,8 @@
   "variant": "max",
   "ref": "7.36",
   "titles": [
-   "One Engine Inoperative Landing"
+   "One Engine Inoperative Landing",
+   "One Engine Inoperative Landing (QRH 7.36 version)"
   ]
  },
  {
@@ -1963,7 +1967,8 @@
   "variant": "max",
   "ref": "7.40",
   "titles": [
-   "One Engine Inoperative Landing"
+   "One Engine Inoperative Landing",
+   "One Engine Inoperative Landing (QRH 7.40 version)"
   ]
  },
  {
@@ -2092,7 +2097,8 @@
   "variant": "max",
   "ref": "11.18",
   "titles": [
-   "IRS FAULT"
+   "IRS FAULT",
+   "IRS FAULT (QRH 11.18 version)"
   ]
  },
  {
@@ -2382,7 +2388,8 @@
   "variant": "ng",
   "ref": "10.16",
   "titles": [
-   "DISPLAY SOURCE"
+   "DISPLAY SOURCE",
+   "DISPLAY SOURCE (QRH 10.16 version)"
   ]
  },
  {
@@ -2407,7 +2414,8 @@
   "variant": "ng",
   "ref": "11.18",
   "titles": [
-   "UNABLE REQD NAV PERF - RNP"
+   "UNABLE REQD NAV PERF - RNP",
+   "UNABLE REQD NAV PERF - RNP (QRH 11.18 version)"
   ]
  },
  {

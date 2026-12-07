@@ -79,9 +79,9 @@
 "sys": "press",
 "section": "Limitations",
 "text": "Both the cabin altitude warning and takeoff configuration warning use the same intermittent horn.",
-"state": "explained",
-"lesson": "J6",
-"match": 1.0
+"state": "taught",
+"unit": "J6",
+"card": "fx6895c42f76"
 },
 {
 "manual": "FCOM",
@@ -649,9 +649,9 @@
 "sys": "engine",
 "section": "Limitations",
 "text": "Engine ignition must be on for: • takeoff • landing • operation in heavy rain • anti-ice operation.",
-"state": "explained",
-"lesson": "E7n",
-"match": 1.0
+"state": "taught",
+"unit": "ET3",
+"card": "fx0776ac6666"
 },
 {
 "manual": "FCOM",
@@ -693,9 +693,9 @@
 "sys": "press",
 "section": "Limitations",
 "text": "APU bleed valve must be closed when: • ground air connected and isolation valve open • engine no. 1 bleed valve open • isolation and engine no. 2 bleed valves open.",
-"state": "explained",
-"lesson": "A7n",
-"match": 1.0
+"state": "taught",
+"unit": "A2",
+"card": "fx06195fbef5"
 },
 {
 "manual": "FCOM",
@@ -1131,9 +1131,9 @@
 "sys": "engine",
 "section": "Normal procedures",
 "text": "Each start attempt is limited to 2 minutes of starter usage. • A minimum of 10 seconds is needed between start attempts.",
-"state": "explained",
-"lesson": "E6n",
-"match": 1.0
+"state": "taught",
+"unit": "E5",
+"card": "fx0f84b8a812"
 },
 {
 "manual": "FCOM",
@@ -2075,9 +2075,9 @@
 "sys": "fuel",
 "section": "Supplementary procedures",
 "text": "At high altitude, without fuel pump pressure, thrust deterioration or engine flameout may occur.",
-"state": "explained",
-"lesson": "F3",
-"match": 0.91
+"state": "taught",
+"unit": "F2",
+"card": "fxa2245e67d4"
 },
 {
 "manual": "FCOM",
@@ -2086,9 +2086,9 @@
 "sys": "fuel",
 "section": "Supplementary procedures",
 "text": "At high altitude, without fuel pump pressure, thrust deterioration or engine flameout may occur.",
-"state": "explained",
-"lesson": "F3",
-"match": 0.91
+"state": "taught",
+"unit": "F2",
+"card": "fxa2245e67d4"
 },
 {
 "manual": "FCOM",
@@ -3445,9 +3445,9 @@
 "sys": "press",
 "section": "System description",
 "text": "AUTO – • closes isolation valve if both engine BLEED air switches are ON and both air conditioning PACK switches are AUTO or HIGH • opens isolation valve automatically if either engine BLEED air or air conditioning PACK switch positioned OFF.",
-"state": "explained",
-"lesson": "A2n",
-"match": 0.96
+"state": "taught",
+"unit": "A2",
+"card": "fxe27c4dd871"
 },
 {
 "manual": "FCOM",
@@ -4016,50 +4016,6 @@
 "ref": "2.10.11",
 "sys": "press",
 "section": "System description",
-"text": "ALTN – pressurization system controlled automatically using ALTN controller.",
-"state": "taught",
-"unit": "J3",
-"card": "fx1270272851"
-},
-{
-"manual": "FCOM",
-"variant": "max",
-"ref": "2.10.18",
-"sys": "press",
-"section": "System description",
-"text": "ALTN – pressurization system controlled automatically using ALTN controller.",
-"state": "taught",
-"unit": "J3",
-"card": "fx1270272851"
-},
-{
-"manual": "FCOM",
-"variant": "ng",
-"ref": "2.10.11",
-"sys": "press",
-"section": "System description",
-"text": "MAN – • pressurization system controlled manually by outflow valve switch • both auto controllers bypassed.",
-"state": "taught",
-"unit": "J7",
-"card": "fxf0e6f4b743"
-},
-{
-"manual": "FCOM",
-"variant": "max",
-"ref": "2.10.18",
-"sys": "press",
-"section": "System description",
-"text": "MAN – • pressurization system controlled manually by outflow valve switch • both auto controllers bypassed.",
-"state": "taught",
-"unit": "J7",
-"card": "fxf0e6f4b743"
-},
-{
-"manual": "FCOM",
-"variant": "ng",
-"ref": "2.10.11",
-"sys": "press",
-"section": "System description",
 "text": "12 Cabin /Flight Altitude (CAB ALT)(FLT ALT) Placard Used to determine setting for cabin altitude when operating in manual mode.",
 "state": "taught",
 "unit": "J7",
@@ -4369,9 +4325,9 @@
 "sys": "press",
 "section": "System description",
 "text": "When the aircraft is on the ground or the flaps are down, and both air conditioning pack switches are set to AUTO, and engine BLEED air switches are both set to ON, if one pack fails or one engine fails or a pack switch is selected to OFF, the remaining pack will not automatically switch to high air flow.",
-"state": "explained",
-"lesson": "A4n",
-"match": 1.0
+"state": "taught",
+"unit": "A1",
+"card": "fxb5c25436ca"
 },
 {
 "manual": "FCOM",
@@ -4688,9 +4644,9 @@
 "sys": "press",
 "section": "System description",
 "text": "The right controller controls the forward cabin zone and provides primary control for the flight deck.",
-"state": "explained",
-"lesson": "A5n",
-"match": 0.91
+"state": "taught",
+"unit": "A5",
+"card": "fx57389303cf"
 },
 {
 "manual": "FCOM",
@@ -4699,9 +4655,9 @@
 "sys": "press",
 "section": "System description",
 "text": "Failure of both the primary and standby controls will illuminate the lights automatically.",
-"state": "explained",
-"lesson": "A4n",
-"match": 1.0
+"state": "taught",
+"unit": "J1",
+"card": "fxc43bdda107"
 },
 {
 "manual": "FCOM",
@@ -4743,9 +4699,9 @@
 "sys": "press",
 "section": "System description",
 "text": "The amber ZONE TEMP light will illuminate upon Master Caution Recall to indicate failure of the associated zone control.",
-"state": "explained",
-"lesson": "A5n",
-"match": 0.93
+"state": "taught",
+"unit": "A5",
+"card": "fxdf2f4abf79"
 },
 {
 "manual": "FCOM",
@@ -7856,9 +7812,9 @@
 "sys": "engine",
 "section": "System description",
 "text": "The maximum rated thrust is available at the forward stop.",
-"state": "explained",
-"lesson": "E3n",
-"match": 1.0
+"state": "taught",
+"unit": "E2",
+"card": "fx5460a302dd"
 },
 {
 "manual": "FCOM",
@@ -9561,9 +9517,9 @@
 "sys": "pitot",
 "section": "System description",
 "text": "The air data module connected to the Captain’s static ports sends information to the left ADIRU, while the air data module connected to the First Officer’s static ports sends information to the right ADIRU.",
-"state": "explained",
-"lesson": "P1",
-"match": 1.0
+"state": "taught",
+"unit": "P1",
+"card": "fx52cdc6ac76"
 },
 {
 "manual": "FCOM",
@@ -9572,9 +9528,9 @@
 "sys": "pitot",
 "section": "System description",
 "text": "The air data module connected to the Captain’s static ports sends information to the left ADIRU, while the air data module connected to the First Officer’s static ports sends information to the right ADIRU.",
-"state": "explained",
-"lesson": "P1",
-"match": 1.0
+"state": "taught",
+"unit": "P1",
+"card": "fx52cdc6ac76"
 },
 {
 "manual": "FCOM",
@@ -9685,28 +9641,6 @@
 "state": "taught",
 "unit": "F1",
 "card": "fx447f3b59ea"
-},
-{
-"manual": "FCOM",
-"variant": "ng",
-"ref": "12.10.2",
-"sys": "fuel",
-"section": "System description",
-"text": "Open – connects engine No. 1 and No. 2 fuel feed lines.",
-"state": "taught",
-"unit": "F1",
-"card": "fx99052b8d07"
-},
-{
-"manual": "FCOM",
-"variant": "max",
-"ref": "12.10.2",
-"sys": "fuel",
-"section": "System description",
-"text": "Open – connects engine No. 1 and No. 2 fuel feed lines.",
-"state": "taught",
-"unit": "F1",
-"card": "fx99052b8d07"
 },
 {
 "manual": "FCOM",
@@ -10067,9 +10001,9 @@
 "sys": "fuel",
 "section": "System description",
 "text": "The fuel system supplies fuel to the engines and the APU. Fuel is contained in three tanks located within the wings and wing center section.",
-"state": "explained",
-"lesson": "F1",
-"match": 1.0
+"state": "taught",
+"unit": "F5",
+"card": "fx65b5f890ca"
 },
 {
 "manual": "FCOM",
@@ -10078,9 +10012,9 @@
 "sys": "fuel",
 "section": "System description",
 "text": "The fuel system supplies fuel to the engines and the APU. Fuel is contained in three tanks located within the wings and wing center section.",
-"state": "explained",
-"lesson": "F1",
-"match": 1.0
+"state": "taught",
+"unit": "F5",
+"card": "fx65b5f890ca"
 },
 {
 "manual": "FCOM",
@@ -10373,9 +10307,9 @@
 "sys": "fuel",
 "section": "System description",
 "text": "With the main tank fuel pump No. 1 FWD Switch ON, the center tank fuel scavenge jet pump operates automatically to transfer any remaining center tank fuel to main tank No. 1.",
-"state": "explained",
-"lesson": "F5",
-"match": 1.0
+"state": "taught",
+"unit": "FT1",
+"card": "fxcddf3b2cba"
 },
 {
 "manual": "FCOM",
@@ -10384,9 +10318,9 @@
 "sys": "fuel",
 "section": "System description",
 "text": "Fuel transfer begins when main tank No. 1 quantity is about one-half.",
-"state": "explained",
-"lesson": "F5",
-"match": 1.0
+"state": "taught",
+"unit": "FT1",
+"card": "fx5dede0f9d2"
 },
 {
 "manual": "FCOM",
@@ -10439,9 +10373,9 @@
 "sys": "fuel",
 "section": "System description",
 "text": "A sensor in main tank No. 1 allows monitoring of fuel temperature.",
-"state": "explained",
-"lesson": "F5",
-"match": 1.0
+"state": "taught",
+"unit": "F5",
+"card": "fxd04a22cf32"
 },
 {
 "manual": "FCOM",
@@ -10483,9 +10417,9 @@
 "sys": "fuel",
 "section": "System description",
 "text": "If the AC fuel pumps are not operating, fuel is suction fed from main tank No. 1.",
-"state": "explained",
-"lesson": "F5",
-"match": 1.0
+"state": "taught",
+"unit": "F3",
+"card": "fx9e62f6337c"
 },
 {
 "manual": "FCOM",
@@ -11347,9 +11281,9 @@
 "sys": "press",
 "section": "Limitations",
 "text": "APU bleed valve must be closed when: • ground air connected and isolation valve is open • engine no. 1 bleed valve is open • isolation and engine no. 2 bleed valves open.",
-"state": "explained",
-"lesson": "A7",
-"match": 1.0
+"state": "taught",
+"unit": "A2",
+"card": "fxbd457d9f56"
 },
 {
 "manual": "FCOM",
@@ -11456,9 +11390,9 @@
 "sys": "engine",
 "section": "Normal procedures",
 "text": "Each start attempt is limited to 3 minutes of starter usage. • A minimum of 10 seconds is needed between start attempts.",
-"state": "explained",
-"lesson": "E6",
-"match": 1.0
+"state": "taught",
+"unit": "E5",
+"card": "fxfe36c64c08"
 },
 {
 "manual": "FCOM",
@@ -11840,9 +11774,9 @@
 "sys": "press",
 "section": "System description",
 "text": "AUTO – • closes isolation valve if both engine BLEED air switches are ON and both air conditioning PACK switches are AUTO or HIGH • opens isolation valve automatically if either engine BLEED air or air conditioning PACK switch positioned OFF. OPEN – opens isolation valve.",
-"state": "explained",
-"lesson": "A2",
-"match": 0.97
+"state": "taught",
+"unit": "A2",
+"card": "fxa248ee0749"
 },
 {
 "manual": "FCOM",
@@ -11895,9 +11829,9 @@
 "sys": "press",
 "section": "System description",
 "text": "AUTO – • in-flight – • the left recirculation fan operates if both packs are operating unless either PACK switch is in HIGH • the right recirculation fan operates if both packs are operating unless both PACK switches are in HIGH. • on the ground – • the left recirculation fan operates unless both PACK switches are in.",
-"state": "explained",
-"lesson": "A6",
-"match": 1.0
+"state": "taught",
+"unit": "A6",
+"card": "fxa83e344c82"
 },
 {
 "manual": "FCOM",
@@ -12236,9 +12170,9 @@
 "sys": "press",
 "section": "System description",
 "text": "When the aircraft is on the ground or the flaps are down, and both air conditioning pack switches are set to AUTO, and Engine BLEED Air Switches are both set to ON, if one pack fails or one engine fails or a pack switch is selected to OFF, the remaining pack will not automatically transfer to high air flow.",
-"state": "explained",
-"lesson": "A4",
-"match": 1.0
+"state": "taught",
+"unit": "A1",
+"card": "fx4050fdf226"
 },
 {
 "manual": "FCOM",
@@ -12753,9 +12687,9 @@
 "sys": "engine",
 "section": "System description",
 "text": "Alert remains until – • engine recovers; or • start lever moved to CUTOFF; or • engine fire switch pulled.",
-"state": "explained",
-"lesson": "E2",
-"match": 1.0
+"state": "taught",
+"unit": "E5",
+"card": "fx79e207c3a1"
 },
 {
 "manual": "FCOM",
@@ -12852,9 +12786,9 @@
 "sys": "engine",
 "section": "System description",
 "text": "OFF – • ignition normally off • both igniters are activated when engine start lever is in IDLE and: • an uncommanded rapid decrease in N2 occurs or, • N2 is between 86% and 66%.",
-"state": "explained",
-"lesson": "E7",
-"match": 0.94
+"state": "taught",
+"unit": "E7",
+"card": "fx6cc2203c82"
 },
 {
 "manual": "FCOM",
@@ -12863,9 +12797,9 @@
 "sys": "engine",
 "section": "System description",
 "text": "CONT – • provides ignition to selected igniters when engine is operating and engine start lever is in IDLE • in flight - provides ignition to both igniters when N2 is below idle and engine start lever is in IDLE FLT – provides ignition to both igniters when engine start lever is in IDLE.",
-"state": "explained",
-"lesson": "E7",
-"match": 0.97
+"state": "taught",
+"unit": "E7",
+"card": "fx188991e575"
 },
 {
 "manual": "FCOM",
@@ -13347,9 +13281,9 @@
 "sys": "engine",
 "section": "System description",
 "text": "The engine start switch returns to OFF, the engine bleed air valve returns to the selected position, and the start valve closes.",
-"state": "explained",
-"lesson": "E5",
-"match": 0.93
+"state": "taught",
+"unit": "E7",
+"card": "fxd7f1feafb8"
 },
 {
 "manual": "FCOM",
@@ -13723,7 +13657,7 @@
 "text": "Each engine has its own engine fuel manifold.",
 "state": "explained",
 "lesson": "F4",
-"match": 1.0
+"match": 0.92
 },
 {
 "manual": "FCOM",
@@ -17525,9 +17459,9 @@
 "sys": "press",
 "section": "Training manual: Cabin Altitude Warning",
 "text": "In flight, the CABIN ALTITUDE light illuminates when the cabin altitude exceeds 10,000 feet.",
-"state": "explained",
-"lesson": "J6",
-"match": 0.9
+"state": "taught",
+"unit": "J6",
+"card": "fxbafbf27513"
 },
 {
 "manual": "FCTM",
@@ -21079,7 +21013,7 @@
 "section": "MEL (MAX)",
 "text": "MEL 21-32-01 Positive Pressure Relief Valves (21-32-01A): when may it be inoperative?",
 "state": "taught",
-"unit": "JT4",
+"unit": "J4",
 "card": "fx4b2865d056"
 },
 {
@@ -21090,7 +21024,7 @@
 "section": "MEL (MAX)",
 "text": "MEL 21-32-01 Positive Pressure Relief Valves (21-32-01B): when may it be inoperative?",
 "state": "taught",
-"unit": "JT4",
+"unit": "J4",
 "card": "fxf541fcb5d6"
 },
 {
@@ -21101,7 +21035,7 @@
 "section": "MEL (MAX)",
 "text": "MEL 21-32-01 Positive Pressure Relief Valves (21-32-01B): what does the crew do (O)?",
 "state": "taught",
-"unit": "JT4",
+"unit": "J4",
 "card": "fx468c767570"
 },
 {

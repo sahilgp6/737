@@ -1,5 +1,6 @@
 {
  "qrhc.max.0.1.emergency-descent": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •Cabin altitude cannot be controlled •A rapid descent is needed.",
   "objective": null,
   "lines": [
@@ -229,6 +230,7 @@
   "verified": true
  },
  "qrhc.max.0.4.ditching": {
+  "conditionOnly": false,
   "condition": "Airplane ditching and evacuation are needed.",
   "objective": null,
   "lines": [
@@ -590,6 +592,7 @@
   "verified": true
  },
  "qrhc.max.1.1.automatic-unlock": {
+  "conditionOnly": false,
   "condition": "The correct emergency access code is entered.",
   "objective": "To deny unauthorized access to the flight deck before the door automatically unlocks.",
   "lines": [
@@ -614,6 +617,7 @@
   "verified": true
  },
  "qrhc.max.1.2.cargo-door": {
+  "conditionOnly": false,
   "condition": "One or more cargo doors are not closed and secure.",
   "objective": null,
   "lines": [
@@ -875,12 +879,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "E",
-    "immediate": false,
-    "step": 16
    }
   ],
   "pdfPages": [
@@ -894,6 +892,7 @@
   "verified": true
  },
  "qrhc.max.1.4.elt": {
+  "conditionOnly": false,
   "condition": "The emergency locator transmitter is on.",
   "objective": null,
   "lines": [
@@ -917,6 +916,7 @@
   "verified": true
  },
  "qrhc.max.1.5.emergency-exit-lights-not-armed": {
+  "conditionOnly": false,
   "condition": "The emergency exit lights switch is not ARMED.",
   "objective": null,
   "lines": [
@@ -968,6 +968,7 @@
   "verified": true
  },
  "qrhc.max.1.6.entry-door": {
+  "conditionOnly": false,
   "condition": "One or more entry doors are not closed and secure.",
   "objective": null,
   "lines": [
@@ -1065,6 +1066,7 @@
   "verified": true
  },
  "qrhc.max.1.7.equipment-door": {
+  "conditionOnly": false,
   "condition": "The equipment door is not closed and secure.",
   "objective": null,
   "lines": [
@@ -1351,6 +1353,7 @@
   "verified": true
  },
  "qrhc.max.1.10.lock-fail": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •The FLIGHT DECK ACCESS SYSTEM switch is OFF •The lock is failed.",
   "objective": "To remove electrical power from the lock to prevent a possible overheat. Do if conditions allow a crew member to leave the seat.",
   "lines": [
@@ -1370,12 +1373,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "LE",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -1387,6 +1384,7 @@
   "verified": true
  },
  "qrhc.max.1.10.overwing-door": {
+  "conditionOnly": false,
   "condition": "One or more overwing doors are not closed and secure.",
   "objective": null,
   "lines": [
@@ -1444,6 +1442,7 @@
   "verified": true
  },
  "qrhc.max.1.11.passenger-oxygen-on": {
+  "conditionOnly": true,
   "condition": "The passenger oxygen system is on.",
   "objective": null,
   "lines": [],
@@ -1456,6 +1455,7 @@
   "verified": true
  },
  "qrhc.max.1.12.service-door": {
+  "conditionOnly": false,
   "condition": "One or more service doors are not closed and secure.",
   "objective": null,
   "lines": [
@@ -1542,12 +1542,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "Tail Strike ►►15.7",
-    "immediate": false,
-    "step": 3
    }
   ],
   "pdfPages": [
@@ -1559,6 +1553,7 @@
   "verified": true
  },
  "qrhc.max.1.13.window-damage-forward-l1-l2-r1-r2": {
+  "conditionOnly": false,
   "condition": "A forward flight deck window has one or more of these: •An electrical arc •A delamination •A crack •Is shattered.",
   "objective": "To remove electrical power, if needed, to prevent arcing. To reduce differential pressure and descend if the inner pane is shattered or cracked. L3 L2 L1 R1 R2 R3",
   "lines": [
@@ -1834,6 +1829,7 @@
   "verified": true
  },
  "qrhc.max.1.16.window-damage-unheated-side-l3-r3": {
+  "conditionOnly": false,
   "condition": "An unheated side flight deck window has one or more of these: •A crack •Is shattered.",
   "objective": "To reduce differential pressure to 0 psi if both panes are shattered or cracked. L3 L2 L1 R1 R2 R3",
   "lines": [
@@ -2119,12 +2115,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "W",
-    "immediate": false,
-    "step": 19
    }
   ],
   "pdfPages": [
@@ -2139,6 +2129,7 @@
   "verified": true
  },
  "qrhc.max.1.19.window-open": {
+  "conditionOnly": false,
   "condition": "A side window opens during takeoff or in flight.",
   "objective": null,
   "lines": [
@@ -2214,6 +2205,7 @@
   "verified": true
  },
  "qrhc.max.2.1.cabin-altitude-warning-or-rapid-depressu": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •A cabin altitude exceedance •In flight, the intermittent cabin altitude/configuration warning horn sounds or a CABIN ALTITUDE light illuminates.",
   "objective": null,
   "lines": [
@@ -2399,16 +2391,6 @@
    },
    {
     "t": "end"
-   },
-   {
-    "t": "text",
-    "text": "Smoke, Fire or Fumes ►►8.12",
-    "step": 7
-   },
-   {
-    "t": "text",
-    "text": "Emergency Descent ►►0.1",
-    "step": 7
    }
   ],
   "pdfPages": [
@@ -2422,6 +2404,7 @@
   "verified": true
  },
  "qrhc.max.2.4.auto-fail-or-unscheduled-pressurization-": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •Automatic pressurization mode has failed •The cabin altitude is uncontrollable.",
   "objective": "To maintain control of cabin altitude.",
   "lines": [
@@ -2706,6 +2689,7 @@
   "verified": true
  },
  "qrhc.max.2.8.bleed": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •An engine bleed air overheat. •An abnormal engine bleed air pressure. •A bleed system fault or failure. •An incorrect bleed configuration after takeoff or go-around.",
   "objective": null,
   "lines": [
@@ -3145,6 +3129,7 @@
   "verified": true
  },
  "qrhc.max.2.14.cabin-temperature-cold": {
+  "conditionOnly": false,
   "condition": "Flight deck or passenger cabin temperature is excessively cold. The temperature can cause incapacitation.",
   "objective": "To regain temperature control. If unable to regain control, to descend and configure to provide alternate ventilation.",
   "lines": [
@@ -3530,6 +3515,7 @@
   "verified": true
  },
  "qrhc.max.2.18.cabin-temperature-hot": {
+  "conditionOnly": false,
   "condition": "Flight deck or passenger cabin temperature is excessively hot. The temperature can cause incapacitation.",
   "objective": "To regain temperature control. If unable to regain control, to descend and configure to provide alternate ventilation.",
   "lines": [
@@ -4051,6 +4037,7 @@
   "verified": true
  },
  "qrhc.max.2.24.cabin-temperature-hot-bat-bus-sect-2-cir": {
+  "conditionOnly": false,
   "condition": "BAT BUS SECT 2 circuit breaker is tripped resulting in excessive cabin and flight deck temperatures. Flight deck effects that indicate a tripped BAT BUS SECT 2 circuit breaker are listed in the Additional Information section.",
   "objective": null,
   "lines": [
@@ -4614,14 +4601,14 @@
    95,
    96
   ],
-  "conditionOnPage": true,
   "title": "Cabin Temperature Hot BAT BUS SECT 2 Circuit Breaker Trips",
   "ref": "2.24",
   "variant": "max",
   "verified": true
  },
  "qrhc.max.2.31.cabin-temperature-hot-pack-cont-valves-r": {
-  "condition": "Flight deck effects that indicate a tripped PACK CONT VALVES RIGHT or LEFT circuit breaker are listed in the Additional Information section.",
+  "conditionOnly": false,
+  "condition": "A PACK CONT VALVES RIGHT or LEFT circuit breaker on the P6-4 (location C5 or C6) is tripped resulting in excessive cabin and flight deck temperatures. Flight deck effects that indicate a tripped PACK CONT VALVES RIGHT or LEFT circuit breaker are listed in the Additional Information section.",
   "objective": null,
   "lines": [
    {
@@ -5002,6 +4989,7 @@
   "verified": true
  },
  "qrhc.max.2.36.dual-bleed": {
+  "conditionOnly": false,
   "condition": "The APU bleed valve is open and one of these occurs: •BLEED 1 air switch is on •BLEED 2 air switch is on and the ISOLATION VALVE is open.",
   "objective": "To prevent possible backpressure of the APU.",
   "lines": [
@@ -5038,6 +5026,7 @@
   "verified": true
  },
  "qrhc.max.2.37.equipment-cooling-off": {
+  "conditionOnly": false,
   "condition": "The equipment cooling supply or exhaust fan is failed.",
   "objective": null,
   "lines": [
@@ -5158,6 +5147,7 @@
   "verified": true
  },
  "qrhc.max.2.42.off-schedule-descent": {
+  "conditionOnly": false,
   "condition": "A descent is started before reaching the planned cruise altitude set in the FLT ALT indicator.",
   "objective": null,
   "lines": [
@@ -5210,6 +5200,7 @@
   "verified": true
  },
  "qrhc.max.2.43.pack": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •The primary and standby pack controls are failed •A pack overheat. •A flow control valve failed closed. •An incorrect pack switch configuration after takeoff.",
   "objective": null,
   "lines": [
@@ -5616,6 +5607,7 @@
   "verified": true
  },
  "qrhc.max.2.48.wing-body-overheat": {
+  "conditionOnly": false,
   "condition": "An overheat from a bleed duct leak occurs.",
   "objective": "To isolate the bleed duct leak.",
   "lines": [
@@ -6148,6 +6140,7 @@
   "verified": true
  },
  "qrhc.max.2.54.zone-temp": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •A zone duct overheat •Flight deck temperature control is failed.",
   "objective": null,
   "lines": [
@@ -6231,6 +6224,7 @@
   "verified": true
  },
  "qrhc.max.3.1.engine-cowl-anti-ice": {
+  "conditionOnly": false,
   "condition": "An engine cowl anti-ice duct overpressure occurs.",
   "objective": "To reduce cowl duct pressure by reducing thrust.",
   "lines": [
@@ -6312,7 +6306,8 @@
   "verified": true
  },
  "qrhc.max.3.2.engine-cowl-valve-or-tai-indication": {
-  "condition": "One or both of the following occurs: •An engine core anti-ice valve is failed closed •A bleed failure has caused the engine COWL VALVE to be inoperative.",
+  "conditionOnly": false,
+  "condition": "The cowl valve is not in the commanded position due to one or more of the following: •An engine overheat •An engine bleed fault or failure •A cowl valve failure.",
   "objective": null,
   "lines": [
    {
@@ -6323,13 +6318,13 @@
    },
    {
     "t": "text",
-    "text": "One BLEED light is illuminated:",
+    "text": "One ENG OVERHEAT light is illuminated:",
     "immediate": false,
     "step": 1
    },
    {
     "t": "goto",
-    "text": "Go to the BLEED checklist on page",
+    "text": "Go to the ENGINE OVERHEAT checklist on page 8.8",
     "immediate": false,
     "step": 1
    },
@@ -6339,15 +6334,95 @@
    },
    {
     "t": "text",
-    "text": "Neither BLEED light is illuminated:",
+    "text": "Neither ENG OVERHEAT light is illuminated:",
+    "immediate": false,
+    "step": 1
+   },
+   {
+    "t": "goto",
+    "text": "Go to step 2",
     "immediate": false,
     "step": 1
    },
    {
     "t": "text",
+    "text": "Choose one:",
+    "immediate": false,
+    "step": 2
+   },
+   {
+    "t": "text",
+    "text": "One BLEED light is illuminated:",
+    "immediate": false,
+    "step": 2
+   },
+   {
+    "t": "goto",
+    "text": "Go to the BLEED checklist on page",
+    "immediate": false,
+    "step": 2
+   },
+   {
+    "t": "end",
+    "immediate": false
+   },
+   {
+    "t": "text",
+    "text": "Neither BLEED light is illuminated:",
+    "immediate": false,
+    "step": 2
+   },
+   {
+    "t": "goto",
+    "text": "Go to step 3",
+    "immediate": false,
+    "step": 2
+   },
+   {
+    "t": "text",
+    "text": "Choose one:",
+    "immediate": false,
+    "step": 3
+   },
+   {
+    "t": "text",
+    "text": "ENG ANTI-ICE switch is in the ON position:",
+    "immediate": false,
+    "step": 3
+   },
+   {
+    "t": "text",
+    "text": "The cowl anti-ice valve is failed closed.",
+    "immediate": false,
+    "step": 3
+   },
+   {
+    "t": "text",
     "text": "Avoid icing conditions.",
     "immediate": false,
-    "step": 1
+    "step": 3
+   },
+   {
+    "t": "end",
+    "immediate": false
+   },
+   {
+    "t": "text",
+    "text": "ENG ANTI-ICE switch is in the OFF position:",
+    "immediate": false,
+    "step": 3
+   },
+   {
+    "t": "text",
+    "text": "The cowl anti-ice valve is failed open.",
+    "immediate": false,
+    "step": 3
+   },
+   {
+    "t": "text",
+    "text": "If TAT is above 10°C, limit thrust on the affected engine to 80% N1 if possible.",
+    "immediate": false,
+    "step": 3
    },
    {
     "t": "end",
@@ -6364,6 +6439,7 @@
   "verified": true
  },
  "qrhc.max.3.3.engine-anti-ice": {
+  "conditionOnly": false,
   "condition": "One or both of the following occurs: •An engine core anti-ice valve is failed closed •A bleed failure has caused the engine COWL VALVE to be inoperative.",
   "objective": null,
   "lines": [
@@ -6415,6 +6491,7 @@
   "verified": true
  },
  "qrhc.max.3.4.ice-crystal-icing": {
+  "conditionOnly": false,
   "condition": "Engine ice crystal or TAT probe icing is suspected. Ice crystal icing conditions exist when in visible moisture and one or more of the following indications are present: •Amber or red weather radar returns below the airplane •Appearance of liquid water on the windshield at temperatures too cold for rain (the sound is different than rain) •The autothrottle is unable to maintain the selected airspeed •TAT indication stays near 0°C. (Additional items that can indicate ice crystal icing are listed in the Additional Information section.)",
   "objective": "To exit the ice crystal icing conditions and reduce the operational effects of the icing. Note: TAT probe icing can cause the reference N1 bugs to increase or decrease while flying at a constant altitude and airspeed. Caution! Do not use engine anti-ice when TAT is above 10°C.",
   "lines": [
@@ -6594,6 +6671,7 @@
   "verified": true
  },
  "qrhc.max.3.7.probe-heat": {
+  "conditionOnly": false,
   "condition": "One or more probe heats are failed.",
   "objective": null,
   "lines": [
@@ -6623,6 +6701,7 @@
   "verified": true
  },
  "qrhc.max.3.8.window-overheat": {
+  "conditionOnly": false,
   "condition": "A window overheat occurs.",
   "objective": null,
   "lines": [
@@ -6719,6 +6798,7 @@
   "verified": true
  },
  "qrhc.max.3.10.wing-anti-ice-l-r-valve": {
+  "conditionOnly": false,
   "condition": "A wing anti-ice L VALVE or R VALVE light stays illuminated. The wing anti-ice valve is not in the commanded position.",
   "objective": null,
   "lines": [
@@ -6892,6 +6972,7 @@
   "verified": true
  },
  "qrhc.max.4.1.autopilot-disengage": {
+  "conditionOnly": false,
   "condition": "All autopilots are disengaged. The red light flashes and the aural tone sounds.",
   "objective": null,
   "lines": [
@@ -6904,12 +6985,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "A",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -6921,6 +6996,7 @@
   "verified": true
  },
  "qrhc.max.4.1.autothrottle-disengage": {
+  "conditionOnly": false,
   "condition": "The autothrottle is disengaged. The red light flashes.",
   "objective": null,
   "lines": [
@@ -6933,12 +7009,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "N",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -6950,6 +7020,7 @@
   "verified": true
  },
  "qrhc.max.4.1.no-autoland": {
+  "conditionOnly": true,
   "condition": "Autoland is not available.",
   "objective": null,
   "lines": [],
@@ -6962,6 +7033,7 @@
   "verified": true
  },
  "qrhc.max.4.2.no-land-3": {
+  "conditionOnly": true,
   "condition": "The autoland system does not have the redundancy needed for LAND 3 operations.",
   "objective": null,
   "lines": [],
@@ -6974,6 +7046,7 @@
   "verified": true
  },
  "qrhc.max.4.2.roll-authority": {
+  "conditionOnly": false,
   "condition": "The autopilot has reached its roll authority limit due to an airplane roll or yaw asymmetry.",
   "objective": null,
   "lines": [
@@ -7033,6 +7106,7 @@
   "verified": true
  },
  "qrhc.max.4.3.roll-yaw-asymmetry": {
+  "conditionOnly": false,
   "condition": "The autopilot is approaching its roll authority limit due to an airplane roll or yaw asymmetry.",
   "objective": null,
   "lines": [
@@ -7092,7 +7166,8 @@
   "verified": true
  },
  "qrhc.max.5.1.acars-electrical-power-loss": {
-  "condition": "ACARS AC power is lost.",
+  "conditionOnly": true,
+  "condition": "ACARS AC power is lost. Note: The ACARS automatically reverts to VOX MODE. The DATA MODE is inoperative.",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -7104,6 +7179,7 @@
   "verified": true
  },
  "qrhc.max.5.1.acars-mu-fail-or-du-fail": {
+  "conditionOnly": false,
   "condition": "The ACARS system is failed.",
   "objective": null,
   "lines": [
@@ -7116,12 +7192,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "R",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -7133,6 +7203,7 @@
   "verified": true
  },
  "qrhc.max.5.1.radio-transmit-continuous-stuck-micropho": {
+  "conditionOnly": false,
   "condition": "A radio transmits continuously without crew input.",
   "objective": null,
   "lines": [
@@ -7175,6 +7246,7 @@
   "verified": true
  },
  "qrhc.max.6.1.battery-discharge": {
+  "conditionOnly": true,
   "condition": "A battery discharge exceedance occurs. Note: A fully charged battery supplies a minimum of 30 minutes of standby power. Note: Fully charged batteries supply a minimum of 60 minutes of standby power.",
   "objective": null,
   "lines": [],
@@ -7187,6 +7259,7 @@
   "verified": true
  },
  "qrhc.max.6.2.drive": {
+  "conditionOnly": false,
   "condition": "A generator drive malfunction occurs.",
   "objective": null,
   "lines": [
@@ -7321,6 +7394,7 @@
   "verified": true
  },
  "qrhc.max.6.3.elec": {
+  "conditionOnly": false,
   "condition": "A standby power or DC system fault occurs. Note: The ELEC light illuminates on the ground only.",
   "objective": null,
   "lines": [
@@ -7344,6 +7418,7 @@
   "verified": true
  },
  "qrhc.max.6.4.loss-of-both-engine-driven-generators": {
+  "conditionOnly": false,
   "condition": "Both engine driven generators are off. Note: At high altitude, thrust deterioration or engine flameout can occur.",
   "objective": null,
   "lines": [
@@ -7976,6 +8051,7 @@
   "verified": true
  },
  "qrhc.max.6.12.source-off": {
+  "conditionOnly": false,
   "condition": "The transfer bus is not powered by the last selected source.",
   "objective": null,
   "lines": [
@@ -8185,7 +8261,8 @@
   "verified": true
  },
  "qrhc.max.6.14.standby-power-off": {
-  "condition": "One or more transformer rectifiers are failed.",
+  "conditionOnly": false,
+  "condition": "One or more of these buses are not energized: •AC standby bus •DC standby bus •Battery bus.",
   "objective": null,
   "lines": [
    {
@@ -8220,6 +8297,7 @@
   "verified": true
  },
  "qrhc.max.6.14.tr-unit": {
+  "conditionOnly": false,
   "condition": "One or more transformer rectifiers are failed.",
   "objective": null,
   "lines": [
@@ -8255,6 +8333,7 @@
   "verified": true
  },
  "qrhc.max.6.16.transfer-bus-off": {
+  "conditionOnly": false,
   "condition": "The transfer bus is not energized.",
   "objective": null,
   "lines": [
@@ -8430,6 +8509,7 @@
   "verified": true
  },
  "qrhc.max.7.1.aborted-engine-start": {
+  "conditionOnly": false,
   "condition": "On the ground, an aborted engine start is needed.",
   "objective": "To shut down the engine and motor it.",
   "lines": [
@@ -8511,11 +8591,6 @@
     "t": "text",
     "text": "Engine Fire on the Ground ►►Back Cover.2",
     "step": 3
-   },
-   {
-    "t": "text",
-    "text": "APU FIRE ►►8.1",
-    "step": 3
    }
   ],
   "pdfPages": [
@@ -8527,6 +8602,7 @@
   "verified": true
  },
  "qrhc.max.7.2.engine-limit-or-surge-or-stall": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •Engine indications are abnormal •Engine indications are rapidly approaching or exceeding limits •Abnormal engine noises are heard, possibly with airframe vibration •There is no response to thrust lever movement or the response is abnormal •Flames in the engine inlet or exhaust are reported.",
   "objective": "To attempt to recover normal engine operation or shut down the engine if recovery is not possible.",
   "lines": [
@@ -8808,16 +8884,6 @@
    },
    {
     "t": "end"
-   },
-   {
-    "t": "text",
-    "text": "Engine Tailpipe Fire ►►8.10",
-    "step": 19
-   },
-   {
-    "t": "text",
-    "text": "ENGINE OVERHEAT ►►8.8",
-    "step": 19
    }
   ],
   "pdfPages": [
@@ -8833,6 +8899,7 @@
   "verified": true
  },
  "qrhc.max.7.7.loss-of-thrust-on-both-engines": {
+  "conditionOnly": false,
   "condition": "Both of these occur: •Both engines have a loss of thrust •Both ENG FAIL alerts show.",
   "objective": "To restart at least one engine.",
   "lines": [
@@ -9387,11 +9454,6 @@
    },
    {
     "t": "end"
-   },
-   {
-    "t": "text",
-    "text": "APU DETECTION INOPERATIVE ►►8.17",
-    "step": 34
    }
   ],
   "pdfPages": [
@@ -9409,6 +9471,7 @@
   "verified": true
  },
  "qrhc.max.7.14.apu-door": {
+  "conditionOnly": false,
   "condition": "The APU door is not in the commanded position.",
   "objective": null,
   "lines": [
@@ -9467,12 +9530,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "F",
-    "immediate": false,
-    "step": 3
    }
   ],
   "pdfPages": [
@@ -9484,6 +9541,7 @@
   "verified": true
  },
  "qrhc.max.7.14.apu-fault": {
+  "conditionOnly": false,
   "condition": "An APU malfunction occurs. Note: The APU shuts down automatically.",
   "objective": null,
   "lines": [
@@ -9514,6 +9572,7 @@
   "verified": true
  },
  "qrhc.max.7.15.apu-low-oil-pressure": {
+  "conditionOnly": false,
   "condition": "The APU oil pressure is low. Note: The APU shuts down automatically.",
   "objective": null,
   "lines": [
@@ -9533,12 +9592,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "O",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -9550,6 +9603,7 @@
   "verified": true
  },
  "qrhc.max.7.15.apu-overspeed": {
+  "conditionOnly": false,
   "condition": "One of these occurs: •An APU RPM limit exceedance causes automatic shutdown •During a normal APU shutdown the overspeed shutdown protection logic fails a self-test.",
   "objective": null,
   "lines": [
@@ -9580,6 +9634,7 @@
   "verified": true
  },
  "qrhc.max.7.16.eec-alternate-mode": {
+  "conditionOnly": false,
   "condition": "An EEC operates in the alternate control mode.",
   "objective": null,
   "lines": [
@@ -9694,12 +9749,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "EN",
-    "immediate": false,
-    "step": 7
    }
   ],
   "pdfPages": [
@@ -9712,6 +9761,7 @@
   "verified": true
  },
  "qrhc.max.7.17.engine-control": {
+  "conditionOnly": false,
   "condition": "An engine control system fault occurs. Note: An ENGINE CONTROL light illuminates on the ground only.",
   "objective": null,
   "lines": [
@@ -9735,6 +9785,7 @@
   "verified": true
  },
  "qrhc.max.7.18.engine-failure-or-shutdown": {
+  "conditionOnly": false,
   "condition": "One of these occurs: •An engine failure •An ENG FAIL alert shows •An engine flameout •Another checklist directs an engine shutdown.",
   "objective": null,
   "lines": [
@@ -10026,12 +10077,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "ENGINE FIRE/OVERHEAT DETECTOR FAULT ►►8.22",
-    "immediate": false,
-    "step": 17
    }
   ],
   "pdfPages": [
@@ -10046,6 +10091,7 @@
   "verified": true
  },
  "qrhc.max.7.22.engine-high-oil-temperature": {
+  "conditionOnly": false,
   "condition": "The engine oil temperature is high.",
   "objective": null,
   "lines": [
@@ -10223,6 +10269,7 @@
   "verified": true
  },
  "qrhc.max.7.25.engine-high-vibration": {
+  "conditionOnly": false,
   "condition": "The vibration level is 4.0 units or greater. Airframe vibration may or may not be felt.",
   "objective": null,
   "lines": [
@@ -10404,6 +10451,7 @@
   "verified": true
  },
  "qrhc.max.7.28.engine-in-flight-start": {
+  "conditionOnly": false,
   "condition": "An engine start is needed and all of the following are true: •There was no engine fire •There is N1 rotation •There is no abnormal airframe vibration. Note: Oil quantity indication as low as zero is normal if windmilling N2 RPM is below approximately 8%.",
   "objective": null,
   "lines": [
@@ -10836,6 +10884,7 @@
   "verified": true
  },
  "qrhc.max.7.33.engine-low-oil-pressure": {
+  "conditionOnly": false,
   "condition": "The engine oil pressure is low.",
   "objective": null,
   "lines": [
@@ -10887,9 +10936,107 @@
   "verified": true
  },
  "qrhc.max.7.34.engine-oil-filter-bypass": {
-  "condition": "The engine THRUST alert indicates one of the following: •The thrust is less than the commanded thrust •The thrust is more than the commanded thrust. ►►Go to the Engine Limit or Surge or Stall checklist on page 7.2",
+  "conditionOnly": false,
+  "condition": "The OIL FILTER BYPASS alert indicates oil filter contamination can cause oil to bypass the oil filter.",
   "objective": null,
-  "lines": [],
+  "lines": [
+   {
+    "t": "item",
+    "control": "Autothrottle (if engaged)",
+    "action": "Disengage",
+    "immediate": false,
+    "step": 1
+   },
+   {
+    "t": "item",
+    "control": "Thrust lever (affected engine)",
+    "action": "Confirm . . . . . . Retard slowly until the",
+    "immediate": false,
+    "step": 2
+   },
+   {
+    "t": "text",
+    "text": "OIL FILTER BYPASS alert extinguishes or the thrust lever is closed",
+    "immediate": false,
+    "step": 2
+   },
+   {
+    "t": "text",
+    "text": "Choose one:",
+    "immediate": false,
+    "step": 3
+   },
+   {
+    "t": "text",
+    "text": "OIL FILTER BYPASS alert extinguishes:",
+    "immediate": false,
+    "step": 3
+   },
+   {
+    "t": "goto",
+    "text": "Go to step 4",
+    "immediate": false,
+    "step": 3
+   },
+   {
+    "t": "text",
+    "text": "OIL FILTER BYPASS alert stays illuminated:",
+    "immediate": false,
+    "step": 3
+   },
+   {
+    "t": "goto",
+    "text": "Go to the Engine Failure or Shutdown checklist on page 7.18",
+    "immediate": false,
+    "step": 3
+   },
+   {
+    "t": "end",
+    "immediate": false
+   },
+   {
+    "t": "text",
+    "text": "Run the engine at reduced thrust to keep the alert extinguished.",
+    "immediate": false,
+    "step": 4
+   },
+   {
+    "t": "text",
+    "text": "Note: Do not use FMC performance predictions.",
+    "immediate": false,
+    "step": 4
+   },
+   {
+    "t": "item",
+    "control": "Transponder mode selector",
+    "action": "TA",
+    "immediate": false,
+    "step": 5
+   },
+   {
+    "t": "text",
+    "text": "This step prevents climb commands which can exceed reduced thrust performance capability.",
+    "immediate": false,
+    "step": 5
+   },
+   {
+    "t": "item",
+    "control": "Transponder mode selector",
+    "action": "TA ONLY",
+    "immediate": false,
+    "step": 6
+   },
+   {
+    "t": "text",
+    "text": "This step prevents climb commands which can exceed reduced thrust performance capability.",
+    "immediate": false,
+    "step": 6
+   },
+   {
+    "t": "end",
+    "immediate": false
+   }
+  ],
   "pdfPages": [
    200,
    201
@@ -10900,9 +11047,21 @@
   "verified": true
  },
  "qrhc.max.7.35.engine-thrust": {
-  "condition": "The engine THRUST alert indicates one of the following: •The thrust is less than the commanded thrust •The thrust is more than the commanded thrust. ►►Go to the Engine Limit or Surge or Stall checklist on page 7.2",
+  "conditionOnly": false,
+  "condition": "The engine THRUST alert indicates one of the following: •The thrust is less than the commanded thrust •The thrust is more than the commanded thrust.",
   "objective": null,
-  "lines": [],
+  "lines": [
+   {
+    "t": "goto",
+    "text": "Go to the Engine Limit or Surge or Stall checklist on page 7.2",
+    "immediate": false,
+    "step": null
+   },
+   {
+    "t": "end",
+    "immediate": false
+   }
+  ],
   "pdfPages": [
    201
   ],
@@ -10912,6 +11071,7 @@
   "verified": true
  },
  "qrhc.max.7.36.one-engine-inoperative-landing": {
+  "conditionOnly": false,
   "condition": "Landing must be made with one engine inoperative.",
   "objective": null,
   "lines": [
@@ -11244,12 +11404,13 @@
    204,
    205
   ],
-  "title": "One Engine Inoperative Landing",
+  "title": "One Engine Inoperative Landing (QRH 7.36 version)",
   "ref": "7.36",
   "variant": "max",
   "verified": true
  },
  "qrhc.max.7.40.one-engine-inoperative-landing": {
+  "conditionOnly": false,
   "condition": "Landing must be made with one engine inoperative.",
   "objective": null,
   "lines": [
@@ -11692,12 +11853,13 @@
    209,
    210
   ],
-  "title": "One Engine Inoperative Landing",
+  "title": "One Engine Inoperative Landing (QRH 7.40 version)",
   "ref": "7.40",
   "variant": "max",
   "verified": true
  },
  "qrhc.max.7.45.reverser-air-grd": {
+  "conditionOnly": true,
   "condition": "The air/ground thrust reverser logic is failed. Note: Thrust reverser in-flight protection is failed. Reversers will deploy in flight if commanded.",
   "objective": null,
   "lines": [],
@@ -11710,6 +11872,7 @@
   "verified": true
  },
  "qrhc.max.7.45.reverser-command": {
+  "conditionOnly": true,
   "condition": "The reverse thrust lever is not in the down position in flight.",
   "objective": null,
   "lines": [],
@@ -11722,6 +11885,7 @@
   "verified": true
  },
  "qrhc.max.7.45.reverser-limited": {
+  "conditionOnly": false,
   "condition": "A fault occurs in the thrust reverser system.",
   "objective": null,
   "lines": [
@@ -11786,6 +11950,7 @@
   "verified": true
  },
  "qrhc.max.7.46.reverser-unlocked-in-flight": {
+  "conditionOnly": false,
   "condition": "The amber REV indication shows with uncommanded reverse thrust. Note: Only multiple failures could allow the engine to go into reverse thrust. Unstowed reverser sleeves produce buffet, yaw, roll and increased airplane drag.",
   "objective": null,
   "lines": [
@@ -11855,6 +12020,7 @@
   "verified": true
  },
  "qrhc.max.7.48.start-valve-open": {
+  "conditionOnly": false,
   "condition": "The START VALVE OPEN alert indicates the start valve fails to close.",
   "objective": null,
   "lines": [
@@ -12039,6 +12205,7 @@
   "verified": true
  },
  "qrhc.max.7.50.volcanic-ash": {
+  "conditionOnly": false,
   "condition": "Volcanic ash is suspected when one or more of these occur: •A static discharge around the windshield •A bright glow in the engine inlets •Smoke or dust on the flight deck •An acrid odor.",
   "objective": "To exit the ash cloud and restart engines if needed. Caution! Exit the volcanic ash as quickly as possible. Consider a 180° turn. Consider a descending turn.",
   "lines": [
@@ -12200,6 +12367,7 @@
   "verified": true
  },
  "qrhc.max.8.1.apu-fire": {
+  "conditionOnly": false,
   "condition": "Fire is detected in the APU.",
   "objective": null,
   "lines": [
@@ -12266,6 +12434,7 @@
   "verified": true
  },
  "qrhc.max.8.2.engine-fire-or-engine-severe-damage-or-s": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •Engine fire warning •Airframe vibrations with abnormal engine indications •Engine separation •Engine failure with smoke or fumes in the flight deck or cabin.",
   "objective": null,
   "lines": [
@@ -12563,6 +12732,7 @@
   "verified": true
  },
  "qrhc.max.8.8.engine-overheat": {
+  "conditionOnly": false,
   "condition": "An overheat is detected in the engine.",
   "objective": null,
   "lines": [
@@ -12665,6 +12835,7 @@
   "verified": true
  },
  "qrhc.max.8.10.engine-tailpipe-fire": {
+  "conditionOnly": false,
   "condition": "An engine tailpipe fire occurs on the ground with no engine fire warning.",
   "objective": null,
   "lines": [
@@ -12856,6 +13027,7 @@
   "verified": true
  },
  "qrhc.max.8.12.smoke-fire-or-fumes": {
+  "conditionOnly": false,
   "condition": "Smoke, fire or fumes occur.",
   "objective": null,
   "lines": [
@@ -13231,12 +13403,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "AP",
-    "immediate": false,
-    "step": 25
    }
   ],
   "pdfPages": [
@@ -13252,6 +13418,7 @@
   "verified": true
  },
  "qrhc.max.8.16.apu-bottle-discharged": {
+  "conditionOnly": true,
   "condition": "The APU fire extinguisher bottle has discharged or pressure is low.",
   "objective": null,
   "lines": [],
@@ -13264,6 +13431,7 @@
   "verified": true
  },
  "qrhc.max.8.17.apu-detection-inoperative": {
+  "conditionOnly": false,
   "condition": "APU fire detection is inoperative.",
   "objective": null,
   "lines": [
@@ -13294,6 +13462,7 @@
   "verified": true
  },
  "qrhc.max.8.18.cargo-fire": {
+  "conditionOnly": false,
   "condition": "Fire is detected in the related cargo compartment.",
   "objective": "To suppress the cargo fire.",
   "lines": [
@@ -13544,12 +13713,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "A",
-    "immediate": false,
-    "step": 11
    }
   ],
   "pdfPages": [
@@ -13564,6 +13727,7 @@
   "verified": true
  },
  "qrhc.max.8.21.cargo-fire-detector-fault": {
+  "conditionOnly": true,
   "condition": "Fire detection is inoperative in one or both cargo compartments.",
   "objective": null,
   "lines": [],
@@ -13576,7 +13740,8 @@
   "verified": true
  },
  "qrhc.max.8.21.disch": {
-  "condition": "Fire detection is inoperative in one or both cargo compartments.",
+  "conditionOnly": true,
+  "condition": "A cargo fire extinguisher bottle has discharged or pressure is low.",
   "objective": null,
   "lines": [],
   "pdfPages": [
@@ -13588,6 +13753,7 @@
   "verified": true
  },
  "qrhc.max.8.22.engine-fire-overheat-detector-fault": {
+  "conditionOnly": true,
   "condition": "Engine fire and overheat detection is inoperative in one or both engines.",
   "objective": null,
   "lines": [],
@@ -13600,6 +13766,7 @@
   "verified": true
  },
  "qrhc.max.8.22.equip-smoke": {
+  "conditionOnly": false,
   "condition": "Smoke is detected in the equipment cooling system.",
   "objective": null,
   "lines": [
@@ -13685,6 +13852,7 @@
   "verified": true
  },
  "qrhc.max.8.23.l-r-bottle-discharged": {
+  "conditionOnly": true,
   "condition": "The engine fire extinguisher bottle has discharged or pressure is low.",
   "objective": null,
   "lines": [],
@@ -13697,6 +13865,7 @@
   "verified": true
  },
  "qrhc.max.8.23.lavatory-smoke": {
+  "conditionOnly": false,
   "condition": "Smoke is detected in one or more lavatories.",
   "objective": null,
   "lines": [
@@ -13720,6 +13889,7 @@
   "verified": true
  },
  "qrhc.max.8.24.smoke-or-fumes-removal": {
+  "conditionOnly": false,
   "condition": "Smoke or fumes removal is needed.",
   "objective": null,
   "lines": [
@@ -13978,6 +14148,7 @@
   "verified": true
  },
  "qrhc.max.8.28.wheel-well-fire": {
+  "conditionOnly": false,
   "condition": "Fire is detected in the main wheel well.",
   "objective": null,
   "lines": [
@@ -14079,6 +14250,7 @@
   "verified": true
  },
  "qrhc.max.9.1.runaway-stabilizer": {
+  "conditionOnly": false,
   "condition": "Uncommanded stabilizer trim movement occurs continuously or in a manner not appropriate for flight conditions.",
   "objective": null,
   "lines": [
@@ -14322,6 +14494,7 @@
   "verified": true
  },
  "qrhc.max.9.4.all-flaps-up-landing": {
+  "conditionOnly": false,
   "condition": "The leading edge devices fail to extend and trailing edge flaps are less than 1.",
   "objective": "To configure for a landing with leading edge devices retracted and trailing edge flaps less than 1.",
   "lines": [
@@ -14557,6 +14730,7 @@
   "verified": true
  },
  "qrhc.max.9.6.assist-on": {
+  "conditionOnly": false,
   "condition": "The elevator jam landing assist system is active and flight spoilers are extended.",
   "objective": null,
   "lines": [
@@ -14636,12 +14810,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "AU",
-    "immediate": false,
-    "step": 4
    }
   ],
   "pdfPages": [
@@ -14653,6 +14821,7 @@
   "verified": true
  },
  "qrhc.max.9.6.auto-slat-fail": {
+  "conditionOnly": false,
   "condition": "The auto slat system is failed.",
   "objective": null,
   "lines": [
@@ -14676,6 +14845,7 @@
   "verified": true
  },
  "qrhc.max.9.7.elevator-tab-vibration": {
+  "conditionOnly": false,
   "condition": "An elevator tab vibration occurs in flight. One or more of the following can be an indication of an elevator tab vibration: •Vibration that originates, and is strongest, in the aft part of the airplane but can be felt throughout the airplane •Vibration that is felt in the control wheel and rudder pedals •Vibration that causes items attached to the airplane, such as sun visors, to move.",
   "objective": null,
   "lines": [
@@ -14748,6 +14918,7 @@
   "verified": true
  },
  "qrhc.max.9.8.feel-differential-pressure": {
+  "conditionOnly": false,
   "condition": "High differential pressure is measured by the elevator feel computer. Note: Column forces can be significantly higher than normal, particularly during landing flare. The autopilot can disengage when pitch changes are commanded. Do not attempt an autoland.",
   "objective": null,
   "lines": [
@@ -14760,12 +14931,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "F",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -14777,6 +14942,7 @@
   "verified": true
  },
  "qrhc.max.9.8.load-relief": {
+  "conditionOnly": false,
   "condition": "Flap load relief occurs.",
   "objective": null,
   "lines": [
@@ -14800,6 +14966,7 @@
   "verified": true
  },
  "qrhc.max.9.9.flight-control-low-pressure": {
+  "conditionOnly": false,
   "condition": "Hydraulic system pressure to the ailerons, elevators and rudder is low.",
   "objective": "To activate the standby hydraulic system and standby rudder PCU.",
   "lines": [
@@ -14824,6 +14991,7 @@
   "verified": true
  },
  "qrhc.max.9.10.jammed-or-restricted-flight-controls": {
+  "conditionOnly": false,
   "condition": "A flight control is jammed or restricted in roll, pitch, or yaw.",
   "objective": null,
   "lines": [
@@ -15286,6 +15454,7 @@
   "verified": true
  },
  "qrhc.max.9.16.leading-edge-flaps-transit": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •The leading edge devices are not in the commanded position •A leading edge device asymmetry is detected •A leading edge device skew is detected. Note: Do not use FMC performance predictions with any flaps or slats extended.",
   "objective": null,
   "lines": [
@@ -15675,6 +15844,7 @@
   "verified": true
  },
  "qrhc.max.9.20.mach-trim-fail": {
+  "conditionOnly": false,
   "condition": "The mach trim system is failed.",
   "objective": null,
   "lines": [
@@ -15687,12 +15857,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "S",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -15704,6 +15868,7 @@
   "verified": true
  },
  "qrhc.max.9.20.speed-brake-do-not-arm": {
+  "conditionOnly": false,
   "condition": "An automatic speedbrake fault occurs. Note: Speedbrakes can be used in flight.",
   "objective": null,
   "lines": [
@@ -15816,12 +15981,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "S",
-    "immediate": false,
-    "step": 2
    }
   ],
   "pdfPages": [
@@ -15834,6 +15993,7 @@
   "verified": true
  },
  "qrhc.max.9.21.speed-trim-fail": {
+  "conditionOnly": false,
   "condition": "Speed Trim function and MCAS function are inoperative Note: The Speed Trim System will not provide stabilizer trim inputs when deviating from a trimmed airspeed.",
   "objective": null,
   "lines": [
@@ -15857,6 +16017,7 @@
   "verified": true
  },
  "qrhc.max.9.22.speedbrakes-extended": {
+  "conditionOnly": false,
   "condition": "In flight, the speedbrakes are extended beyond the ARMED position and one or more of these occur: •The radio altitude is below 800 feet •The flap lever setting is more than flaps 10 •Thrust levers are above idle. On the ground, the SPEED BRAKE lever is down and the speedbrakes are extended.",
   "objective": null,
   "lines": [
@@ -15922,6 +16083,7 @@
   "verified": true
  },
  "qrhc.max.9.23.spoilers": {
+  "conditionOnly": false,
   "condition": "One or more spoiler pairs are inoperative. Note: Buffet can occur.",
   "objective": null,
   "lines": [
@@ -16030,6 +16192,7 @@
   "verified": true
  },
  "qrhc.max.9.24.stabilizer-out-of-trim": {
+  "conditionOnly": false,
   "condition": "The STAB OUT OF TRIM light illuminates for the following conditions: •On the ground: A partial failure of a Flight Control Computer •In flight: The autopilot does not set the stabilizer trim correctly.",
   "objective": null,
   "lines": [
@@ -16196,6 +16359,7 @@
   "verified": true
  },
  "qrhc.max.9.26.stabilizer-trim-inoperative": {
+  "conditionOnly": false,
   "condition": "Loss of electric trim through the main electric stabilizer trim switches, or as directed by the STAB OUT OF TRIM checklist.",
   "objective": "To land the airplane using manual trim or, if manual trim is not available, to land the airplane using elevator control only.",
   "lines": [
@@ -16518,6 +16682,7 @@
   "verified": true
  },
  "qrhc.max.9.29.standby-rudder-on": {
+  "conditionOnly": false,
   "condition": "The standby rudder hydraulic system is commanded on.",
   "objective": null,
   "lines": [
@@ -16579,6 +16744,7 @@
   "verified": true
  },
  "qrhc.max.9.30.trailing-edge-flap-asymmetry": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •An uncommanded roll occurs when the flaps change position •The left and right flap indications disagree.",
   "objective": "To configure the airplane for landing.",
   "lines": [
@@ -16961,6 +17127,7 @@
   "verified": true
  },
  "qrhc.max.9.36.trailing-edge-flap-disagree": {
+  "conditionOnly": false,
   "condition": "The trailing edge flaps are not in the commanded position.",
   "objective": "To configure the airplane for landing.",
   "lines": [
@@ -17572,6 +17739,7 @@
   ]
  },
  "qrhc.max.9.46.trailing-edge-flaps-up-landing": {
+  "conditionOnly": false,
   "condition": "The trailing edge flaps are less than 1.",
   "objective": "To configure for a landing with trailing edge flaps less than 1.",
   "lines": [
@@ -17953,6 +18121,7 @@
   "verified": true
  },
  "qrhc.max.9.50.yaw-damper": {
+  "conditionOnly": false,
   "condition": "The yaw damper is disengaged.",
   "objective": null,
   "lines": [
@@ -18024,6 +18193,7 @@
   "verified": true
  },
  "qrhc.max.10.1.airspeed-unreliable-stick-shaker-deactiv": {
+  "conditionOnly": false,
   "condition": "Airspeed or Mach indications are suspected to be unreliable. (Items which might indicate unreliable airspeed are listed in the Additional Information section.)",
   "objective": "To identify a reliable airspeed indication, if possible, or to use the Flight With Unreliable Airspeed table in the Performance Inflight chapter for the remainder of the flight.",
   "lines": [
@@ -18804,6 +18974,7 @@
   "verified": true
  },
  "qrhc.max.10.14.alt-disagree": {
+  "conditionOnly": false,
   "condition": "The ALT DISAGREE alert indicates the captain’s and first officer’s altitude indications disagree.",
   "objective": null,
   "lines": [
@@ -19064,12 +19235,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "AO",
-    "immediate": false,
-    "step": 10
    }
   ],
   "pdfPages": [
@@ -19084,9 +19249,21 @@
   "verified": true
  },
  "qrhc.max.10.17.aoa-disagree": {
-  "condition": "The AOA DISAGREE alert indicates the left and right angle of attack vanes disagree. ►►Go to the Airspeed Unreliable (Stick Shaker Deactivation by Pulling Circuit Breaker) checklist on page 10.1",
+  "conditionOnly": false,
+  "condition": "The AOA DISAGREE alert indicates the left and right angle of attack vanes disagree.",
   "objective": null,
-  "lines": [],
+  "lines": [
+   {
+    "t": "goto",
+    "text": "Go to the Airspeed Unreliable (Stick Shaker Deactivation by Pulling Circuit Breaker) checklist on page 10.1",
+    "immediate": false,
+    "step": null
+   },
+   {
+    "t": "end",
+    "immediate": false
+   }
+  ],
   "pdfPages": [
    319
   ],
@@ -19096,6 +19273,7 @@
   "verified": true
  },
  "qrhc.max.10.18.display-failure": {
+  "conditionOnly": false,
   "condition": "A display unit in the MAX display system is failed.",
   "objective": null,
   "lines": [
@@ -19181,6 +19359,7 @@
   "verified": true
  },
  "qrhc.max.10.19.displays-control-panel": {
+  "conditionOnly": false,
   "condition": "The DISPLAYS CONTROL PANEL annunciation indicates the EFIS control panel is failed. Note: The altimeter blanks and an ALT flag illuminates on the side corresponding to the failed control panel.",
   "objective": null,
   "lines": [
@@ -19223,6 +19402,7 @@
   "verified": true
  },
  "qrhc.max.10.20.display-source": {
+  "conditionOnly": false,
   "condition": "The DSPLY SOURCE 1 or DSPLY SOURCE 2 annunciation indicates only one DPC is supplying display information. Indications may include: •No hydraulic pressure indication on the failed side •Speed limit flag shown on the failed side •Minimum maneuver speed and stick shaker band removed on the failed side •Both EEC ALTN lights illuminated. Note: Flight director indications may be removed and autoflight mode reversions may occur. Dual autopilot approach is not available. Note: The Enhanced Bank Angle Warning aural is not available.",
   "objective": null,
   "lines": [
@@ -19339,12 +19519,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "OF",
-    "immediate": false,
-    "step": 3
    }
   ],
   "pdfPages": [
@@ -19358,6 +19532,7 @@
   "verified": true
  },
  "qrhc.max.10.22.flight-recorder-off": {
+  "conditionOnly": false,
   "condition": "The flight recorder is off.",
   "objective": null,
   "lines": [
@@ -19370,12 +19545,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "I",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -19387,9 +19556,21 @@
   "verified": true
  },
  "qrhc.max.10.22.ias-disagree": {
-  "condition": "The IAS DISAGREE alert indicates the captain’s and first officer’s airspeed indications disagree. ►►Go to the Airspeed Unreliable (Stick Shaker Deactivation by Pulling Circuit Breaker) checklist on page 10.1",
+  "conditionOnly": false,
+  "condition": "The IAS DISAGREE alert indicates the captain’s and first officer’s airspeed indications disagree.",
   "objective": null,
-  "lines": [],
+  "lines": [
+   {
+    "t": "goto",
+    "text": "Go to the Airspeed Unreliable (Stick Shaker Deactivation by Pulling Circuit Breaker) checklist on page 10.1",
+    "immediate": false,
+    "step": null
+   },
+   {
+    "t": "end",
+    "immediate": false
+   }
+  ],
   "pdfPages": [
    324
   ],
@@ -19399,6 +19580,7 @@
   "verified": true
  },
  "qrhc.max.11.1.ads-b-out-failure": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •ATC reports ADS-B Out is lost or degraded •GPS-L or GPS-R INVALID message is in the FMC scratchpad and the transponder is selected to the related side. •Transponder is failed",
   "objective": null,
   "lines": [
@@ -19412,12 +19594,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "C",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -19429,6 +19605,7 @@
   "verified": true
  },
  "qrhc.max.11.1.cdu-display-fail": {
+  "conditionOnly": false,
   "condition": "One or more of these occur with the route shown on the navigation display: •CDU display is blank •CDU is not responding to inputs.",
   "objective": null,
   "lines": [
@@ -19452,6 +19629,7 @@
   "verified": true
  },
  "qrhc.max.11.2.fmc-disagree": {
+  "conditionOnly": false,
   "condition": "Data needed for dual FMC operation disagree.",
   "objective": null,
   "lines": [
@@ -19503,6 +19681,7 @@
   "verified": true
  },
  "qrhc.max.11.3.fmc-disagree-vertical": {
+  "conditionOnly": false,
   "condition": "One of the following occur: •Left FMC and right FMC target airspeeds disagree during descent •Left FMC and right FMC vertical paths disagree during descent.",
   "objective": null,
   "lines": [
@@ -19562,6 +19741,7 @@
   "verified": true
  },
  "qrhc.max.11.4.fmc-fail": {
+  "conditionOnly": false,
   "condition": "Display of VTK followed by MAP failure flags on one or both navigation displays.",
   "objective": "To restore dual FMC operation, configure for single FMC operation or resume conventional navigation. Note: LNAV/VNAV may disengage.",
   "lines": [
@@ -19800,12 +19980,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "MS",
-    "immediate": false,
-    "step": 9
    }
   ],
   "pdfPages": [
@@ -19819,6 +19993,7 @@
   "verified": true
  },
  "qrhc.max.11.6.fmc-cdu-alerting-message": {
+  "conditionOnly": false,
   "condition": "An alert message is in the FMC scratchpad.",
   "objective": null,
   "lines": [
@@ -19842,6 +20017,7 @@
   "verified": true
  },
  "qrhc.max.11.7.gls": {
+  "conditionOnly": false,
   "condition": "A GLS failure occurs.",
   "objective": null,
   "lines": [
@@ -19860,12 +20036,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "G",
-    "immediate": false,
-    "step": 2
    }
   ],
   "pdfPages": [
@@ -19877,6 +20047,7 @@
   "verified": true
  },
  "qrhc.max.11.7.gps": {
+  "conditionOnly": false,
   "condition": "Both GPS receivers are failed. Note: The FMC uses only IRS or radio inputs. Look-ahead terrain alerting and display are unavailable due to position uncertainty. ADS-B is inoperative.",
   "objective": null,
   "lines": [
@@ -19900,6 +20071,7 @@
   "verified": true
  },
  "qrhc.max.11.8.gps-data-unreliable": {
+  "conditionOnly": false,
   "condition": "Erroneous or invalid GPS data is suspected. Caution! GPS interference can alter the airplane flight path without obvious flight deck indications or effects.",
   "objective": null,
   "lines": [
@@ -20265,12 +20437,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "I",
-    "immediate": false,
-    "step": 13
    }
   ],
   "pdfPages": [
@@ -20285,6 +20451,7 @@
   "verified": true
  },
  "qrhc.max.11.11.ils": {
+  "conditionOnly": false,
   "condition": "An ILS failure occurs.",
   "objective": null,
   "lines": [
@@ -20314,6 +20481,7 @@
   "verified": true
  },
  "qrhc.max.11.12.irs-dc-fail": {
+  "conditionOnly": false,
   "condition": "IRS backup DC power is failed.",
   "objective": null,
   "lines": [
@@ -20395,6 +20563,7 @@
   "verified": true
  },
  "qrhc.max.11.14.irs-fault": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •An IRS fault occurs •On the ground, if the ALIGN light is also illuminated, the present position entry is possibly incorrect.",
   "objective": null,
   "lines": [
@@ -20773,12 +20942,13 @@
    342,
    343
   ],
-  "title": "IRS FAULT",
+  "title": "IRS FAULT (QRH 11.14 version)",
   "ref": "11.14",
   "variant": "max",
   "verified": true
  },
  "qrhc.max.11.18.irs-fault": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •An IRS fault occurs •On the ground, if the ALIGN light is also illuminated, the present position entry is possibly incorrect.",
   "objective": null,
   "lines": [
@@ -21037,12 +21207,13 @@
    345,
    346
   ],
-  "title": "IRS FAULT",
+  "title": "IRS FAULT (QRH 11.18 version)",
   "ref": "11.18",
   "variant": "max",
   "verified": true
  },
  "qrhc.max.11.21.irs-on-dc": {
+  "conditionOnly": false,
   "condition": "IRS AC power is failed.",
   "objective": null,
   "lines": [
@@ -21089,12 +21260,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "R",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -21106,6 +21271,7 @@
   "verified": true
  },
  "qrhc.max.11.21.runway-disagree": {
+  "conditionOnly": true,
   "condition": "Airplane is not on the FMC origin runway when takeoff is attempted.",
   "objective": null,
   "lines": [],
@@ -21118,6 +21284,7 @@
   "verified": true
  },
  "qrhc.max.11.22.unable-reqd-nav-perf-rnp": {
+  "conditionOnly": false,
   "condition": "UNABLE REQD NAV PERF-RNP is shown. The actual navigation performance is not sufficient.",
   "objective": null,
   "lines": [
@@ -21242,6 +21409,7 @@
   "verified": true
  },
  "qrhc.max.12.1.config": {
+  "conditionOnly": false,
   "condition": "All of these occur: •Both center tank fuel pump switches are off •There is more than 726 kgs of fuel in the center tank •An engine is running.",
   "objective": null,
   "lines": [
@@ -21284,6 +21452,7 @@
   "verified": true
  },
  "qrhc.max.12.2.crossfeed-selector-inoperative": {
+  "conditionOnly": false,
   "condition": "The crossfeed VALVE OPEN light stays illuminated bright blue.",
   "objective": null,
   "lines": [
@@ -21353,6 +21522,7 @@
   "verified": true
  },
  "qrhc.max.12.4.fuel-disagree": {
+  "conditionOnly": false,
   "condition": "The totalizer fuel quantity and the FMC calculated fuel quantity disagree.",
   "objective": "To decide if a fuel leak is suspected. To select the most accurate fuel value if a fuel leak is not suspected.",
   "lines": [
@@ -21478,6 +21648,7 @@
   "verified": true
  },
  "qrhc.max.12.6.fuel-filter-bypass": {
+  "conditionOnly": false,
   "condition": "Fuel contamination can cause fuel to bypass the engine fuel filter or heat exchanger.",
   "objective": null,
   "lines": [
@@ -21530,12 +21701,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "FU",
-    "immediate": false,
-    "step": 2
    }
   ],
   "pdfPages": [
@@ -21547,6 +21712,7 @@
   "verified": true
  },
  "qrhc.max.12.6.fuel-flow": {
+  "conditionOnly": false,
   "condition": "Engine fuel flow is abnormally high.",
   "objective": null,
   "lines": [
@@ -21570,6 +21736,7 @@
   "verified": true
  },
  "qrhc.max.12.8.fuel-leak-engine": {
+  "conditionOnly": false,
   "condition": "An engine fuel leak is suspected for the reasons listed in the Additional Information section of this checklist.",
   "objective": "To confirm there is an engine fuel leak and shut down the affected engine if needed. This checklist does not address the unlikely possibility of a tank leak.",
   "lines": [
@@ -22123,6 +22290,7 @@
   "verified": true
  },
  "qrhc.max.12.14.fuel-pump-low-pressure": {
+  "conditionOnly": false,
   "condition": "The fuel pump pressure is low. Note: Fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in turbulent air or during climb or descent.",
   "objective": null,
   "lines": [
@@ -22273,12 +22441,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "F",
-    "immediate": false,
-    "step": 7
    }
   ],
   "pdfPages": [
@@ -22291,6 +22453,7 @@
   "verified": true
  },
  "qrhc.max.12.15.fuel-quantity-indication-inoperative": {
+  "conditionOnly": true,
   "condition": "The fuel quantity indication is blank. Note: FMC will use totalizer, if available, or automatically switch to calculated fuel.",
   "objective": null,
   "lines": [],
@@ -22303,6 +22466,7 @@
   "verified": true
  },
  "qrhc.max.12.16.fuel-temperature-low": {
+  "conditionOnly": false,
   "condition": "Fuel temperature is near the minimum.",
   "objective": null,
   "lines": [
@@ -22338,6 +22502,7 @@
   "verified": true
  },
  "qrhc.max.12.17.imbal": {
+  "conditionOnly": false,
   "condition": "There is a fuel imbalance between the main tanks.",
   "objective": "To decide if a fuel leak is suspected. To balance fuel if a fuel leak is not suspected.",
   "lines": [
@@ -22580,6 +22745,7 @@
   "verified": true
  },
  "qrhc.max.12.20.insufficient-fuel": {
+  "conditionOnly": false,
   "condition": "FMC fuel at the destination is predicted to be less than 907 kgs.",
   "objective": "To decide if a fuel leak is suspected. If a fuel leak is not suspected, verify FMC data is correct.",
   "lines": [
@@ -22698,6 +22864,7 @@
   "verified": true
  },
  "qrhc.max.12.22.low": {
+  "conditionOnly": false,
   "condition": "The fuel quantity is low in a main tank.",
   "objective": "To decide if a fuel leak is suspected. To ensure that all fuel is available for use. Note: Avoid high nose up attitude. Make thrust changes slowly and smoothly. This reduces the possibility of uncovering fuel pumps.",
   "lines": [
@@ -22836,6 +23003,7 @@
   "verified": true
  },
  "qrhc.max.12.24.using-rsv-fuel": {
+  "conditionOnly": false,
   "condition": "FMC fuel at the destination is predicted to be less than the entered RESERVES fuel.",
   "objective": "To decide if a fuel leak is suspected. If a fuel leak is not suspected, verify FMC data is correct.",
   "lines": [
@@ -22954,6 +23122,7 @@
   "verified": true
  },
  "qrhc.max.13.1.hydraulic-pump-low-pressure": {
+  "conditionOnly": false,
   "condition": "The hydraulic pump pressure is low.",
   "objective": null,
   "lines": [
@@ -22990,6 +23159,7 @@
   "verified": true
  },
  "qrhc.max.13.2.hydraulic-pump-overheat": {
+  "conditionOnly": false,
   "condition": "The hydraulic pump temperature is high.",
   "objective": null,
   "lines": [
@@ -23096,6 +23266,7 @@
   "verified": true
  },
  "qrhc.max.13.4.loss-of-system-a": {
+  "conditionOnly": false,
   "condition": "Hydraulic system A pressure is low.",
   "objective": null,
   "lines": [
@@ -23420,6 +23591,7 @@
   "verified": true
  },
  "qrhc.max.13.8.loss-of-system-b": {
+  "conditionOnly": false,
   "condition": "Hydraulic system B pressure is low.",
   "objective": null,
   "lines": [
@@ -23866,6 +24038,7 @@
   "verified": true
  },
  "qrhc.max.13.14.manual-reversion-or-loss-of-system-a-and": {
+  "conditionOnly": false,
   "condition": "Hydraulic system A and B pressures are low.",
   "objective": null,
   "lines": [
@@ -24425,12 +24598,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "LO",
-    "immediate": false,
-    "step": 15
    }
   ],
   "pdfPages": [
@@ -24448,6 +24615,7 @@
   "verified": true
  },
  "qrhc.max.13.20.standby-hydraulic-low-pressure": {
+  "conditionOnly": true,
   "condition": "The standby hydraulic pump pressure is low. Note: With a loss of hydraulic system A or B, the thrust reverser on the affected side is inoperative. Note: With a loss of hydraulic system A and B, the rudder is inoperative.",
   "objective": null,
   "lines": [],
@@ -24460,6 +24628,7 @@
   "verified": true
  },
  "qrhc.max.13.21.standby-hydraulic-low-quantity": {
+  "conditionOnly": false,
   "condition": "The standby hydraulic quantity is low.",
   "objective": null,
   "lines": [
@@ -24483,6 +24652,7 @@
   "verified": true
  },
  "qrhc.max.14.1.antiskid-inoperative": {
+  "conditionOnly": false,
   "condition": "An antiskid system fault occurs. Caution! Locked wheel protection is not available.",
   "objective": null,
   "lines": [
@@ -24687,6 +24857,7 @@
   "verified": true
  },
  "qrhc.max.14.3.auto-brake-disarm": {
+  "conditionOnly": false,
   "condition": "The autobrake system disarms after being set.",
   "objective": null,
   "lines": [
@@ -24910,12 +25081,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "B",
-    "immediate": false,
-    "step": 5
    }
   ],
   "pdfPages": [
@@ -24929,6 +25094,7 @@
   "verified": true
  },
  "qrhc.max.14.5.brake-pressure-indicator-zero-psi": {
+  "conditionOnly": false,
   "condition": "The brake accumulator has no nitrogen precharge.",
   "objective": null,
   "lines": [
@@ -24958,6 +25124,7 @@
   "verified": true
  },
  "qrhc.max.14.6.brake-temperature": {
+  "conditionOnly": false,
   "condition": "One or more brake temperatures are high.",
   "objective": null,
   "lines": [
@@ -25078,6 +25245,7 @@
   "verified": true
  },
  "qrhc.max.14.8.gear-disagree": {
+  "conditionOnly": false,
   "condition": "The landing gear position disagrees with the LANDING GEAR lever position. Note: Do not exceed the gear EXTEND limit speed (270K/.82M). Do not use FMC performance predictions with gear extended.",
   "objective": null,
   "lines": [
@@ -25313,6 +25481,7 @@
   "verified": true
  },
  "qrhc.max.14.11.landing-gear-lever-will-not-move-up-afte": {
+  "conditionOnly": false,
   "condition": "The LANDING GEAR lever cannot be moved to the UP position due to one of the following: •Failure of the landing gear lever lock solenoid •Failure of the air/ground system Note: Do not use FMC performance predictions.",
   "objective": null,
   "lines": [
@@ -25554,6 +25723,7 @@
   "verified": true
  },
  "qrhc.max.14.14.manual-gear-extension": {
+  "conditionOnly": false,
   "condition": "Any landing gear is not down and locked when the LANDING GEAR lever is down. Note: If a green landing gear indicator light is illuminated on either the center main panel or the overhead panel, the related landing gear is down and locked.",
   "objective": null,
   "lines": [
@@ -25650,6 +25820,7 @@
   "verified": true
  },
  "qrhc.max.14.16.partial-or-all-gear-up-landing": {
+  "conditionOnly": false,
   "condition": "All landing gear are not down and locked after attempting manual gear extension.",
   "objective": null,
   "lines": [
@@ -25951,12 +26122,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "T",
-    "immediate": false,
-    "step": 10
    }
   ],
   "pdfPages": [
@@ -25971,6 +26136,7 @@
   "verified": true
  },
  "qrhc.max.14.19.tire-pressure": {
+  "conditionOnly": true,
   "condition": "One or more tire pressures are not normal.",
   "objective": null,
   "lines": [],
@@ -25983,6 +26149,7 @@
   "verified": true
  },
  "qrhc.max.15.1.landing-configuration": {
+  "conditionOnly": false,
   "condition": "In flight, the steady warning horn sounds.",
   "objective": null,
   "lines": [
@@ -25997,11 +26164,6 @@
    },
    {
     "t": "end"
-   },
-   {
-    "t": "text",
-    "text": "TA",
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -26013,6 +26175,7 @@
   "verified": true
  },
  "qrhc.max.15.1.takeoff-configuration": {
+  "conditionOnly": false,
   "condition": "On the ground, the intermittent cabin altitude/configuration warning horn sounds or a TAKEOFF CONFIG light illuminates when advancing the thrust levers to takeoff thrust.",
   "objective": null,
   "lines": [
@@ -26038,6 +26201,7 @@
   "verified": true
  },
  "qrhc.max.15.2.warning-horn-intermittent-or-warning-lig": {
+  "conditionOnly": false,
   "condition": "One of these occurs: •In flight, at an airplane flight altitude above 10,000 feet MSL, the intermittent warning horn sounds or a CABIN ALTITUDE light illuminates •On the ground, the intermittent warning horn sounds or a TAKEOFF CONFIG light illuminates when advancing the thrust levers to takeoff thrust.",
   "objective": null,
   "lines": [
@@ -26092,11 +26256,6 @@
    },
    {
     "t": "end"
-   },
-   {
-    "t": "text",
-    "text": "IN",
-    "step": 2
    }
   ],
   "pdfPages": [
@@ -26109,6 +26268,7 @@
   "verified": true
  },
  "qrhc.max.15.3.maint": {
+  "conditionOnly": false,
   "condition": "A system fault occurs. Note: The MAINT light illuminates on the ground only.",
   "objective": null,
   "lines": [
@@ -26132,6 +26292,7 @@
   "verified": true
  },
  "qrhc.max.15.4.overspeed": {
+  "conditionOnly": true,
   "condition": "Airspeed is more than Vmo/Mmo.",
   "objective": null,
   "lines": [],
@@ -26144,6 +26305,7 @@
   "verified": true
  },
  "qrhc.max.15.4.ground-proximity-runway-inoperative-orw": {
+  "conditionOnly": false,
   "condition": "One of these occurs to the Overrun Warning System (ORW): •it is failed •it is unavailable because GPS position accuracy is inadequate •it is unavailable because the airport is not in the GPWS database",
   "objective": null,
   "lines": [
@@ -26201,6 +26363,7 @@
   "verified": true
  },
  "qrhc.max.15.5.ground-proximity-runway-inoperative-raas": {
+  "conditionOnly": false,
   "condition": "One of these occurs to the Runway Awareness and Advisory System (RAAS): •it is failed •it is unavailable because GPS position accuracy is inadequate •it is unavailable because the airport is not in the GPWS database",
   "objective": null,
   "lines": [
@@ -26264,6 +26427,7 @@
   "verified": true
  },
  "qrhc.max.15.6.ground-proximity-runway-inoperative-orw-": {
+  "conditionOnly": false,
   "condition": "One of these occurs to the Overrun Warning System (ORW) and/or the Runway Awareness and Advisory System (RAAS): •one or both are failed •both are unavailable because GPS position accuracy is inadequate •both are unavailable because the airport is not in the GPWS database",
   "objective": null,
   "lines": [
@@ -26321,6 +26485,7 @@
   "verified": true
  },
  "qrhc.max.15.7.tail-strike": {
+  "conditionOnly": false,
   "condition": "A tail strike is suspected or confirmed. Caution! Continued pressurization of the airplane can cause further structural damage.",
   "objective": null,
   "lines": [
@@ -26376,6 +26541,7 @@
   "verified": true
  },
  "qrhc.ng.0.1.emergency-descent": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •Cabin altitude cannot be controlled •A rapid descent is needed.",
   "objective": null,
   "lines": [
@@ -26605,6 +26771,7 @@
   "verified": true
  },
  "qrhc.ng.0.4.ditching": {
+  "conditionOnly": false,
   "condition": "Airplane ditching and evacuation are needed.",
   "objective": null,
   "lines": [
@@ -26966,6 +27133,7 @@
   "verified": true
  },
  "qrhc.ng.1.1.automatic-unlock": {
+  "conditionOnly": false,
   "condition": "The correct emergency access code is entered.",
   "objective": "To deny unauthorized access to the flight deck before the door automatically unlocks.",
   "lines": [
@@ -26990,6 +27158,7 @@
   "verified": true
  },
  "qrhc.ng.1.2.cargo-door": {
+  "conditionOnly": false,
   "condition": "One or more cargo doors are not closed and secure.",
   "objective": null,
   "lines": [
@@ -27257,12 +27426,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "E",
-    "immediate": false,
-    "step": 16
    }
   ],
   "pdfPages": [
@@ -27276,6 +27439,7 @@
   "verified": true
  },
  "qrhc.ng.1.4.elt": {
+  "conditionOnly": true,
   "condition": "The emergency locator transmitter is on.",
   "objective": null,
   "lines": [],
@@ -27288,6 +27452,7 @@
   "verified": true
  },
  "qrhc.ng.1.5.emergency-exit-lights-not-armed": {
+  "conditionOnly": false,
   "condition": "The emergency exit lights switch is not ARMED.",
   "objective": null,
   "lines": [
@@ -27339,6 +27504,7 @@
   "verified": true
  },
  "qrhc.ng.1.6.entry-door": {
+  "conditionOnly": false,
   "condition": "One or more entry doors are not closed and secure.",
   "objective": null,
   "lines": [
@@ -27436,6 +27602,7 @@
   "verified": true
  },
  "qrhc.ng.1.7.equipment-door": {
+  "conditionOnly": false,
   "condition": "The equipment door is not closed and secure.",
   "objective": null,
   "lines": [
@@ -27716,6 +27883,7 @@
   "verified": true
  },
  "qrhc.ng.1.10.lock-fail": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •The FLIGHT DECK ACCESS SYSTEM switch is OFF •The lock is failed.",
   "objective": "To remove electrical power from the lock to prevent a possible overheat. Do if conditions allow a crew member to leave the seat.",
   "lines": [
@@ -27735,12 +27903,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "LE",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -27752,6 +27914,7 @@
   "verified": true
  },
  "qrhc.ng.1.10.overwing-door": {
+  "conditionOnly": false,
   "condition": "One or more overwing doors are not closed and secure.",
   "objective": null,
   "lines": [
@@ -27809,6 +27972,7 @@
   "verified": true
  },
  "qrhc.ng.1.11.passenger-oxygen-on": {
+  "conditionOnly": true,
   "condition": "The passenger oxygen system is on.",
   "objective": null,
   "lines": [],
@@ -27821,6 +27985,7 @@
   "verified": true
  },
  "qrhc.ng.1.12.service-door": {
+  "conditionOnly": false,
   "condition": "One or more service doors are not closed and secure.",
   "objective": null,
   "lines": [
@@ -27907,12 +28072,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "Tail Strike ►►15.5",
-    "immediate": false,
-    "step": 3
    }
   ],
   "pdfPages": [
@@ -27924,6 +28083,7 @@
   "verified": true
  },
  "qrhc.ng.1.13.window-damage-forward-l1-l2-r1-r2": {
+  "conditionOnly": false,
   "condition": "A forward flight deck window has one or more of these: •An electrical arc •A delamination •A crack •Is shattered.",
   "objective": "To remove electrical power, if needed, to prevent arcing. To reduce differential pressure and descend if the inner pane is shattered or cracked. L3 L2 L1 R1 R2 R3",
   "lines": [
@@ -28199,6 +28359,7 @@
   "verified": true
  },
  "qrhc.ng.1.16.window-damage-heated-side-l3-r3": {
+  "conditionOnly": false,
   "condition": "A heated side flight deck window has one or more of these: •An electrical arc •A delamination •A crack •Is shattered.",
   "objective": "To remove electrical power, if needed, to prevent arcing. To reduce differential pressure and descend if the inner pane is shattered or cracked. L3 L2 L1 R1 R2 R3",
   "lines": [
@@ -28475,6 +28636,7 @@
   "verified": true
  },
  "qrhc.ng.1.20.window-damage-unheated-side-l3-r3": {
+  "conditionOnly": false,
   "condition": "An unheated side flight deck window has one or more of these: •A crack •Is shattered.",
   "objective": "To reduce differential pressure to 0 psi if both panes are shattered or cracked. L3 L2 L1 R1 R2 R3",
   "lines": [
@@ -28754,12 +28916,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "W",
-    "immediate": false,
-    "step": 19
    }
   ],
   "pdfPages": [
@@ -28774,6 +28930,7 @@
   "verified": true
  },
  "qrhc.ng.1.23.window-open": {
+  "conditionOnly": false,
   "condition": "A side window opens during takeoff or in flight.",
   "objective": null,
   "lines": [
@@ -28849,6 +29006,7 @@
   "verified": true
  },
  "qrhc.ng.2.1.cabin-altitude-warning-or-rapid-depressu": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •A cabin altitude exceedance •In flight, the intermittent cabin altitude/configuration warning horn sounds or a CABIN ALTITUDE light (if installed and operative) illuminates.",
   "objective": null,
   "lines": [
@@ -29034,16 +29192,6 @@
    },
    {
     "t": "end"
-   },
-   {
-    "t": "text",
-    "text": "Smoke, Fire or Fumes ►►8.10",
-    "step": 7
-   },
-   {
-    "t": "text",
-    "text": "Emergency Descent ►►0.1",
-    "step": 7
    }
   ],
   "pdfPages": [
@@ -29057,6 +29205,7 @@
   "verified": true
  },
  "qrhc.ng.2.4.auto-fail-or-unscheduled-pressurization-": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •Automatic pressurization mode has failed •The cabin altitude is uncontrollable.",
   "objective": "To maintain control of cabin altitude.",
   "lines": [
@@ -29341,6 +29490,7 @@
   "verified": true
  },
  "qrhc.ng.2.8.bleed-trip-off": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •An engine bleed air overheat •An engine bleed air overpressure.",
   "objective": null,
   "lines": [
@@ -29438,6 +29588,7 @@
   "verified": true
  },
  "qrhc.ng.2.9.cabin-temperature-hot": {
+  "conditionOnly": false,
   "condition": "Flight deck or passenger cabin temperature is excessively hot. The temperature can cause incapacitation.",
   "objective": "To regain temperature control. If unable to regain control, to descend and configure to provide alternate ventilation.",
   "lines": [
@@ -29845,12 +29996,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "D",
-    "immediate": false,
-    "step": 31
    }
   ],
   "pdfPages": [
@@ -29866,6 +30011,7 @@
   "verified": true
  },
  "qrhc.ng.2.13.dual-bleed": {
+  "conditionOnly": false,
   "condition": "The APU bleed valve is open and one of these occurs: •BLEED 1 air switch is on •BLEED 2 air switch is on and the ISOLATION VALVE is open.",
   "objective": "To prevent possible backpressure of the APU.",
   "lines": [
@@ -29902,6 +30048,7 @@
   "verified": true
  },
  "qrhc.ng.2.14.equipment-cooling-off": {
+  "conditionOnly": false,
   "condition": "The equipment cooling supply or exhaust fan is failed.",
   "objective": null,
   "lines": [
@@ -29933,12 +30080,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "O",
-    "immediate": false,
-    "step": 2
    }
   ],
   "pdfPages": [
@@ -29950,6 +30091,7 @@
   "verified": true
  },
  "qrhc.ng.2.14.off-schedule-descent": {
+  "conditionOnly": false,
   "condition": "A descent is started before reaching the planned cruise altitude set in the FLT ALT indicator.",
   "objective": null,
   "lines": [
@@ -30002,6 +30144,7 @@
   "verified": true
  },
  "qrhc.ng.2.16.pack": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •The primary and standby pack controls are failed •A pack overheat.",
   "objective": null,
   "lines": [
@@ -30286,6 +30429,7 @@
   "verified": true
  },
  "qrhc.ng.2.20.wing-body-overheat": {
+  "conditionOnly": false,
   "condition": "An overheat from a bleed duct leak occurs.",
   "objective": "To isolate the bleed duct leak.",
   "lines": [
@@ -30818,6 +30962,7 @@
   "verified": true
  },
  "qrhc.ng.2.26.zone-temp": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •A zone duct overheat •Flight deck temperature control is failed.",
   "objective": null,
   "lines": [
@@ -30901,6 +31046,7 @@
   "verified": true
  },
  "qrhc.ng.3.1.engine-cowl-anti-ice": {
+  "conditionOnly": false,
   "condition": "An engine cowl anti-ice duct overpressure occurs.",
   "objective": "To reduce cowl duct pressure by reducing thrust.",
   "lines": [
@@ -30982,8 +31128,9 @@
   "verified": true
  },
  "qrhc.ng.3.3.ice-crystal-icing": {
-  "condition": "(Additional items that can indicate ice crystal icing are listed in the Additional Information section.) To exit the ice crystal icing conditions and reduce the operational effects of the icing.",
-  "objective": "Note: TAT probe icing can cause the reference N1 bugs to increase or decrease while flying at a constant altitude and airspeed. Caution! Do not use engine anti-ice when TAT is above 10°C.",
+  "conditionOnly": false,
+  "condition": "Engine ice crystal or TAT probe icing is suspected. Ice crystal icing conditions exist when in visible moisture, and one or more of the following indications are present: •Amber or red weather radar returns below the airplane •Appearance of liquid water on the windshield at temperatures too cold for rain (the sound is different than rain) •The autothrottle is unable to maintain the selected airspeed •TAT indication stays near 0°C (Additional items that can indicate ice crystal icing are listed in the Additional Information section.)",
+  "objective": "To exit the ice crystal icing conditions and reduce the operational effects of the icing. Note: TAT probe icing can cause the reference N1 bugs to increase or decrease while flying at a constant altitude and airspeed. Caution! Do not use engine anti-ice when TAT is above 10°C.",
   "lines": [
    {
     "t": "item",
@@ -31161,6 +31308,7 @@
   "verified": true
  },
  "qrhc.ng.3.6.probe-heat": {
+  "conditionOnly": false,
   "condition": "One or more probe heats are failed.",
   "objective": null,
   "lines": [
@@ -31179,12 +31327,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "OV",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -31196,6 +31338,7 @@
   "verified": true
  },
  "qrhc.ng.3.6.window-overheat": {
+  "conditionOnly": false,
   "condition": "A window overheat occurs.",
   "objective": null,
   "lines": [
@@ -31293,6 +31436,7 @@
   "verified": true
  },
  "qrhc.ng.3.8.wing-anti-ice-valve-open": {
+  "conditionOnly": false,
   "condition": "A wing anti-ice L VALVE OPEN or R VALVE OPEN light stays illuminated bright blue. The wing anti-ice valve is not in the commanded position.",
   "objective": null,
   "lines": [
@@ -31466,6 +31610,7 @@
   "verified": true
  },
  "qrhc.ng.4.1.autopilot-disengage": {
+  "conditionOnly": false,
   "condition": "All autopilots are disengaged. The red light flashes and the aural tone sounds.",
   "objective": null,
   "lines": [
@@ -31478,12 +31623,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "A",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -31495,6 +31634,7 @@
   "verified": true
  },
  "qrhc.ng.4.1.autothrottle-disengage": {
+  "conditionOnly": false,
   "condition": "The autothrottle is disengaged. The red light flashes.",
   "objective": null,
   "lines": [
@@ -31507,12 +31647,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "N",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -31524,6 +31658,7 @@
   "verified": true
  },
  "qrhc.ng.4.1.no-autoland": {
+  "conditionOnly": true,
   "condition": "Autoland is not available.",
   "objective": null,
   "lines": [],
@@ -31536,6 +31671,7 @@
   "verified": true
  },
  "qrhc.ng.4.1.no-land-3": {
+  "conditionOnly": true,
   "condition": "The autoland system does not have the redundancy needed for LAND 3 operations.",
   "objective": null,
   "lines": [],
@@ -31548,6 +31684,7 @@
   "verified": true
  },
  "qrhc.ng.5.1.acars-electrical-power-loss": {
+  "conditionOnly": true,
   "condition": "ACARS AC power is lost. Note: The ACARS automatically reverts to VOX MODE. The DATA MODE is inoperative.",
   "objective": null,
   "lines": [],
@@ -31560,6 +31697,7 @@
   "verified": true
  },
  "qrhc.ng.5.1.acars-mu-fail-or-du-fail": {
+  "conditionOnly": false,
   "condition": "The ACARS system is failed.",
   "objective": null,
   "lines": [
@@ -31572,12 +31710,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "R",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -31589,6 +31721,7 @@
   "verified": true
  },
  "qrhc.ng.5.1.radio-transmit-continuous-stuck-micropho": {
+  "conditionOnly": false,
   "condition": "A radio transmits continuously without crew input.",
   "objective": null,
   "lines": [
@@ -31631,6 +31764,7 @@
   "verified": true
  },
  "qrhc.ng.6.1.battery-discharge": {
+  "conditionOnly": true,
   "condition": "A battery discharge exceedance occurs. Note: A fully charged battery supplies a minimum of 30 minutes of standby power. Note: Fully charged batteries supply a minimum of 60 minutes of standby power.",
   "objective": null,
   "lines": [],
@@ -31643,6 +31777,7 @@
   "verified": true
  },
  "qrhc.ng.6.2.drive": {
+  "conditionOnly": false,
   "condition": "A generator drive malfunction occurs.",
   "objective": null,
   "lines": [
@@ -31751,6 +31886,7 @@
   "verified": true
  },
  "qrhc.ng.6.3.elec": {
+  "conditionOnly": false,
   "condition": "A standby power or DC system fault occurs. Note: The ELEC light illuminates on the ground only.",
   "objective": null,
   "lines": [
@@ -31774,6 +31910,7 @@
   "verified": true
  },
  "qrhc.ng.6.4.loss-of-both-engine-driven-generators": {
+  "conditionOnly": false,
   "condition": "Both engine driven generators are off. Note: At high altitude, thrust deterioration or engine flameout can occur.",
   "objective": null,
   "lines": [
@@ -32362,6 +32499,7 @@
   "verified": true
  },
  "qrhc.ng.6.12.source-off": {
+  "conditionOnly": false,
   "condition": "The transfer bus is not powered by the last selected source.",
   "objective": null,
   "lines": [
@@ -32543,7 +32681,8 @@
   "verified": true
  },
  "qrhc.ng.6.14.standby-power-off": {
-  "condition": "One or more transformer rectifiers are failed.",
+  "conditionOnly": false,
+  "condition": "One or more of these busses are not energized: •AC standby bus •DC standby bus •Battery bus.",
   "objective": null,
   "lines": [
    {
@@ -32584,6 +32723,7 @@
   "verified": true
  },
  "qrhc.ng.6.14.tr-unit": {
+  "conditionOnly": false,
   "condition": "One or more transformer rectifiers are failed.",
   "objective": null,
   "lines": [
@@ -32625,6 +32765,7 @@
   "verified": true
  },
  "qrhc.ng.6.16.transfer-bus-off": {
+  "conditionOnly": false,
   "condition": "The transfer bus is not energized.",
   "objective": null,
   "lines": [
@@ -32772,6 +32913,7 @@
   "verified": true
  },
  "qrhc.ng.7.1.aborted-engine-start": {
+  "conditionOnly": false,
   "condition": "On the ground, an aborted engine start is needed.",
   "objective": "To shut down the engine and motor it.",
   "lines": [
@@ -32853,11 +32995,6 @@
     "t": "text",
     "text": "Engine Fire on the Ground ►►Back Cover.2",
     "step": 3
-   },
-   {
-    "t": "text",
-    "text": "APU FIRE ►►8.1",
-    "step": 3
    }
   ],
   "pdfPages": [
@@ -32869,6 +33006,7 @@
   "verified": true
  },
  "qrhc.ng.7.2.engine-limit-or-surge-or-stall": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •Engine indications are abnormal •Engine indications are rapidly approaching or exceeding limits •Abnormal engine noises are heard, possibly with airframe vibration •There is no response to thrust lever movement or the response is abnormal •Flames in the engine inlet or exhaust are reported.",
   "objective": "To attempt to recover normal engine operation or shut down the engine if recovery is not possible.",
   "lines": [
@@ -33125,16 +33263,6 @@
    },
    {
     "t": "end"
-   },
-   {
-    "t": "text",
-    "text": "Engine Tailpipe Fire ►►8.8",
-    "step": 16
-   },
-   {
-    "t": "text",
-    "text": "ENGINE OVERHEAT ►►8.6",
-    "step": 16
    }
   ],
   "pdfPages": [
@@ -33149,6 +33277,7 @@
   "verified": true
  },
  "qrhc.ng.7.6.loss-of-thrust-on-both-engines": {
+  "conditionOnly": false,
   "condition": "Both of these occur: •Both engines have a loss of thrust •Both ENG FAIL alerts show.",
   "objective": "To restart at least one engine.",
   "lines": [
@@ -33628,11 +33757,6 @@
    },
    {
     "t": "end"
-   },
-   {
-    "t": "text",
-    "text": "FA",
-    "step": 30
    }
   ],
   "pdfPages": [
@@ -33649,6 +33773,7 @@
   "verified": true
  },
  "qrhc.ng.7.11.apu-fault": {
+  "conditionOnly": false,
   "condition": "An APU malfunction occurs. Note: The APU shuts down automatically.",
   "objective": null,
   "lines": [
@@ -33679,6 +33804,7 @@
   "verified": true
  },
  "qrhc.ng.7.12.apu-low-oil-pressure": {
+  "conditionOnly": false,
   "condition": "The APU oil pressure is low. Note: The APU shuts down automatically.",
   "objective": null,
   "lines": [
@@ -33698,12 +33824,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "O",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -33715,7 +33835,8 @@
   "verified": true
  },
  "qrhc.ng.7.12.apu-overspeed": {
-  "condition": "The APU oil pressure is low. Note: The APU shuts down automatically.",
+  "conditionOnly": false,
+  "condition": "One of these occurs: •An APU RPM limit exceedance causes automatic shutdown •During a normal APU shutdown the overspeed shutdown protection logic fails a self-test.",
   "objective": null,
   "lines": [
    {
@@ -33727,19 +33848,13 @@
    },
    {
     "t": "text",
-    "text": "The LOW OIL PRESSURE light extinguishes in 5 minutes.",
+    "text": "The APU OVERSPEED light extinguishes in 5 minutes.",
     "immediate": false,
     "step": 1
    },
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "O",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -33751,6 +33866,7 @@
   "verified": true
  },
  "qrhc.ng.7.13.eec-alternate-mode": {
+  "conditionOnly": false,
   "condition": "An EEC operates in the alternate control mode.",
   "objective": null,
   "lines": [
@@ -33925,12 +34041,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "EN",
-    "immediate": false,
-    "step": 9
    }
   ],
   "pdfPages": [
@@ -33944,6 +34054,7 @@
   "verified": true
  },
  "qrhc.ng.7.15.engine-control": {
+  "conditionOnly": false,
   "condition": "An engine control system fault occurs. Note: An ENGINE CONTROL light illuminates on the ground only.",
   "objective": null,
   "lines": [
@@ -33967,6 +34078,7 @@
   "verified": true
  },
  "qrhc.ng.7.16.engine-failure-or-shutdown": {
+  "conditionOnly": false,
   "condition": "One of these occurs: •An engine failure •An ENG FAIL alert shows •An engine flameout •Another checklist directs an engine shutdown.",
   "objective": null,
   "lines": [
@@ -34222,12 +34334,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "ENGINE FIRE/OVERHEAT DETECTOR FAULT ►►8.18",
-    "immediate": false,
-    "step": 14
    }
   ],
   "pdfPages": [
@@ -34241,6 +34347,7 @@
   "verified": true
  },
  "qrhc.ng.7.19.engine-high-oil-temperature": {
+  "conditionOnly": false,
   "condition": "The engine oil temperature is high.",
   "objective": null,
   "lines": [
@@ -34418,6 +34525,7 @@
   "verified": true
  },
  "qrhc.ng.7.22.engine-high-vibration": {
+  "conditionOnly": false,
   "condition": "The vibration level is 4.0 units or greater. Airframe vibration may or may not be felt.",
   "objective": null,
   "lines": [
@@ -34604,6 +34712,7 @@
   "verified": true
  },
  "qrhc.ng.7.24.engine-in-flight-start": {
+  "conditionOnly": false,
   "condition": "An engine start is needed and all of the following are true: •There was no engine fire •There is N1 rotation •There is no abnormal airframe vibration. Note: Oil quantity indication as low as zero is normal if windmilling N2 RPM is below approximately 8%.",
   "objective": null,
   "lines": [
@@ -34960,6 +35069,7 @@
   "verified": true
  },
  "qrhc.ng.7.28.engine-low-oil-pressure": {
+  "conditionOnly": false,
   "condition": "The engine oil pressure is low.",
   "objective": null,
   "lines": [
@@ -35011,6 +35121,7 @@
   "verified": true
  },
  "qrhc.ng.7.30.engine-oil-filter-bypass": {
+  "conditionOnly": false,
   "condition": "The OIL FILTER BYPASS alert indicates oil filter contamination can cause oil to bypass the oil filter.",
   "objective": null,
   "lines": [
@@ -35109,12 +35220,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "Fuel Leak Engine ►►12.6",
-    "immediate": false,
-    "step": 6
    }
   ],
   "pdfPages": [
@@ -35127,6 +35232,7 @@
   "verified": true
  },
  "qrhc.ng.7.32.one-engine-inoperative-landing": {
+  "conditionOnly": false,
   "condition": "Landing must be made with one engine inoperative.",
   "objective": null,
   "lines": [
@@ -35534,12 +35640,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "R",
-    "immediate": false,
-    "step": 6
    }
   ],
   "pdfPages": [
@@ -35555,6 +35655,7 @@
   "verified": true
  },
  "qrhc.ng.7.36.reverser": {
+  "conditionOnly": false,
   "condition": "A fault occurs in the thrust reverser system.",
   "objective": null,
   "lines": [
@@ -35578,6 +35679,7 @@
   "verified": true
  },
  "qrhc.ng.7.37.reverser-unlocked-in-flight": {
+  "conditionOnly": false,
   "condition": "The amber REV indication shows with uncommanded reverse thrust. Note: Only multiple failures could allow the engine to go into reverse thrust. Unstowed reverser sleeves produce buffet, yaw, roll and increased airplane drag.",
   "objective": null,
   "lines": [
@@ -35647,6 +35749,7 @@
   "verified": true
  },
  "qrhc.ng.7.38.start-valve-open": {
+  "conditionOnly": false,
   "condition": "The START VALVE OPEN alert indicates the start valve fails to close.",
   "objective": null,
   "lines": [
@@ -35831,6 +35934,7 @@
   "verified": true
  },
  "qrhc.ng.7.40.volcanic-ash": {
+  "conditionOnly": false,
   "condition": "Volcanic ash is suspected when one or more of these occur: •A static discharge around the windshield •A bright glow in the engine inlets •Smoke or dust on the flight deck •An acrid odor.",
   "objective": "To exit the ash cloud and restart engines if needed. Caution! Exit the volcanic ash as quickly as possible. Consider a 180° turn. Consider a descending turn.",
   "lines": [
@@ -35992,6 +36096,7 @@
   "verified": true
  },
  "qrhc.ng.8.1.apu-fire": {
+  "conditionOnly": false,
   "condition": "Fire is detected in the APU.",
   "objective": null,
   "lines": [
@@ -36058,6 +36163,7 @@
   "verified": true
  },
  "qrhc.ng.8.2.engine-fire-or-engine-severe-damage-or-s": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •Engine fire warning •Airframe vibrations with abnormal engine indications •Engine separation.",
   "objective": null,
   "lines": [
@@ -36310,11 +36416,6 @@
    },
    {
     "t": "end"
-   },
-   {
-    "t": "text",
-    "text": "E",
-    "step": 17
    }
   ],
   "pdfPages": [
@@ -36330,6 +36431,7 @@
   "verified": true
  },
  "qrhc.ng.8.6.engine-overheat": {
+  "conditionOnly": false,
   "condition": "An overheat is detected in the engine.",
   "objective": null,
   "lines": [
@@ -36417,6 +36519,7 @@
   "verified": true
  },
  "qrhc.ng.8.8.engine-tailpipe-fire": {
+  "conditionOnly": false,
   "condition": "An engine tailpipe fire occurs on the ground with no engine fire warning.",
   "objective": null,
   "lines": [
@@ -36608,6 +36711,7 @@
   "verified": true
  },
  "qrhc.ng.8.10.smoke-fire-or-fumes": {
+  "conditionOnly": false,
   "condition": "Smoke, fire or fumes occur.",
   "objective": null,
   "lines": [
@@ -36969,6 +37073,7 @@
   "verified": true
  },
  "qrhc.ng.8.14.apu-bottle-discharged": {
+  "conditionOnly": true,
   "condition": "The APU fire extinguisher bottle has discharged or pressure is low.",
   "objective": null,
   "lines": [],
@@ -36981,9 +37086,28 @@
   "verified": true
  },
  "qrhc.ng.8.14.apu-detection-inoperative": {
-  "condition": "The APU fire extinguisher bottle has discharged or pressure is low.",
+  "conditionOnly": false,
+  "condition": "APU fire detection is inoperative.",
   "objective": null,
-  "lines": [],
+  "lines": [
+   {
+    "t": "item",
+    "control": "APU switch",
+    "action": "OFF",
+    "immediate": false,
+    "step": 1
+   },
+   {
+    "t": "text",
+    "text": "Caution! Do not run the APU. An APU fire would not be detected and the APU would continue to run.",
+    "immediate": false,
+    "step": 1
+   },
+   {
+    "t": "end",
+    "immediate": false
+   }
+  ],
   "pdfPages": [
    192
   ],
@@ -36993,6 +37117,7 @@
   "verified": true
  },
  "qrhc.ng.8.15.cargo-fire": {
+  "conditionOnly": false,
   "condition": "Fire is detected in the related cargo compartment.",
   "objective": "To suppress the cargo fire.",
   "lines": [
@@ -37234,6 +37359,7 @@
   "verified": true
  },
  "qrhc.ng.8.18.cargo-fire-detector-fault": {
+  "conditionOnly": true,
   "condition": "Fire detection is inoperative in one or both cargo compartments.",
   "objective": null,
   "lines": [],
@@ -37246,6 +37372,7 @@
   "verified": true
  },
  "qrhc.ng.8.18.disch": {
+  "conditionOnly": true,
   "condition": "A cargo fire extinguisher bottle has discharged or pressure is low.",
   "objective": null,
   "lines": [],
@@ -37258,6 +37385,7 @@
   "verified": true
  },
  "qrhc.ng.8.18.engine-fire-overheat-detector-fault": {
+  "conditionOnly": true,
   "condition": "Engine fire and overheat detection is inoperative in one or both engines.",
   "objective": null,
   "lines": [],
@@ -37270,6 +37398,7 @@
   "verified": true
  },
  "qrhc.ng.8.18.l-r-bottle-discharged": {
+  "conditionOnly": true,
   "condition": "The engine fire extinguisher bottle has discharged or pressure is low.",
   "objective": null,
   "lines": [],
@@ -37282,6 +37411,7 @@
   "verified": true
  },
  "qrhc.ng.8.20.smoke-or-fumes-removal": {
+  "conditionOnly": false,
   "condition": "Smoke or fumes removal is needed.",
   "objective": null,
   "lines": [
@@ -37540,9 +37670,16 @@
   "verified": true
  },
  "qrhc.ng.8.24.wheel-well-fire": {
-  "condition": "Fire is detected in the main wheel well. 270K/.82M maximum.",
+  "conditionOnly": false,
+  "condition": "Fire is detected in the main wheel well.",
   "objective": null,
   "lines": [
+   {
+    "t": "text",
+    "text": "270K/.82M maximum.",
+    "immediate": false,
+    "step": 1
+   },
    {
     "t": "item",
     "control": "LANDING GEAR lever",
@@ -37648,6 +37785,7 @@
   "verified": true
  },
  "qrhc.ng.9.1.runaway-stabilizer": {
+  "conditionOnly": false,
   "condition": "Uncommanded stabilizer trim movement occurs continuously or in a manner not appropriate for flight conditions.",
   "objective": null,
   "lines": [
@@ -37891,6 +38029,7 @@
   "verified": true
  },
  "qrhc.ng.9.4.all-flaps-up-landing": {
+  "conditionOnly": false,
   "condition": "The leading edge devices fail to extend and trailing edge flaps are less than 1.",
   "objective": "To configure for a landing with leading edge devices retracted and trailing edge flaps less than 1.",
   "lines": [
@@ -38119,6 +38258,7 @@
   "verified": true
  },
  "qrhc.ng.9.6.auto-slat-fail": {
+  "conditionOnly": false,
   "condition": "The auto slat system is failed.",
   "objective": null,
   "lines": [
@@ -38131,12 +38271,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "E",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -38148,6 +38282,7 @@
   "verified": true
  },
  "qrhc.ng.9.6.elevator-tab-vibration": {
+  "conditionOnly": false,
   "condition": "An elevator tab vibration occurs in flight. One or more of the following may be an indication of an elevator tab vibration: •Vibration that originates, and is strongest, in the aft part of the airplane but can be felt throughout the airplane •Vibration that is felt in the control wheel and rudder pedals •Vibration that causes items attached to the airplane, such as sun visors, to move.",
   "objective": null,
   "lines": [
@@ -38209,12 +38344,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "FE",
-    "immediate": false,
-    "step": 5
    }
   ],
   "pdfPages": [
@@ -38227,6 +38356,7 @@
   "verified": true
  },
  "qrhc.ng.9.7.feel-differential-pressure": {
+  "conditionOnly": false,
   "condition": "High differential pressure is measured by the elevator feel computer. Note: Column forces can be significantly higher than normal, particularly during landing flare. The autopilot can disengage when pitch changes are commanded. Do not attempt an autoland.",
   "objective": null,
   "lines": [
@@ -38239,12 +38369,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "L",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -38256,6 +38380,7 @@
   "verified": true
  },
  "qrhc.ng.9.7.flight-control-low-pressure": {
+  "conditionOnly": false,
   "condition": "Hydraulic system pressure to the ailerons, elevators and rudder is low.",
   "objective": "To activate the standby hydraulic system and standby rudder PCU.",
   "lines": [
@@ -38280,6 +38405,7 @@
   "verified": true
  },
  "qrhc.ng.9.8.jammed-or-restricted-flight-controls": {
+  "conditionOnly": false,
   "condition": "A flight control is jammed or restricted in roll, pitch, or yaw.",
   "objective": null,
   "lines": [
@@ -38617,6 +38743,7 @@
   "verified": true
  },
  "qrhc.ng.9.12.leading-edge-flaps-transit": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •The leading edge devices are not in the commanded position •A leading edge device asymmetry is detected •A leading edge device skew is detected. Note: Do not use FMC performance predictions with any flaps or slats extended.",
   "objective": null,
   "lines": [
@@ -38993,6 +39120,7 @@
   "verified": true
  },
  "qrhc.ng.9.16.mach-trim-fail": {
+  "conditionOnly": false,
   "condition": "The mach trim system is failed.",
   "objective": null,
   "lines": [
@@ -39005,12 +39133,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "S",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -39022,6 +39144,7 @@
   "verified": true
  },
  "qrhc.ng.9.16.speed-brake-do-not-arm": {
+  "conditionOnly": false,
   "condition": "An automatic speedbrake fault occurs. Note: Speedbrakes may be used in flight.",
   "objective": null,
   "lines": [
@@ -39134,12 +39257,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "S",
-    "immediate": false,
-    "step": 2
    }
   ],
   "pdfPages": [
@@ -39152,6 +39269,7 @@
   "verified": true
  },
  "qrhc.ng.9.17.speed-trim-fail": {
+  "conditionOnly": false,
   "condition": "Speed Trim function is inoperative. Note: The Speed Trim System will not provide stabilizer trim inputs when deviating from a trimmed airspeed.",
   "objective": null,
   "lines": [
@@ -39175,6 +39293,7 @@
   "verified": true
  },
  "qrhc.ng.9.18.speedbrakes-extended": {
+  "conditionOnly": false,
   "condition": "In flight, the speedbrakes are extended beyond the ARMED position and one or more of these occur: •The radio altitude is below 800 feet •The flap lever setting is more than flaps 10. On the ground, the SPEED BRAKE lever is down and the speedbrakes are extended.",
   "objective": null,
   "lines": [
@@ -39234,6 +39353,7 @@
   "verified": true
  },
  "qrhc.ng.9.20.stabilizer-out-of-trim": {
+  "conditionOnly": false,
   "condition": "The autopilot does not set the stabilizer trim correctly. Note: During large changes in trim requirements, the STAB OUT OF TRIM light can illuminate momentarily.",
   "objective": null,
   "lines": [
@@ -39354,6 +39474,7 @@
   "verified": true
  },
  "qrhc.ng.9.22.stabilizer-trim-inoperative": {
+  "conditionOnly": false,
   "condition": "Loss of electric trim through the main electric stabilizer trim switches, or as directed by the STAB OUT OF TRIM checklist.",
   "objective": "To land the airplane using manual trim or, if manual trim is not available, to land the airplane using elevator control only.",
   "lines": [
@@ -39688,6 +39809,7 @@
   "verified": true
  },
  "qrhc.ng.9.26.standby-rudder-on": {
+  "conditionOnly": false,
   "condition": "The standby rudder hydraulic system is commanded on.",
   "objective": null,
   "lines": [
@@ -39749,6 +39871,7 @@
   "verified": true
  },
  "qrhc.ng.9.27.trailing-edge-flap-asymmetry": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •An uncommanded roll occurs when the flaps change position •The left and right flap indications disagree.",
   "objective": "To configure the airplane for landing.",
   "lines": [
@@ -40073,6 +40196,7 @@
   "verified": true
  },
  "qrhc.ng.9.32.trailing-edge-flap-disagree": {
+  "conditionOnly": false,
   "condition": "The trailing edge flaps are not in the commanded position.",
   "objective": "To configure the airplane for landing.",
   "lines": [
@@ -40590,6 +40714,7 @@
   "verified": true
  },
  "qrhc.ng.9.40.trailing-edge-flaps-up-landing": {
+  "conditionOnly": false,
   "condition": "The trailing edge flaps are less than 1.",
   "objective": "To configure for a landing with trailing edge flaps less than 1.",
   "lines": [
@@ -40964,6 +41089,7 @@
   "verified": true
  },
  "qrhc.ng.9.44.yaw-damper": {
+  "conditionOnly": false,
   "condition": "The yaw damper is disengaged.",
   "objective": null,
   "lines": [
@@ -41035,6 +41161,7 @@
   "verified": true
  },
  "qrhc.ng.10.1.airspeed-unreliable": {
+  "conditionOnly": false,
   "condition": "Airspeed or Mach indications are suspected to be unreliable. (Items which might indicate unreliable airspeed are listed in the Additional Information section.)",
   "objective": "To identify a reliable airspeed indication, if possible, or to use the Flight With Unreliable Airspeed table in the Performance Inflight chapter for the remainder of the flight.",
   "lines": [
@@ -41667,6 +41794,7 @@
   "verified": true
  },
  "qrhc.ng.10.9.alt-disagree": {
+  "conditionOnly": false,
   "condition": "The ALT DISAGREE alert indicates the captain’s and first officer’s altitude indications disagree.",
   "objective": null,
   "lines": [
@@ -41913,12 +42041,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "AO",
-    "immediate": false,
-    "step": 10
    }
   ],
   "pdfPages": [
@@ -41932,9 +42054,21 @@
   "verified": true
  },
  "qrhc.ng.10.11.aoa-disagree": {
-  "condition": "The AOA DISAGREE alert indicates the left and right angle of attack vanes disagree. ►►Go to the Airspeed Unreliable checklist on page 10.1",
+  "conditionOnly": false,
+  "condition": "The AOA DISAGREE alert indicates the left and right angle of attack vanes disagree.",
   "objective": null,
-  "lines": [],
+  "lines": [
+   {
+    "t": "goto",
+    "text": "Go to the Airspeed Unreliable checklist on page 10.1",
+    "immediate": false,
+    "step": null
+   },
+   {
+    "t": "end",
+    "immediate": false
+   }
+  ],
   "pdfPages": [
    261
   ],
@@ -41944,6 +42078,7 @@
   "verified": true
  },
  "qrhc.ng.10.12.cds-fault": {
+  "conditionOnly": false,
   "condition": "The CDS FAULT annunciation indicates a CDS fault occurs. Note: CDS FAULT annunciates on the ground only, before the second engine start.",
   "objective": null,
   "lines": [
@@ -41956,12 +42091,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "Di",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -41973,6 +42102,7 @@
   "verified": true
  },
  "qrhc.ng.10.12.display-failure": {
+  "conditionOnly": false,
   "condition": "A display in the common display system is failed.",
   "objective": null,
   "lines": [
@@ -42038,6 +42168,7 @@
   "verified": true
  },
  "qrhc.ng.10.13.displays-control-panel": {
+  "conditionOnly": false,
   "condition": "The DISPLAYS CONTROL PANEL annunciation indicates the EFIS control panel is failed. Note: The altimeter blanks and an ALT flag illuminates on the side corresponding to the failed control panel.",
   "objective": null,
   "lines": [
@@ -42080,6 +42211,7 @@
   "verified": true
  },
  "qrhc.ng.10.14.display-source": {
+  "conditionOnly": false,
   "condition": "The DSPLY SOURCE annunciation indicates only one DEU is supplying display information. Indications may include: •No hydraulic pressure indication on the failed side •Speed limit flag shown on the failed side •Minimum maneuver speed and stick shaker band removed on the failed side •Both EEC ALTN lights illuminated. Note: Flight director indications may be removed and autoflight mode reversions may occur. Dual autopilot approach is not available.",
   "objective": null,
   "lines": [
@@ -42190,12 +42322,13 @@
    264,
    265
   ],
-  "title": "DISPLAY SOURCE",
+  "title": "DISPLAY SOURCE (QRH 10.14 version)",
   "ref": "10.14",
   "variant": "ng",
   "verified": true
  },
  "qrhc.ng.10.16.display-source": {
+  "conditionOnly": false,
   "condition": "The DSPLY SOURCE 1 or DSPLY SOURCE 2 annunciation indicates only one DEU is supplying display information. Indications may include: •No hydraulic pressure indication on the failed side •Speed limit flag shown on the failed side •Minimum maneuver speed and stick shaker band removed on the failed side •Both EEC ALTN lights illuminated. Note: Flight director indications may be removed and autoflight mode reversions may occur. Dual autopilot approach is not available.",
   "objective": null,
   "lines": [
@@ -42312,12 +42445,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "OF",
-    "immediate": false,
-    "step": 3
    }
   ],
   "pdfPages": [
@@ -42325,12 +42452,13 @@
    267,
    268
   ],
-  "title": "DISPLAY SOURCE",
+  "title": "DISPLAY SOURCE (QRH 10.16 version)",
   "ref": "10.16",
   "variant": "ng",
   "verified": true
  },
  "qrhc.ng.10.18.flight-recorder-off": {
+  "conditionOnly": false,
   "condition": "The flight recorder is off.",
   "objective": null,
   "lines": [
@@ -42343,12 +42471,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "I",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -42360,9 +42482,21 @@
   "verified": true
  },
  "qrhc.ng.10.18.ias-disagree": {
-  "condition": "The IAS DISAGREE alert indicates the captain’s and first officer’s airspeed indications disagree. ►►Go to the Airspeed Unreliable checklist on page 10.1",
+  "conditionOnly": false,
+  "condition": "The IAS DISAGREE alert indicates the captain’s and first officer’s airspeed indications disagree.",
   "objective": null,
-  "lines": [],
+  "lines": [
+   {
+    "t": "goto",
+    "text": "Go to the Airspeed Unreliable checklist on page 10.1",
+    "immediate": false,
+    "step": null
+   },
+   {
+    "t": "end",
+    "immediate": false
+   }
+  ],
   "pdfPages": [
    268
   ],
@@ -42372,6 +42506,7 @@
   "verified": true
  },
  "qrhc.ng.11.1.ads-b-out-failure": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •ATC reports ADS-B Out is lost or degraded •GPS-L or GPS-R INVALID message is in the FMC scratchpad and the transponder is selected to the related side. •Transponder is failed",
   "objective": null,
   "lines": [
@@ -42385,12 +42520,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "C",
-    "immediate": false,
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -42402,6 +42531,7 @@
   "verified": true
  },
  "qrhc.ng.11.1.cdu-display-fail": {
+  "conditionOnly": false,
   "condition": "One or more of these occur with the route shown on the navigation display: •CDU display is blank •CDU is not responding to inputs.",
   "objective": null,
   "lines": [
@@ -42425,6 +42555,7 @@
   "verified": true
  },
  "qrhc.ng.11.2.fmc-disagree": {
+  "conditionOnly": false,
   "condition": "Data needed for dual FMC operation disagree.",
   "objective": null,
   "lines": [
@@ -42476,6 +42607,7 @@
   "verified": true
  },
  "qrhc.ng.11.3.fmc-disagree-vertical": {
+  "conditionOnly": false,
   "condition": "One of the following occur: •Left FMC and right FMC target airspeeds disagree during descent •Left FMC and right FMC vertical paths disagree during descent.",
   "objective": null,
   "lines": [
@@ -42535,6 +42667,7 @@
   "verified": true
  },
  "qrhc.ng.11.4.fmc-fail": {
+  "conditionOnly": false,
   "condition": "Display of VTK followed by MAP failure flags on one or both navigation displays.",
   "objective": "To restore dual FMC operation, configure for single FMC operation or resume conventional navigation. Note: LNAV/VNAV may disengage.",
   "lines": [
@@ -42779,12 +42912,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "MS",
-    "immediate": false,
-    "step": 9
    }
   ],
   "pdfPages": [
@@ -42798,6 +42925,7 @@
   "verified": true
  },
  "qrhc.ng.11.6.fmc-cdu-alerting-message": {
+  "conditionOnly": false,
   "condition": "An alert message is in the FMC scratchpad.",
   "objective": null,
   "lines": [
@@ -42821,6 +42949,7 @@
   "verified": true
  },
  "qrhc.ng.11.7.gls": {
+  "conditionOnly": false,
   "condition": "A GLS failure occurs.",
   "objective": null,
   "lines": [
@@ -42839,12 +42968,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "G",
-    "immediate": false,
-    "step": 2
    }
   ],
   "pdfPages": [
@@ -42856,6 +42979,7 @@
   "verified": true
  },
  "qrhc.ng.11.7.gps": {
+  "conditionOnly": false,
   "condition": "Both GPS receivers are failed. Note: The FMC uses only IRS or radio inputs. Look-ahead terrain alerting and display are unavailable due to position uncertainty. ADS-B is inoperative.",
   "objective": null,
   "lines": [
@@ -42879,6 +43003,7 @@
   "verified": true
  },
  "qrhc.ng.11.8.gps-data-unreliable": {
+  "conditionOnly": false,
   "condition": "Erroneous or invalid GPS data is suspected. Caution! GPS interference can alter the airplane flight path without obvious flight deck indications or effects.",
   "objective": null,
   "lines": [
@@ -43238,12 +43363,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "I",
-    "immediate": false,
-    "step": 13
    }
   ],
   "pdfPages": [
@@ -43258,6 +43377,7 @@
   "verified": true
  },
  "qrhc.ng.11.11.ils": {
+  "conditionOnly": false,
   "condition": "An ILS failure occurs.",
   "objective": null,
   "lines": [
@@ -43287,6 +43407,7 @@
   "verified": true
  },
  "qrhc.ng.11.12.irs-dc-fail": {
+  "conditionOnly": false,
   "condition": "IRS backup DC power is failed.",
   "objective": null,
   "lines": [
@@ -43368,6 +43489,7 @@
   "verified": true
  },
  "qrhc.ng.11.13.irs-fault": {
+  "conditionOnly": false,
   "condition": "One or more of these occur: •An IRS fault occurs •On the ground, if the ALIGN light is also illuminated, the present position entry is possibly incorrect.",
   "objective": null,
   "lines": [
@@ -43619,12 +43741,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "O",
-    "immediate": false,
-    "step": 8
    }
   ],
   "pdfPages": [
@@ -43638,6 +43754,7 @@
   "verified": true
  },
  "qrhc.ng.11.15.irs-on-dc": {
+  "conditionOnly": false,
   "condition": "IRS AC power is failed.",
   "objective": null,
   "lines": [
@@ -43695,6 +43812,7 @@
   "verified": true
  },
  "qrhc.ng.11.16.unable-reqd-nav-perf-rnp": {
+  "conditionOnly": false,
   "condition": "UNABLE REQD NAV PERF-RNP is shown in MAP or Center MAP. The actual navigation performance is not sufficient.",
   "objective": null,
   "lines": [
@@ -43801,12 +43919,13 @@
    286,
    287
   ],
-  "title": "UNABLE REQD NAV PERF - RNP",
+  "title": "UNABLE REQD NAV PERF - RNP (QRH 11.16 version)",
   "ref": "11.16",
   "variant": "ng",
   "verified": true
  },
  "qrhc.ng.11.18.unable-reqd-nav-perf-rnp": {
+  "conditionOnly": false,
   "condition": "UNABLE REQD NAV PERF-RNP is shown. The actual navigation performance is not sufficient.",
   "objective": null,
   "lines": [
@@ -43925,12 +44044,13 @@
    288,
    289
   ],
-  "title": "UNABLE REQD NAV PERF - RNP",
+  "title": "UNABLE REQD NAV PERF - RNP (QRH 11.18 version)",
   "ref": "11.18",
   "variant": "ng",
   "verified": true
  },
  "qrhc.ng.12.1.config": {
+  "conditionOnly": false,
   "condition": "All of these occur: •Both center tank fuel pump switches are off •There is more than 726 kgs of fuel in the center tank •An engine is running.",
   "objective": null,
   "lines": [
@@ -43973,6 +44093,7 @@
   "verified": true
  },
  "qrhc.ng.12.2.crossfeed-selector-inoperative": {
+  "conditionOnly": false,
   "condition": "One of the following occurs: •The crossfeed VALVE OPEN light stays illuminated bright blue •The CROSSFEED selector is in the open position and the crossfeed VALVE OPEN light is extinguished •When the CROSSFEED selector is rotated to a new position, the crossfeed VALVE OPEN light does not illuminate bright blue.",
   "objective": null,
   "lines": [
@@ -44108,6 +44229,7 @@
   "verified": true
  },
  "qrhc.ng.12.5.fuel-filter-bypass": {
+  "conditionOnly": false,
   "condition": "Fuel contamination can cause fuel to bypass the engine fuel filter.",
   "objective": null,
   "lines": [
@@ -44177,6 +44299,7 @@
   "verified": true
  },
  "qrhc.ng.12.6.fuel-leak-engine": {
+  "conditionOnly": false,
   "condition": "An engine fuel leak is suspected for the reasons listed in the Additional Information section of this checklist.",
   "objective": "To confirm there is an engine fuel leak and shut down the affected engine if needed. This checklist does not address the unlikely possibility of a tank leak.",
   "lines": [
@@ -44687,6 +44810,7 @@
   "verified": true
  },
  "qrhc.ng.12.12.fuel-pump-low-pressure": {
+  "conditionOnly": false,
   "condition": "The fuel pump pressure is low. Note: Fuel pump LOW PRESSURE lights may flicker when tank quantity is low and the airplane is in turbulent air or during climb or descent.",
   "objective": null,
   "lines": [
@@ -44837,12 +44961,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "F",
-    "immediate": false,
-    "step": 7
    }
   ],
   "pdfPages": [
@@ -44855,6 +44973,7 @@
   "verified": true
  },
  "qrhc.ng.12.13.fuel-quantity-indication-inoperative": {
+  "conditionOnly": false,
   "condition": "The fuel quantity indication is blank.",
   "objective": null,
   "lines": [
@@ -44878,6 +44997,7 @@
   "verified": true
  },
  "qrhc.ng.12.14.fuel-temperature-low": {
+  "conditionOnly": false,
   "condition": "Fuel temperature is near the minimum.",
   "objective": null,
   "lines": [
@@ -44913,6 +45033,7 @@
   "verified": true
  },
  "qrhc.ng.12.15.imbal": {
+  "conditionOnly": false,
   "condition": "There is a fuel imbalance between the main tanks.",
   "objective": "To decide if a fuel leak is suspected. To balance fuel if a fuel leak is not suspected.",
   "lines": [
@@ -45131,6 +45252,7 @@
   "verified": true
  },
  "qrhc.ng.12.18.low": {
+  "conditionOnly": false,
   "condition": "The fuel quantity is low in a main tank.",
   "objective": "To decide if a fuel leak is suspected. To ensure that all fuel is available for use. Note: Avoid high nose up attitude. Make thrust changes slowly and smoothly. This reduces the possibility of uncovering fuel pumps.",
   "lines": [
@@ -45245,6 +45367,7 @@
   "verified": true
  },
  "qrhc.ng.13.1.hydraulic-pump-low-pressure": {
+  "conditionOnly": false,
   "condition": "The hydraulic pump pressure is low.",
   "objective": null,
   "lines": [
@@ -45281,6 +45404,7 @@
   "verified": true
  },
  "qrhc.ng.13.2.hydraulic-pump-overheat": {
+  "conditionOnly": false,
   "condition": "The hydraulic pump temperature is high.",
   "objective": null,
   "lines": [
@@ -45387,6 +45511,7 @@
   "verified": true
  },
  "qrhc.ng.13.3.loss-of-system-a": {
+  "conditionOnly": false,
   "condition": "Hydraulic system A pressure is low.",
   "objective": null,
   "lines": [
@@ -45698,6 +45823,7 @@
   "verified": true
  },
  "qrhc.ng.13.6.loss-of-system-b": {
+  "conditionOnly": false,
   "condition": "Hydraulic system B pressure is low.",
   "objective": null,
   "lines": [
@@ -46125,6 +46251,7 @@
   "verified": true
  },
  "qrhc.ng.13.12.manual-reversion-or-loss-of-system-a-and": {
+  "conditionOnly": false,
   "condition": "Hydraulic system A and B pressures are low.",
   "objective": null,
   "lines": [
@@ -46688,7 +46815,8 @@
   "verified": true
  },
  "qrhc.ng.13.18.standby-hydraulic-low-pressure": {
-  "condition": "The standby hydraulic quantity is low.",
+  "conditionOnly": false,
+  "condition": "The standby hydraulic pump pressure is low. Note: With a loss of hydraulic system A or B, the thrust reverser on the affected side is inoperative. Note: With a loss of hydraulic system A and B, the rudder is inoperative.",
   "objective": null,
   "lines": [
    {
@@ -46711,6 +46839,7 @@
   "verified": true
  },
  "qrhc.ng.13.18.standby-hydraulic-low-quantity": {
+  "conditionOnly": false,
   "condition": "The standby hydraulic quantity is low.",
   "objective": null,
   "lines": [
@@ -46734,6 +46863,7 @@
   "verified": true
  },
  "qrhc.ng.14.1.antiskid-inoperative": {
+  "conditionOnly": false,
   "condition": "An antiskid system fault occurs. Caution! Locked wheel protection is not available.",
   "objective": null,
   "lines": [
@@ -46919,6 +47049,7 @@
   "verified": true
  },
  "qrhc.ng.14.3.auto-brake-disarm": {
+  "conditionOnly": false,
   "condition": "The autobrake system disarms after being set.",
   "objective": null,
   "lines": [
@@ -47142,12 +47273,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "B",
-    "immediate": false,
-    "step": 5
    }
   ],
   "pdfPages": [
@@ -47161,6 +47286,7 @@
   "verified": true
  },
  "qrhc.ng.14.5.brake-pressure-indicator-zero-psi": {
+  "conditionOnly": false,
   "condition": "The brake accumulator has no nitrogen precharge.",
   "objective": null,
   "lines": [
@@ -47190,6 +47316,7 @@
   "verified": true
  },
  "qrhc.ng.14.6.brake-temperature": {
+  "conditionOnly": false,
   "condition": "One or more brake temperatures are high.",
   "objective": null,
   "lines": [
@@ -47323,6 +47450,7 @@
   "verified": true
  },
  "qrhc.ng.14.8.gear-disagree": {
+  "conditionOnly": false,
   "condition": "The landing gear position disagrees with the LANDING GEAR lever position. Note: Do not exceed the gear EXTEND limit speed (270K/.82M). Do not use FMC performance predictions with gear extended.",
   "objective": null,
   "lines": [
@@ -47659,7 +47787,8 @@
   "verified": true
  },
  "qrhc.ng.14.12.landing-gear-lever-jammed-in-the-up-posi": {
-  "condition": "The LANDING GEAR lever will not move from the UP position. Note: Start this checklist only when ready to extend the gear for landing. Once the gear is extended, do not retract. 270K/.82M maximum.",
+  "conditionOnly": false,
+  "condition": "The LANDING GEAR lever will not move from the UP position. Note: Start this checklist only when ready to extend the gear for landing. Once the gear is extended, do not retract.",
   "objective": null,
   "lines": [
    {
@@ -48006,6 +48135,7 @@
   "verified": true
  },
  "qrhc.ng.14.16.landing-gear-lever-will-not-move-up-afte": {
+  "conditionOnly": false,
   "condition": "The LANDING GEAR lever cannot be moved to the UP position due to one of the following: •Failure of the landing gear lever lock solenoid •Failure of the air/ground system •Failure of the ground spoiler interlock valve to close. Note: Do not use FMC performance predictions.",
   "objective": null,
   "lines": [
@@ -48298,6 +48428,7 @@
   "verified": true
  },
  "qrhc.ng.14.20.manual-gear-extension": {
+  "conditionOnly": false,
   "condition": "One of these occurs: •Any landing gear is not down and locked when the LANDING GEAR lever is down •The LANDING GEAR lever is jammed in the OFF position. Note: If a green landing gear indicator light is illuminated on either the center main panel or the overhead panel, the related landing gear is down and locked.",
   "objective": null,
   "lines": [
@@ -48460,6 +48591,7 @@
   "verified": true
  },
  "qrhc.ng.14.22.partial-or-all-gear-up-landing": {
+  "conditionOnly": false,
   "condition": "All landing gear are not down and locked after attempting manual gear extension.",
   "objective": null,
   "lines": [
@@ -48761,12 +48893,6 @@
    {
     "t": "end",
     "immediate": false
-   },
-   {
-    "t": "text",
-    "text": "WHEEL WELL FIRE ►►8.24",
-    "immediate": false,
-    "step": 10
    }
   ],
   "pdfPages": [
@@ -48781,6 +48907,7 @@
   "verified": true
  },
  "qrhc.ng.15.1.landing-configuration": {
+  "conditionOnly": false,
   "condition": "In flight, the steady warning horn sounds.",
   "objective": null,
   "lines": [
@@ -48795,11 +48922,6 @@
    },
    {
     "t": "end"
-   },
-   {
-    "t": "text",
-    "text": "TA",
-    "step": 1
    }
   ],
   "pdfPages": [
@@ -48811,6 +48933,7 @@
   "verified": true
  },
  "qrhc.ng.15.1.takeoff-configuration": {
+  "conditionOnly": false,
   "condition": "On the ground, the intermittent cabin altitude/configuration warning horn sounds or a TAKEOFF CONFIG light (if installed and operative) illuminates when advancing the thrust levers to takeoff thrust.",
   "objective": null,
   "lines": [
@@ -48836,6 +48959,7 @@
   "verified": true
  },
  "qrhc.ng.15.2.warning-horn-intermittent": {
+  "conditionOnly": false,
   "condition": "One of these occurs: •In flight, at an airplane flight altitude above 10,000 feet MSL, the intermittent warning horn sounds or a CABIN ALTITUDE light (if installed and operative) illuminates •On the ground, the intermittent warning horn sounds or a TAKEOFF CONFIG light (if installed and operative) illuminates when advancing the thrust levers to takeoff thrust.",
   "objective": null,
   "lines": [
@@ -48890,11 +49014,6 @@
    },
    {
     "t": "end"
-   },
-   {
-    "t": "text",
-    "text": "IN",
-    "step": 2
    }
   ],
   "pdfPages": [
@@ -48907,6 +49026,7 @@
   "verified": true
  },
  "qrhc.ng.15.2.warning-light-cabin-altitude-or-takeoff-": {
+  "conditionOnly": false,
   "condition": "One of these occurs: •In flight, at an airplane flight altitude above 10,000 feet MSL, the intermittent warning horn sounds or a CABIN ALTITUDE light (if installed and operative) illuminates •On the ground, the intermittent warning horn sounds or a TAKEOFF CONFIG light (if installed and operative) illuminates when advancing the thrust levers to takeoff thrust.",
   "objective": null,
   "lines": [
@@ -48954,6 +49074,7 @@
   "verified": true
  },
  "qrhc.ng.15.3.ground-proximity-gpws-inoperative": {
+  "conditionOnly": true,
   "condition": "A ground proximity warning system (GPWS) fault occurs. Note: Some or all GPWS alerts are not available. GPWS alerts which occur are valid.",
   "objective": null,
   "lines": [],
@@ -48966,6 +49087,7 @@
   "verified": true
  },
  "qrhc.ng.15.3.overspeed": {
+  "conditionOnly": true,
   "condition": "Airspeed is more than Vmo/Mmo.",
   "objective": null,
   "lines": [],
@@ -48978,6 +49100,7 @@
   "verified": true
  },
  "qrhc.ng.15.4.pseu": {
+  "conditionOnly": false,
   "condition": "A proximity switch electronics unit fault occurs. Note: The PSEU light illuminates on the ground only.",
   "objective": null,
   "lines": [
@@ -49063,6 +49186,7 @@
   "verified": true
  },
  "qrhc.ng.15.5.tail-strike": {
+  "conditionOnly": false,
   "condition": "A tail strike is suspected or confirmed. Caution! Continued pressurization of the airplane can cause further structural damage.",
   "objective": null,
   "lines": [

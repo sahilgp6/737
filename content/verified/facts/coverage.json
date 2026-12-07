@@ -740,7 +740,7 @@
 "variant": "ng",
 "ref": "2.10.11",
 "sentences": 6,
-"covered": 0,
+"covered": 2,
 "tailSpecific": 0
 },
 {
@@ -1316,7 +1316,7 @@
 "variant": "ng",
 "ref": "12.10.2",
 "sentences": 8,
-"covered": 4,
+"covered": 5,
 "tailSpecific": 0
 },
 {
@@ -2148,7 +2148,7 @@
 "variant": "max",
 "ref": "2.10.18",
 "sentences": 6,
-"covered": 0,
+"covered": 2,
 "tailSpecific": 0
 },
 {
@@ -2788,7 +2788,7 @@
 "variant": "max",
 "ref": "12.10.2",
 "sentences": 9,
-"covered": 5,
+"covered": 6,
 "tailSpecific": 0
 },
 {

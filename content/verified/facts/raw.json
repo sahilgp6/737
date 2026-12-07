@@ -1949,22 +1949,6 @@
 "ref": "2.10.11",
 "sys": "press",
 "section": "System description",
-"text": "ALTN – pressurization system controlled automatically using ALTN controller."
-},
-{
-"manual": "FCOM",
-"variant": "ng",
-"ref": "2.10.11",
-"sys": "press",
-"section": "System description",
-"text": "MAN – • pressurization system controlled manually by outflow valve switch • both auto controllers bypassed."
-},
-{
-"manual": "FCOM",
-"variant": "ng",
-"ref": "2.10.11",
-"sys": "press",
-"section": "System description",
 "text": "12 Cabin /Flight Altitude (CAB ALT)(FLT ALT) Placard Used to determine setting for cabin altitude when operating in manual mode."
 },
 {
@@ -4494,14 +4478,6 @@
 "sys": "fuel",
 "section": "System description",
 "text": "Closed – isolates engine No. 1 and No. 2 fuel feed lines."
-},
-{
-"manual": "FCOM",
-"variant": "ng",
-"ref": "12.10.2",
-"sys": "fuel",
-"section": "System description",
-"text": "Open – connects engine No. 1 and No. 2 fuel feed lines."
 },
 {
 "manual": "FCOM",
@@ -7182,22 +7158,6 @@
 "sys": "press",
 "section": "System description",
 "text": "OPEN – opens outflow valve electrically with pressurization mode selector in MAN position."
-},
-{
-"manual": "FCOM",
-"variant": "max",
-"ref": "2.10.18",
-"sys": "press",
-"section": "System description",
-"text": "ALTN – pressurization system controlled automatically using ALTN controller."
-},
-{
-"manual": "FCOM",
-"variant": "max",
-"ref": "2.10.18",
-"sys": "press",
-"section": "System description",
-"text": "MAN – • pressurization system controlled manually by outflow valve switch • both auto controllers bypassed."
 },
 {
 "manual": "FCOM",
@@ -9942,14 +9902,6 @@
 "sys": "fuel",
 "section": "System description",
 "text": "Closed – isolates engine No. 1 and No. 2 fuel feed lines."
-},
-{
-"manual": "FCOM",
-"variant": "max",
-"ref": "12.10.2",
-"sys": "fuel",
-"section": "System description",
-"text": "Open – connects engine No. 1 and No. 2 fuel feed lines."
 },
 {
 "manual": "FCOM",

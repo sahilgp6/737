@@ -27,12 +27,12 @@ STRICT = {
  'press': r'pressuri|outflow|cabin|\bpacks?\b|bleed|isolation valve|recirc|zone|trim air|ram (door|air)|equipment cooling|\bducts?\b|DUAL BLEED|WING.BODY|air condition|oxygen|smoke|conditioned air|temperature|ventilation|\bAPU\b|anti-ice|depressur',
 }
 NAMES = {'engine': 'the engine', 'pitot': 'the pitot-static system', 'fuel': 'the fuel system', 'press': 'pressurisation or air conditioning'}
-def removed(text, prev_removed_offtopic, shared=True, sys_=None):
+def removed(text, prev_removed_offtopic, shared=True, sys_=None, prev_kept=False):
     for rx, why in HEADING:
         if re.search(rx, text, I): return why
     if not shared: return None
     if re.search(r'pressurize the hydraulic', text, I): return 'about the hydraulic system (from a page shared with other systems)'
-    if sys_ and not re.search(STRICT[sys_], text, I): return f'not about {NAMES[sys_]} (from a page shared with other systems)'
+    if sys_ and not re.search(STRICT[sys_], text, I) and not (prev_kept and not re.search(OTHER, text, I)): return f'not about {NAMES[sys_]} (from a page shared with other systems)'
     if re.search(OTHER, text, I) and not re.search(CYCLE, text, I): return 'about another aircraft system (shared page)'
     if prev_removed_offtopic and not re.search(CYCLE, text, I) and len(text) < 260: return 'about another aircraft system (continues the sentence before)'
     return None
@@ -42,19 +42,24 @@ STOP = set('a an the and or of to in on at by for with from is are be been was w
 def words(t): return [w for w in re.findall(r"[a-z0-9]+(?:[.,][0-9]+)?", t.lower().replace('–', '-')) if w not in STOP and len(w) > 1]
 def stem(w): return re.sub(r'(ing|ed|es|s)$', '', w) if len(w) > 4 and not w[0].isdigit() else w
 NUMS = lambda t: set(re.findall(r'\d+(?:[.,]\d+)*', t))
+from difflib import SequenceMatcher
 def lesson_text(l):
+    """The single sentences a lesson teaches: prose, quotes, takeaways, memory aid, the correct answer of each check."""
     parts = [l['teach']['prose']] + [q['text'] for q in l['teach'].get('quotes', [])] + l.get('takeaways', []) + [(l.get('memoryAid') or {}).get('text', '')]
     parts += [c['prompt'] + ' ' + c['options'][c['correct']] for c in l.get('check', [])]
-    t = ' '.join(parts); return set(map(stem, words(t))), NUMS(t)
+    sents = [re.sub(r'\s+', ' ', x).strip().lower() for p in parts for x in re.split(r'(?<=[.!?])\s+', p or '')]
+    return [x for x in sents if len(x) >= 20], NUMS(' '.join(parts))
 def explained(text, sys_, variants, LT):
-    ws = [stem(w) for w in words(text)]
-    if len(ws) < 6: return None
+    """Explained only when one lesson sentence says the same thing: the same sentence, or nearly the same words in the same order.
+    A whole-lesson word match is not enough: a sentence with the opposite logic shares most of its words."""
+    t = re.sub(r'\s+', ' ', text).strip().lower()
+    if len(t) < 25: return None
     best = None
-    for lid, (lsys, lvars, W, N) in LT.items():
-        if lsys != sys_ or not set(variants) <= set(lvars): continue
-        if not NUMS(text) <= N: continue
-        got = sum(w in W for w in ws) / len(ws)
-        if got >= .9 and (best is None or got > best[1]): best = (lid, got)
+    for lid, (lsys, lvars, S, N) in LT.items():
+        if lsys != sys_ or not set(variants) <= set(lvars) or not NUMS(text) <= N: continue
+        for x in S:
+            sc = 1.0 if t in x else SequenceMatcher(None, t, x).ratio()
+            if sc >= .9 and NUMS(text) <= NUMS(x) and (best is None or sc > best[1]): best = (lid, sc)
     return best
 
 # ---------- routing to a unit ----------
@@ -115,6 +120,7 @@ KW = {
 }
 def mel_unit(ref):
     if ref.startswith('28-22-01'): return 'F8'
+    if ref.startswith('21-32-01'): return 'J4'  # positive pressure relief valves
     ata = ref[:2]
     return {'28': 'FT4', '21': 'JT4', '36': 'JT5', '30': 'PT2', '34': 'PT2'}.get(ata, 'ET7')
 def route(m):
@@ -135,6 +141,7 @@ def route(m):
 # ---------- format and priority ----------
 IMPER = re.compile(r'^(?:•\s*)?(Set|Verify|Do|Position|Select|Move|Push|Pull|Check|Monitor|Ensure|Advance|Allow|Turn|Use|Apply|Accomplish|Maintain|Retract|Extend|Reduce|Increase|Close|Open|Arm|Start|Stop|Wait|Hold|Release|Engage|Disengage|Consider|Avoid|Keep|Establish|Run|Rotate|Call|Confirm|Place|Disconnect|Trim|Fly|Accelerate|Level|Climb|Descend|Notify|Inform|Brief|Record|Observe|Shut|Leave|Return|Resume|Cycle|Deploy|Stow|Apply|Continue|Initiate|Complete|Plan|Select|Don|Declare)\b')
 LOGIC = re.compile(r'illuminat|extinguish|\bopens?\b|\bcloses?\b|switch|selector|\blight\b|valve|automatically|when .* (ON|OFF|AUTO)', I)
+WARN = re.compile(r'\b(do not|must not|prohibited|never|warning|caution|can result in|could result in|can cause|damage)\b', I)
 def fmt_prio(card):
     if card['kind'] == 'order': return 'order', 2
     if card['srcs'][0]['manual'] == 'MEL': return 'mel', 2
@@ -142,5 +149,6 @@ def fmt_prio(card):
     lim = card['section'] == 'Limitations'
     if card['kind'] == 'cloze' and re.search(r'\d', card['answer']): return 'value', 3 + lim
     if re.search(r'\d+\s?(%|°C|psi|feet|ft|knots|kts|kgs?|seconds|minutes|hours)', t): return 'value', 3 + lim
+    if WARN.search(t): return ('logic' if LOGIC.search(t) else 'desc'), 3 + lim
     if LOGIC.search(t): return 'logic', 2 + lim
     return 'desc', 1 + lim

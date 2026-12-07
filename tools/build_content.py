@@ -191,6 +191,7 @@ json.dump(panels, open(f'{OUT}/panels.json', 'w', encoding='utf-8'), ensure_asci
 if lessons: json.dump(lessons, open(f'{OUT}/lessons.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 if FACTS: json.dump(FACTS, open(f'{OUT}/facts.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 # course per cycle system and variant: how it works, lights, failures to expect, put it together
+ALIAS = [('item.10.ias-disagree-alert-amber', 'item.10.airspeed-disagree-alert-amber'), ('item.10.alt-disagree-alert-amber', 'item.10.altitude-disagree-alert-amber')]
 def light_items(sy, V):
     chs = {'engine': (7, 8), 'pitot': (3, 10), 'press': (2, 15), 'fuel': (12,)}[sy['key']]
     out = list(sy['items'])
@@ -275,7 +276,11 @@ for cy in [c for c in cycles if c.get('variant') == 'max']:
         if base: parts.append({'title': 'How it works', 'units': list(base.values())})
         parts += topic_parts(K, 'both')
         li = list(dict.fromkeys(light_items(sy, 'max') + light_items(sy, 'ng')))
+        # the same light under its MAX name and its NG name (IAS DISAGREE and Airspeed Disagree) sits side by side
+        for a_, b_ in ALIAS:
+            if a_ in li and b_ in li: li.remove(b_); li.insert(li.index(a_) + 1, b_)
         grp = [li[i:i + 5] for i in range(0, len(li), 5)]
+        if len(grp) > 1 and len(grp[-1]) == 1: last = grp.pop(); grp[-1] = grp[-1] + last  # no unit of one light
         if grp: parts.append({'title': 'The lights and what they mean', 'units': [{'kind': 'lights', 'id': f"lights-{K}-{n + 1}-both", 'title': f"Lights {n + 1}: " + re.sub(r'\s*\(.*?\)|\s+Lights?$|\s+Alert$', '', ids[g[0]]['title']).strip(), 'items': g} for n, g in enumerate(grp)]})
         fm = [u for p in M['parts'] if p.get('group') for u in p['units']]
         fn = [u for p in N['parts'] if p.get('group') for u in p['units']]

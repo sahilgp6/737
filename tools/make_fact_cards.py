@@ -31,15 +31,15 @@ import glob as _g
 LES = [l for f in sorted(_g.glob(f'{ROOT}/content/teaching/lessons/*.json')) for l in json.load(open(f))]
 LT = {}
 for l in LES:
-    W, N = FP.lesson_text(l); LT[l['id']] = (l['system'], l.get('variants', ['max']), W, N)
+    S_, N = FP.lesson_text(l); LT[l['id']] = (l['system'], l.get('variants', ['max']), S_, N)
 plan = {}           # merged key -> decision
-prev_off = {}
+prev_off = {}; prev_kept = {}
 for k, m in merged.items():
     t = m.get('text') or m.get('prompt', '')
     if m.get('kind') != 'recall':
         pk = (m['srcs'][0]['manual'], m['srcs'][0]['ref'])
         why = FP.removed(t, prev_off.get(pk, False), shared=m['section'] in ('Limitations', 'Normal procedures', 'Supplementary procedures'), sys_=m['sys'])
-        prev_off[pk] = bool(why and why.startswith('about another'))
+        prev_off[pk] = bool(why and why.startswith('about another')); prev_kept[pk] = not why and bool(re.search(FP.STRICT[m['sys']], t, re.I))
         if why: plan[k] = {'state': 'removed', 'reason': why}; continue
         ex = FP.explained(t, m['sys'], m['variants'], LT)
         if ex: plan[k] = {'state': 'explained', 'lesson': ex[0], 'match': round(ex[1], 2)}; continue

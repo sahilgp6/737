@@ -56,12 +56,60 @@ def caps_strip(t):
     w = t.split(); i = 0
     while i < len(w) and re.fullmatch(r"[A-Z0-9/&().,'-]+", w[i]) and not re.fullmatch(r'(A|I)', w[i]): i += 1
     return ' '.join(w[i:]) if i < len(w) else t
+def lay_index(title, ref, p):
+    """Which Condition: on layout page p (0, 1, ...) belongs to this title: the title is printed just above its label."""
+    L = [l for l in laypg[p].split('\n') if not re.search(r'continued\s*▼', l)]
+    conds = [j for j, l in enumerate(L) if l.strip().startswith('Condition:')]
+    here = [t for t, r in TOC if r == ref]
+    def dist(t, c):
+        # title words in order; the annunciator legend can print between them when the title wraps
+        rx = re.compile(r'\b' + r'\b.{0,40}?\b'.join(map(re.escape, re.findall(r'[a-z0-9]+', t.lower())[:4])) + r'\b')
+        d = [c - j for j in range(max(0, c - 20), c + 1) if rx.search(norm(' '.join(L[j:j + 3])).lower()) and 'go to the' not in L[j].lower()]
+        return min(d) if d else 10 ** 6
+    got, used = {}, set()
+    for d, _, t, c in sorted((dist(t, c), -len(t), t, c) for t in here for c in conds):
+        if t in got or c in used or d >= 10 ** 6: continue
+        got[t] = c; used.add(c)
+    return conds.index(got[title]) if title in got else None
+def lay_cond(title, ref, pgs):
+    """Condition and objective as printed, from the layout text (the label and its text share a line there)."""
+    p = pgs[0]
+    L = [l for l in laypg[p].split('\n') if not re.search(r'continued\s*▼', l)]
+    conds = [j for j, l in enumerate(L) if l.strip().startswith('Condition:')]
+    j = lay_index(title, ref, p)
+    if j is None:
+        if len(conds) != 1: return None
+        j = 0
+    rest = L[conds[j]:] + sum((laypg[q].split('\n') for q in pgs[1:]), [])
+    cond, obj, mode, gap = [], [], 'cond', False
+    for l in rest:
+        x = l.strip()
+        if not x: gap = True; continue
+        if JUNK.match(x) or EFF.search(x): continue
+        # after a blank line only a Note, Caution or Objective still belongs to this block
+        if gap and (cond or obj) and not x.startswith(('Note:', 'Caution!', 'Warning!', 'Objective:')) and not (x[:1].islower() and (cond or obj)): break
+        gap = False
+        if JUNK.match(x) or EFF.search(x): continue
+        if re.match(r'^1(\s|$)', x) or x.startswith('►►') or DASH.match(x) or re.fullmatch(r'(■\s?){4}', x) or re.search(r'(■\s?){4}\s*$', x) and not cond: break
+        if x.startswith('Condition:'): x = x[10:].strip()
+        if x.startswith('Objective:'): mode = 'obj'; x = x[10:].strip()
+        if x: (cond if mode == 'cond' else obj).append(x)
+        if re.search(r'(■\s?){4}\s*$', x): break
+    c = re.sub(r'\s*(?:■\s?){4}.*$', '', norm(' '.join(cond))).strip()
+    return c or None, norm(' '.join(obj)) or None
 def parse(title, ref):
     pgs, key = pages_for(title, ref)
     if not pgs: return None
     text = '\n'.join(raw[i] for i in pgs)
     conds = [m.start() for m in re.finditer(r'Condition:', text)]
-    k = next((c for c in conds if key[:14] in norm(text[max(0, c - 400):c]).lower()), conds[0] if conds else -1)
+    k = next((c for c in conds if key[:14] in norm(text[max(0, c - 400):c]).lower()), None)
+    first = len(raw[pgs[0]])
+    if k is None or k >= first:
+        # no title printed before the label, or the match is a "continued" header on a later page:
+        # take the Condition: of this checklist from the layout text, where each title prints just above its label
+        j = lay_index(title, ref, pgs[0])
+        fc = [c for c in conds if c < first]
+        k = fc[j] if j is not None and j < len(fc) else (fc[0] if len(fc) == 1 else -1)
     if k < 0: return None
     body = text[k:]
     nxt = body.find('Condition:', 12)
@@ -77,7 +125,7 @@ def parse(title, ref):
     lines = [l for l in sp if l and not JUNK.match(l) and not EFF.search(l) and not l.startswith('▼')]
     # condition and objective from filtered lines
     cond, obj, i, mode = [], [], 0, 'cond'
-    while i < len(lines) and not re.match(r'^1(\s|$)', lines[i]):
+    while i < len(lines) and not re.match(r'^1(\s|$)', lines[i]) and not lines[i].startswith('►►') and not re.fullmatch(r'(■\s?){4}', lines[i]):
         l = lines[i]
         if l.startswith('Condition:'): l = l[10:].strip()
         if l.startswith('Objective:'): mode = 'obj'; l = l[10:].strip()
@@ -88,7 +136,18 @@ def parse(title, ref):
         if ct.upper().startswith(cand.upper() + ' '): ct = ct[len(cand) + 1:]; break
     ct = caps_strip(ct)
     ct = re.sub(r'\s*(?:■\s?){4}.*$', '', ct).strip()
-    out = {'condition': ct or None, 'objective': norm(' '.join(obj)) or None, 'lines': [], 'pdfPages': [j + 1 for j in pgs]}
+    lc = lay_cond(title, ref, pgs)
+    ob = norm(' '.join(obj)) or None
+    rest_txt = None
+    if lc:
+        # text the raw order put in the condition area that the layout shows outside the condition (a limit printed above step 1)
+        if lc[0] and ct and ct != lc[0] and ct.startswith(lc[0]) and not (ob and ct[len(lc[0]):].strip() in ob):
+            rest_txt = ct[len(lc[0]):].strip() or None
+        ct = lc[0]
+        lo = re.sub(r'([a-z])- ([a-z])', r'\1\2', lc[1] or '')
+        if lo and (not ob or (ob in lo and len(lo) > len(ob))): ob = lo
+    only = i < len(lines) and re.fullmatch(r'(■\s?){4}', lines[i]) is not None
+    out = {'conditionOnly': only, 'condition': ct or None, 'objective': ob, 'lines': [], 'pdfPages': [j + 1 for j in pgs]}
     step = None; immediate = True; L = []
     for l in lines[i:]:
         if DASH.match(l):
@@ -125,6 +184,13 @@ def parse(title, ref):
         if x['t'] == 'step': n = x['n']
         elif x['t'] not in ('divider', 'end'): x['step'] = n
     out['lines'] = [x for x in L if x['t'] != 'step']
+    if rest_txt and not rest_txt.startswith(('Note:', 'Caution!')) and not any(rest_txt in (x.get('text') or '') for x in out['lines']):
+        out['lines'].insert(0, {'t': 'text', 'text': rest_txt, 'immediate': False, 'step': out['lines'][0].get('step') if out['lines'] else None})
+    # a checklist that is only a condition ends at its end box: what follows on the page is the next checklist
+    if out.get('conditionOnly'): out['lines'] = []
+    # after the last end box, drop fragments of the next checklist's legend and table-of-contents cross-references
+    while out['lines'] and out['lines'][-1]['t'] == 'text' and (len(out['lines'][-1]['text']) <= 3 or re.search(r'►►\s*\d{1,2}\.\d{1,3}$', out['lines'][-1]['text'])) and any(x['t'] == 'end' for x in out['lines']):
+        out['lines'].pop()
     return out
 # ---- verify against layout text ----
 lay_norm = norm(re.sub(r'(?m)^.*(VT-[A-Z]{3}|\b\d{5}\b).*$', '', lay)) + ' ' + norm(lay) + ' ' + norm(re.sub(r'(?m)^.*(VT-[A-Z]{3}|\b\d{5}\b).*$', '', layraw))
@@ -132,8 +198,7 @@ def ok(s):
     if norm(s) in lay_norm: return True
     parts = [x for x in re.split(r'(?<=[.:])\s+', norm(s)) if x]
     return len(parts) > 1 and all(norm(x) in lay_norm for x in parts)
-OVR = {('2.24', 'Cabin Temperature Hot BAT BUS SECT 2 Circuit Breaker Trips'): {'condition': None, 'conditionOnPage': True},
-       ('12.6', 'FUEL FLOW'): {'condition': 'Engine fuel flow is abnormally high.', 'lines': [{'t': 'goto', 'text': 'Go to the Fuel Leak Engine checklist on page 12.8', 'immediate': False, 'step': None}, {'t': 'end', 'immediate': False}]}}
+OVR = {('12.6', 'FUEL FLOW'): {'condition': 'Engine fuel flow is abnormally high.', 'lines': [{'t': 'goto', 'text': 'Go to the Fuel Leak Engine checklist on page 12.8', 'immediate': False, 'step': None}, {'t': 'end', 'immediate': False}]}}
 res = {}; good = bad = 0
 for title, ref in TOC:
     c = parse(title, ref)
@@ -145,6 +210,12 @@ for title, ref in TOC:
     if fails: c['unverified'] = fails[:5]; bad += 1
     else: good += 1
     res[f'qrhc.{V}.{ref}.{slug(title)[:40]}'] = c
+# two checklists with one title (versions for different tail groups, e.g. One Engine Inoperative Landing 7.36 and 7.40):
+# name each by its QRH page, never by tail number
+from collections import Counter
+dup = Counter(c['title'] for c in res.values())
+for c in res.values():
+    if dup[c['title']] > 1: c['title'] = f"{c['title']} (QRH {c['ref']} version)"
 p = f'{ROOT}/content/verified/refs/qrh_checklists.json'
 allc = json.load(open(p)) if os.path.exists(p) else {}
 allc = {k: v for k, v in allc.items() if v['variant'] != V}; allc.update(res)
