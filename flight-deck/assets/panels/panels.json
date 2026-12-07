@@ -1098,5 +1098,689 @@
     44
    ]
   }
+ },
+ "fuel_max": {
+  "vector": true,
+  "w": 520,
+  "h": 760,
+  "lights": {
+   "eng1": [
+    87,
+    13,
+    76,
+    35,
+    "blue"
+   ],
+   "spar1": [
+    87,
+    56,
+    76,
+    34,
+    "blue"
+   ],
+   "eng2": [
+    365,
+    14,
+    76,
+    35,
+    "blue"
+   ],
+   "spar2": [
+    365,
+    56,
+    76,
+    35,
+    "blue"
+   ],
+   "fb1": [
+    85,
+    194,
+    82,
+    41,
+    "amber"
+   ],
+   "fb2": [
+    362,
+    196,
+    81,
+    40,
+    "amber"
+   ],
+   "xvalve": [
+    224,
+    199,
+    76,
+    34,
+    "blue"
+   ],
+   "ctrl": [
+    180,
+    367,
+    83,
+    40,
+    "amber"
+   ],
+   "ctrr": [
+    263,
+    367,
+    83,
+    40,
+    "amber"
+   ],
+   "m1a": [
+    72,
+    535,
+    83,
+    41,
+    "amber"
+   ],
+   "m1f": [
+    156,
+    535,
+    83,
+    41,
+    "amber"
+   ],
+   "m2f": [
+    286,
+    535,
+    83,
+    41,
+    "amber"
+   ],
+   "m2a": [
+    369,
+    535,
+    83,
+    41,
+    "amber"
+   ]
+  },
+  "toggles": {
+   "ctrL": {
+    "x": 219,
+    "y": 472,
+    "base": "up",
+    "pos": [
+     "up",
+     "down"
+    ],
+    "labels": {
+     "up": "OFF",
+     "down": "ON"
+    }
+   },
+   "ctrR": {
+    "x": 304,
+    "y": 472,
+    "base": "up",
+    "pos": [
+     "up",
+     "down"
+    ],
+    "labels": {
+     "up": "OFF",
+     "down": "ON"
+    }
+   },
+   "m1a": {
+    "x": 113,
+    "y": 645,
+    "base": "up",
+    "pos": [
+     "up",
+     "down"
+    ],
+    "labels": {
+     "up": "OFF",
+     "down": "ON"
+    }
+   },
+   "m1f": {
+    "x": 201,
+    "y": 645,
+    "base": "up",
+    "pos": [
+     "up",
+     "down"
+    ],
+    "labels": {
+     "up": "OFF",
+     "down": "ON"
+    }
+   },
+   "m2f": {
+    "x": 328,
+    "y": 645,
+    "base": "up",
+    "pos": [
+     "up",
+     "down"
+    ],
+    "labels": {
+     "up": "OFF",
+     "down": "ON"
+    }
+   },
+   "m2a": {
+    "x": 412,
+    "y": 645,
+    "base": "up",
+    "pos": [
+     "up",
+     "down"
+    ],
+    "labels": {
+     "up": "OFF",
+     "down": "ON"
+    }
+   }
+  },
+  "knobs": {
+   "xfeed": {
+    "x": 264,
+    "y": 293,
+    "r": 53,
+    "base": "CLOSED",
+    "angles": {
+     "CLOSED": 0,
+     "OPEN": 90
+    }
+   }
+  },
+  "flows": {
+   "left": {
+    "pts": [
+     [
+      195,
+      527
+     ],
+     [
+      195,
+      508
+     ],
+     [
+      114,
+      508
+     ],
+     [
+      114,
+      295
+     ],
+     [
+      195,
+      295
+     ],
+     [
+      195,
+      365
+     ]
+    ],
+    "w": 5
+   },
+   "right": {
+    "pts": [
+     [
+      333,
+      527
+     ],
+     [
+      333,
+      508
+     ],
+     [
+      413,
+      508
+     ],
+     [
+      413,
+      295
+     ],
+     [
+      333,
+      295
+     ],
+     [
+      333,
+      365
+     ]
+    ],
+    "w": 5
+   },
+   "xfeed": {
+    "pts": [
+     [
+      195,
+      295
+     ],
+     [
+      333,
+      295
+     ]
+    ],
+    "w": 5
+   }
+  },
+  "sprites": {
+   "xfeed": [
+    207,
+    236,
+    114,
+    114
+   ]
+  }
+ },
+ "bleed_max": {
+  "vector": true,
+  "w": 497,
+  "h": 708,
+  "lights": {
+   "dual": [
+    90,
+    3,
+    77,
+    43,
+    "amber"
+   ],
+   "pack1": [
+    111,
+    437,
+    82,
+    40,
+    "amber"
+   ],
+   "wbo1": [
+    111,
+    479,
+    82,
+    40,
+    "amber"
+   ],
+   "bleed1": [
+    111,
+    520,
+    82,
+    42,
+    "amber"
+   ],
+   "pack2": [
+    314,
+    433,
+    82,
+    40,
+    "amber"
+   ],
+   "wbo2": [
+    314,
+    475,
+    82,
+    41,
+    "amber"
+   ],
+   "bleed2": [
+    314,
+    517,
+    82,
+    41,
+    "amber"
+   ]
+  },
+  "toggles": {
+   "recircL": {
+    "x": 114,
+    "y": 119,
+    "base": "up",
+    "start": "down",
+    "pos": [
+     "up",
+     "down"
+    ],
+    "labels": {
+     "up": "OFF",
+     "down": "AUTO"
+    }
+   },
+   "recircR": {
+    "x": 391,
+    "y": 120,
+    "base": "up",
+    "start": "down",
+    "pos": [
+     "up",
+     "down"
+    ],
+    "labels": {
+     "up": "OFF",
+     "down": "AUTO"
+    }
+   },
+   "lpack": {
+    "x": 95,
+    "y": 365,
+    "base": "down",
+    "start": "mid",
+    "pos": [
+     "up",
+     "mid",
+     "down"
+    ],
+    "labels": {
+     "up": "OFF",
+     "mid": "AUTO",
+     "down": "HIGH"
+    }
+   },
+   "rpack": {
+    "x": 417,
+    "y": 365,
+    "base": "down",
+    "start": "mid",
+    "pos": [
+     "up",
+     "mid",
+     "down"
+    ],
+    "labels": {
+     "up": "OFF",
+     "mid": "AUTO",
+     "down": "HIGH"
+    }
+   },
+   "iso": {
+    "x": 254,
+    "y": 401,
+    "base": "down",
+    "start": "mid",
+    "pos": [
+     "up",
+     "mid",
+     "down"
+    ],
+    "labels": {
+     "up": "CLOSE",
+     "mid": "AUTO",
+     "down": "OPEN"
+    }
+   },
+   "bleed1": {
+    "x": 92,
+    "y": 620,
+    "base": "down",
+    "pos": [
+     "up",
+     "down"
+    ],
+    "labels": {
+     "up": "OFF",
+     "down": "ON"
+    }
+   },
+   "apu": {
+    "x": 219,
+    "y": 619,
+    "base": "up",
+    "pos": [
+     "up",
+     "down"
+    ],
+    "labels": {
+     "up": "OFF",
+     "down": "ON"
+    }
+   },
+   "bleed2": {
+    "x": 416,
+    "y": 619,
+    "base": "down",
+    "pos": [
+     "up",
+     "down"
+    ],
+    "labels": {
+     "up": "OFF",
+     "down": "ON"
+    }
+   }
+  },
+  "buttons": {
+   "reset": {
+    "x": 253,
+    "y": 529,
+    "r": 20,
+    "label": "TRIP RESET"
+   },
+   "ovht": {
+    "x": 417,
+    "y": 239,
+    "r": 22,
+    "label": "OVHT TEST"
+   }
+  },
+  "flows": {
+   "left": {
+    "pts": [
+     [
+      93,
+      592
+     ],
+     [
+      93,
+      416
+     ],
+     [
+      232,
+      416
+     ]
+    ],
+    "w": 5
+   },
+   "right": {
+    "pts": [
+     [
+      416,
+      592
+     ],
+     [
+      416,
+      416
+     ],
+     [
+      276,
+      416
+     ]
+    ],
+    "w": 5
+   },
+   "iso": {
+    "pts": [
+     [
+      232,
+      416
+     ],
+     [
+      276,
+      416
+     ]
+    ],
+    "w": 5
+   },
+   "apu": {
+    "pts": [
+     [
+      226,
+      592
+     ],
+     [
+      226,
+      577
+     ],
+     [
+      93,
+      577
+     ]
+    ],
+    "w": 5
+   }
+  },
+  "sprites": {}
+ },
+ "press_max": {
+  "vector": true,
+  "w": 497,
+  "h": 652,
+  "lights": {
+   "autofail": [
+    71,
+    5,
+    82,
+    40,
+    "amber"
+   ],
+   "offsched": [
+    158,
+    5,
+    82,
+    40,
+    "amber"
+   ],
+   "altn": [
+    244,
+    5,
+    82,
+    40,
+    "green"
+   ],
+   "manual": [
+    348,
+    5,
+    82,
+    40,
+    "green"
+   ]
+  },
+  "toggles": {
+   "valve": {
+    "x": 377,
+    "y": 270,
+    "h": 1,
+    "base": "left",
+    "pos": [
+     "mid",
+     "left",
+     "right"
+    ],
+    "spring": "mid",
+    "labels": {
+     "left": "CLOSE",
+     "mid": "CENTER",
+     "right": "OPEN"
+    },
+    "start": "mid"
+   }
+  },
+  "knobs": {
+   "mode": {
+    "x": 358,
+    "y": 410,
+    "r": 36,
+    "bar": [
+     -15,
+     -50,
+     15,
+     50
+    ],
+    "barRot": -36,
+    "base": "AUTO",
+    "angles": {
+     "AUTO": 0,
+     "ALTN": 32,
+     "MAN": 59
+    }
+   }
+  },
+  "sprites": {
+   "mode": [
+    304,
+    356,
+    108,
+    108
+   ]
+  }
+ },
+ "start_max": {
+  "vector": true,
+  "w": 510,
+  "h": 228,
+  "toggles": {
+   "ign": {
+    "x": 255,
+    "y": 104,
+    "h": 1,
+    "base": "right",
+    "pos": [
+     "left",
+     "mid",
+     "right"
+    ],
+    "labels": {
+     "left": "IGN L",
+     "mid": "BOTH",
+     "right": "IGN R"
+    },
+    "ring": 24
+   }
+  },
+  "knobs": {
+   "start1": {
+    "x": 72,
+    "y": 111,
+    "r": 38,
+    "bar": [
+     -20,
+     -46,
+     20,
+     50
+    ],
+    "base": "OFF",
+    "angles": {
+     "GRD": -44,
+     "OFF": 0,
+     "CONT": 44,
+     "FLT": 66
+    }
+   },
+   "start2": {
+    "x": 431,
+    "y": 112,
+    "r": 38,
+    "bar": [
+     -20,
+     -46,
+     20,
+     50
+    ],
+    "base": "OFF",
+    "angles": {
+     "GRD": -44,
+     "OFF": 0,
+     "CONT": 44,
+     "FLT": 66
+    }
+   }
+  },
+  "sprites": {
+   "start1": [
+    18,
+    57,
+    108,
+    108
+   ],
+   "start2": [
+    377,
+    58,
+    108,
+    108
+   ]
+  }
  }
 }

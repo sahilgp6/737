@@ -141,6 +141,30 @@ export const SYSTEMS = {
   },
 };
 
+
+// 737 MAX bleed panel (FCOM MAX 2.10 and 2.20): BLEED light instead of BLEED TRIP OFF, no RAM DOOR lights, L and R RECIRC FAN.
+// "Illuminated (amber) – excessive engine bleed air temperature, over-pressure or under-pressure ... requires reset. OR a failure within
+// the bleed air system ... may not be resettable. OR an incorrect bleed air configuration after takeoff or go-around ... turning either
+// BLEED switch ON will extinguish both BLEED lights." "In the case of a configuration discrepancy, the lights illuminate 45 seconds after
+// the flaps are up, and extinguish when either bleed switch is placed ON. Ten minutes after the flaps are up, the airplane can be
+// configured for landing with both engine bleeds OFF and the BLEED lights will not illuminate." (MAX FCOM 2.20)
+SYSTEMS.bleed_max = {
+  ...SYSTEMS.bleed,
+  conds: [
+    ...SYSTEMS.bleed.conds.filter(d => !['btrip1', 'btrip2'].includes(d.id)),
+    { id: 'flapsup', label: 'Flaps up since (in flight)', opts: [['lt45', 'Less than 45 seconds'], ['mid', '45 seconds to 10 minutes'], ['gt10', 'More than 10 minutes']], def: 'mid' },
+    { id: 'btrip1', label: 'Engine 1 bleed overtemperature, overpressure or underpressure', chk: true },
+    { id: 'btrip2', label: 'Engine 2 bleed overtemperature, overpressure or underpressure', chk: true },
+    { id: 'bfail1', label: 'Failure within the engine 1 bleed air system', chk: true },
+    { id: 'bfail2', label: 'Failure within the engine 2 bleed air system', chk: true },
+  ],
+  lights(st, c, v, L, btn) {
+    const ng = SYSTEMS.bleed.lights(st, c, v, L, btn);
+    const cfg = c.phase === 'cruise' && c.flapsup === 'mid' && !ON(st, 'bleed1') && !ON(st, 'bleed2');
+    return { ...ng, ram1: 0, ram2: 0, bleed1: L.bleed1 || c.bfail1 || cfg ? 1 : 0, bleed2: L.bleed2 || c.bfail2 || cfg ? 1 : 0 };
+  },
+};
+
 export const condDefaults = sys => Object.fromEntries((sys.conds || []).map(d => [d.id, d.chk ? false : d.def]));
 
 // Conditions row: plain HTML controls under a panel

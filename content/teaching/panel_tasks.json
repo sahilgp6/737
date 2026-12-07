@@ -203,6 +203,7 @@
   "lesson": "A2",
   "panel": "bleed",
   "variants": [
+   "max",
    "ng"
   ],
   "situation": "Both engine BLEED air switches are ON and both PACK switches are AUTO. The isolation valve switch is OPEN.",
@@ -258,6 +259,22 @@
      "ref": "2.10.1",
      "variant": "ng"
     }
+   },
+   {
+    "text": "closes isolation valve if both engine BLEED air switches are ON and both air conditioning PACK switches are AUTO or HIGH",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.2",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "opens isolation valve automatically if either engine BLEED air or air conditioning PACK switch positioned OFF",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.2",
+     "variant": "max"
+    }
    }
   ]
  },
@@ -266,6 +283,7 @@
   "lesson": "A2",
   "panel": "bleed",
   "variants": [
+   "max",
    "ng"
   ],
   "situation": "On the ground. The APU runs and the APU BLEED air switch is ON. Both engine BLEED air switches are ON. DUAL BLEED is on.",
@@ -303,6 +321,14 @@
      "manual": "FCOM",
      "ref": "2.10.1",
      "variant": "ng"
+    }
+   },
+   {
+    "text": "Illuminated (amber) – APU bleed air valve open and engine No. 1 BLEED air switch ON, or engine No. 2 BLEED air switch ON, APU bleed air valve and isolation valve open.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.2",
+     "variant": "max"
     }
    }
   ]
@@ -538,6 +564,144 @@
   "variants": [
    "max",
    "ng"
+  ]
+ },
+ {
+  "id": "pt-bleed-reset",
+  "lesson": "A1",
+  "panel": "bleed",
+  "situation": "Engine 1 bleed air was too hot and its bleed light came on. The overtemperature has now cleared, but the light stays on.",
+  "task": "Make the engine 1 bleed light go out and let the engine 1 bleed valve open again.",
+  "conds": {
+   "phase": "cruise",
+   "btrip1": true
+  },
+  "condsAfter": {
+   "btrip1": false
+  },
+  "start": {
+   "toggles": {
+    "iso": "mid",
+    "bleed1": "down",
+    "bleed2": "down",
+    "lpack": "mid",
+    "rpack": "mid",
+    "apu": "up"
+   }
+  },
+  "goal": {
+   "toggles": {
+    "bleed1": [
+     "down"
+    ]
+   },
+   "lights": {
+    "bleed1": 0
+   }
+  },
+  "done": "Push TRIP RESET. The fault is corrected, so the light resets and the engine bleed air valve opens.",
+  "quotes": [
+   {
+    "text": "Push (if fault condition is corrected) –",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.2",
+     "variant": "ng"
+    }
+   },
+   {
+    "text": "• resets BLEED TRIP OFF, PACK or ZONE TEMP lights",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.2",
+     "variant": "ng"
+    }
+   },
+   {
+    "text": "• related engine bleed air valve opens, or related pack valve opens, or related trim air modulating valve opens",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.2",
+     "variant": "ng"
+    }
+   },
+   {
+    "text": "Push (if fault condition is corrected) –",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.4",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "• resets BLEED, PACK, or ZONE TEMP lights",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.4",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "• related engine bleed air valve opens, or related pack valve opens, or related trim air modulating valve opens.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.4",
+     "variant": "max"
+    }
+   }
+  ],
+  "variants": [
+   "max",
+   "ng"
+  ]
+ },
+ {
+  "id": "pt-bleed-cfg",
+  "lesson": "A1",
+  "panel": "bleed",
+  "situation": "In flight, the flaps came up one minute ago. Both engine BLEED air switches are OFF, so both BLEED lights are on.",
+  "task": "Make both BLEED lights go out.",
+  "conds": {
+   "phase": "cruise",
+   "flapsup": "mid"
+  },
+  "start": {
+   "toggles": {
+    "iso": "mid",
+    "bleed1": "up",
+    "bleed2": "up",
+    "lpack": "mid",
+    "rpack": "mid",
+    "apu": "up"
+   }
+  },
+  "goal": {
+   "lights": {
+    "bleed1": 0,
+    "bleed2": 0
+   }
+  },
+  "done": "Engine BLEED air switch ON (either one). A configuration discrepancy puts on both BLEED lights; either switch ON puts them out.",
+  "quotes": [
+   {
+    "text": "In the case of a configuration discrepancy, the lights illuminate 45 seconds after the flaps are up, and extinguish when either bleed switch is placed ON.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.20.2",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "turning either BLEED switch ON will extinguish both BLEED lights if lights illuminated because of a configuration problem.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "2.10.4",
+     "variant": "max"
+    }
+   }
+  ],
+  "variants": [
+   "max"
   ]
  }
 ]

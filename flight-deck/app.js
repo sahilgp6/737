@@ -300,18 +300,21 @@ function walkSchem(el) {
 new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) (n.matches?.('.schem') ? [n] : [...n.querySelectorAll?.('.schem') || []]).forEach(x => initSchem(x)); }).observe(document.body, { childList: true, subtree: true });
 
 // ---------- 3D panels: aircraft panel artwork, switches and knobs that move, lights from FCOM logic (systems.js) ----------
-const P3_NG_ONLY = new Set(['bleed']);   // the MAX bleed panel has different lights (no BLEED TRIP OFF)
-const p3On = (id, v) => ['fuel', 'press', 'start', 'bleed'].includes(id) && !(v === 'max' && P3_NG_ONLY.has(id));
+// each panel has MAX artwork (from the vector MAX poster) and NG artwork; the MAX bleed panel has its own logic (BLEED light, no RAM DOOR)
+const P3_MAX_ART = new Set(['fuel', 'press', 'start', 'bleed']);
+const p3On = (id, v) => ['fuel', 'press', 'start', 'bleed'].includes(id);
+const p3Art = (id, v) => v === 'max' && P3_MAX_ART.has(id) ? id + '_max' : id;
+const p3Sys = (SYSTEMS, id, v) => (v === 'max' && SYSTEMS[id + '_max']) || SYSTEMS[id];
 const P3_LEGENDS = { press: ['AUTO FAIL', 'ALTN', 'MANUAL', 'OFF SCHED DESCENT'], fuel: ['ENG VALVE CLOSED', 'SPAR VALVE CLOSED', 'FILTER BYPASS', 'VALVE OPEN', 'LOW PRESSURE'], bleed: ['DUAL BLEED', 'RAM DOOR FULL OPEN', 'PACK', 'WING-BODY OVERHEAT', 'BLEED TRIP OFF'], start: [] };
 const p3HideLamps = (id, v, sc) => p3On(id, v) && Object.values(sc.states).every(st => st.lamps.every(l => P3_LEGENDS[id].includes(l[0])));
-const p3HTML = (id, v) => p3On(id, v) ? `<div class="p3wrap" data-p3="${id}"><div class="p3"><div class="p3load">LOADING PANEL</div></div><div class="p3msg" aria-live="polite"></div><div class="p3c"></div>${v === 'max' ? '<p class="p3note">Panel artwork is from the 737NG.</p>' : ''}</div>` : '';
+const p3HTML = (id, v) => p3On(id, v) ? `<div class="p3wrap" data-p3="${id}" data-p3v="${v}"><div class="p3"><div class="p3load">LOADING PANEL</div></div><div class="p3msg" aria-live="polite"></div><div class="p3c"></div>${v === 'max' && !P3_MAX_ART.has(id) ? '<p class="p3note">Panel artwork is from the 737NG.</p>' : ''}</div>` : '';
 let P3LIB = null;
 const p3Lib = () => P3LIB || (P3LIB = Promise.all([import('./panel3d.js'), import('./systems.js'), fetch('assets/panels/panels.json').then(r => r.json())]));
 // normal configuration for each panel when a lesson opens it
 const P3_INIT = { fuel: { toggles: { ctrL: 'down', ctrR: 'down', m1a: 'down', m1f: 'down', m2f: 'down', m2a: 'down' } },
   bleed: { toggles: { recirc: 'down', lpack: 'mid', rpack: 'mid', iso: 'mid', bleed1: 'down', bleed2: 'down', apu: 'up' } }, press: {}, start: {} };
 const P3_COND = { fuel: { lever1: 'IDLE', lever2: 'IDLE' }, bleed: { phase: 'cruise' } };
-const P3_NAMES = { ctrL: 'CTR L pump', ctrR: 'CTR R pump', m1a: 'No. 1 AFT pump', m1f: 'No. 1 FWD pump', m2f: 'No. 2 FWD pump', m2a: 'No. 2 AFT pump', xfeed: 'Crossfeed selector', lpack: 'L PACK', rpack: 'R PACK', iso: 'Isolation valve', bleed1: 'Engine 1 BLEED', bleed2: 'Engine 2 BLEED', apu: 'APU BLEED', gasper: 'Gasper fan', recirc: 'Recirc fan', reset: 'TRIP RESET', ovht: 'OVHT TEST', mode: 'Pressurization mode selector', valve: 'Outflow valve switch', start1: 'Engine 1 start switch', start2: 'Engine 2 start switch', ign: 'Ignition select' };
+const P3_NAMES = { recircL: 'L RECIRC FAN', recircR: 'R RECIRC FAN', ctrL: 'CTR L pump', ctrR: 'CTR R pump', m1a: 'No. 1 AFT pump', m1f: 'No. 1 FWD pump', m2f: 'No. 2 FWD pump', m2a: 'No. 2 AFT pump', xfeed: 'Crossfeed selector', lpack: 'L PACK', rpack: 'R PACK', iso: 'Isolation valve', bleed1: 'Engine 1 BLEED', bleed2: 'Engine 2 BLEED', apu: 'APU BLEED', gasper: 'Gasper fan', recirc: 'Recirc fan', reset: 'TRIP RESET', ovht: 'OVHT TEST', mode: 'Pressurization mode selector', valve: 'Outflow valve switch', start1: 'Engine 1 start switch', start2: 'Engine 2 start switch', ign: 'Ignition select' };
 const P3_LIGHTS = { eng1: 'ENG VALVE CLOSED (1)', eng2: 'ENG VALVE CLOSED (2)', spar1: 'SPAR VALVE CLOSED (1)', spar2: 'SPAR VALVE CLOSED (2)', xvalve: 'Crossfeed VALVE OPEN', fb1: 'FILTER BYPASS (1)', fb2: 'FILTER BYPASS (2)', ctrl: 'CTR L LOW PRESSURE', ctrr: 'CTR R LOW PRESSURE', m1a: 'No. 1 AFT LOW PRESSURE', m1f: 'No. 1 FWD LOW PRESSURE', m2f: 'No. 2 FWD LOW PRESSURE', m2a: 'No. 2 AFT LOW PRESSURE', dual: 'DUAL BLEED', ram1: 'RAM DOOR FULL OPEN (L)', ram2: 'RAM DOOR FULL OPEN (R)', pack1: 'PACK (L)', pack2: 'PACK (R)', wbo1: 'WING-BODY OVERHEAT (L)', wbo2: 'WING-BODY OVERHEAT (R)', bleed1: 'BLEED TRIP OFF (1)', bleed2: 'BLEED TRIP OFF (2)', autofail: 'AUTO FAIL', offsched: 'OFF SCHED DESCENT', altn: 'ALTN', manual: 'MANUAL' };
 function p3FromCtl(id, c, cur = {}) {
   if (id === 'press') return { knobs: { mode: c.mode || 'AUTO' } };
@@ -331,14 +334,14 @@ async function p3Mount(pw) {
   let lib; try { lib = await p3Lib(); } catch (e) { pw.querySelector('.p3').innerHTML = '<div class="p3load">PANEL NOT AVAILABLE OFFLINE YET</div>'; pw._p = null; P3LIB = null; return; }
   const [{ mountPanel3D }, { SYSTEMS, condDefaults, condsHTML }, spec] = lib;
   if (!pw.isConnected) { pw._p = null; return; }
-  const id = pw.dataset.p3, sys = SYSTEMS[id], sch = pw.closest('.schem'); const c0 = sch ? ctlOf(sch) : {};
+  const id = pw.dataset.p3, pv = pw.dataset.p3v || V, sys = p3Sys(SYSTEMS, id, pv), sch = pw.closest('.schem'); const c0 = sch ? ctlOf(sch) : {};
   const conds = { ...condDefaults(sys), ...(P3_COND[id] || {}) }; Object.assign(conds, p3CondFromCtl(id, c0, conds));
   const init = JSON.parse(JSON.stringify(P3_INIT[id] || {})); const fc = p3FromCtl(id, c0, init);
   for (const g of ['toggles', 'knobs']) if (fc[g]) init[g] = { ...(init[g] || {}), ...fc[g] };
   const box = pw.querySelector('.p3'); box.innerHTML = '';
-  const p = mountPanel3D(box, spec, id, { base: 'assets/panels/', system: sys, conds, state: init, onChange: e => p3Change(pw, e) });
+  const p = mountPanel3D(box, spec, p3Art(id, pv), { base: 'assets/panels/', system: sys, conds, state: init, onChange: e => p3Change(pw, e) });
   pw._p = p; pw._c = conds;
-  const cc = pw.querySelector('.p3c'); cc.innerHTML = sys.conds.length ? `<div class="k" style="margin:10px 0 0">Conditions</div>${condsHTML(id, sys, conds)}` : '';
+  const cc = pw.querySelector('.p3c'); cc.innerHTML = sys.conds.length ? `<div class="k" style="margin:10px 0 0">Conditions</div>${condsHTML(p3Art(id, pv), sys, conds)}` : '';
   cc.addEventListener('change', e => { const i = e.target.closest('[data-c]'); if (i) p3Cond(pw, i.dataset.c, i.type === 'checkbox' ? i.checked : i.value, i); });
   p3Guide(pw, c0);
 }
@@ -526,6 +529,12 @@ async function factQuota() {
   return Math.min(left, Math.max(10, Math.ceil(left / days)));
 }
 
+// ---------- panel explorer (Look up): any panel, every switch, the conditions box open ----------
+function openPanel(id) {
+  const S = screen({ title: { fuel: 'Fuel panel', bleed: 'Bleed air panel', press: 'Pressurization panel', start: 'Engine start panel' }[id] + ` · ${V.toUpperCase()}` });
+  S.show(`<p class="soft" style="margin:0 0 10px">Set any switch. Change a condition below the panel. The lights follow the FCOM logic for the ${V.toUpperCase()}.</p>${p3HTML(id, V)}`);
+  const pw = $('.p3wrap', S.body); p3Mount(pw);
+}
 // ---------- panel tasks: set the real panel so a condition is true; the panel lights follow FCOM logic (systems.js) ----------
 let PT = null;
 const ptData = async () => PT || (PT = j('data/panel_tasks.json').then(a => new Map(a.map(t => [t.id, t]))));
@@ -538,13 +547,14 @@ function ptMet(t, p) {
 function panelTask(S, t, label) {
   return new Promise(async done => {
     const tv = t.variants.includes(V) ? V : t.variants[0]; const qs = t.quotes.filter(q => q.src.variant === tv);
-    S.show(`<div class="k">${esc(label)}</div><div class="q">${esc(t.task)}</div><p class="soft" style="margin:6px 0 10px">${esc(t.situation)}</p><div class="p3wrap" data-p3t="${t.panel}"><div class="p3"><div class="p3load">LOADING PANEL</div></div><div class="p3msg" aria-live="polite"></div>${tv === 'max' ? '<p class="p3note">Panel artwork is from the 737NG.</p>' : ''}</div><div data-fb></div>`, `<button class="btn amb" data-go>Check</button>`);
+    S.show(`<div class="k">${esc(label)}</div><div class="q">${esc(t.task)}</div><p class="soft" style="margin:6px 0 10px">${esc(t.situation)}</p><div class="p3wrap" data-p3t="${t.panel}"><div class="p3"><div class="p3load">LOADING PANEL</div></div><div class="p3msg" aria-live="polite"></div>${tv === 'max' && !P3_MAX_ART.has(t.panel) ? '<p class="p3note">Panel artwork is from the 737NG.</p>' : ''}</div><div data-fb></div>`, `<button class="btn amb" data-go>Check</button>`);
     const pw = $('.p3wrap', S.body); let p = null, tries = 0;
     try {
-      const [{ mountPanel3D }, { SYSTEMS, condDefaults }, spec] = await p3Lib(); const sys = SYSTEMS[t.panel];
+      const [{ mountPanel3D }, { SYSTEMS, condDefaults }, spec] = await p3Lib(); const sys = p3Sys(SYSTEMS, t.panel, tv);
       const box = $('.p3', pw); box.innerHTML = '';
-      p = mountPanel3D(box, spec, t.panel, { base: 'assets/panels/', system: sys, conds: { ...condDefaults(sys), ...t.conds }, state: JSON.parse(JSON.stringify(t.start)), onChange: e => p3Say(pw, e.kind === 'light' ? (e.system ? `${P3_LIGHTS[e.id] || e.id}: this light follows the system.` : '') : `${e.kind === 'button' ? e.label : `${P3_NAMES[e.id] || e.id}: ${e.label}`}`) });
+      p = mountPanel3D(box, spec, p3Art(t.panel, tv), { base: 'assets/panels/', system: sys, conds: { ...condDefaults(sys), ...t.conds }, state: JSON.parse(JSON.stringify(t.start)), onChange: e => p3Say(pw, e.kind === 'light' ? (e.system ? `${P3_LIGHTS[e.id] || e.id}: this light follows the system.` : '') : `${e.kind === 'button' ? e.label : `${P3_NAMES[e.id] || e.id}: ${e.label}`}`) });
       pw._p = p;
+      if (t.condsAfter) p.setConds(t.condsAfter);  // a fault that has cleared but left its light latched
     } catch (e) { $('.p3', pw).innerHTML = '<div class="p3load">PANEL NOT AVAILABLE OFFLINE YET</div>'; }
     const finish = ok => {
       S.foot.className = 'foot ' + (ok ? 'ok' : 'no');
@@ -1233,9 +1243,9 @@ async function render() {
     $$('[data-qb]', root).forEach(b => b.onclick = () => runQB(b.dataset.qb));
   }
   if (TAB === 'lookup') {
-    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">Look up</span>${varSeg()}</div><h1>Find anything</h1><input class="search" id="q" type="search" placeholder="A light, alert or QRH checklist" aria-label="Search"><div id="res"></div>
+    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">Look up</span>${varSeg()}</div><h1>Find anything</h1><input class="search" id="q" type="search" placeholder="A light, alert or QRH checklist" aria-label="Search"><div class="k" style="margin:14px 0 6px">Panels: try any switch</div><div class="grid2">${[['fuel', 'Fuel'], ['bleed', 'Bleed air'], ['press', 'Pressurization'], ['start', 'Engine start']].map(([k, t]) => `<button class="tile" data-panel="${k}"><b>${t}</b><span class="muted" style="font-size:13px">${V.toUpperCase()} panel</span></button>`).join('')}</div><div id="res"></div>
     ${cy.systems.map(s => `<h2>${esc(s.title)}</h2>${(s.checklists || []).filter(k => CL(k).verified).map(k => `<button class="row" data-fail="${k}"><span class="tag amb">QRH ${esc(CL(k).ref)}</span><span>${esc(CL(k).title)}</span><span class="chev">›</span></button>`).join('')}`).join('')}</div>`;
-    root.onclick = e => { const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item); const f = e.target.closest('[data-fail]'); if (f) openFailureRef(f.dataset.fail); };
+    root.onclick = e => { const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item); const f = e.target.closest('[data-fail]'); if (f) openFailureRef(f.dataset.fail); const pn = e.target.closest('[data-panel]'); if (pn) openPanel(pn.dataset.panel); };
     $('#q', root).oninput = e => {
       const q = e.target.value.trim().toLowerCase(); if (q.length < 2) { $('#res', root).innerHTML = ''; return; }
       // every word you type, in any order ("bleed dual" finds DUAL BLEED)

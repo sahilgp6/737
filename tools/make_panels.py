@@ -30,6 +30,7 @@ def knob_mask(shape, k):
     return m
 
 for name, sp in SPEC.items():
+    if sp.get('vector'): continue  # MAX panels come from the vector poster: tools/make_max_panels.py
     img = cv2.imread(os.path.join(D, name + '.jpg')); H, W = img.shape[:2]
     for f in sp.get('fix', []):  # legend corrections where the poster is wrong
         if 'append' in f:
