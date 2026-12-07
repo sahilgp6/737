@@ -4,7 +4,7 @@
 // unavailable. Everything the app needs (HTML/CSS/JS/data) lives in one
 // file, so caching that one file is enough for full offline use.
 
-const CACHE_VERSION = 'v28';
+const CACHE_VERSION = 'v29';
 const CACHE_NAME = 'b737-qbank-' + CACHE_VERSION;
 
 // Cache the page itself under both its real URL and the scope root, so a
@@ -20,6 +20,17 @@ const PRECACHE_URLS = [
   APP_URL + 'flight-deck/index.html',
   APP_URL + 'flight-deck/app.js',
   APP_URL + 'flight-deck/app.css',
+  APP_URL + 'flight-deck/assets/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2',
+  APP_URL + 'flight-deck/assets/fonts/atkinson-hyperlegible-next-latin-500-normal.woff2',
+  APP_URL + 'flight-deck/assets/fonts/atkinson-hyperlegible-next-latin-600-normal.woff2',
+  APP_URL + 'flight-deck/assets/fonts/atkinson-hyperlegible-next-latin-700-normal.woff2',
+  APP_URL + 'flight-deck/assets/fonts/atkinson-hyperlegible-next-latin-800-normal.woff2',
+  APP_URL + 'flight-deck/assets/fonts/b612-latin-400-normal.woff2',
+  APP_URL + 'flight-deck/assets/fonts/b612-latin-700-normal.woff2',
+  APP_URL + 'flight-deck/assets/fonts/b612-mono-latin-400-normal.woff2',
+  APP_URL + 'flight-deck/assets/fonts/b612-mono-latin-700-normal.woff2',
+  APP_URL + 'flight-deck/assets/fonts/fonts.css',
+  APP_URL + 'flight-deck/manifest.json',
   APP_URL + 'flight-deck/data/course.json',
   APP_URL + 'flight-deck/vendor/gsap.min.js',
   APP_URL + 'flight-deck/vendor/Draggable.min.js',

@@ -52,6 +52,26 @@ const qrhId = c => `qrh.${c.variant}.${c.ref}`;
 const itemsFor = c => c.see || [];
 const CY = () => D.refs.cycles.find(c => c.variant === V) || D.refs.cycles[0];
 const COURSE = () => D.course.filter(c => c.variant === 'both');
+// study filter: both types, or only the MAX or only the NG (Today, Learn, reviews)
+let VF = 'both';
+const vfOk = vs => VF === 'both' || !vs || vs.includes(VF);
+const unitVs = u => u.kind === 'failure2' || u.kind === 'lesson2' ? ['max', 'ng'].filter(v => u[v]) : u.kind === 'topic' ? null : null;
+const unitOk = u => {
+  if (VF === 'both') return true;
+  if (u.kind === 'failure2' || u.kind === 'lesson2') return !!u[VF];
+  if (u.kind === 'topic') return (u.facts || []).some(id => vfOk(FACTS_V?.get(id)));
+  return true;
+};
+let FACTS_V = null;  // fact id -> variants, loaded with the facts
+const vfSeg = () => `<div class="seg" role="group" aria-label="Study" style="max-width:220px;margin:0">${[['both', 'Both'], ['max', 'MAX'], ['ng', 'NG']].map(([v, t]) => `<button data-vf="${v}" aria-pressed="${v === VF}">${t}</button>`).join('')}</div>`;
+// the aircraft a card belongs to, from its id; null = both
+function cardV(id) {
+  if (id.startsWith('fx:')) return FACTS_V?.get(id.slice(3)) || null;
+  if (/\.max\.|:max(:|$)/.test(id)) return ['max'];
+  if (/\.ng\.|:ng(:|$)/.test(id)) return ['ng'];
+  const m = id.match(/^chk:([A-Z]+\d+)(n?):/); if (m) { const l = D.lessons.find(x => x.id === m[1] + m[2]); return l?.variants || null; }
+  return null;
+}
 const ALLCY = () => D.refs.cycles;
 async function withV(v, fn) { const s = V; V = v; try { return await fn(); } finally { V = s; } }
 const varSeg = () => `<div class="seg" role="group" aria-label="Aircraft" style="max-width:160px;margin:0">${['max', 'ng'].map(v => `<button data-var="${v}" aria-pressed="${v === V}">${v.toUpperCase()}</button>`).join('')}</div>`;
@@ -66,7 +86,11 @@ const lamp = (it, on = true) => `<div class="lamp ${lampColour(it)}${on ? ' on' 
 async function addCards(ids) {
   for (const id of ids) if (!(await db.cardStates.get(id))) await db.cardStates.put({ cardId: id, ...createEmptyCard(new Date()) });
 }
+// a right answer that took long, or a panel task done at the second try, is Hard: FSRS brings it back sooner
+let LAST_MS = 0; const SLOW_MS = 20000;
 async function grade(id, rating) {
+  if (rating === Rating.Good && LAST_MS > SLOW_MS) rating = Rating.Hard;
+  LAST_MS = 0;
   await addCards([id]);
   const st = await db.cardStates.get(id);
   const { card } = F.next(st, new Date(), rating);
@@ -82,7 +106,8 @@ async function mastery(ids) {
 const failureCards = k => { const c = CL(k); return [`fg:${k}`, `cl:${k}`, ...(c.lines.some(x => x.immediate) ? [`ia:${k}`] : [])]; };
 async function dueCards() {
   const all = await db.cardStates.where('due').belowOrEqual(new Date()).toArray();
-  const ok = all;
+  if (VF !== 'both') await factsData();
+  const ok = all.filter(c => vfOk(cardV(c.cardId)));
   ok.sort((a, b) => (b.lapses - a.lapses) || ((b.state === 3) - (a.state === 3)) || (a.due - b.due));
   return ok.map(c => c.cardId);
 }
@@ -123,10 +148,10 @@ addEventListener('popstate', () => { stack[stack.length - 1]?.close(); });
 function ask(S, { label, q, html = '', options, correct, why = '', src, guess = false }, done) {
   S.show(`${guess ? '<div class="guess">Your best guess first. Being wrong now helps it stick.</div>' : ''}${label ? `<div class="k">${esc(label)}</div>` : ''}${q ? `<div class="q">${esc(q)}</div>` : ''}${html}<div class="opts">${options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`,
     `<button class="btn amb" data-go disabled>Check</button>`);
-  let sel = null, answered = false;
+  let sel = null, answered = false; const t0 = Date.now();
   $$('.opt', S.body).forEach(b => b.onclick = () => { if (answered) return; $$('.opt', S.body).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = +b.dataset.i; $('[data-go]', S.foot).disabled = false; });
   $('[data-go]', S.foot).onclick = () => {
-    if (answered) return; answered = true; const ok = sel === correct;
+    if (answered) return; answered = true; const ok = sel === correct; LAST_MS = Date.now() - t0;
     const okEl = $(`.opt[data-i="${correct}"]`, S.body); okEl.classList.add('ok'); const noEl = ok ? null : $(`.opt[data-i="${sel}"]`, S.body); if (noEl) noEl.classList.add('no');
     anim(g => { g.fromTo(okEl, { scale: 1 }, { scale: 1.035, duration: T.snap, yoyo: true, repeat: 1 }); if (noEl) g.fromTo(noEl, { x: 0 }, { x: 7, duration: .05, yoyo: true, repeat: 5, clearProps: 'x' }); });
     S.foot.className = 'foot ' + (ok ? 'ok' : 'no');
@@ -427,7 +452,7 @@ async function runLights(unit) {
 
 // ---------- manual facts: every sentence of the manuals for the cycle systems, taught with its unit (tools/make_fact_cards.py) ----------
 let FACTS = null;
-const factsData = async () => FACTS || (FACTS = fetch('data/facts.json').then(r => r.json()).then(a => new Map(a.map(f => [f.id, f]))));
+const factsData = async () => FACTS || (FACTS = fetch('data/facts.json').then(r => r.json()).then(a => { FACTS_V = new Map(a.map(f => [f.id, f.variants])); return new Map(a.map(f => [f.id, f])); }));
 const FMT_LABEL = { value: 'Numbers and limits', logic: 'Switches, lights and valves', order: 'Steps in order', mel: 'Dispatch with an item inoperative', desc: 'How it works' };
 // a fact step: multiple choice (complete the sentence, fill the gap, dispatch conditions) or put the steps in order
 function factStep(f, label) {
@@ -445,7 +470,7 @@ function factStep(f, label) {
 const qStep = (S, st) => st.order ? { teach: () => st.teach(S) } : st;
 // the priority facts a unit teaches at its end: numbers and limits first, then switch and valve logic, steps in order, MEL; manual order inside each
 const PRIO_N = 6;
-async function unitFacts(u) { const F = await factsData(); return (u.facts || []).map(id => F.get(id)).filter(Boolean); }
+async function unitFacts(u) { const F = await factsData(); return (u.facts || []).map(id => F.get(id)).filter(f => f && vfOk(f.variants)); }
 const prioFacts = (fs, n = PRIO_N) => fs.map((f, i) => [f, i]).sort((x, y) => (y[0].prio - x[0].prio) || (x[1] - y[1])).slice(0, n).sort((x, y) => x[1] - y[1]).map(x => x[0]);
 async function knownSet() { return new Set(await db.cardStates.toCollection().primaryKeys()); }
 async function runFacts(unit) {
@@ -482,12 +507,13 @@ async function pendingFacts(done, focus) {
   const out = [];
   for (const c of order) for (const p of c.parts) for (const u of p.units) {
     if (!done.has(u.id) || !(u.facts || []).length) continue;
-    const fs = u.facts.map(id => F.get(id)).filter(f => f && !known.has(`fx:${f.id}`));
+    if (!unitOk(u)) continue;
+    const fs = u.facts.map(id => F.get(id)).filter(f => f && vfOk(f.variants) && !known.has(`fx:${f.id}`));
     out.push(...prioFacts(fs, fs.length).map(f => ({ f, u })));
   }
   return out;
 }
-const allFactIds = () => [...new Set(COURSE().flatMap(c => c.parts.flatMap(p => p.units.flatMap(u => u.facts || []))))];
+const allFactIds = () => [...new Set(COURSE().flatMap(c => c.parts.flatMap(p => p.units.flatMap(u => u.facts || []))))].filter(id => vfOk(FACTS_V?.get(id)));
 const today0 = () => new Date().toDateString();
 async function factDay() { const d = await getSetting('factDay', null); return d && d.d === today0() ? d.n : 0; }
 async function bumpFactDay(n) { await setSetting('factDay', { d: today0(), n: (await factDay()) + n }); }
@@ -523,7 +549,7 @@ function panelTask(S, t, label) {
     const finish = ok => {
       S.foot.className = 'foot ' + (ok ? 'ok' : 'no');
       S.foot.innerHTML = `<div class="wrap"><div class="fbh">${ok ? 'Correct' : 'Here is the answer'}</div><p>${esc(t.done)}</p>${qs.map(q => `<p>“${esc(q.text)}” ${srcTag(q.src)}</p>`).join('')}<button class="btn" data-go>Continue</button></div>`;
-      $('[data-go]', S.foot).onclick = () => done(ok && tries === 0);
+      $('[data-go]', S.foot).onclick = () => done(ok ? (tries === 0 ? true : 'hard') : false);
     };
     $('[data-go]', S.foot).onclick = () => {
       if (!p) return finish(false);
@@ -534,7 +560,8 @@ function panelTask(S, t, label) {
     };
   });
 }
-const ptStep = (S, t, label) => ({ teach: async () => { const ok = await panelTask(S, t, label); await grade(`pt:${t.id}`, ok ? Rating.Good : Rating.Again); return ok; } });
+const ptRating = ok => ok === 'hard' ? Rating.Hard : ok ? Rating.Good : Rating.Again;
+const ptStep = (S, t, label) => ({ teach: async () => { const ok = await panelTask(S, t, label); await grade(`pt:${t.id}`, ptRating(ok)); return ok === true; } });
 // a lesson's panel tasks and its priority facts, after its own checks
 async function lessonExtras(S, u, label, v = null) {
   const steps = []; const T_ = await ptData();
@@ -660,7 +687,7 @@ async function buildReview(id) {
   if (type === 'dif') return buildDif(rest);
   if (type === 'fx') { const f = (await factsData()).get(rest[0]); if (!f) return null; const st = factStep(f, 'Review');
     return st.order ? { run: S => st.teach(S) } : { ask: st.ask }; }
-  if (type === 'pt') { const t = (await ptData()).get(rest[0]); if (!t) return null; return { run: async S => { const ok = await panelTask(S, t, 'Review · on the panel'); await grade(id, ok ? Rating.Good : Rating.Again); return ok; } }; }
+  if (type === 'pt') { const t = (await ptData()).get(rest[0]); if (!t) return null; return { run: async S => { const ok = await panelTask(S, t, 'Review · on the panel'); await grade(id, ptRating(ok)); return ok === true; } }; }
   const key = rest.join(':'); const c = CL(key); if (!c) return null;
   if (type === 'ia') return iaLines(c).length > 1 ? { order: key } : iaOneAsk(key, 'Review · immediate action items');
   if (type === 'fg') { const others = (sysOf(key)?.checklists || []).filter(k => k !== key && CL(k).condition).map(CL); if (!c.condition || others.length < 2) return null; const opts = shuffle([c.condition, ...shuffle(others).slice(0, 2).map(o => o.condition)]); return { ask: () => ({ label: 'Review · what has happened?', q: c.title, options: opts, correct: opts.indexOf(c.condition), src: { manual: 'QRH', ref: c.ref, variant: c.variant } }) }; }
@@ -816,17 +843,19 @@ function difFail(a, b) {
   return out.filter((x, i, A) => A.findIndex(y => y.text === x.text) === i);
 }
 async function runFailure2(u) {
+  if (VF !== 'both' && u[VF]) return withV(VF, () => runFailure(u[VF], null, u));
   const key = u.max || u.ng, other = u.max && u.ng ? u.ng : null;
   await withV(CL(key).variant, () => runFailure(key, other, u));
 }
 async function runLesson2(u) {
+  if (VF !== 'both' && u[VF] && u.max !== u.ng) return withV(VF, () => runLesson(u[VF], u));
   if (!u.ng || !u.max || u.max === u.ng) return withV(u.max ? 'max' : 'ng', () => runLesson(u.max || u.ng, u));
   const A = D.lessons.find(x => x.id === u.max), B = D.lessons.find(x => x.id === u.ng);
   await getItems([...A.ties, ...B.ties].filter(t => t.startsWith('item.')));
   const S = screen({ runner: true }); const steps = []; const al = alignQuotes(A.teach.quotes, B.teach.quotes); const difs = pairDifs(al);
   steps.push({ ask: () => ({ guess: true, label: `Lesson ${A.id} · MAX and NG`, q: A.hook.question, options: A.hook.options, correct: A.hook.correct }) });
   const [pa, pb] = wdiff(A.teach.prose, B.teach.prose);
-  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(A.id)} · MAX and NG</div><h1>${esc(A.title)}</h1><div class="card diff">${TAGS.max}<p style="font-size:16px;margin:6px 0">${pa}</p><hr>${TAGS.ng}<p style="font-size:16px;margin:6px 0">${pb}</p></div><p class="soft">Highlighted words are where the two FCOMs differ.</p>${A.schematic && schOk(A.schematic) ? `<h2>See it happen · MAX</h2>${schematic(A.schematic, null, 'max')}` : ''}${B.schematic ? `<h2>See it happen · NG</h2>${schematic(B.schematic, null, 'ng')}` : ''}`) });
+  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(A.id)} · MAX and NG</div><h1>${esc(A.title)}</h1>${B.title !== A.title ? `<p class="soft" style="margin:-4px 0 10px">${TAGS.ng} ${esc(B.title)}</p>` : ''}<div class="card diff">${TAGS.max}<p style="font-size:16px;margin:6px 0">${pa}</p><hr>${TAGS.ng}<p style="font-size:16px;margin:6px 0">${pb}</p></div><p class="soft">Highlighted words are where the two FCOMs differ.</p>${A.schematic && schOk(A.schematic) ? `<h2>See it happen · MAX</h2>${schematic(A.schematic, null, 'max')}` : ''}${B.schematic ? `<h2>See it happen · NG</h2>${schematic(B.schematic, null, 'ng')}` : ''}`) });
   al.forEach((o, i) => steps.push({ teach: () => teach(S, `<div class="k">In the manuals' words · ${i + 1} of ${al.length}</div>${pairHTML(o)}`) }));
   if (difs.length) steps.push({ teach: () => teach(S, `<div class="k">What differs</div><h1>${difs.length} difference${difs.length > 1 ? 's' : ''}</h1>${al.filter(o => !o.both).map(pairHTML).join('')}`) });
   const aids = [...new Set([A.memoryAid?.text, B.memoryAid?.text].filter(Boolean))];
@@ -1108,7 +1137,7 @@ function openBackup() {
 // ---------- pace to the sim date ----------
 async function pace(done) {
   const sd = await getSetting('simDate', null); if (!sd) return null;
-  const units = COURSE().flatMap(c => c.parts.flatMap(p => p.units)); const total = units.length; const did = units.filter(u => done.has(u.id)).length;
+  const units = COURSE().flatMap(c => c.parts.flatMap(p => p.units)).filter(unitOk); const total = units.length; const did = units.filter(u => done.has(u.id)).length;
   const day = 864e5, today = new Date(new Date().toDateString()).getTime(), end = new Date(sd.date + 'T00:00').getTime();
   const daysLeft = Math.max(0, Math.round((end - today) / day)); const left = total - did;
   const perDay = daysLeft ? Math.ceil(left / daysLeft) : left;
@@ -1117,7 +1146,7 @@ async function pace(done) {
   const known = await knownSet(); const fa = allFactIds(); const fKnown = fa.filter(id => known.has(`fx:${id}`)).length;
   return { date: sd.date, daysLeft, left, perDay, behind, total, did, fKnown, fTotal: fa.length, fDay: await factQuota() };
 }
-const nextUnits = (focus, done, n) => { const order = [COURSE().find(c => c.key === focus), ...COURSE().filter(c => c.key !== focus)]; return order.flatMap(c => c.parts.flatMap(p => p.units)).filter(u => !done.has(u.id)).slice(0, n); };
+const nextUnits = (focus, done, n) => { const order = [COURSE().find(c => c.key === focus), ...COURSE().filter(c => c.key !== focus)]; return order.flatMap(c => c.parts.flatMap(p => p.units)).filter(u => !done.has(u.id) && unitOk(u)).slice(0, n); };
 async function runChain(units) { for (const u of units) { await runUnit(u); await new Promise(r => setTimeout(r, 320)); } }
 
 // ---------- tabs ----------
@@ -1136,9 +1165,9 @@ async function render() {
     const fc = COURSE().find(c => c.key === focus); const pc = await pace(done); const nNew = pc ? Math.max(1, Math.min(6, pc.perDay)) : 1; const nus = nextUnits(focus, done, nNew); const nu = nus[0]; const budget = Math.round(mins * 2.5);
     const pf = await pendingFacts(done, focus); const nF = Math.min(pf.length, Math.max(0, (await factQuota()) - (await factDay()))); const dripF = pf.slice(0, nF).map(x => x.f);
     const lb = await getSetting('lastBackup', 0); const stale = (await db.cardStates.count()) > 0 && Date.now() - lb > 7 * 864e5;
-    const tiles = COURSE().map(c => { const us = c.parts.flatMap(p => p.units); const d = us.filter(u => done.has(u.id)).length; return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === focus}" style="${c.key === focus ? 'border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}"><b>${esc(c.title)}</b><div class="prog"><i style="width:${Math.round(d / us.length * 100)}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units</span></button>`; }).join('');
+    const tiles = COURSE().map(c => { const us = c.parts.flatMap(p => p.units).filter(unitOk); const d = us.filter(u => done.has(u.id)).length; return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === focus}" style="${c.key === focus ? 'border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}"><b>${esc(c.title)}</b><div class="prog"><i style="width:${Math.round(d / us.length * 100)}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units</span></button>`; }).join('');
     root.innerHTML = `<div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })} · <span>${st} day streak</span></span><span class="tag both">MAX + NG</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })} · <span>${st} day streak</span></span>${vfSeg()}</div>
     <h1>${esc(cy.title)}</h1><p class="soft">${cy.systems.map(s => esc(s.title)).join(' · ')}</p>
     <div class="hero"><h2>${nu ? `${esc(fc.title)}: ${esc(nu.title)}` : `${esc(fc.title)}: every unit done`}</h2>
       <div class="pills"><span class="pill">${Math.min(due, budget)} reviews</span>${nF ? `<span class="pill">${nF} new fact${nF > 1 ? 's' : ''}</span>` : ''}${nus.length ? `<span class="pill">${nus.length} new unit${nus.length > 1 ? 's' : ''}</span>` : ''}</div>
@@ -1158,20 +1187,21 @@ async function render() {
   if (TAB === 'learn') {
     const c = COURSE().find(x => x.key === focus); const all = c.parts.flatMap(p => p.units);
     let foundNext = false, alt = 0; const out = []; const known = await knownSet(); const F = await factsData();
-    const fLeft = u => (u.facts || []).filter(id => !known.has(`fx:${id}`));
+    const fLeft = u => (u.facts || []).filter(id => !known.has(`fx:${id}`) && vfOk(FACTS_V.get(id)));
     for (const p of c.parts) {
       out.push(`<div class="part"><span class="k">${esc(p.title)}</span>${p.group ? `<p class="muted" style="margin:4px 0 0;font-size:14px">${esc(GROUP_TXT[p.group])}</p>` : ''}</div>`);
       for (const u of p.units) {
+        if (!unitOk(u)) continue;
         const d = done.has(u.id); const nx = !d && !foundNext; if (nx) foundNext = true;
         const m = u.kind === 'failure' || u.kind === 'failure2' ? await mastery(failureCards(u.id)) : null;
-        const nf = (u.facts || []).length, nk = nf - fLeft(u).length;
+        const nf = (u.facts || []).filter(id => vfOk(FACTS_V.get(id))).length, nk = nf - fLeft(u).length;
         const fsub = nf ? ` · ${nk ? `${nk} of ${nf}` : nf} manual fact${nf > 1 ? 's' : ''}${(u.tasks || []).length ? ` · ${u.tasks.length} panel task${u.tasks.length > 1 ? 's' : ''}` : ''}` : (u.tasks || []).length ? ` · ${u.tasks.length} panel task${u.tasks.length > 1 ? 's' : ''}` : '';
-        const sub = (u.kind === 'lesson2' ? `How it works ${u.max && u.ng && u.max !== u.ng ? '<span class="tag max">MAX</span> <span class="tag ng">NG</span> differences' : '<span class="tag both">MAX = NG</span>'}` : u.kind === 'failure' || u.kind === 'failure2' ? failSub(u) : u.kind === 'lights' ? `${u.items.length} lights` : u.kind === 'topic' ? esc([...new Set(u.facts.map(id => F.get(id)?.srcs[0].manual).filter(Boolean))].join(', ')) : u.kind === 'lesson' ? 'How it works' : u.kind === 'brief' ? 'Start here: how each failure shows up and your first move' : '') + fsub;
+        const sub = (u.kind === 'lesson2' && u.ngTitle && VF !== 'max' ? `NG: ${esc(u.ngTitle)} · ` : '') + (u.kind === 'lesson2' ? `How it works ${u.max && u.ng && u.max !== u.ng ? '<span class="tag max">MAX</span> <span class="tag ng">NG</span> differences' : '<span class="tag both">MAX = NG</span>'}` : u.kind === 'failure' || u.kind === 'failure2' ? failSub(u) : u.kind === 'lights' ? `${u.items.length} lights` : u.kind === 'topic' ? esc([...new Set(u.facts.map(id => F.get(id)?.srcs[0].manual).filter(Boolean))].join(', ')) : u.kind === 'lesson' ? 'How it works' : u.kind === 'brief' ? 'Start here: how each failure shows up and your first move' : '') + fsub;
         out.push(`<button class="node${alt++ % 2 ? ' off' : ''} ${d ? 'done' : nx ? 'next' : ''}" data-u="${esc(u.id)}" aria-label="${esc(u.title)}${d ? ', done' : nx ? ', next' : ''}"><span class="b">${d ? ICON.check : nx ? ICON.play : unitIcon(u)}</span><span class="t"><b>${esc(u.title)}</b><span>${sub}${m ? ` <span class="tag m-${m}">${m}</span>` : ''}</span></span></button>`);
         if (d && fLeft(u).length) out.push(`<button class="morefx" data-mf="${esc(u.id)}">Learn ${Math.min(10, fLeft(u).length)} more fact${fLeft(u).length > 1 ? 's' : ''} from this unit <span class="muted">${fLeft(u).length} left</span></button>`);
       }
     }
-    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)} · MAX and NG together</span></div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${COURSE().map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === focus}" style="${x.key === focus ? 'border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}">${esc(x.title)}</button>`).join('')}</div>${out.join('')}<p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
+    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)} · ${VF === 'both' ? 'MAX and NG together' : VF.toUpperCase() + ' only'}</span>${vfSeg()}</div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${COURSE().map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === focus}" style="${x.key === focus ? 'border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}">${esc(x.title)}</button>`).join('')}</div>${out.join('')}<p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
     $$('[data-u]', root).forEach(b => b.onclick = () => runUnit(all.find(u => u.id === b.dataset.u)));
     $$('[data-mf]', root).forEach(b => b.onclick = () => { const u = all.find(x => x.id === b.dataset.mf); runMoreFacts(prioFacts(fLeft(u).map(id => F.get(id)).filter(Boolean), 10), u.title); });
@@ -1208,22 +1238,37 @@ async function render() {
     root.onclick = e => { const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item); const f = e.target.closest('[data-fail]'); if (f) openFailureRef(f.dataset.fail); };
     $('#q', root).oninput = e => {
       const q = e.target.value.trim().toLowerCase(); if (q.length < 2) { $('#res', root).innerHTML = ''; return; }
-      const cl = Object.entries(D.refs.checklists).filter(([, c]) => c.variant === V && c.verified && c.title.toLowerCase().includes(q)).slice(0, 10).map(([k, c]) => `<button class="row" data-fail="${k}"><span class="tag amb">QRH ${esc(c.ref)}</span><span>${esc(c.title)}</span><span class="chev">›</span></button>`);
-      const it = D.search.filter(r => r[3] !== 'QRH' && r[1].toLowerCase().includes(q)).slice(0, 15).map(r => `<button class="row" data-item="${r[0]}"><span>${esc(r[1])}</span><span class="chev">›</span></button>`);
+      // every word you type, in any order ("bleed dual" finds DUAL BLEED)
+      const tk = q.split(/\s+/).filter(Boolean); const hit = t => { const h = t.toLowerCase(); return tk.every(w => h.includes(w)); };
+      const cl = Object.entries(D.refs.checklists).filter(([, c]) => c.variant === V && c.verified && hit(c.title + ' ' + c.ref)).slice(0, 10).map(([k, c]) => `<button class="row" data-fail="${k}"><span class="tag amb">QRH ${esc(c.ref)}</span><span>${esc(c.title)}</span><span class="chev">›</span></button>`);
+      const it = D.search.filter(r => r[3] !== 'QRH' && hit(r[1])).slice(0, 15).map(r => `<button class="row" data-item="${r[0]}"><span>${esc(r[1])}</span><span class="chev">›</span></button>`);
       $('#res', root).innerHTML = [...cl, ...it].join('') || '<p class="muted">No match.</p>';
     };
   }
 }
 
 // ---------- boot ----------
+document.addEventListener('click', async e => { const f = e.target.closest('[data-vf]'); if (f && f.dataset.vf !== VF) { VF = f.dataset.vf; await setSetting('vfocus', VF); return render(); } });
 document.addEventListener('click', async e => { const b = e.target.closest('[data-var]'); if (!b || b.dataset.var === V) return; V = b.dataset.var; await setSetting('variant', V); render(); });
 $$('.tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.tab; $('#root').scrollTop = 0; render(); });
 (async () => {
   try {
     [D.search, D.refs, D.lessons, D.stories, D.course] = await Promise.all([j('data/search.json'), j('data/refs.json'), j('data/lessons.json'), j('data/stories.json'), j('data/course.json')]);
-    V = await getSetting('variant', 'max');
+    V = await getSetting('variant', 'max'); VF = await getSetting('vfocus', 'both'); await factsData();
     navigator.storage?.persist?.().catch(() => {});
     loadChapter(2).catch(() => {});
     render();
   } catch (e) { $('#root').innerHTML = `<div class="card">Could not load Flight Deck data (${esc(e.message)}). Open it once while online.</div>`; }
 })();
+
+// ---------- screen readers: announce the new question and the answer feedback only ----------
+{
+  const say = t => { const el = document.getElementById('say'); if (!el || !t) return; el.textContent = ''; setTimeout(() => { el.textContent = t.replace(/\s+/g, ' ').trim().slice(0, 400); }, 30); };
+  let last = '';
+  new MutationObserver(() => {
+    const scr = [...document.querySelectorAll('.screen:not(.out)')].pop();
+    const fb = scr?.querySelector('.foot .fbh'); const q = scr?.querySelector('.sbody .q, .sbody h1');
+    const t = fb ? [...scr.querySelectorAll('.foot .wrap > :not(button)')].map(x => x.innerText).join('. ') : q ? q.innerText : '';
+    if (t && t !== last) { last = t; say(t); }
+  }).observe(document.body, { childList: true, subtree: true });
+}

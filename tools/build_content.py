@@ -231,7 +231,11 @@ def topic_parts(K, V):
     for t in TOPICS:
         if t['system'] != K: continue
         fs = unit_facts(t['id'], V)
-        if fs: us.append({'kind': 'topic', 'id': t['id'] + ('' if V == 'both' else f'-{V}'), 'title': t['title'], 'facts': fs})
+        if not fs: continue
+        # about 30 facts a unit: a big topic becomes parts, in manual order
+        n = -(-len(fs) // 30); sz = -(-len(fs) // n)
+        for i in range(n):
+            us.append({'kind': 'topic', 'id': t['id'] + (f'-{i + 1}' if n > 1 else '') + ('' if V == 'both' else f'-{V}'), 'title': t['title'] + (f' ({i + 1} of {n})' if n > 1 else ''), 'facts': fs[i * sz:(i + 1) * sz]})
     return [{'title': 'Procedures, technique and dispatch', 'units': us}] if us else []
 def ptasks(base, V):
     return [t['id'] for t in PTASKS if t['lesson'] == base and (V == 'both' or V in t['variants'])]
@@ -272,7 +276,12 @@ for cy in [c for c in cycles if c.get('variant') == 'max']:
             vs = l.get('variants', ['max'])
             if 'max' in vs: d['max'] = l['id']
             if 'ng' in vs: d['ng'] = l['id']
-        for b_, d in base.items(): d['facts'] = unit_facts(b_, 'both'); d['tasks'] = ptasks(b_, 'both')
+        LT_ = {l['id']: l['title'] for l in lessons}
+        for b_, d in base.items():
+            d['facts'] = unit_facts(b_, 'both'); d['tasks'] = ptasks(b_, 'both')
+            if d.get('max') and d.get('ng') and d['max'] != d['ng']:
+                d['title'] = LT_[d['max']]
+                if LT_[d['ng']] != d['title']: d['ngTitle'] = LT_[d['ng']]
         if base: parts.append({'title': 'How it works', 'units': list(base.values())})
         parts += topic_parts(K, 'both')
         li = list(dict.fromkeys(light_items(sy, 'max') + light_items(sy, 'ng')))
@@ -325,7 +334,8 @@ if errors:
     print(f'{len(errors)} error(s):'); [print(' -', e) for e in errors[:50]]; sys.exit(1)
 print(f"plan: {len(PLAN)} manual sentences · taught {sum(p['state'] == 'taught' for p in PLAN)} · explained by a lesson {sum(p['state'] == 'explained' for p in PLAN)} · removed {sum(p['state'] == 'removed' for p in PLAN)}")
 json.dump(PTASKS, open(f'{OUT}/panel_tasks.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-json.dump(courses, open(f'{OUT}/course.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+# the app reads only the combined MAX and NG course; the single-type trees are built for the checks above, not shipped
+json.dump([c for c in courses if c['variant'] == 'both'], open(f'{OUT}/course.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('course:', [(c['key'], c['variant'], sum(len(p['units']) for p in c['parts'])) for c in courses])
 for c in courses:
     print(' ', c['variant'], c['key'], [(p.get('group'), len(p['units'])) for p in c['parts'] if p.get('group')])
