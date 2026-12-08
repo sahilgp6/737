@@ -2,15 +2,7 @@
 import * as THREE from './vendor/three/three.module.min.js';
 import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 
-let AC = null; // switch click, synthesized (no recordings)
-function click(hard = 1) {
-  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, n = AC.sampleRate * .018, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
-    const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'bandpass'; f.frequency.value = 2400 * hard; f.Q.value = 1.2; g.gain.value = .22;
-    src.buffer = b; src.connect(f).connect(g).connect(AC.destination); src.start(t);
-    if (navigator.vibrate) navigator.vibrate(8);
-  } catch (e) {}
-}
+import { snd } from './sound.js';
 function stripeTex() {
   const c = document.createElement('canvas'); c.width = 32; c.height = 4; const g = c.getContext('2d');
   const gr = g.createLinearGradient(0, 0, 32, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.55, 'rgba(255,255,255,.95)'); gr.addColorStop(.7, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
@@ -61,7 +53,9 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
   const shade = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.ShadowMaterial({ opacity: .38 })); shade.position.z = .2; shade.receiveShadow = true; root.add(shade);
   const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-W * .35, H * .45, dist * .5); sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -W / 2, right: W / 2, top: H / 2, bottom: -H / 2, near: 1, far: dist * 2 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -.0005;
-  root.add(sun); root.add(sun.target); scene.add(new THREE.AmbientLight(0xffffff, .7));
+  root.add(sun); root.add(sun.target); const sun0 = sun.position.clone(); const gy = { x: 0, y: 0, tx: 0, ty: 0 };
+  const onTilt = e => { if (e.gamma == null) return; gy.tx = Math.max(-1, Math.min(1, e.gamma / 30)); gy.ty = Math.max(-1, Math.min(1, (e.beta - 45) / 30)); };
+  window.addEventListener('deviceorientation', onTilt); scene.add(new THREE.AmbientLight(0xffffff, .7));
 
   const pick = []; const anim = []; // anim: {obj, prop:'x'|'y'|'z', get target}
   // annunciator lights
@@ -195,8 +189,8 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
   on('pointerdown', e => {
     const h = hitAt(e); drag = { x: e.clientX, y: e.clientY, moved: false, h, t0: Date.now() };
     if (h && h.object.userData.kind === 'toggle') { const id = h.object.userData.id, t = s.toggles[id];
-      if (t.spring) { const p = local(h); const tp = P(t.x, t.y); const side = t.h ? (p.x < tp.x ? 'left' : 'right') : (p.y > tp.y ? 'up' : 'down'); st.toggles[id] = side; click(1); drag.spring = id; onChange({ kind: 'toggle', id, pos: side, label: t.labels[side], held: true }); compute(); } }
-    if (h && h.object.userData.kind === 'button') { const id = h.object.userData.id; btn[id] = true; drag.button = id; onChange({ kind: 'button', id, label: s.buttons[id].label, held: true }); compute(); }
+      if (t.spring) { const p = local(h); const tp = P(t.x, t.y); const side = t.h ? (p.x < tp.x ? 'left' : 'right') : (p.y > tp.y ? 'up' : 'down'); st.toggles[id] = side; snd('toggle'); drag.spring = id; onChange({ kind: 'toggle', id, pos: side, label: t.labels[side], held: true }); compute(); } }
+    if (h && h.object.userData.kind === 'button') { const id = h.object.userData.id; btn[id] = true; drag.button = id; snd('button'); onChange({ kind: 'button', id, label: s.buttons[id].label, held: true }); compute(); }
   });
   on('pointermove', e => {
     if (!drag || drag.spring || drag.button) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -216,24 +210,24 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
       // tap above (or left of) the nut to move the switch that way, below (or right) to move it the other way
       const lp = local(d.h), np = P(t.x, t.y); const dd = t.h ? lp.x - np.x : np.y - lp.y; const i = p.indexOf(st.toggles[id]);
       const nx = Math.abs(dd) < 6 ? p[(i + 1) % p.length] : p[Math.max(0, Math.min(p.length - 1, i + (dd < 0 ? -1 : 1)))];
-      if (nx === st.toggles[id]) return; st.toggles[id] = nx; click(1); onChange({ kind, id, pos: nx, label: t.labels[nx] }); compute(); }
+      if (nx === st.toggles[id]) return; st.toggles[id] = nx; snd('toggle'); onChange({ kind, id, pos: nx, label: t.labels[nx] }); compute(); }
     else if (kind === 'knob') { const k = s.knobs[id], p = Object.keys(k.angles).sort((a, b) => k.angles[a] - k.angles[b]); const i = p.indexOf(st.knobs[id]);
       // tap the left side to turn it anticlockwise, the right side to turn it clockwise, the centre to step on
       const dx = local(d.h).x - P(k.x, k.y).x; const nx = Math.abs(dx) < k.r * .2 ? p[(i + 1) % p.length] : p[Math.max(0, Math.min(p.length - 1, i + (dx < 0 ? -1 : 1)))];
-      if (nx === st.knobs[id]) return; st.knobs[id] = nx; click(.7); onChange({ kind, id, pos: nx, label: nx }); compute(); }
+      if (nx === st.knobs[id]) return; st.knobs[id] = nx; snd('knob'); onChange({ kind, id, pos: nx, label: nx }); compute(); }
     else if (kind === 'handle') { const [hx, , hw] = s.handles[id]; const cur = st.fh[id];
       if (cur === 'in') {
         const free = st.handles[id] || (system?.unlocked && system.unlocked(id, st, C, st.lights));
         if (!free) { onChange({ kind, id, locked: true }); return; }
-        st.fh[id] = 'up'; click(.6); onChange({ kind, id, pos: 'up' }); compute();
+        st.fh[id] = 'up'; snd('toggle'); onChange({ kind, id, pos: 'up' }); compute();
       } else if (cur === 'up') {
         const dx = local(d.h).x - P(hx + hw / 2, 0).x;
-        if (Math.abs(dx) < hw * .22) { st.fh[id] = 'in'; click(.6); onChange({ kind, id, pos: 'in' }); compute(); return; }
-        const side = dx < 0 ? 'L' : 'R'; st.fh[id] = side; click(.9); onChange({ kind, id, pos: side }); compute();
+        if (Math.abs(dx) < hw * .22) { st.fh[id] = 'in'; snd('toggle'); onChange({ kind, id, pos: 'in' }); compute(); return; }
+        const side = dx < 0 ? 'L' : 'R'; st.fh[id] = side; snd('toggle'); onChange({ kind, id, pos: side }); compute();
         const keys = system?.discharge ? system.discharge(id, side) : [];
         // the BOTTLE DISCHARGED light comes on a few seconds after the switch is turned (FCOM 8.20); 2 s here is not an aircraft figure
         if (keys.length) later(() => { for (const k of keys) C[k] = true; compute(); onChange({ kind, id, discharged: side }); }, 2000);
-      } else { st.fh[id] = 'up'; click(.6); onChange({ kind, id, pos: 'up' }); compute(); }
+      } else { st.fh[id] = 'up'; snd('toggle'); onChange({ kind, id, pos: 'up' }); compute(); }
     }
     else if (kind === 'light') { if (sysLight(id)) { onChange({ kind, id, on: st.lights[id], system: true }); return; } st.lights[id] = !st.lights[id]; sync(); onChange({ kind, id, on: st.lights[id] }); }
     dirty = true;
@@ -247,6 +241,7 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
     for (const a of anim) { const tg = a.target(), c = a.obj[a.prop]; if (Math.abs(tg - c) > .001) { a.obj[a.prop] = c + (tg - c) * f; moving = true; } else a.obj[a.prop] = tg; }
     for (const k of ['x', 'y']) { const c = tilt[k], tg = tiltT[k]; if (Math.abs(tg - c) > .0005) { tilt[k] = c + (tg - c) * .2; moving = true; } else tilt[k] = tg; }
     root.rotation.set(tilt.x, tilt.y, 0);
+    if (Math.abs(gy.tx - gy.x) + Math.abs(gy.ty - gy.y) > .002) { gy.x += (gy.tx - gy.x) * .15; gy.y += (gy.ty - gy.y) * .15; const d = sun0.length() * .21; sun.position.set(sun0.x + gy.x * d, sun0.y - gy.y * d, sun0.z); moving = true; }
     const tnow = performance.now(), dt = Math.min(.1, (tnow - (loop.t || tnow)) / 1000); loop.t = tnow;
     if (system?.needles) for (const id of Object.keys(needles)) { const f = system.needles[id]; if (!f) continue; const nv = Math.max(0, Math.min(1, f(st, C, st.needles[id], dt))); if (nv !== st.needles[id]) { st.needles[id] = nv; moving = true; } }
     const now = performance.now();
@@ -266,6 +261,6 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
     focus(id, zoom = .45) { const a = id && partAt(id); if (!a) { camT.x = camT.y = camT.z = 0; dirty = true; return; } const v = P(a[0], a[1]); camT.x = v.x; camT.y = v.y; camT.z = zoom; dirty = true; },
     lightsNow() { return { ...st.lights }; },
     condsNow() { return { ...C }; },
-    destroy() { alive = false; ro.disconnect(); for (const t of timers) clearTimeout(t); for (const t of Object.values(vt)) clearTimeout(t); for (const [k, f] of handlers) cv.removeEventListener(k, f); if (cv.parentNode === el) el.removeChild(cv); scene.environment = null; giveBack(renderer, scene); }
+    destroy() { alive = false; ro.disconnect(); window.removeEventListener('deviceorientation', onTilt); for (const t of timers) clearTimeout(t); for (const t of Object.values(vt)) clearTimeout(t); for (const [k, f] of handlers) cv.removeEventListener(k, f); if (cv.parentNode === el) el.removeChild(cv); scene.environment = null; giveBack(renderer, scene); }
   };
 }

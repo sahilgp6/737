@@ -1,6 +1,7 @@
 // Flight Deck: a guided teaching app. Learn a bit, answer at once, move on.
 // All manual text comes from data/ (built and checked by tools/build_content.py).
 import Dexie from './vendor/dexie.mjs';
+import { snd, muted, setMuted, startAlarm, stopAlarm } from './sound.js';
 import { fsrs, generatorParameters, createEmptyCard, Rating } from './vendor/ts-fsrs.mjs';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -13,6 +14,7 @@ const bul = t => esc(t).replace(/\s?•/g, '<br>•');
 const ICON = {
   back: '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
   x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  menu: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
   play: '<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M8 5v14l11-7z"/></svg>',
   book: '<svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>',
@@ -62,7 +64,7 @@ const unitOk = u => {
   if (u.kind === 'topic') return (u.facts || []).some(id => vfOk(FACTS_V?.get(id)));
   return true;
 };
-let FACTS_V = null;  // fact id -> variants, loaded with the facts
+let FACTS_V = null, FACTS_SYS = null;  // fact id -> variants, loaded with the facts
 const vfSeg = () => `<div class="seg" role="group" aria-label="Study" style="max-width:220px;margin:0">${[['both', 'Both'], ['max', 'MAX'], ['ng', 'NG']].map(([v, t]) => `<button data-vf="${v}" aria-pressed="${v === VF}">${t}</button>`).join('')}</div>`;
 // the aircraft a card belongs to, from its id; null = both
 function cardV(id) {
@@ -469,7 +471,7 @@ async function runLights(unit) {
 
 // ---------- manual facts: every sentence of the manuals for the cycle systems, taught with its unit (tools/make_fact_cards.py) ----------
 let FACTS = null;
-const factsData = async () => FACTS || (FACTS = fetch('data/facts.json').then(r => r.json()).then(a => { FACTS_V = new Map(a.map(f => [f.id, f.variants])); return new Map(a.map(f => [f.id, f])); }));
+const factsData = async () => FACTS || (FACTS = fetch('data/facts.json').then(r => r.json()).then(a => { FACTS_V = new Map(a.map(f => [f.id, f.variants])); FACTS_SYS = new Map(a.map(f => [f.id, f.sys])); return new Map(a.map(f => [f.id, f])); }));
 const FMT_LABEL = { value: 'Numbers and limits', logic: 'Switches, lights and valves', order: 'Steps in order', mel: 'Dispatch with an item inoperative', desc: 'How it works' };
 // a fact step: multiple choice (complete the sentence, fill the gap, dispatch conditions) or put the steps in order
 function factStep(f, label) {
@@ -736,8 +738,9 @@ async function buildReview(id) {
   if (type === 'cl') { const ix = crIdx(c); if (!ix.length) return null; const i = pick(ix); return { ask: () => nextStepAsk(c, i, `Review · ${c.title} · challenge and response`) }; }
   return null;
 }
-async function runReview(n, then) {
-  const ids = (await dueCards()).slice(0, n);
+async function runReview(n, then, only) {
+  if (only) { await factsData(); await ptData(); }
+  const ids = (await dueCards()).filter(id => !only || cardSys(id) === only).slice(0, n);
   const S = screen({ runner: true }); let right = 0, total = 0; const steps = [];
   for (const id of ids) {
     const b = await buildReview(id); if (!b) continue;
@@ -1075,19 +1078,25 @@ async function runSim(sysKey) {
   for (const k of keys) await getItems(itemsFor(CL(k)));
   const a = CL(pick(pool)); let b = null, d = null;
   for (const k of shuffle(cy.systems.flatMap(s => s.checklists || []).filter(k => CL(k).verified && CL(k).condition))) { const c = CL(k); if (c === a || c.title === a.title) continue; const r = decide(a, c); if (r) { b = c; d = r; break; } }
-  const S = screen({ runner: true }); const log = []; const t0 = Date.now(); const steps = [];
+  const S = screen({ runner: true }); const log = []; const t0 = Date.now(); const steps = []; const sm = { tfa: null, wrong: 0, ref: {} };
   const scene = sceneOf; const qt = new Map(); for (const c of [a, b].filter(Boolean)) qt.set(c, shuffle(await qrhTasks(c, v))[0]);
   const fm = c => c.lines.some(x => x.immediate) ? `From memory: ${lineText(iaLines(c)[0])}` : `Call for the ${c.title} checklist`;
   const sysOfC = c => cy.systems.find(sy => (sy.checklists || []).some(k => CL(k) === c))?.key;
   const event = (c, n) => {
+    sm.ref[n] = `QRH ${c.ref}`; const al = /FIRE/i.test(c.title) && (c.see || []).some(id => /FIRE/i.test(D.items.get(id)?.title || '')) ? 'bell' : /CABIN ALTITUDE WARNING/i.test(c.title) ? 'horn' : null;
+    if (al) steps.push({ teach: () => new Promise(res => { const t1 = Date.now(); startAlarm(al);
+      const right = al === 'bell' ? 'FIRE WARN' : 'ALT HORN CUTOUT'; const opts = shuffle(['FIRE WARN', 'MASTER CAUTION', 'ALT HORN CUTOUT']);
+      S.show(`<div class="k">Sim · ${v.toUpperCase()} · failure ${n}</div><p class="q">${al === 'bell' ? 'The fire warning bell sounds.' : 'An intermittent horn sounds.'} Silence it.</p>${scene(c)}<div class="annun">${opts.map(o => `<button class="lamp ${o === 'FIRE WARN' ? 'red' + (al === 'bell' ? ' on' : '') : 'amber' + (o === 'MASTER CAUTION' ? '' : '')}" data-cut="${o}">${o}</button>`).join('')}</div><p class="muted" data-cmsg>${muted() ? 'Sound is off in Settings.' : ''}</p>`, '');
+      $$('[data-cut]', S.body).forEach(b => b.onclick = () => { snd('button'); if (b.dataset.cut !== right) { sm.wrong++; $('[data-cmsg]', S.body).textContent = `${b.dataset.cut} does not silence it.`; return; }
+        stopAlarm(); if (sm.tfa == null) sm.tfa = Date.now() - t1; log.push([`Failure ${n}: silence the ${al === 'bell' ? 'fire warning bell' : 'cabin altitude warning horn'}`, al === 'bell' ? 'Master FIRE WARN light (or the BELL CUTOUT switch)' : 'ALT HORN CUTOUT switch', true]); res(); }); }) });
     const ann = annFor(c, v, sysOfC(c)); if (ann) steps.push({ teach: () => mcEntry(S, ann) });
     const others = shuffle(keys.map(CL).filter(o => o.title !== c.title && o.condition));
     const t = shuffle([c.title, ...others.slice(0, 2).map(o => o.title)]);
-    steps.push({ ask: () => ({ label: `Sim · ${v.toUpperCase()} · failure ${n}`, q: 'What has failed?', html: scene(c), options: t, correct: t.indexOf(c.title), src: { manual: 'QRH', ref: c.ref, variant: v } }), onAnswer: (ok, tr) => { if (!tr) { log.push([`Failure ${n}: name it`, c.title, ok]); grade(`fg:${keyOf(c)}`, ok ? Rating.Good : Rating.Again); } } });
+    let tq = 0; steps.push({ ask: () => (tq = Date.now(), { label: `Sim · ${v.toUpperCase()} · failure ${n}`, q: 'What has failed?', html: scene(c), options: t, correct: t.indexOf(c.title), src: { manual: 'QRH', ref: c.ref, variant: v } }), onAnswer: (ok, tr) => { if (!tr) { if (sm.tfa == null) sm.tfa = Date.now() - tq; log.push([`Failure ${n}: name it`, c.title, ok]); grade(`fg:${keyOf(c)}`, ok ? Rating.Good : Rating.Again); } } });
     const o2 = shuffle([...new Set([fm(c), ...others.map(fm)])].filter(x => x !== fm(c)).slice(0, 2).concat(fm(c)));
     steps.push({ ask: () => ({ label: `Sim · ${c.title}`, q: 'Your first move?', html: scene(c), options: o2, correct: o2.indexOf(fm(c)) }), onAnswer: (ok, tr) => { if (!tr) log.push([`Failure ${n}: first move`, fm(c), ok]); } });
-    const pt = qt.get(c); if (pt) steps.push({ teach: async () => { const ok = await withV(v, () => panelTask(S, pt, `Sim · ${c.title} · on the panel`)); await grade(`pt:${pt.id}`, ptRating(ok)); log.push([`Failure ${n}: on the panel`, pt.task, ok === true]); } });
-    if (c.lines.some(x => x.immediate) && iaOrder(c).length > 1) steps.push({ teach: async () => { const ok = await iaDrill(S, keyOf(c), 'Sim · memory items'); log.push([`Failure ${n}: memory items`, c.title, ok]); } });
+    const pt = qt.get(c); if (pt) steps.push({ teach: async () => { const tp = Date.now(); const ok = await withV(v, () => panelTask(S, pt, `Sim · ${c.title} · on the panel`)); if (ok !== true) sm.wrong++; await grade(`pt:${pt.id}`, ptRating(ok)); log.push([`Failure ${n}: on the panel`, `${pt.task} · ${await pbMark(`pt:${pt.id}`, Date.now() - tp, ok === true)}`, ok === true]); } });
+    if (c.lines.some(x => x.immediate) && iaOrder(c).length > 1) steps.push({ teach: async () => { const tm = Date.now(); const ok = await iaDrill(S, keyOf(c), 'Sim · memory items'); log.push([`Failure ${n}: memory items`, `${c.title} · ${await pbMark(`ia:${keyOf(c)}`, Date.now() - tm, !!ok)}`, ok]); } });
     const acts = c.lines.filter(isAct); const start = c.lines.findIndex(x => !x.immediate && isAct(x));
     const from = Math.max(1, acts.indexOf(c.lines[start]));
     steps.push({ ask: () => landAsk(keyOf(c), `Sim · ${c.title} · landing`), onAnswer: (ok, tr) => { if (!tr) { log.push([`Failure ${n}: land now?`, c.lines.some(x => LAND.test(x.text || '')) ? 'QRH: plan to land at the nearest suitable airport' : 'QRH: no landing line', ok]); grade(`land:${keyOf(c)}`, ok ? Rating.Good : Rating.Again); } } });
@@ -1100,10 +1109,14 @@ async function runSim(sysKey) {
     steps.push({ ask: () => { const o = shuffle([a, b]); return { label: 'Sim · second failure', q: 'This also comes on. Which checklist comes first?', html: scene(b) + o.map(c => `<div class="card"><b>${esc(c.title)}</b> ${srcTag({ manual: 'QRH', ref: c.ref, variant: v })}</div>`).join(''), options: o.map(c => `${c.title} first`), correct: o.indexOf(d.first), why: d.why + (d.rule ? ` FCTM: “${D.refs.rules.priority[d.rule].text}”` : ''), src: d.rule ? D.refs.rules.priority[d.rule].src : undefined }; }, onAnswer: (ok, tr) => { if (!tr) log.push(['Priority of the two failures', `${d.first.title} first`, ok]); } });
     event(b, 2);
   }
-  await runQueue(S, steps);
+  await runQueue(S, steps); stopAlarm();
   const secs = Math.round((Date.now() - t0) / 1000); const okN = log.filter(x => x[2]).length; S.progress(1);
   const sim = await getSetting('simLog', []); sim.push({ at: Date.now(), v, sys: sysKey, ok: okN, n: log.length, secs }); await setSetting('simLog', sim.slice(-50));
-  S.show(`<div class="celebrate"><div class="big">${okN}/${log.length}</div><h1>Debrief</h1><p class="muted">${v.toUpperCase()} · ${Math.floor(secs / 60)} min ${secs % 60} s</p></div>
+  stopAlarm(); const fails = [a, b].filter(Boolean); const miss = log.filter(x => !x[2]); const sat = !miss.length && !sm.wrong;
+  const row = (k, x) => `<div class="srow"><span>${k}</span><b>${x}</b></div>`;
+  S.show(`<div class="slip"><div class="sh">CHECKRIDE DEBRIEF</div>${row('AIRCRAFT', `737 ${v.toUpperCase()}`)}${fails.map((c, i) => row(`FAILURE ${i + 1}`, esc(c.title))).join('')}${row('TIME TO FIRST ACTION', sm.tfa == null ? '---' : `${(sm.tfa / 1000).toFixed(1)} S`)}${row('WRONG SWITCH TOUCHES', sm.wrong)}${row('ITEMS RIGHT', `${okN}/${log.length}`)}${row('SESSION', `${Math.floor(secs / 60)} MIN ${secs % 60} S`)}
+    <div class="sg ${sat ? 'ok' : 'no'}">${sat ? 'SATISFACTORY' : 'DEBRIEF REQUIRED'}</div>
+    ${miss.length ? `<div class="sh2">MISSED</div>${miss.map(([w, x]) => { const n = (w.match(/^Failure (\d)/) || [])[1]; return `<div class="sm">${esc(w)}<br><b>${esc(x)}</b>${n ? ` · ${sm.ref[n]}` : ''}</div>`; }).join('')}` : ''}</div>
     <div class="list">${log.map(([w, x, ok]) => `<div class="li ${ok ? 'okl' : 'nol'}"><span class="n">${ok ? '✓' : '✗'}</span><span><b>${esc(w)}</b><br>${esc(x)}</span></div>`).join('')}</div>
     <p class="muted" style="margin-top:8px">Missed items come back first in your reviews.</p>`, `<div class="grid2"><button class="btn ghost" data-again>Another</button><button class="btn amb" data-go>Done</button></div>`);
   $('[data-go]', S.foot).onclick = () => closeS(S);
@@ -1143,13 +1156,13 @@ async function runPhase() {
 // memory item cold call: no warning, no title, the clock runs
 const coldKeys = () => landKeys().filter(k => iaLines(CL(k)).length && (CL(k).see?.length || CL(k).condition));
 async function coldSteps(S, log) {
-  const all = coldKeys(); if (!all.length) return []; const k = pick(all), c = CL(k), v = c.variant; await getItems(itemsFor(c)); let t0 = 0;
+  const all = coldKeys(); if (!all.length) return []; const k = pick(all), c = CL(k), v = c.variant; await getItems(itemsFor(c)); let t0 = 0, ck = null;
   const others = shuffle(all.filter(o => CL(o).variant === v && baseTitle(CL(o).title) !== baseTitle(c.title))).map(o => CL(o).title).filter((t, i, a) => a.indexOf(t) === i).slice(0, 2);
   const opts = shuffle([c.title, ...others]);
   return [
-    { teach: () => teach(S, `<div class="k">Cold call · ${v.toUpperCase()}</div><h1>Memory items, now</h1><p style="font-size:16px">A failure comes with no warning. Name it, then do the memory items. The clock starts when you push Go.</p>`, 'Go').then(() => { t0 = Date.now(); }) },
+    { teach: () => teach(S, `<div class="k">Cold call · ${v.toUpperCase()}</div><h1>Memory items, now</h1><p style="font-size:16px">A failure comes with no warning. Name it, then do the memory items. The clock starts when you push Go. One wrong step flags the run: only clean runs set a personal best.</p>`, 'Go').then(() => { t0 = Date.now(); ck = chrono(S); }) },
     { ask: () => ({ label: `Cold call · ${v.toUpperCase()}`, q: 'What has failed?', html: sceneOf(c), options: opts, correct: opts.indexOf(c.title), src: { manual: 'QRH', ref: c.ref, variant: v } }), onAnswer: (ok, t) => { if (!t) log.push(['Cold call: name it', c.title, ok]); } },
-    { teach: async () => { let ok; if (iaLines(c).length > 1) ok = await iaDrill(S, k, 'Cold call · memory items'); else { const a = iaOneAsk(k, 'Cold call · memory items'); ok = a ? await askP(S, a.ask()) : true; grade(`ia:${k}`, ok ? Rating.Good : Rating.Again); } log.push([`Cold call: memory items in ${Math.round((Date.now() - t0) / 1000)} s`, c.title, ok]); } },
+    { teach: async () => { let ok; if (iaLines(c).length > 1) ok = await iaDrill(S, k, 'Cold call · memory items'); else { const a = iaOneAsk(k, 'Cold call · memory items'); ok = a ? await askP(S, a.ask()) : true; grade(`ia:${k}`, ok ? Rating.Good : Rating.Again); } const clean = !!ok && log.every(x => x[2]); const ms = ck ? ck.stop(!clean) : Date.now() - t0; log.push([`Cold call: memory items · ${await pbMark(`cold:${baseTitle(c.title)}:${v}`, ms, clean)}`, c.title, ok]); setTimeout(() => ck?.remove(), 1600); } },
   ];
 }
 async function runCold() {
@@ -1279,6 +1292,66 @@ function openBackup() {
   })();
 }
 
+// ---------- glare shield: system annunciators show due cards ----------
+const CH_SYS = { '2': 'press', '3': 'pitot', '7': 'engine', '8': 'fire', '10': 'pitot', '12': 'fuel' };
+const PANEL_SYS = { fuel: 'fuel', bleed: 'press', press: 'press', start: 'engine', fire: 'fire', probe: 'pitot' };
+const SYS_LAMP = { fuel: 'FUEL', press: 'AIR COND', engine: 'ENG', fire: 'OVHT/DET', pitot: 'ANTI-ICE' };
+let PTMAP = null;
+function cardSys(id) {
+  const [type, ...rest] = id.split(':'); const r = rest.join(':');
+  if (type === 'fx') { const x = FACTS_SYS?.get(r); return x || null; }
+  if (type === 'chk') return D.lessons.find(x => x.id === rest[0])?.system || null;
+  if (type === 'pt') { const t = PTMAP?.get(rest[0]); return t ? PANEL_SYS[t.panel] || null : null; }
+  if (type === 'ph') return null;
+  const m = r.match(/item\.(\d+)\./); if (m) return CH_SYS[String(+m[1])] || null;
+  const c = CL(r); if (!c) return null;
+  if (/FIRE|APU DET/i.test(c.title) && !/SMOKE/i.test(c.title)) return 'fire';
+  return ALLCY().flatMap(x => x.systems).find(sy => (sy.checklists || []).includes(r))?.key || null;
+}
+let GS_CANCEL = false;
+function wireGlare(root, bySys, budget) {
+  const six = $('[data-six]', root), mc = $('[data-mc]', root), du = $('[data-dustat]', root);
+  const show = all => { const any = Object.values(bySys).some(n => n);
+    $$('.lamp', six).forEach(l => l.classList.toggle('on', all || (!!l.dataset.ann && !GS_CANCEL && !!bySys[l.dataset.ann])));
+    mc.classList.toggle('on', !all && !GS_CANCEL && any); du.textContent = any ? (GS_CANCEL ? 'CAUTIONS CANCELLED · HOLD PANEL TO RECALL' : 'PUSH A LIGHT TO CLEAR IT') : 'NO CARDS DUE'; };
+  show(false);
+  mc.onclick = () => { snd('button'); GS_CANCEL = true; show(false); };
+  let t0 = 0, hit = null;
+  six.onpointerdown = e => { t0 = Date.now(); hit = e.target.closest('[data-ann]'); snd('button'); show(true); six.setPointerCapture?.(e.pointerId); };
+  const up = () => { if (!t0) return; const dt = Date.now() - t0; t0 = 0; GS_CANCEL = false; show(false);
+    const a = hit?.dataset.ann; const sy = Object.keys(SYS_LAMP).find(k => SYS_LAMP[k] === a && bySys[k]);
+    if (dt < 350 && a && bySys[a]) runReview(budget, null, a); };
+  six.onpointerup = up; six.onpointercancel = () => { t0 = 0; show(false); };
+}
+const glareHTML = bySys => { const lit = Object.fromEntries(Object.entries(SYS_LAMP).map(([k, a]) => [a, k]));
+  return `<div class="gs"><button class="mcw" data-mc aria-label="Master caution, push to reset"><span>MASTER</span><span>CAUTION</span><i>PUSH TO RESET</i></button>
+  <div class="six" data-six aria-label="System annunciator panel. Push a lit light to review it. Push and hold to recall.">${[0, 1].map(side => `<div class="sixp">${SIXPACK.slice(side * 3, side * 3 + 3).flat().map(n => `<div class="lamp amber"${lit[n] ? ` data-ann="${lit[n]}"` : ''}>${n}</div>`).join('')}</div>`).join('')}</div></div>`; };
+async function openUtil() {
+  const S = screen({ title: 'Settings' }); const done = await doneSet(); const pc = await pace(done); const mins = await getSetting('mins', 12); const lb = await getSetting('lastBackup', 0);
+  const draw = () => { S.body.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">Sim date</span><input type="date" data-simdate value="${pc ? pc.date : ''}" class="din"></div><p class="muted" style="margin:6px 0 0">Today paces the units to finish by this date.</p></div>
+    <div class="card"><span class="k">Session length</span><div class="seg" role="group" aria-label="Session length" style="margin-top:8px">${[5, 12, 20].map(m => `<button data-m="${m}" aria-pressed="${m === mins}">${m} min</button>`).join('')}</div></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">Switch sounds and aural warnings</span><div class="seg" role="group" aria-label="Sound" style="max-width:150px;margin:0"><button data-snd="1" aria-pressed="${!muted()}">ON</button><button data-snd="0" aria-pressed="${muted()}">OFF</button></div></div></div>
+    <button class="row" data-backup><span class="tag">SAVE</span><span><b>Back up your progress</b><br><span class="muted" style="font-size:14px">${lb ? `Last backup ${new Date(lb).toLocaleDateString('en-GB')}` : 'Never backed up'}</span></span><span class="chev">›</span></button>
+    <a class="row" href="../index.html"><span class="tag">QB</span><b>Question Bank</b><span class="chev">›</span></a>`;
+    $$('[data-m]', S.body).forEach(b => b.onclick = async () => { await setSetting('mins', +b.dataset.m); mins0(+b.dataset.m); });
+    $$('[data-snd]', S.body).forEach(b => b.onclick = () => { setMuted(b.dataset.snd === '0'); draw(); snd('toggle'); });
+    $('[data-backup]', S.body).onclick = openBackup;
+    $('[data-simdate]', S.body).onchange = async e => { const v = e.target.value; if (!v) await db.settings.delete('simDate'); else { const units = COURSE().flatMap(c => c.parts.flatMap(p => p.units)); await setSetting('simDate', { date: v, startDay: new Date(new Date().toDateString()).getTime(), startDone: units.filter(u => done.has(u.id)).length }); } render(); };
+  };
+  let m0 = mins; const mins0 = m => { m0 = m; $$('[data-m]', S.body).forEach(b => b.setAttribute('aria-pressed', +b.dataset.m === m)); render(); };
+  draw();
+}
+// personal best (hot seat): only clean runs count
+async function pbMark(key, ms, clean) {
+  const pb = await getSetting('pb', {}); const old = pb[key]; const s1 = x => (x / 1000).toFixed(1);
+  if (!clean) return `ET ${s1(ms)} s · FLAG${old ? ` · PB ${s1(old)} s` : ''}`;
+  if (!old || ms < old) { pb[key] = ms; await setSetting('pb', pb); return `ET ${s1(ms)} s · NEW PB${old ? ` (was ${s1(old)} s)` : ''}`; }
+  return `ET ${s1(ms)} s · PB ${s1(old)} s`;
+}
+function chrono(S) { const el = document.createElement('div'); el.className = 'chrono'; el.innerHTML = '<i>ET</i><b>00:00.0</b>'; S.body.before(el); const t0 = Date.now();
+  const id = setInterval(() => { const ms = Date.now() - t0; el.querySelector('b').textContent = `${String(Math.floor(ms / 60000)).padStart(2, '0')}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}.${Math.floor(ms / 100) % 10}`; }, 100);
+  return { stop(flag) { clearInterval(id); if (flag) el.classList.add('flag'); return Date.now() - t0; }, remove() { clearInterval(id); el.remove(); } }; }
+document.addEventListener('pointerdown', e => { if (e.target.closest('.p3') && window.DeviceOrientationEvent?.requestPermission && !document.body.dataset.gyro) { document.body.dataset.gyro = '1'; DeviceOrientationEvent.requestPermission().catch(() => {}); } }, true);
 // ---------- pace to the sim date ----------
 async function pace(done) {
   const sd = await getSetting('simDate', null); if (!sd) return null;
@@ -1311,23 +1384,24 @@ async function render() {
     const pf = await pendingFacts(done, focus); const nF = Math.min(pf.length, Math.max(0, (await factQuota()) - (await factDay()))); const dripF = pf.slice(0, nF).map(x => x.f);
     const lb = await getSetting('lastBackup', 0); const stale = (await db.cardStates.count()) > 0 && Date.now() - lb > 7 * 864e5;
     const tiles = COURSE().map(c => { const us = c.parts.flatMap(p => p.units).filter(unitOk); const d = us.filter(u => done.has(u.id)).length; return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === focus}" style="${c.key === focus ? 'border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}"><b>${esc(c.title)}</b><div class="prog"><i style="width:${Math.round(d / us.length * 100)}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units</span></button>`; }).join('');
+    PTMAP = await ptData(); await factsData(); const dueIds = await dueCards(); const bySys = {}; for (const id of dueIds) { const k = cardSys(id); if (k) bySys[k] = (bySys[k] || 0) + 1; }
+    const allU = COURSE().flatMap(c => c.parts.flatMap(p => p.units)).filter(unitOk); const ready = allU.length ? Math.round(allU.filter(u => done.has(u.id)).length / allU.length * 100) : 0;
     root.innerHTML = `<div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })} · <span>${st} day streak</span></span>${vfSeg()}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })} · <span>${st} day streak</span></span><div style="display:flex;gap:8px;align-items:center">${vfSeg()}<button class="ibtn" data-util aria-label="Settings">${ICON.menu}</button></div></div>
     <h1>${esc(cy.title)}</h1><p class="soft">${cy.systems.map(s => esc(s.title)).join(' · ')}</p>
+    ${glareHTML(bySys)}
+    <div class="du"><div><i>DUE</i><b>${String(due).padStart(3, '0')}</b></div><div><i>SIM</i><b>${pc ? `T-${String(pc.daysLeft).padStart(2, '0')}` : '---'}</b></div><div><i>READY</i><b>${String(ready).padStart(3, ' ')}%</b></div><p data-dustat></p></div>
+    ${pc ? `<p class="soft" style="margin:6px 2px 0;font-size:14px">${pc.left} of ${pc.total} units to go · ${pc.perDay} a day · ${pc.fKnown} of ${pc.fTotal} facts · <span style="color:${pc.behind ? 'var(--redink)' : 'var(--grnink)'}">${pc.left === 0 ? 'every unit done' : pc.behind ? `behind by ${pc.behind}` : 'on track'}</span></p>` : '<p class="muted" style="margin:6px 2px 0;font-size:14px">Set your sim date in Settings (top right) to pace the units.</p>'}
     <div class="hero"><h2>${nu ? `${esc(fc.title)}: ${esc(nu.title)}` : `${esc(fc.title)}: every unit done`}</h2>
-      <div class="pills"><span class="pill">${Math.min(due, budget)} reviews</span>${nF ? `<span class="pill">${nF} new fact${nF > 1 ? 's' : ''}</span>` : ''}${nus.length ? `<span class="pill">${nus.length} new unit${nus.length > 1 ? 's' : ''}</span>` : ''}</div>
-      <div class="seg" role="group" aria-label="Session length">${[5, 12, 20].map(m => `<button data-m="${m}" aria-pressed="${m === mins}">${m} min</button>`).join('')}</div>
+      <div class="pills"><span class="pill">${Math.min(due, budget)} reviews</span>${nF ? `<span class="pill">${nF} new fact${nF > 1 ? 's' : ''}</span>` : ''}${nus.length ? `<span class="pill">${nus.length} new unit${nus.length > 1 ? 's' : ''}</span>` : ''}<span class="pill">${mins} min</span></div>
       <button class="btn dark" data-start ${!due && !nus.length && !nF ? 'disabled' : ''}>Start</button></div>
-    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">Sim date</span><input type="date" data-simdate value="${pc ? pc.date : ''}" style="background:var(--card2);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:6px 8px;font-size:16px"></div>
-      ${pc ? `<p style="margin:8px 0 0"><b>${pc.daysLeft} day${pc.daysLeft === 1 ? '' : 's'} left</b> · ${pc.left} of ${pc.total} units to go · ${pc.perDay} a day</p><p style="margin:4px 0 0">${pc.fKnown} of ${pc.fTotal} manual facts learned · ${pc.fDay} new a day</p><p style="margin:4px 0 0;color:${pc.behind ? '#ff8a6b' : 'var(--grn)'}">${pc.left === 0 ? 'Every unit done. Keep up the reviews.' : pc.behind ? `Behind plan by ${pc.behind} unit${pc.behind > 1 ? 's' : ''}` : 'On track'}</p>` : '<p class="muted" style="margin:6px 0 0">Set the date of your FSTD session and Today will pace the units to finish by then.</p>'}</div>
     <span class="k">Focus system</span><div class="grid2" style="margin-top:8px">${tiles}</div>
-    <button class="row" data-backup style="margin-top:16px"><span class="tag ${stale ? 'm-new' : ''}">SAVE</span><span><b>Back up your progress</b><br><span class="muted" style="font-size:14px">${lb ? `Last backup ${new Date(lb).toLocaleDateString('en-GB')}` : 'Never backed up'}${stale ? ' · due' : ''}</span></span><span class="chev">›</span></button>
-    <a class="row" href="../index.html" style="margin-top:16px"><span class="tag">QB</span><b>Question Bank</b><span class="chev">›</span></a></div>`;
-    $$('[data-m]', root).forEach(b => b.onclick = async () => { await setSetting('mins', +b.dataset.m); render(); });
+    ${stale ? `<button class="row" data-backup style="margin-top:16px"><span class="tag m-new">SAVE</span><span><b>Back up your progress</b><br><span class="muted" style="font-size:14px">${lb ? `Last backup ${new Date(lb).toLocaleDateString('en-GB')}` : 'Never backed up'} · due</span></span><span class="chev">›</span></button>` : ''}</div>`;
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
     $('[data-start]', root).onclick = () => { const go = async () => { if (dripF.length) { await runMoreFacts(dripF, 'New facts from the manuals'); await new Promise(r => setTimeout(r, 320)); } if (nus.length) runChain(nus); }; due ? runReview(budget, nus.length || dripF.length ? go : null) : go(); };
-    $('[data-backup]', root).onclick = openBackup;
-    $('[data-simdate]', root).onchange = async e => { const v = e.target.value; if (!v) { await db.settings.delete('simDate'); return render(); } const units = COURSE().flatMap(c => c.parts.flatMap(p => p.units)); await setSetting('simDate', { date: v, startDay: new Date(new Date().toDateString()).getTime(), startDone: units.filter(u => done.has(u.id)).length }); render(); };
+    if (stale) $('[data-backup]', root).onclick = openBackup;
+    $('[data-util]', root).onclick = openUtil;
+    wireGlare(root, bySys, budget);
   }
   if (TAB === 'learn') {
     const c = COURSE().find(x => x.key === focus); const all = c.parts.flatMap(p => p.units);
@@ -1342,13 +1416,17 @@ async function render() {
         const nf = (u.facts || []).filter(id => vfOk(FACTS_V.get(id))).length, nk = nf - fLeft(u).length;
         const fsub = nf ? ` · ${nk ? `${nk} of ${nf}` : nf} manual fact${nf > 1 ? 's' : ''}${(u.tasks || []).length ? ` · ${u.tasks.length} panel task${u.tasks.length > 1 ? 's' : ''}` : ''}` : (u.tasks || []).length ? ` · ${u.tasks.length} panel task${u.tasks.length > 1 ? 's' : ''}` : '';
         const sub = (u.kind === 'lesson2' && u.ngTitle && VF !== 'max' ? `NG: ${esc(u.ngTitle)} · ` : '') + (u.kind === 'lesson2' ? `How it works ${u.max && u.ng && u.max !== u.ng ? '<span class="tag max">MAX</span> <span class="tag ng">NG</span> differences' : '<span class="tag both">MAX = NG</span>'}` : u.kind === 'failure' || u.kind === 'failure2' ? failSub(u) : u.kind === 'lights' ? `${u.items.length} lights` : u.kind === 'topic' ? esc([...new Set(u.facts.map(id => F.get(id)?.srcs[0].manual).filter(Boolean))].join(', ')) : u.kind === 'lesson' ? 'How it works' : u.kind === 'brief' ? 'Start here: how each failure shows up and your first move' : '') + fsub;
-        out.push(`<button class="node${alt++ % 2 ? ' off' : ''} ${d ? 'done' : nx ? 'next' : ''}" data-u="${esc(u.id)}" aria-label="${esc(u.title)}${d ? ', done' : nx ? ', next' : ''}"><span class="b">${d ? ICON.check : nx ? ICON.play : unitIcon(u)}</span><span class="t"><b>${esc(u.title)}</b><span>${sub}${m ? ` <span class="tag m-${m}">${m}</span>` : ''}</span></span></button>`);
+        out.push(`<button class="node ${d ? 'done' : nx ? 'next' : ''}" data-u="${esc(u.id)}" aria-label="${esc(u.title)}${d ? ', done' : nx ? ', next' : ''}"><span class="b">${d ? ICON.check : nx ? ICON.play : unitIcon(u)}</span><span class="t"><b>${esc(u.title)}</b><span>${sub}${m ? ` <span class="tag m-${m}">${m}</span>` : ''}</span></span></button>`);
         if (d && fLeft(u).length) out.push(`<button class="morefx" data-mf="${esc(u.id)}">Learn ${Math.min(10, fLeft(u).length)} more fact${fLeft(u).length > 1 ? 's' : ''} from this unit <span class="muted">${fLeft(u).length} left</span></button>`);
       }
     }
-    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)} · ${VF === 'both' ? 'MAX and NG together' : VF.toUpperCase() + ' only'}</span>${vfSeg()}</div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${COURSE().map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === focus}" style="${x.key === focus ? 'border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}">${esc(x.title)}</button>`).join('')}</div>${out.join('')}<p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
+    PTMAP = await ptData(); const weakBy = {}; await factsData(); for (const w of await weakCards()) { const k = cardSys(w.cardId); if (k) weakBy[k] = (weakBy[k] || 0) + 1; }
+    const sysState = k => { const cs = COURSE().filter(x => x.key === k); const us = cs.flatMap(x => x.parts.flatMap(p => p.units)).filter(unitOk); const dn = us.filter(u => done.has(u.id)).length; return weakBy[k] ? 'amb' : !us.length || !dn ? 'dim' : dn === us.length ? 'grn' : 'mid'; };
+    const covMap = `<div class="cov" aria-label="Panel coverage">${[['fuel', 'FUEL'], ['bleed', 'BLEED AIR'], ['press', 'PRESS'], ['start', 'ENG START'], ['fire', 'FIRE'], ['probe', 'PROBE HEAT']].map(([id, n]) => { const k = PANEL_SYS[id] === 'fire' ? 'engine' : PANEL_SYS[id]; return `<button class="cv ${sysState(k)}" data-cov="${id}">${n}</button>`; }).join('')}</div><p class="muted" style="font-size:12px;margin:4px 2px 0">Panels: dim not started · white in progress · amber weak spots · green all units done. Push one to open it.</p>`;
+    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)} · ${VF === 'both' ? 'MAX and NG together' : VF.toUpperCase() + ' only'}</span>${vfSeg()}</div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${COURSE().map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === focus}" style="${x.key === focus ? 'border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}">${esc(x.title)}</button>`).join('')}</div>${covMap}<div class="rail">${out.join('')}</div><p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
     $$('[data-u]', root).forEach(b => b.onclick = () => runUnit(all.find(u => u.id === b.dataset.u)));
+    $$('[data-cov]', root).forEach(b => b.onclick = () => openPanel(b.dataset.cov));
     $$('[data-mf]', root).forEach(b => b.onclick = () => { const u = all.find(x => x.id === b.dataset.mf); runMoreFacts(prioFacts(fLeft(u).map(id => F.get(id)).filter(Boolean), 10), u.title); });
   }
   if (TAB === 'practise') {
