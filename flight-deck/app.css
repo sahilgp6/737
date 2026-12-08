@@ -244,3 +244,5 @@ body{font-variant-numeric:tabular-nums}
 .slip .sg{margin:10px 0 0;padding:6px;text-align:center;font-weight:700;letter-spacing:.12em;border:2px solid currentColor}
 .slip .sg.ok{color:#147a3c}.slip .sg.no{color:#9e2219}
 .slip .sm{border-top:1px dotted #A9B3BA;padding:4px 0}
+/* hardware is not text: no selection, no iOS copy menu on long press */
+.gs,.gs *,.du,.du *,.lamp,.annun,.p3,.p3wrap,.btn,.cov,.cv,.chrono,.mcw,.tabs,.seg,.chip,.ibtn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}

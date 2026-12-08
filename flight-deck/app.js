@@ -1318,7 +1318,8 @@ function wireGlare(root, bySys, budget) {
   show(false);
   mc.onclick = () => { snd('button'); GS_CANCEL = true; show(false); };
   let t0 = 0, hit = null;
-  six.onpointerdown = e => { t0 = Date.now(); hit = e.target.closest('[data-ann]'); snd('button'); show(true); six.setPointerCapture?.(e.pointerId); };
+  for (const el of [six, mc, $('.du', root)]) el && el.addEventListener('contextmenu', e => e.preventDefault());
+  six.onpointerdown = e => { e.preventDefault(); t0 = Date.now(); hit = e.target.closest('[data-ann]'); snd('button'); show(true); six.setPointerCapture?.(e.pointerId); };
   const up = () => { if (!t0) return; const dt = Date.now() - t0; t0 = 0; GS_CANCEL = false; show(false);
     const a = hit?.dataset.ann; const sy = Object.keys(SYS_LAMP).find(k => SYS_LAMP[k] === a && bySys[k]);
     if (dt < 350 && a && bySys[a]) runReview(budget, null, a); };
