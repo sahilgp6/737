@@ -148,6 +148,7 @@ addEventListener('popstate', () => { stack[stack.length - 1]?.close(); });
 
 // ---------- question and teach steps ----------
 function ask(S, { label, q, html = '', options, correct, why = '', src, guess = false }, done) {
+  options = options.map(o => typeof o === 'string' ? o : o?.text ?? String(o));
   S.show(`${guess ? '<div class="guess">Your best guess first. Being wrong now helps it stick.</div>' : ''}${label ? `<div class="k">${esc(label)}</div>` : ''}${q ? `<div class="q">${esc(q)}</div>` : ''}${html}<div class="opts">${options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`,
     `<button class="btn amb" data-go disabled>Check</button>`);
   let sel = null, answered = false; const t0 = Date.now();
@@ -705,7 +706,7 @@ async function runReady(sysKey, uid) {
 // reviews: mistakes first; a missed card repeats once in the session
 // a light: which condition turns it on (wrong answers: the conditions of other lights in the same system)
 function i2cAsk(it, pool, v) {
-  const mine = trigOf(it, v); const others = pool.map(o => trigOf(o, v)).filter(t => t && t !== mine);
+  const me = trigOf(it, v); const mine = me?.text; const others = [...new Set(pool.map(o => trigOf(o, v)?.text).filter(t => t && norm(t) !== norm(mine)))];
   if (!mine || others.length < 2) return null;
   const opts = shuffle([mine, ...pickLike(mine, others)]);
   return { ask: () => ({ label: 'Review · when does it come on?', q: shortName(it.title), html: `<div class="annun">${lamp(it)}</div>`, options: opts, correct: opts.indexOf(mine), why: it[v].quotes.map(q => q.text).join(' '), src: it[v].quotes[0]?.src }) };
@@ -1500,3 +1501,4 @@ $$('.tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.tab; $('#roo
     if (t && t !== last) { last = t; say(t); }
   }).observe(document.body, { childList: true, subtree: true });
 }
+window.__fdBuild = id => buildReview(id); window.__fdD = () => D; window.__fdCourse = () => COURSE();
