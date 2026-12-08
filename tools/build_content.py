@@ -369,3 +369,7 @@ try:
 except Exception as e:
     print('qb extract skipped:', e)
 print(f'ok: {len(items)} items, {len(ties)} ties, {len(qrh)} QRH refs, {len(lessons)} lessons')
+
+# keep the offline list in sw.js complete
+import subprocess as _sp, os as _os
+_sp.run([sys.executable, _os.path.join(_os.path.dirname(__file__), 'make_sw_list.py'), _os.path.join(_os.path.dirname(__file__), '..')], check=False)
