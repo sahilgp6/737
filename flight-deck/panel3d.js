@@ -265,6 +265,7 @@ export function mountPanel3D(el, spec, name, { base = 'assets/panels/', state = 
     mark(id) { const a = id && partAt(id); if (!a) { ring.visible = false; dirty = true; return; } ring.position.copy(P(a[0], a[1], .8)); ring.scale.set(a[2], a[2], 1); ring.visible = true; dirty = true; },
     focus(id, zoom = .45) { const a = id && partAt(id); if (!a) { camT.x = camT.y = camT.z = 0; dirty = true; return; } const v = P(a[0], a[1]); camT.x = v.x; camT.y = v.y; camT.z = zoom; dirty = true; },
     lightsNow() { return { ...st.lights }; },
+    condsNow() { return { ...C }; },
     destroy() { alive = false; ro.disconnect(); for (const t of timers) clearTimeout(t); for (const t of Object.values(vt)) clearTimeout(t); for (const [k, f] of handlers) cv.removeEventListener(k, f); if (cv.parentNode === el) el.removeChild(cv); scene.environment = null; giveBack(renderer, scene); }
   };
 }

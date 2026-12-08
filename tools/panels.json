@@ -1846,5 +1846,106 @@
     ]
    }
   ]
+ },
+ "probe_max": {
+  "vector": true,
+  "w": 739,
+  "h": 470,
+  "lights": {
+   "capt": [
+    30,
+    27,
+    135,
+    65,
+    "amber"
+   ],
+   "lelev": [
+    30,
+    97,
+    135,
+    65,
+    "amber"
+   ],
+   "lalpha": [
+    30,
+    168,
+    135,
+    65,
+    "amber"
+   ],
+   "temp": [
+    30,
+    238,
+    135,
+    65,
+    "amber"
+   ],
+   "fo": [
+    557,
+    22,
+    136,
+    65,
+    "amber"
+   ],
+   "relev": [
+    557,
+    93,
+    136,
+    65,
+    "amber"
+   ],
+   "ralpha": [
+    557,
+    163,
+    136,
+    65,
+    "amber"
+   ],
+   "aux": [
+    557,
+    234,
+    136,
+    65,
+    "amber"
+   ]
+  },
+  "toggles": {
+   "pha": {
+    "x": 293,
+    "y": 128,
+    "base": "up",
+    "start": "up",
+    "pos": [
+     "up",
+     "down"
+    ],
+    "labels": {
+     "up": "AUTO",
+     "down": "ON"
+    }
+   },
+   "phb": {
+    "x": 430,
+    "y": 128,
+    "base": "up",
+    "start": "up",
+    "pos": [
+     "up",
+     "down"
+    ],
+    "labels": {
+     "up": "AUTO",
+     "down": "ON"
+    }
+   }
+  },
+  "buttons": {
+   "tat": {
+    "x": 380,
+    "y": 388,
+    "r": 40,
+    "label": "TAT TEST"
+   }
+  }
  }
 }

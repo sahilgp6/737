@@ -5,8 +5,8 @@ import pymupdf as fitz, re, sys, os, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = sys.argv[1]; DPI = 180; S = 72 / DPI
 # panel boxes in page pixels at 180 dpi
-BOX = {'fuel_max': (1950, 2580, 2470, 3340), 'bleed_max': (3665, 2000, 4162, 2708), 'press_max': (3665, 2708, 4162, 3360), 'start_max': (2916, 3336, 3426, 3564), 'fire_max': (2650, 6620, 3567, 6858)}
-DPIS = {'fire_max': 250}  # the fire panel is drawn small on the poster
+BOX = {'fuel_max': (1950, 2580, 2470, 3340), 'bleed_max': (3665, 2000, 4162, 2708), 'press_max': (3665, 2708, 4162, 3360), 'start_max': (2916, 3336, 3426, 3564), 'fire_max': (2650, 6620, 3567, 6858), 'probe_max': (3207, 1590, 3650, 1872)}
+DPIS = {'fire_max': 250, 'probe_max': 300}  # the fire panel is drawn small on the poster
 def clip(b): return fitz.Rect(b[0] * S, b[1] * S, b[2] * S, b[3] * S)
 full = fitz.open(SRC)
 for n, b in BOX.items():

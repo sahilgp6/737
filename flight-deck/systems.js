@@ -179,6 +179,32 @@ SYSTEMS.bleed_max = {
   },
 };
 
+// Probe heat (FCOM 3.10.3, 3.20.4; same on MAX and NG). "Illuminated (amber) – related probe not heated." "ON – power is supplied to heat
+// related system." "AUTO – power is automatically supplied to both A and B probe heat systems when either engine is running."
+// "TAT TEST Switch Push - Electrical power applied to TEMP PROBE on the ground." The FCOM and AFM do not say which probes system A and
+// system B heat, so with both engines shut down and one switch ON, one AUTO, the lights keep their last state and the panel says so.
+const PROBES = ['capt', 'lelev', 'lalpha', 'temp', 'fo', 'relev', 'ralpha', 'aux'];
+let probeLast = null;
+SYSTEMS.probe = {
+  conds: [
+    { id: 'eng', label: 'Engines', opts: [['off', 'Both shut down'], ['run', 'At least one running']], def: 'off' },
+    { id: 'air', label: 'Airplane', opts: [['gnd', 'On the ground'], ['air', 'In flight']], def: 'gnd' },
+    { id: 'hfail', label: 'Probe heater fails', opts: [['none', 'None'], ['capt', 'CAPT PITOT'], ['lelev', 'L ELEV PITOT'], ['lalpha', 'L ALPHA VANE'], ['temp', 'TEMP PROBE'], ['fo', 'F/O PITOT'], ['relev', 'R ELEV PITOT'], ['ralpha', 'R ALPHA VANE'], ['aux', 'AUX PITOT']], def: 'none' },
+  ],
+  lights(st, c, v, L, btn) {
+    const a = st.toggles.pha === 'down', b = st.toggles.phb === 'down';
+    const powered = c.eng === 'run' || (a && b) ? true : (!a && !b) ? false : null;
+    const out = {};
+    for (const id of PROBES) {
+      if (powered === null) { out[id] = probeLast ? probeLast[id] : 1; continue; }
+      const heated = c.hfail !== id && (powered || (id === 'temp' && btn.tat && c.air === 'gnd'));
+      out[id] = heated ? 0 : 1;
+    }
+    if (powered !== null) probeLast = { ...out };
+    return { ...out, _unknown: powered === null };
+  },
+};
+
 export const condDefaults = sys => Object.fromEntries((sys.conds || []).map(d => [d.id, d.chk ? false : d.def]));
 
 // Conditions row: plain HTML controls under a panel

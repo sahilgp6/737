@@ -1024,7 +1024,9 @@
   "task": "Do the step for one main tank fuel pump LOW PRESSURE light.",
   "conds": {
    "ctrfuel": "yes",
-   "pumpfail": "m1a"
+   "pumpfail": "m1a",
+   "lever1": "IDLE",
+   "lever2": "IDLE"
   },
   "start": {
    "toggles": {
@@ -1128,6 +1130,158 @@
     "src": {
      "manual": "QRH",
      "ref": "2.13",
+     "variant": "ng"
+    }
+   }
+  ]
+ },
+ {
+  "id": "pt-probe-gnd",
+  "lesson": "P4",
+  "panel": "probe",
+  "variants": [
+   "max",
+   "ng"
+  ],
+  "situation": "On the ground. Both engines are shut down. Both PROBE HEAT switches are in AUTO and all eight probe heat lights are on.",
+  "task": "Make all the probe heat lights go out without starting an engine.",
+  "conds": {
+   "eng": "off",
+   "air": "gnd"
+  },
+  "start": {
+   "toggles": {
+    "pha": "up",
+    "phb": "up"
+   }
+  },
+  "goal": {
+   "toggles": {
+    "pha": [
+     "down"
+    ],
+    "phb": [
+     "down"
+    ]
+   },
+   "lights": {
+    "capt": 0,
+    "lelev": 0,
+    "lalpha": 0,
+    "temp": 0,
+    "fo": 0,
+    "relev": 0,
+    "ralpha": 0,
+    "aux": 0
+   }
+  },
+  "done": "Both PROBE HEAT switches ON. Power goes to both systems and every probe is heated, so the lights go out. In AUTO, power comes only when an engine runs.",
+  "quotes": [
+   {
+    "text": "ON – power is supplied to heat related system.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "3.10.3",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "ON – power is supplied to heat related system.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "3.10.3",
+     "variant": "ng"
+    }
+   },
+   {
+    "text": "AUTO – power is automatically supplied to both A and B probe heat systems when either engine is running.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "3.10.3",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "AUTO – power is automatically supplied to both A and B probe heat systems when either engine is running.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "3.10.3",
+     "variant": "ng"
+    }
+   },
+   {
+    "text": "Illuminated (amber) – related probe not heated.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "3.10.3",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "Illuminated (amber) – related probe not heated.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "3.10.3",
+     "variant": "ng"
+    }
+   }
+  ]
+ },
+ {
+  "id": "pt-probe-auto",
+  "lesson": "P4",
+  "panel": "probe",
+  "variants": [
+   "max",
+   "ng"
+  ],
+  "situation": "Both engines are running. Both PROBE HEAT switches are ON.",
+  "task": "Set both switches so the probes get power automatically while an engine runs.",
+  "conds": {
+   "eng": "run",
+   "air": "gnd"
+  },
+  "start": {
+   "toggles": {
+    "pha": "down",
+    "phb": "down"
+   }
+  },
+  "goal": {
+   "toggles": {
+    "pha": [
+     "up"
+    ],
+    "phb": [
+     "up"
+    ]
+   },
+   "lights": {
+    "capt": 0,
+    "lelev": 0,
+    "lalpha": 0,
+    "temp": 0,
+    "fo": 0,
+    "relev": 0,
+    "ralpha": 0,
+    "aux": 0
+   }
+  },
+  "done": "Both PROBE HEAT switches AUTO. With an engine running, both A and B systems get power, so the lights stay out.",
+  "quotes": [
+   {
+    "text": "AUTO – power is automatically supplied to both A and B probe heat systems when either engine is running.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "3.10.3",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "AUTO – power is automatically supplied to both A and B probe heat systems when either engine is running.",
+    "src": {
+     "manual": "FCOM",
+     "ref": "3.10.3",
      "variant": "ng"
     }
    }
