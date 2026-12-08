@@ -597,10 +597,23 @@ async function lessonExtras(S, u, label, v = null) {
 }
 const sysOf = key => ALLCY().flatMap(c => c.systems).find(s => (s.checklists || []).includes(key) && (s.checklists || []).every(k => CL(k).variant === CL(key).variant));
 const iaLines = c => c.lines.filter(x => x.immediate && x.t !== 'end' && x.t !== 'divider');
+// challenge and response: the QRH control is read out, you give its action
+const CR_SWAP = { ON: 'OFF', OFF: 'ON', OPEN: 'CLOSE', CLOSE: 'OPEN', CLOSED: 'OPEN', AUTO: 'OFF', MAN: 'AUTO', ALTN: 'AUTO', UP: 'DOWN', DOWN: 'UP', Open: 'Close', Close: 'Open', On: 'Off', Off: 'On', ARM: 'OFF', ARMED: 'OFF', HIGH: 'AUTO', LOW: 'HIGH', FLT: 'GRD', GRD: 'FLT', CONT: 'OFF', IDLE: 'CUTOFF', CUTOFF: 'IDLE' };
+const crSwap = a => a.replace(/\b[A-Za-z]+\b/g, w => CR_SWAP[w] || w);
+const crKey = t => norm(String(t).replace(/\([^)]*\)/g, ''));
+let CR_ACTS = null;
+const crActs = () => CR_ACTS || (CR_ACTS = Object.values(D.refs.checklists).flatMap(c => c.lines).filter(l => l.t === 'item' && l.action).reduce((m, l) => { const k = crKey(l.control); (m[k] = m[k] || new Set()).add(tidy(l.action)); return m; }, {}));
+function crOpts(c, x) {
+  const ans = tidy(x.action), seen = new Set([norm(ans)]), out = [];
+  const add = a => { a = tidy(a || ''); if (!a || /_{2,}/.test(a) || seen.has(norm(a))) return; seen.add(norm(a)); out.push(a); };
+  shuffle([...(crActs()[crKey(x.control)] || [])]).forEach(add); add(crSwap(ans));
+  if (out.length < 2) shuffle(c.lines.filter(l => l.t === 'item' && l !== x).map(l => l.action)).forEach(add);
+  return out.length >= 2 ? shuffle([ans, ...out.slice(0, 2)]) : null;
+}
+const crIdx = c => c.lines.filter(isAct).map((x, i) => [x, i]).filter(([x]) => x.t === 'item' && x.action && !/_{2,}/.test(x.action) && crOpts(c, x)).map(([, i]) => i);
 function nextStepAsk(c, i, label) {
-  const acts = c.lines.filter(isAct);
-  const opts = shuffle([acts[i], ...shuffle(acts.filter((x, n) => n !== i && lineText(x) !== lineText(acts[i]))).slice(0, 2)]);
-  return { label, html: `<div class="list">${acts.slice(Math.max(0, i - 2), i).map(lineHTML).join('')}<div class="li nextstep"><span class="n">▶</span><span>Next step?</span></div></div>`, options: opts.map(lineText), correct: opts.indexOf(acts[i]), src: { manual: 'QRH', ref: c.ref, variant: c.variant } };
+  const acts = c.lines.filter(isAct), x = acts[i], opts = crOpts(c, x) || [tidy(x.action)];
+  return { label, q: 'Challenge and response: what is the response?', html: `<div class="list">${acts.slice(Math.max(0, i - 2), i).map(lineHTML).join('')}<div class="li nextstep"><span class="n">▶</span><span><b>${esc(x.control)}</b> . . . . . ?</span></div></div>`, options: opts, correct: opts.indexOf(tidy(x.action)), src: { manual: 'QRH', ref: c.ref, variant: c.variant } };
 }
 async function runFailure(key, other = null, u = null) {
   const c = CL(key); const sy = sysOf(key);
@@ -630,7 +643,7 @@ async function runFailure(key, other = null, u = null) {
   const ia = iaLines(c);
   if (ia.length) steps.push({ teach: () => teach(S, `<div class="k" style="color:var(--ambink)">Immediate action items · learn these by heart</div><h1>${esc(c.title)}</h1><div class="list">${ia.map(lineHTML).join('')}</div>${srcTag(src)}`) });
   const acts = c.lines.filter(isAct);
-  for (let i = 1; i <= Math.min(acts.length - 1, 10); i++) steps.push({ ask: () => nextStepAsk(c, i, `QRH ${c.ref} · what comes next?`), onAnswer: (ok, t) => { if (!t) grade(`cl:${key}`, ok ? Rating.Good : Rating.Again); } });
+  for (const i of crIdx(c).slice(0, 10)) steps.push({ ask: () => nextStepAsk(c, i, `QRH ${c.ref} · challenge and response`), onAnswer: (ok, t) => { if (!t) grade(`cl:${key}`, ok ? Rating.Good : Rating.Again); } });
   if (other) { steps.push({ teach: () => teach(S, compareHTML(c, CL(other))) }); difFail(c, CL(other)).slice(0, 3).forEach((d, i) => steps.push({ ask: () => ({ label: 'MAX or NG?', q: 'Which checklist has this line?', html: `<div class="card">${esc(d.text)}</div>`, options: ['MAX', 'NG', 'Both'], correct: ['MAX', 'NG', 'Both'].indexOf(d.ans), why: d.why }), onAnswer: (ok, t) => { if (!t) grade(`dif:f:${key}|${other}:${i}`, ok ? Rating.Good : Rating.Again); } })); }
   else steps.push({ teach: () => teach(S, `<div class="k">The whole checklist ${u ? typeTag(u) : ''}</div><h1>${esc(c.title)}</h1><div class="list">${c.lines.map(lineHTML).join('')}</div>${srcTag(src)}`) });
   const gd = lead ? storyFor(lead.id).branches.filter(b => ['ground', 'dispatch'].includes(b.key)) : [];
@@ -674,9 +687,9 @@ async function runReady(sysKey, uid) {
   const items = (await getItems([...new Set(sys.flatMap(s => s.items))])).filter(it => it?.max || it?.ng);
   const S = screen({ runner: true }); const res = new Map(); const steps = [];
   for (const k of shuffle(keys).slice(0, 6)) {
-    const c = CL(k); const n = c.lines.filter(isAct).length; if (n < 3) continue;
-    const i = 1 + Math.floor(Math.random() * (n - 1));
-    steps.push({ ask: () => nextStepAsk(c, i, `${c.title} · ${c.variant.toUpperCase()} · what comes next?`), onAnswer: (ok, t) => { if (!t) { res.set(c.title, ok); grade(`cl:${k}`, ok ? Rating.Good : Rating.Again); } } });
+    const c = CL(k); const ix = crIdx(c); if (!ix.length) continue;
+    const i = pick(ix);
+    steps.push({ ask: () => nextStepAsk(c, i, `${c.title} · ${c.variant.toUpperCase()} · challenge and response`), onAnswer: (ok, t) => { if (!t) { res.set(c.title, ok); grade(`cl:${k}`, ok ? Rating.Good : Rating.Again); } } });
   }
   for (const it of shuffle(items).slice(0, 4)) { const v = it.max ? 'max' : 'ng'; const pool = await lightPool(it, v); steps.push({ ask: () => whichLight(it, pool, v), onAnswer: (ok, t) => { if (!t) { res.set(it.title, ok); grade(`c2i:${it.id}:${v}`, ok ? Rating.Good : Rating.Again); } } }); }
   await runQueue(S, shuffle(steps));
@@ -714,11 +727,12 @@ async function buildReview(id) {
   if (type === 'fx') { const f = (await factsData()).get(rest[0]); if (!f) return null; const st = factStep(f, 'Review');
     return st.order ? { run: S => st.teach(S) } : { ask: st.ask }; }
   if (type === 'land') { const k = rest.join(':'); if (!CL(k)) return null; await getItems(itemsFor(CL(k))); return { ask: () => landAsk(k, 'Review · land now?') }; }
+  if (type === 'ph') { const x = (await phData()).get(rest[0]); return x && { ask: () => phAsk(x, 'Review · when to act') }; }
   if (type === 'pt') { const t = (await ptData()).get(rest[0]); if (!t) return null; return { run: async S => { const ok = await panelTask(S, t, 'Review · on the panel'); await grade(id, ptRating(ok)); return ok === true; } }; }
   const key = rest.join(':'); const c = CL(key); if (!c) return null;
   if (type === 'ia') return iaLines(c).length > 1 ? { order: key } : iaOneAsk(key, 'Review · immediate action items');
   if (type === 'fg') { const others = (sysOf(key)?.checklists || []).filter(k => k !== key && CL(k).condition).map(CL); if (!c.condition || others.length < 2) return null; const opts = shuffle([c.condition, ...shuffle(others).slice(0, 2).map(o => o.condition)]); return { ask: () => ({ label: 'Review · what has happened?', q: c.title, options: opts, correct: opts.indexOf(c.condition), src: { manual: 'QRH', ref: c.ref, variant: c.variant } }) }; }
-  if (type === 'cl') { const n = c.lines.filter(isAct).length; if (n < 3) return null; const i = 1 + Math.floor(Math.random() * (n - 1)); return { ask: () => nextStepAsk(c, i, `Review · ${c.title} · what comes next?`) }; }
+  if (type === 'cl') { const ix = crIdx(c); if (!ix.length) return null; const i = pick(ix); return { ask: () => nextStepAsk(c, i, `Review · ${c.title} · challenge and response`) }; }
   return null;
 }
 async function runReview(n, then) {
@@ -1076,9 +1090,10 @@ async function runSim(sysKey) {
     const acts = c.lines.filter(isAct); const start = c.lines.findIndex(x => !x.immediate && isAct(x));
     const from = Math.max(1, acts.indexOf(c.lines[start]));
     steps.push({ ask: () => landAsk(keyOf(c), `Sim · ${c.title} · landing`), onAnswer: (ok, tr) => { if (!tr) { log.push([`Failure ${n}: land now?`, c.lines.some(x => LAND.test(x.text || '')) ? 'QRH: plan to land at the nearest suitable airport' : 'QRH: no landing line', ok]); grade(`land:${keyOf(c)}`, ok ? Rating.Good : Rating.Again); } } });
-    for (let i = from; i < Math.min(acts.length, from + 3); i++) steps.push({ ask: () => nextStepAsk(c, i, `Sim · ${c.title} · read and do`), onAnswer: (ok, tr) => { if (!tr) { log.push([`Failure ${n}: checklist step`, lineText(acts[i]), ok]); grade(`cl:${keyOf(c)}`, ok ? Rating.Good : Rating.Again); } } });
+    for (const i of crIdx(c).filter(i => i >= from).slice(0, 3)) steps.push({ ask: () => nextStepAsk(c, i, `Sim · ${c.title} · read and do`), onAnswer: (ok, tr) => { if (!tr) { log.push([`Failure ${n}: checklist step`, lineText(acts[i]), ok]); grade(`cl:${keyOf(c)}`, ok ? Rating.Good : Rating.Again); } } });
   };
   steps.push({ teach: () => teach(S, `<div class="k">Sim session · ${v.toUpperCase()}</div><h1>${sysKey === 'all' ? 'All cycle systems' : esc(cy.systems.find(s => s.key === sysKey).title)}</h1><p style="font-size:16px">Failures will come in one at a time. Name each one, make your first move, do the memory items if there are any, then run the checklist. A second failure may come in while you work.</p><p class="muted">Aircraft for this session: ${v.toUpperCase()}. The clock starts now.</p>`, 'Start') });
+  { const px = pick([...(await phData()).values()]); steps.push({ ask: () => phAsk(px, 'Sim · when to act'), onAnswer: (ok, tr) => { if (!tr) { log.push(['When to act', px.q, ok]); grade(`ph:${px.id}`, ok ? Rating.Good : Rating.Again); } } }); }
   event(a, 1);
   if (b) {
     steps.push({ ask: () => { const o = shuffle([a, b]); return { label: 'Sim · second failure', q: 'This also comes on. Which checklist comes first?', html: scene(b) + o.map(c => `<div class="card"><b>${esc(c.title)}</b> ${srcTag({ manual: 'QRH', ref: c.ref, variant: v })}</div>`).join(''), options: o.map(c => `${c.title} first`), correct: o.indexOf(d.first), why: d.why + (d.rule ? ` FCTM: “${D.refs.rules.priority[d.rule].text}”` : ''), src: d.rule ? D.refs.rules.priority[d.rule].src : undefined }; }, onAnswer: (ok, tr) => { if (!tr) log.push(['Priority of the two failures', `${d.first.title} first`, ok]); } });
@@ -1098,16 +1113,16 @@ const keyOf = c => Object.keys(D.refs.checklists).find(k => D.refs.checklists[k]
 // ---------- Group 4: examiner training ----------
 const sceneOf = c => { const ls = (c.see || []).map(id => D.items.get(id)).filter(Boolean); return ls.length ? `<div class="annun">${ls.map(it => lamp(it)).join('')}</div>` : `<div class="card"><span class="muted">You notice:</span><br>${bul(c.condition)}</div>`; };
 const baseTitle = t => String(t || '').replace(/\s*\(QRH [\d.]+ version\)$/, '');
-const qrhTasks = async (c, v) => [...(await ptData()).values()].filter(t => t.qrh && t.qrh === baseTitle(c.title) && t.variants.includes(v));
+const qrhTasks = async (c, v) => [...(await ptData()).values()].filter(t => (t.qrh === baseTitle(c.title) || (t.qrhs || []).includes(baseTitle(c.title))) && t.variants.includes(v));
 // landing: only what the QRH text says
 const LAND = /plan to land at the nearest suitable airport/i;
 const landKeys = () => [...new Set(ALLCY().flatMap(c => c.systems).flatMap(s => s.checklists || []))].filter(k => CL(k)?.verified);
 function landAsk(k, label) {
   const c = CL(k); const i = c.lines.findIndex(x => LAND.test(x.text || ''));
   const yes = 'Yes. It has the line: Plan to land at the nearest suitable airport.', no = 'No. It has no line that tells you to land at the nearest suitable airport.';
-  let why = 'No line in this checklist says to plan to land at the nearest suitable airport.';
+  let why = 'No line in this checklist says to plan to land at the nearest suitable airport. You must still land at the nearest suitable airport if fire or smoke continues, only one AC power source remains, only one hydraulic system remains, or another situation has a significant adverse effect on safety (QRH CI.2.6). If none of these apply, decide if continued flight to destination may compromise safety (FCTM 8.2).';
   if (i >= 0) { const lead = c.lines.slice(0, i).reverse().find(x => /^if\b/i.test(x.text || '') || x.t === 'goto'); why = `Step ${c.lines[i].step ?? ''}: “${c.lines[i].text}”${lead ? ` It comes after: “${lineText(lead)}”` : ''}`; }
-  return { label, q: `${c.title}: does the checklist tell you to plan to land at the nearest suitable airport?`, html: sceneOf(c), options: [yes, no], correct: i >= 0 ? 0 : 1, why, src: { manual: 'QRH', ref: c.ref, variant: c.variant } };
+  return { label, q: `${c.title}: does the checklist tell you to plan to land at the nearest suitable airport?`, html: sceneOf(c), options: Math.random() < .5 ? [yes, no] : [no, yes], get correct() { return this.options.indexOf(i >= 0 ? yes : no); }, why, src: { manual: 'QRH', ref: c.ref, variant: c.variant } };
 }
 async function runLand() {
   const ks = shuffle(landKeys()); const y = ks.filter(k => CL(k).lines.some(x => LAND.test(x.text || ''))), n = ks.filter(k => !y.includes(k));
@@ -1116,8 +1131,16 @@ async function runLand() {
   const r = await runQueue(S, set.map(k => ({ ask: () => landAsk(k, `Land now? · ${CL(k).variant.toUpperCase()}`), onAnswer: (ok, t) => { if (!t) grade(`land:${k}`, ok ? Rating.Good : Rating.Again); } })));
   S.progress(1); S.show(`<div class="celebrate"><div class="big">${r.firstRight}/${r.asked}</div><h1>Land now?</h1><p class="muted">Only the QRH text decides the answer. Your company and the situation can add more.</p></div>`, `<button class="btn amb" data-go>Done</button>`); $('[data-go]', S.foot).onclick = () => closeS(S);
 }
+// phase of flight: when to act, and when to land (FCTM, QRH Checklist Instructions)
+let PH = null; const phData = async () => PH || (PH = j('data/phase.json').then(a => new Map(a.map(x => [x.id, x]))));
+const phAsk = (x, label) => { const o = shuffle(x.options.slice()); return { label: `${label} · ${x.phase}`, q: x.q, html: `<div class="card">${esc(x.situation)}</div>`, options: o, correct: o.indexOf(x.options[x.correct]), why: x.quotes.filter((q, i, a) => a.findIndex(y => y.text === q.text) === i).map(q => `“${q.text}” (${q.src.manual} ${q.src.ref})`).join(' ') + (x.note ? ' ' + x.note : ''), src: x.quotes[0].src }; };
+async function runPhase() {
+  const xs = shuffle([...(await phData()).values()]).slice(0, 8); const S = screen({ runner: true });
+  const r = await runQueue(S, xs.map(x => ({ ask: () => phAsk(x, 'When to act'), onAnswer: (ok, t) => { if (!t) grade(`ph:${x.id}`, ok ? Rating.Good : Rating.Again); } })));
+  S.progress(1); S.show(`<div class="celebrate"><div class="big">${r.firstRight}/${r.asked}</div><h1>When to act</h1><p class="muted">From the FCTM and the QRH Checklist Instructions.</p></div>`, `<button class="btn amb" data-go>Done</button>`); $('[data-go]', S.foot).onclick = () => closeS(S);
+}
 // memory item cold call: no warning, no title, the clock runs
-const coldKeys = () => Object.keys(D.refs.checklists).filter(k => CL(k).verified && iaLines(CL(k)).length && (CL(k).see?.length || CL(k).condition));
+const coldKeys = () => landKeys().filter(k => iaLines(CL(k)).length && (CL(k).see?.length || CL(k).condition));
 async function coldSteps(S, log) {
   const all = coldKeys(); if (!all.length) return []; const k = pick(all), c = CL(k), v = c.variant; await getItems(itemsFor(c)); let t0 = 0;
   const others = shuffle(all.filter(o => CL(o).variant === v && baseTitle(CL(o).title) !== baseTitle(c.title))).map(o => CL(o).title).filter((t, i, a) => a.indexOf(t) === i).slice(0, 2);
@@ -1345,6 +1368,7 @@ async function render() {
     <button class="row" data-ia><span class="tag amb">MEMORY</span><span><b>Immediate action items</b><br><span class="muted" style="font-size:14px">${iaKeys.length} checklists in this cycle, MAX and NG</span></span><span class="chev">›</span></button>
     <button class="row" data-cold><span class="tag amb">COLD</span><span><b>Memory item cold call</b><br><span class="muted" style="font-size:14px">A failure with no warning. Name it, do the memory items, against the clock</span></span><span class="chev">›</span></button>
     <button class="row" data-casc><span class="tag blu">TRACE</span><span><b>Trace the cascade</b><br><span class="muted" style="font-size:14px">Cause, light, MASTER CAUTION, QRH checklist</span></span><span class="chev">›</span></button>
+    <button class="row" data-phase><span class="tag blu">FCTM</span><span><b>When to act</b><br><span class="muted" style="font-size:14px">Phase of flight: when to stop, when to do the checklist, when to land</span></span><span class="chev">›</span></button>
     <button class="row" data-land><span class="tag amb">QRH</span><span><b>Land now?</b><br><span class="muted" style="font-size:14px">Which checklists tell you to land at the nearest suitable airport</span></span><span class="chev">›</span></button>
     <button class="row" data-comb><span class="tag blu">FCTM</span><span><b>Combined failures</b><br><span class="muted" style="font-size:14px">Which checklist first?</span></span><span class="chev">›</span></button>
     <h2>Mastery by system</h2>${rows.join('')}</div>`;
@@ -1353,7 +1377,7 @@ async function render() {
     $('[data-weak]', root).onclick = openWeak;
     $('[data-build]', root).onclick = async () => { const allK = ALLCY().flatMap(c => c.systems).flatMap(x => x.checklists || []).filter(k => CL(k).verified && clChunks(CL(k)).length); const ms = await Promise.all(allK.map(async k => [k, (await db.cardStates.get(`cl:${k}`))])); const weak = ms.filter(([, st]) => st && (st.lapses > 0 || st.state === 3)).map(([k]) => k); runBuild(shuffle([...shuffle(weak).slice(0, 2), ...shuffle(allK)]).filter((k, i, a) => a.indexOf(k) === i).slice(0, 3)); };
     $('[data-comb]', root).onclick = () => runCombined('all');
-    $('[data-cold]', root).onclick = runCold; $('[data-casc]', root).onclick = runCascade; $('[data-land]', root).onclick = runLand;
+    $('[data-cold]', root).onclick = runCold; $('[data-casc]', root).onclick = runCascade; $('[data-land]', root).onclick = runLand; $('[data-phase]', root).onclick = runPhase;
     $$('[data-ready]', root).forEach(b => b.onclick = () => runReady(b.dataset.ready));
     $$('[data-qb]', root).forEach(b => b.onclick = () => runQB(b.dataset.qb));
   }

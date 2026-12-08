@@ -1,0 +1,348 @@
+[
+ {
+  "id": "ph-rto80",
+  "phase": "Takeoff roll",
+  "situation": "Takeoff roll, below 80 knots. MASTER CAUTION comes on.",
+  "q": "What do you do?",
+  "options": [
+   "Stop the airplane",
+   "Continue the takeoff and do the checklist after 400 feet AGL",
+   "Continue to V1, then decide"
+  ],
+  "correct": 0,
+  "quotes": [
+   {
+    "text": "At low speeds (up to approximately 80 knots), the energy level is low. Therefore, the airplane should be stopped if an event occurs that would be considered undesirable for continued takeoff roll or flight.",
+    "src": {
+     "manual": "FCTM",
+     "ref": "3.26"
+    }
+   },
+   {
+    "text": "Examples include Master Caution, unusual vibrations or tire failure.",
+    "src": {
+     "manual": "FCTM",
+     "ref": "3.26"
+    }
+   }
+  ],
+  "note": "The Rejected Takeoff maneuver in the QRH gives the criteria below and above 80 knots."
+ },
+ {
+  "id": "ph-v1",
+  "phase": "Takeoff roll",
+  "situation": "After V1, a failure occurs. A lot of runway remains. The airplane can fly.",
+  "q": "What do you do?",
+  "options": [
+   "Continue the takeoff",
+   "Reject, because the runway that remains is enough",
+   "Reject only if the speed is below VR"
+  ],
+  "correct": 0,
+  "quotes": [
+   {
+    "text": "Rejecting the takeoff after V1 is not recommended unless the captain judges the airplane incapable of flight.",
+    "src": {
+     "manual": "FCTM",
+     "ref": "3.27"
+    }
+   }
+  ]
+ },
+ {
+  "id": "ph-firetko",
+  "phase": "After takeoff",
+  "situation": "Engine fire just after liftoff.",
+  "q": "When do you do the ENGINE FIRE memory items?",
+  "options": [
+   "When the flight path is under control, the gear is up and the airplane is at a safe altitude (minimum 400 feet AGL)",
+   "At once, before you retract the gear",
+   "After the flaps are up and the After Takeoff checklist is done"
+  ],
+  "correct": 0,
+  "quotes": [
+   {
+    "text": "In case of an engine fire, when the flight path is under control, the gear has been retracted, and a safe altitude has been attained (minimum 400 feet AGL) accomplish the NNC memory items.",
+    "src": {
+     "manual": "FCTM",
+     "ref": "8.15"
+    }
+   }
+  ]
+ },
+ {
+  "id": "ph-engtko",
+  "phase": "After takeoff",
+  "situation": "Engine failure after takeoff. There is no fire.",
+  "q": "When do you normally do the engine failure checklist?",
+  "options": [
+   "After the flaps are retracted and conditions permit",
+   "At 400 feet AGL, before flap retraction",
+   "At once, at positive rate of climb"
+  ],
+  "correct": 0,
+  "quotes": [
+   {
+    "text": "The NNC for an engine failure is normally accomplished after the flaps have been retracted and conditions permit.",
+    "src": {
+     "manual": "FCTM",
+     "ref": "8.15"
+    }
+   },
+   {
+    "text": "Initiate the appropriate engine failure non-normal checklist followed by the After Takeoff checklist when the flaps are up and thrust is set.",
+    "src": {
+     "manual": "FCTM",
+     "ref": "3.45"
+    }
+   }
+  ]
+ },
+ {
+  "id": "ph-iastko",
+  "phase": "After takeoff",
+  "situation": "Unreliable airspeed at V1. You continue the takeoff.",
+  "q": "When do you do the Airspeed Unreliable checklist?",
+  "options": [
+   "At a safe altitude (acceleration height), after you climb at the normal takeoff pitch attitude target",
+   "At once, during rotation",
+   "After the flaps are up and the After Takeoff checklist is done"
+  ],
+  "correct": 0,
+  "quotes": [
+   {
+    "text": "Climb at the normal takeoff pitch attitude target until reaching a safe altitude (acceleration height) and do the Airspeed Unreliable NNC.",
+    "src": {
+     "manual": "FCTM",
+     "ref": "8.33"
+    }
+   }
+  ]
+ },
+ {
+  "id": "ph-engctl",
+  "phase": "Takeoff",
+  "situation": "During takeoff you think an engine does not respond to its thrust lever.",
+  "q": "What does the FCTM recommend?",
+  "options": [
+   "Continue the takeoff or stay airborne until you can do the checklist",
+   "Shut down that engine at once in the air",
+   "Reject the takeoff at any speed"
+  ],
+  "correct": 0,
+  "quotes": [
+   {
+    "text": "if a loss of engine control is suspected, the flight crew should continue the takeoff or remain airborne until the NNC can be accomplished.",
+    "src": {
+     "manual": "FCTM",
+     "ref": "8.17"
+    }
+   }
+  ],
+  "note": "At low speed on the ground, an immediate engine shutdown may be necessary to keep directional control (FCTM 8.17)."
+ },
+ {
+  "id": "ph-path",
+  "phase": "Any phase",
+  "situation": "A caution comes on while the airplane is in a turn and still in a climb.",
+  "q": "When do you start the checklist?",
+  "options": [
+   "After the flight path and configuration are correctly set",
+   "At once, while the PF sets the flight path",
+   "After landing"
+  ],
+  "correct": 0,
+  "quotes": [
+   {
+    "text": "NNCs should be accomplished only after the desired flight path and appropriate configuration are correctly established.",
+    "src": {
+     "manual": "FCTM",
+     "ref": "8.2"
+    }
+   }
+  ]
+ },
+ {
+  "id": "ph-memfirst",
+  "phase": "Any phase",
+  "situation": "Two failures at the same time. One checklist has memory items.",
+  "q": "What does the FCTM say to consider first?",
+  "options": [
+   "The memory items, then the reference steps",
+   "The checklist of the failure that came first",
+   "The checklist with the most steps"
+  ],
+  "correct": 0,
+  "quotes": [
+   {
+    "text": "In the event of multiple malfunctions, consider doing memory items first followed by reference steps.",
+    "src": {
+     "manual": "FCTM",
+     "ref": "8.2"
+    }
+   }
+  ]
+ },
+ {
+  "id": "ph-final",
+  "phase": "Approach",
+  "situation": "A failure on downwind. An immediate landing is not necessary.",
+  "q": "When must the checklists be complete?",
+  "options": [
+   "Before you start the final approach",
+   "Before touchdown",
+   "After landing, when the airplane stops"
+  ],
+  "correct": 0,
+  "quotes": [
+   {
+    "text": "Complete all applicable NNCs prior to beginning final approach.",
+    "src": {
+     "manual": "FCTM",
+     "ref": "8.54"
+    }
+   },
+   {
+    "text": "Unless circumstances require an immediate landing, complete all corrective actions before beginning the final approach.",
+    "src": {
+     "manual": "FCTM",
+     "ref": "8.11"
+    }
+   }
+  ]
+ },
+ {
+  "id": "ph-1ac",
+  "phase": "Land now?",
+  "situation": "The checklist is complete. It has no line that says to land. Only one AC power source remains.",
+  "q": "Must you land at the nearest suitable airport?",
+  "options": [
+   "Yes",
+   "No, the checklist decides",
+   "Only if ATC asks"
+  ],
+  "correct": 0,
+  "quotes": [
+   {
+    "text": "only one AC power source remains (engine or APU generator)",
+    "src": {
+     "manual": "QRH",
+     "ref": "CI.2.6",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "only one AC power source remains (engine or APU generator)",
+    "src": {
+     "manual": "QRH",
+     "ref": "CI.2.6",
+     "variant": "ng"
+    }
+   }
+  ],
+  "note": "QRH Checklist Instructions also list: fire or smoke continues, only one hydraulic system remains, and any other situation that has a significant adverse effect on safety."
+ },
+ {
+  "id": "ph-1hyd",
+  "phase": "Land now?",
+  "situation": "System A and system B hydraulics have failed. Only the standby hydraulic system remains.",
+  "q": "Must you land at the nearest suitable airport?",
+  "options": [
+   "Yes",
+   "No, the standby system is not a hydraulic system",
+   "Only if the checklist has the line"
+  ],
+  "correct": 0,
+  "quotes": [
+   {
+    "text": "only one hydraulic system remains (the standby system is considered a hydraulic system)",
+    "src": {
+     "manual": "QRH",
+     "ref": "CI.2.6",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "only one hydraulic system remains (the standby system is considered a hydraulic system)",
+    "src": {
+     "manual": "QRH",
+     "ref": "CI.2.6",
+     "variant": "ng"
+    }
+   }
+  ]
+ },
+ {
+  "id": "ph-smoke",
+  "phase": "Land now?",
+  "situation": "Smoke continues after the checklist is complete.",
+  "q": "What must you do?",
+  "options": [
+   "The earliest possible descent, landing and evacuation",
+   "Continue to destination and monitor",
+   "Land at the nearest suitable airport normally used for the route"
+  ],
+  "correct": 0,
+  "quotes": [
+   {
+    "text": "for smoke that continues or a fire that cannot be positively confirmed to be completely extinguished, the earliest possible descent, landing, and evacuation must be done.",
+    "src": {
+     "manual": "QRH",
+     "ref": "CI.2.6",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "for smoke that continues or a fire that cannot be positively confirmed to be completely extinguished, the earliest possible descent, landing, and evacuation must be done.",
+    "src": {
+     "manual": "QRH",
+     "ref": "CI.2.6",
+     "variant": "ng"
+    }
+   }
+  ],
+  "note": "This may mean the nearest airport that is appropriate for the airplane type, not the suitable airport normally used for the route (FCTM 8.13)."
+ },
+ {
+  "id": "ph-engout",
+  "phase": "Land now?",
+  "situation": "One engine is shut down in cruise.",
+  "q": "What do most regulatory agencies specify?",
+  "options": [
+   "Land at the nearest suitable airport at which a safe landing can be made",
+   "Continue to destination if the weather is good",
+   "Land at the departure airport"
+  ],
+  "correct": 0,
+  "quotes": [
+   {
+    "text": "Most regulatory agencies specify that the pilot-in-command of a twin engine airplane that has an engine failure or engine shutdown should land at the nearest suitable airport at which a safe landing can be made.",
+    "src": {
+     "manual": "FCTM",
+     "ref": "8.12"
+    }
+   }
+  ]
+ },
+ {
+  "id": "ph-time",
+  "phase": "Land now?",
+  "situation": "You must divert to the nearest suitable airport. Airport A is below you. Airport B is ahead and takes equal time.",
+  "q": "Must you spiral down to Airport A?",
+  "options": [
+   "No. The pilot-in-command can continue to Airport B if it takes equal or less time",
+   "Yes. It is the nearest airport",
+   "Yes, if ATC agrees"
+  ],
+  "correct": 0,
+  "quotes": [
+   {
+    "text": "there is not necessarily a requirement to spiral down to the airport nearest the airplane's present position if, in the judgment of the pilot-in-command, it would require equal or less time to continue to another nearby airport.",
+    "src": {
+     "manual": "FCTM",
+     "ref": "8.13"
+    }
+   }
+  ]
+ }
+]

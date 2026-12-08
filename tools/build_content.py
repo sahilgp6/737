@@ -141,6 +141,8 @@ if '--src' in sys.argv:
         for q in t['quotes']: check(q, t['id'])
         if 'lesson' in t and not any(l['id'] == t['lesson'] or l['id'] == t['lesson'] + 'n' for l in lessons): err(f"{t['id']}: no lesson {t['lesson']}")
         if 'qrh' in t and not any(c['title'] == t['qrh'] for c in qrh_cl.values()): err(f"{t['id']}: no QRH checklist {t['qrh']}")
+        for q_ in t.get('qrhs', []):
+            if not any(c['title'] == q_ for c in qrh_cl.values()): err(f"{t['id']}: no QRH checklist {q_}")
     # nothing left out: every in-scope sentence of the manuals must be taught somewhere
     import subprocess
     r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'gen_facts.py'), '--src', d, '--check'], capture_output=True, text=True)
@@ -155,6 +157,11 @@ if '--src' in sys.argv:
             t_, ok_ = text('QRH', cl['variant'])
             if norm(x) in t_ or (len(parts) > 1 and all(y in t_ for y in parts)): n += 1
             else: check({'text': x, 'src': s}, k)
+    PHASE = load(f'{C}/teaching/phase.json') if os.path.exists(f'{C}/teaching/phase.json') else []
+    for ph in PHASE:
+        for q in ph['quotes']: check(q, ph['id'])
+        if not (0 <= ph['correct'] < len(ph['options'])): err(f"{ph['id']}: bad correct")
+    json.dump(PHASE, open(f'{OUT}/phase.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     for st in stories:
         for br in st['branches']:
             for q in ([br['intro']] if br.get('intro') else []) + br.get('quotes', []): check(q, st['id'])
@@ -242,7 +249,7 @@ def ptasks(base, V):
     return [t['id'] for t in PTASKS if t.get('lesson') == base and (V == 'both' or V in t['variants'])]
 def qtasks(title):  # panel tasks that belong to a QRH checklist (failure units)
     t0 = re.sub(r'\s*\(QRH [\d.]+ version\)$', '', title or '')
-    return [t['id'] for t in PTASKS if t.get('qrh') == t0]
+    return [t['id'] for t in PTASKS if t.get('qrh') == t0 or t0 in t.get('qrhs', [])]
 courses = []
 for cy in cycles:
     V = cy.get('variant', 'max')

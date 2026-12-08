@@ -196,6 +196,9 @@
   "variants": [
    "max",
    "ng"
+  ],
+  "qrhs": [
+   "IMBAL"
   ]
  },
  {
@@ -392,6 +395,9 @@
   "variants": [
    "max",
    "ng"
+  ],
+  "qrhs": [
+   "AUTO FAIL or Unscheduled Pressurization Change"
   ]
  },
  {
@@ -653,6 +659,10 @@
   "variants": [
    "max",
    "ng"
+  ],
+  "qrhs": [
+   "BLEED TRIP OFF",
+   "BLEED"
   ]
  },
  {
@@ -948,6 +958,179 @@
   "variants": [
    "max",
    "ng"
+  ]
+ },
+ {
+  "id": "qt-cab-close",
+  "qrh": "CABIN ALTITUDE WARNING or Rapid Depressurization",
+  "panel": "press",
+  "variants": [
+   "max",
+   "ng"
+  ],
+  "situation": "In flight. The cabin altitude warning sounds. Oxygen masks are on and crew communications are set. The mode selector is in AUTO.",
+  "task": "Do steps 3 and 4: take manual control, then close the outflow valve fully.",
+  "conds": {},
+  "start": {
+   "knobs": {
+    "mode": "AUTO"
+   },
+   "needles": {
+    "valve": 0.5
+   }
+  },
+  "goal": {
+   "knobs": {
+    "mode": [
+     "MAN"
+    ]
+   },
+   "needles": {
+    "valve": [
+     0,
+     0.02
+    ]
+   }
+  },
+  "done": "Pressurization mode selector MAN. Outflow VALVE switch held in CLOSE until the VALVE indication shows fully closed.",
+  "quotes": [
+   {
+    "text": "Hold in CLOSE until the outflow VALVE indication shows fully closed",
+    "src": {
+     "manual": "QRH",
+     "ref": "2.1",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "Hold in CLOSE until the outflow VALVE indication shows fully closed",
+    "src": {
+     "manual": "QRH",
+     "ref": "2.1",
+     "variant": "ng"
+    }
+   }
+  ]
+ },
+ {
+  "id": "qt-pump-off",
+  "qrh": "FUEL PUMP LOW PRESSURE",
+  "panel": "fuel",
+  "variants": [
+   "max",
+   "ng"
+  ],
+  "situation": "In flight. The No. 1 AFT main tank fuel pump has failed. Only its LOW PRESSURE light is on.",
+  "task": "Do the step for one main tank fuel pump LOW PRESSURE light.",
+  "conds": {
+   "ctrfuel": "yes",
+   "pumpfail": "m1a"
+  },
+  "start": {
+   "toggles": {
+    "ctrL": "down",
+    "ctrR": "down",
+    "m1a": "down",
+    "m1f": "down",
+    "m2f": "down",
+    "m2a": "down"
+   }
+  },
+  "goal": {
+   "toggles": {
+    "m1a": [
+     "up"
+    ],
+    "m1f": [
+     "down"
+    ],
+    "m2f": [
+     "down"
+    ],
+    "m2a": [
+     "down"
+    ]
+   }
+  },
+  "done": "No. 1 AFT FUEL PUMP switch OFF. The light stays on, because a main tank LOW PRESSURE light also comes on with its switch OFF. The other pump in the tank gives sufficient pressure.",
+  "quotes": [
+   {
+    "text": "Sufficient fuel pressure is available for normal operation.",
+    "src": {
+     "manual": "QRH",
+     "ref": "12.14",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "Sufficient fuel pressure is available for normal operation.",
+    "src": {
+     "manual": "QRH",
+     "ref": "12.12",
+     "variant": "ng"
+    }
+   }
+  ]
+ },
+ {
+  "id": "qt-dual-apu",
+  "qrh": "DUAL BLEED",
+  "panel": "bleed",
+  "variants": [
+   "max",
+   "ng"
+  ],
+  "situation": "On the ground. Both engines are started. The APU runs, the APU BLEED air switch is ON and both engine BLEED air switches are ON. DUAL BLEED is on.",
+  "task": "Do the DUAL BLEED step for after engine start.",
+  "conds": {
+   "phase": "gnd",
+   "apu": "run",
+   "eng": "run"
+  },
+  "start": {
+   "toggles": {
+    "iso": "mid",
+    "bleed1": "down",
+    "bleed2": "down",
+    "lpack": "mid",
+    "rpack": "mid",
+    "apu": "down"
+   }
+  },
+  "goal": {
+   "toggles": {
+    "apu": [
+     "up"
+    ],
+    "bleed1": [
+     "down"
+    ],
+    "bleed2": [
+     "down"
+    ]
+   },
+   "lights": {
+    "dual": 0
+   }
+  },
+  "done": "APU BLEED air switch OFF. The APU bleed air valve closes and DUAL BLEED goes out.",
+  "quotes": [
+   {
+    "text": "Limit engine thrust to idle while the light is illuminated.",
+    "src": {
+     "manual": "QRH",
+     "ref": "2.36",
+     "variant": "max"
+    }
+   },
+   {
+    "text": "Limit engine thrust to idle while the light is illuminated.",
+    "src": {
+     "manual": "QRH",
+     "ref": "2.13",
+     "variant": "ng"
+    }
+   }
   ]
  }
 ]
