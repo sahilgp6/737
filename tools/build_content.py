@@ -15,7 +15,7 @@ C = os.path.join(ROOT, 'content')
 OUT = os.path.join(ROOT, 'flight-deck', 'data')
 SRC_FILES = {('FCOM', 'max'): ['MAX_FCOM_sys_raw.txt', 'MAX_FCOM.txt'],
              ('FCOM', 'ng'): ['NG_FCOM_raw.txt', 'NG_FCOM.txt'],
-             ('QRH', 'max'): ['MAX_QRH.txt', 'MAX_QRH_raw.txt'], ('QRH', 'ng'): ['NG_QRH.txt', 'NG_QRH_raw.txt'],
+             ('QRH', 'max'): ['MAX_QRH.txt', 'MAX_QRH_raw.txt', 'MAX_QRH_man.txt'], ('QRH', 'ng'): ['NG_QRH.txt', 'NG_QRH_raw.txt', 'NG_QRH_man.txt'],
              ('FCTM', None): ['MAX_FCTM.txt'],
              ('MEL', 'max'): ['MAX_MEL.txt'], ('MEL', 'ng'): ['NG_MEL_raw.txt', 'NG_MEL.txt'],
              ('OMA', None): ['OMA.txt']}
@@ -37,8 +37,10 @@ panels = [load(f) for f in sorted(glob.glob(f'{C}/panels/*.json'))]
 stories = [s for f in sorted(glob.glob(f'{C}/verified/stories/*.json')) for s in load(f)]
 lessons = [l for f in sorted(glob.glob(f'{C}/teaching/lessons/*.json')) for l in load(f)]
 FACTS = json.load(open(f'{C}/verified/facts/facts.json')) if os.path.exists(f'{C}/verified/facts/facts.json') else []
+if os.path.exists(f'{C}/verified/facts/maneuvers.json'): FACTS += json.load(open(f'{C}/verified/facts/maneuvers.json'))   # QRH maneuvers and flight patterns (tools/parse_man.py)
 PLAN = json.load(open(f'{C}/verified/facts/plan.json')) if os.path.exists(f'{C}/verified/facts/plan.json') else []
 TOPICS = load(f'{C}/teaching/topics.json') if os.path.exists(f'{C}/teaching/topics.json') else []
+if os.path.exists(f'{C}/verified/facts/maneuver_topics.json'): TOPICS += load(f'{C}/verified/facts/maneuver_topics.json')
 PTASKS = load(f'{C}/teaching/panel_tasks.json') if os.path.exists(f'{C}/teaching/panel_tasks.json') else []
 
 

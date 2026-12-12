@@ -508,6 +508,8 @@ async function runTopic(u) {
   const by = Object.entries(fs.reduce((m, f) => (m[f.fmt] = (m[f.fmt] || 0) + 1, m), {}));
   const S = screen({ runner: true }); const steps = [];
   steps.push({ teach: () => teach(S, `<div class="k">From the manuals · ${esc(srcs)}</div><h1>${esc(u.title)}</h1><p style="font-size:16px">${fs.length} facts, each in the manual's own words, in manual order.${first.length < fs.length ? ` You have ${fs.length - first.length} already; ${first.length} to go.` : ''} If you stop, the unit starts again where you left it.</p><div class="list">${by.map(([k, n]) => `<div class="li"><span class="n">${n}</span><span>${esc(FMT_LABEL[k] || k)}</span></div>`).join('')}</div>`, 'Start') });
+  const pgs = [...new Set(fs.flatMap(f => f.srcs).filter(x => x.manual === 'QRH' && /^MAN\./.test(x.ref || '')).map(x => `${x.variant}_${x.ref}`))].sort();
+  if (pgs.length) steps.push({ teach: () => teach(S, `<div class="k">The QRH page${pgs.length > 1 ? 's' : ''} · read ${pgs.length > 1 ? 'them' : 'it'} first</div><h1>${esc(u.title)}</h1>${pgs.map(k => `<figure class="card" style="padding:6px"><img src="assets/qrh/man_${k}.jpg" alt="QRH ${esc(k.split('_')[1])}" loading="lazy" style="width:100%;border-radius:4px;background:#fff"><figcaption class="muted" style="font-size:12px;margin-top:4px">${TAGS[k.split('_')[0]] || ''} QRH ${esc(k.split('_')[1])}</figcaption></figure>`).join('')}<p class="muted">The questions that follow use the manual's own words.</p>`, 'Start the questions') });
   first.forEach(f => steps.push(qStep(S, factStep(f, u.title))));
   const r = await runQueue(S, steps);
   await finishUnit(S, u.id, u.title, `Right first time: ${r.firstRight} of ${r.asked}. Every fact in this unit is now in your spaced reviews.`, []);
