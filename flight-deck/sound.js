@@ -1,22 +1,30 @@
 // Flight deck sounds, synthesized (no recordings). Mute is stored on this device.
-let AC = null; const ac = () => AC || (AC = new (window.AudioContext || window.webkitAudioContext)());
+let AC = null, OUT = null;
+const ac = () => AC || (AC = new (window.AudioContext || window.webkitAudioContext)());
+// master: volume, then a limiter so loud clicks do not crackle on a phone speaker
+const VOL = { low: .7, med: 1.6, high: 2.8 };
+export const volume = () => localStorage.getItem('fd-vol') || 'med';
+export const setVolume = v => { localStorage.setItem('fd-vol', v); if (OUT) OUT.gain.value = VOL[v] || VOL.med; };
+const out = () => { if (OUT) return OUT; const c = ac(); const lim = c.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .08;
+  OUT = c.createGain(); OUT.gain.value = VOL[volume()] || VOL.med; OUT.connect(lim).connect(c.destination); return OUT; };
+const wake = () => { if (AC && AC.state === 'suspended') AC.resume(); };
 export const muted = () => localStorage.getItem('fd-mute') === '1';
 export const setMuted = m => { localStorage.setItem('fd-mute', m ? '1' : '0'); if (m) stopAlarm(); };
 function noise(dur, freq, q, gain, t0 = 0, decay = 6) {
   const c = ac(), n = Math.max(1, c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decay);
   const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; g.gain.value = gain;
-  s.buffer = b; s.connect(f).connect(g).connect(c.destination); s.start(c.currentTime + t0);
+  s.buffer = b; s.connect(f).connect(g).connect(out()); s.start(c.currentTime + t0);
 }
-function tone(freq, dur, gain, t0 = 0, type = 'sine', out) {
+function tone(freq, dur, gain, t0 = 0, type = 'sine', dest) {
   const c = ac(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0; o.type = type; o.frequency.value = freq;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  o.connect(g).connect(out || c.destination); o.start(t); o.stop(t + dur + .02); return o;
+  o.connect(g).connect(dest || out()); o.start(t); o.stop(t + dur + .02); return o;
 }
 // toggle: metal clack; knob: heavier detent thunk; button: hollow press and release; guard: plastic snap
 export function snd(kind = 'toggle') {
   if (muted()) return;
-  try {
+  try { wake();
     if (kind === 'toggle') { noise(.018, 2600, 1.2, .24); noise(.01, 5200, 2, .08, .004); }
     else if (kind === 'knob') { noise(.03, 900, .9, .3, 0, 4); tone(140, .05, .12); }
     else if (kind === 'button') { noise(.012, 1500, 1.5, .18); noise(.012, 1100, 1.5, .12, .09); }
@@ -29,11 +37,11 @@ let alarm = null;
 export function startAlarm(kind) {
   stopAlarm(); if (muted()) return;
   try {
-    const c = ac(); const out = c.createGain(); out.gain.value = .5; out.connect(c.destination); let on = true;
-    const ring = () => { if (!on) return; if (kind === 'bell') { for (let i = 0; i < 6; i++) { tone(1180, .09, .22, i * .085, 'triangle', out); tone(2360, .07, .06, i * .085, 'sine', out); } }
-      else { tone(440, .5, .18, 0, 'square', out); tone(660, .5, .06, 0, 'square', out); } };
+    wake(); const c = ac(); const al = c.createGain(); al.gain.value = .7; al.connect(out()); let on = true;
+    const ring = () => { if (!on) return; if (kind === 'bell') { for (let i = 0; i < 6; i++) { tone(1180, .09, .22, i * .085, 'triangle', al); tone(2360, .07, .06, i * .085, 'sine', al); } }
+      else { tone(440, .5, .18, 0, 'square', al); tone(660, .5, .06, 0, 'square', al); } };
     ring(); const id = setInterval(ring, kind === 'bell' ? 520 : 1000);
-    alarm = { stop() { on = false; clearInterval(id); out.gain.setTargetAtTime(0, c.currentTime, .02); setTimeout(() => out.disconnect(), 300); } };
+    alarm = { stop() { on = false; clearInterval(id); al.gain.setTargetAtTime(0, c.currentTime, .02); setTimeout(() => al.disconnect(), 300); } };
   } catch (e) {}
 }
 export function stopAlarm() { if (alarm) { alarm.stop(); alarm = null; } }

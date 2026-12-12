@@ -1,7 +1,7 @@
 // Flight Deck: a guided teaching app. Learn a bit, answer at once, move on.
 // All manual text comes from data/ (built and checked by tools/build_content.py).
 import Dexie from './vendor/dexie.mjs';
-import { snd, muted, setMuted, startAlarm, stopAlarm } from './sound.js';
+import { snd, muted, setMuted, volume, setVolume, startAlarm, stopAlarm } from './sound.js';
 import { fsrs, generatorParameters, createEmptyCard, Rating } from './vendor/ts-fsrs.mjs';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -502,14 +502,14 @@ async function runFacts(unit) {
 // a topic unit: what it covers, then its priority facts; the rest arrive day by day in Today
 async function runTopic(u) {
   const fs = await unitFacts(u); if (!fs.length) return;
-  const known = await knownSet(); const first = prioFacts(fs.filter(f => !known.has(`fx:${f.id}`)), 8);
+  const known = await knownSet(); const first = fs.filter(f => !known.has(`fx:${f.id}`));
   const srcs = [...new Set(fs.flatMap(f => f.srcs.map(x => x.manual)))].join(', ');
   const by = Object.entries(fs.reduce((m, f) => (m[f.fmt] = (m[f.fmt] || 0) + 1, m), {}));
   const S = screen({ runner: true }); const steps = [];
-  steps.push({ teach: () => teach(S, `<div class="k">From the manuals · ${esc(srcs)}</div><h1>${esc(u.title)}</h1><p style="font-size:16px">${fs.length} facts, each in the manual's own words. You get the most important ${first.length} now. The others come in Today, a few each day, until you have them all.</p><div class="list">${by.map(([k, n]) => `<div class="li"><span class="n">${n}</span><span>${esc(FMT_LABEL[k] || k)}</span></div>`).join('')}</div>`, 'Start') });
+  steps.push({ teach: () => teach(S, `<div class="k">From the manuals · ${esc(srcs)}</div><h1>${esc(u.title)}</h1><p style="font-size:16px">${fs.length} facts, each in the manual's own words, in manual order.${first.length < fs.length ? ` You have ${fs.length - first.length} already; ${first.length} to go.` : ''} If you stop, the unit starts again where you left it.</p><div class="list">${by.map(([k, n]) => `<div class="li"><span class="n">${n}</span><span>${esc(FMT_LABEL[k] || k)}</span></div>`).join('')}</div>`, 'Start') });
   first.forEach(f => steps.push(qStep(S, factStep(f, u.title))));
   const r = await runQueue(S, steps);
-  await finishUnit(S, u.id, u.title, `Right first time: ${r.firstRight} of ${r.asked}. ${fs.length - first.length} more facts from this unit come in Today.`, []);
+  await finishUnit(S, u.id, u.title, `Right first time: ${r.firstRight} of ${r.asked}. Every fact in this unit is now in your spaced reviews.`, []);
 }
 // more facts from one unit, on demand (Learn) or as the daily drip (Today)
 async function runMoreFacts(fs, title) {
@@ -596,7 +596,7 @@ async function lessonExtras(S, u, label, v = null) {
   const steps = []; const T_ = await ptData();
   for (const id of u?.tasks || []) { const t = T_.get(id); if (t && (!v || t.variants.includes(v))) steps.push(ptStep(S, t, `On the panel${t.variants.length === 1 ? ' · ' + t.variants[0].toUpperCase() : ''}`)); }
   const fs = (await unitFacts(u || {})).filter(f => !v || f.variants.includes(v)); const known = await knownSet();
-  for (const f of prioFacts(fs.filter(f => !known.has(`fx:${f.id}`)))) steps.push(qStep(S, factStep(f, `From the manuals · ${label}`)));
+  for (const f of fs.filter(f => !known.has(`fx:${f.id}`))) steps.push(qStep(S, factStep(f, `From the manuals · ${label}`)));
   return steps;
 }
 const sysOf = key => ALLCY().flatMap(c => c.systems).find(s => (s.checklists || []).includes(key) && (s.checklists || []).every(k => CL(k).variant === CL(key).variant));
@@ -1332,11 +1332,12 @@ async function openUtil() {
   const S = screen({ title: 'Settings' }); const done = await doneSet(); const pc = await pace(done); const mins = await getSetting('mins', 12); const lb = await getSetting('lastBackup', 0);
   const draw = () => { S.body.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">Sim date</span><input type="date" data-simdate value="${pc ? pc.date : ''}" class="din"></div><p class="muted" style="margin:6px 0 0">Today paces the units to finish by this date.</p></div>
     <div class="card"><span class="k">Session length</span><div class="seg" role="group" aria-label="Session length" style="margin-top:8px">${[5, 12, 20].map(m => `<button data-m="${m}" aria-pressed="${m === mins}">${m} min</button>`).join('')}</div></div>
-    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">Switch sounds and aural warnings</span><div class="seg" role="group" aria-label="Sound" style="max-width:150px;margin:0"><button data-snd="1" aria-pressed="${!muted()}">ON</button><button data-snd="0" aria-pressed="${muted()}">OFF</button></div></div></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">Switch sounds and aural warnings</span><div class="seg" role="group" aria-label="Sound" style="max-width:150px;margin:0"><button data-snd="1" aria-pressed="${!muted()}">ON</button><button data-snd="0" aria-pressed="${muted()}">OFF</button></div></div><div class="seg" role="group" aria-label="Volume" style="margin-top:10px">${[['low', 'Low'], ['med', 'Medium'], ['high', 'High']].map(([k, n]) => `<button data-vol="${k}" aria-pressed="${volume() === k}">${n}</button>`).join('')}</div></div>
     <button class="row" data-backup><span class="tag">SAVE</span><span><b>Back up your progress</b><br><span class="muted" style="font-size:14px">${lb ? `Last backup ${new Date(lb).toLocaleDateString('en-GB')}` : 'Never backed up'}</span></span><span class="chev">›</span></button>
     <a class="row" href="../index.html"><span class="tag">QB</span><b>Question Bank</b><span class="chev">›</span></a>`;
     $$('[data-m]', S.body).forEach(b => b.onclick = async () => { await setSetting('mins', +b.dataset.m); mins0(+b.dataset.m); });
     $$('[data-snd]', S.body).forEach(b => b.onclick = () => { setMuted(b.dataset.snd === '0'); draw(); snd('toggle'); });
+    $$('[data-vol]', S.body).forEach(b => b.onclick = () => { setVolume(b.dataset.vol); setMuted(false); draw(); snd('knob'); });
     $('[data-backup]', S.body).onclick = openBackup;
     $('[data-simdate]', S.body).onchange = async e => { const v = e.target.value; if (!v) await db.settings.delete('simDate'); else { const units = COURSE().flatMap(c => c.parts.flatMap(p => p.units)); await setSetting('simDate', { date: v, startDay: new Date(new Date().toDateString()).getTime(), startDone: units.filter(u => done.has(u.id)).length }); } render(); };
   };
@@ -1383,7 +1384,7 @@ async function render() {
   if (TAB === 'today') {
     const due = (await dueCards()).length, st = await streak();
     const fc = COURSE().find(c => c.key === focus); const pc = await pace(done); const nNew = pc ? Math.max(1, Math.min(6, pc.perDay)) : 1; const nus = nextUnits(focus, done, nNew); const nu = nus[0]; const budget = Math.round(mins * 2.5);
-    const pf = await pendingFacts(done, focus); const nF = Math.min(pf.length, Math.max(0, (await factQuota()) - (await factDay()))); const dripF = pf.slice(0, nF).map(x => x.f);
+    const pf = await pendingFacts(done, focus); const nF = 0; // facts are taught in full inside their unit const dripF = pf.slice(0, nF).map(x => x.f);
     const lb = await getSetting('lastBackup', 0); const stale = (await db.cardStates.count()) > 0 && Date.now() - lb > 7 * 864e5;
     const tiles = COURSE().map(c => { const us = c.parts.flatMap(p => p.units).filter(unitOk); const d = us.filter(u => done.has(u.id)).length; return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === focus}" style="${c.key === focus ? 'border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}"><b>${esc(c.title)}</b><div class="prog"><i style="width:${Math.round(d / us.length * 100)}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units</span></button>`; }).join('');
     PTMAP = await ptData(); await factsData(); const dueIds = await dueCards(); const bySys = {}; for (const id of dueIds) { const k = cardSys(id); if (k) bySys[k] = (bySys[k] || 0) + 1; }
@@ -1419,7 +1420,7 @@ async function render() {
         const fsub = nf ? ` · ${nk ? `${nk} of ${nf}` : nf} manual fact${nf > 1 ? 's' : ''}${(u.tasks || []).length ? ` · ${u.tasks.length} panel task${u.tasks.length > 1 ? 's' : ''}` : ''}` : (u.tasks || []).length ? ` · ${u.tasks.length} panel task${u.tasks.length > 1 ? 's' : ''}` : '';
         const sub = (u.kind === 'lesson2' && u.ngTitle && VF !== 'max' ? `NG: ${esc(u.ngTitle)} · ` : '') + (u.kind === 'lesson2' ? `How it works ${u.max && u.ng && u.max !== u.ng ? '<span class="tag max">MAX</span> <span class="tag ng">NG</span> differences' : '<span class="tag both">MAX = NG</span>'}` : u.kind === 'failure' || u.kind === 'failure2' ? failSub(u) : u.kind === 'lights' ? `${u.items.length} lights` : u.kind === 'topic' ? esc([...new Set(u.facts.map(id => F.get(id)?.srcs[0].manual).filter(Boolean))].join(', ')) : u.kind === 'lesson' ? 'How it works' : u.kind === 'brief' ? 'Start here: how each failure shows up and your first move' : '') + fsub;
         out.push(`<button class="node ${d ? 'done' : nx ? 'next' : ''}" data-u="${esc(u.id)}" aria-label="${esc(u.title)}${d ? ', done' : nx ? ', next' : ''}"><span class="b">${d ? ICON.check : nx ? ICON.play : unitIcon(u)}</span><span class="t"><b>${esc(u.title)}</b><span>${sub}${m ? ` <span class="tag m-${m}">${m}</span>` : ''}</span></span></button>`);
-        if (d && fLeft(u).length) out.push(`<button class="morefx" data-mf="${esc(u.id)}">Learn ${Math.min(10, fLeft(u).length)} more fact${fLeft(u).length > 1 ? 's' : ''} from this unit <span class="muted">${fLeft(u).length} left</span></button>`);
+        if (d && fLeft(u).length) out.push(`<button class="morefx" data-mf="${esc(u.id)}">Finish the facts in this unit <span class="muted">${fLeft(u).length} left</span></button>`);
       }
     }
     PTMAP = await ptData(); const weakBy = {}; await factsData(); for (const w of await weakCards()) { const k = cardSys(w.cardId); if (k) weakBy[k] = (weakBy[k] || 0) + 1; }
@@ -1429,7 +1430,7 @@ async function render() {
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
     $$('[data-u]', root).forEach(b => b.onclick = () => runUnit(all.find(u => u.id === b.dataset.u)));
     $$('[data-cov]', root).forEach(b => b.onclick = () => openPanel(b.dataset.cov));
-    $$('[data-mf]', root).forEach(b => b.onclick = () => { const u = all.find(x => x.id === b.dataset.mf); runMoreFacts(prioFacts(fLeft(u).map(id => F.get(id)).filter(Boolean), 10), u.title); });
+    $$('[data-mf]', root).forEach(b => b.onclick = () => { const u = all.find(x => x.id === b.dataset.mf); runMoreFacts(fLeft(u).map(id => F.get(id)).filter(Boolean), u.title); });
   }
   if (TAB === 'practise') {
     const iaSig = k => iaLines(CL(k)).map(lineText).join('|');
