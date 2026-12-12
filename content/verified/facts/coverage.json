@@ -740,7 +740,7 @@
 "variant": "ng",
 "ref": "2.10.11",
 "sentences": 6,
-"covered": 2,
+"covered": 0,
 "tailSpecific": 0
 },
 {
@@ -1316,7 +1316,7 @@
 "variant": "ng",
 "ref": "12.10.2",
 "sentences": 8,
-"covered": 5,
+"covered": 4,
 "tailSpecific": 0
 },
 {
@@ -2148,7 +2148,7 @@
 "variant": "max",
 "ref": "2.10.18",
 "sentences": 6,
-"covered": 2,
+"covered": 0,
 "tailSpecific": 0
 },
 {
@@ -2788,7 +2788,7 @@
 "variant": "max",
 "ref": "12.10.2",
 "sentences": 9,
-"covered": 6,
+"covered": 5,
 "tailSpecific": 0
 },
 {
@@ -2930,8 +2930,56 @@
 {
 "manual": "FCTM",
 "variant": null,
+"ref": "Non-Normal Conditions",
+"sentences": 9,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Thrust Management",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Setting Thrust",
+"sentences": 2,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Maximum Thrust",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Operation in Icing Conditions",
+"sentences": 8,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
 "ref": "Ice Crystal Icing",
 "sentences": 13,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Training Flights",
+"sentences": 2,
 "covered": 0,
 "tailSpecific": 0
 },
@@ -2954,8 +3002,72 @@
 {
 "manual": "FCTM",
 "variant": null,
+"ref": "Thrust Use",
+"sentences": 11,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Backing with Reverse Thrust",
+"sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
 "ref": "Engine Out Taxi or Single Engine Taxi",
 "sentences": 10,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Rejected Takeoff Decision",
+"sentences": 19,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Rejected Takeoff Maneuver",
+"sentences": 18,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Go/Stop Decision Near V1",
+"sentences": 16,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "RTO Execution Operational Margins",
+"sentences": 15,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Minimum Fuel Operation - Takeoff",
+"sentences": 4,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Takeoff - Engine Failure",
+"sentences": 3,
 "covered": 0,
 "tailSpecific": 0
 },
@@ -3012,6 +3124,14 @@
 "variant": null,
 "ref": "Flaps Up - One Engine Inoperative",
 "sentences": 10,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Noise Abatement - One Engine Inoperative",
+"sentences": 1,
 "covered": 0,
 "tailSpecific": 0
 },
@@ -3122,6 +3242,22 @@
 {
 "manual": "FCTM",
 "variant": null,
+"ref": "Non-Normal Situation Guidelines",
+"sentences": 16,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Examples of Non-Normal Situations",
+"sentences": 53,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
 "ref": "Cabin Altitude Warning",
 "sentences": 14,
 "covered": 0,
@@ -3178,6 +3314,30 @@
 {
 "manual": "FCTM",
 "variant": null,
+"ref": "Recommended Technique for an In-Flight Engine Shutdown",
+"sentences": 3,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Bird Strikes",
+"sentences": 14,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Discharging Fire Bottles During an Evacuation",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
 "ref": "Airspeed Unreliable",
 "sentences": 58,
 "covered": 0,
@@ -3212,6 +3372,70 @@
 "variant": null,
 "ref": "Low Fuel",
 "sentences": 1,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Situations Beyond the Scope of Non-Normal Checklists",
+"sentences": 36,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Checklists with Memory Steps",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Communications",
+"sentences": 7,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Damage Assessment and Airplane Handling Evaluation",
+"sentences": 23,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Landing Airport",
+"sentences": 5,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Cold Temperature Altitude Corrections",
+"sentences": 11,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Cold Temperature Altitude Corrections (approach)",
+"sentences": 35,
+"covered": 0,
+"tailSpecific": 0
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": "Non-Normal Operations",
+"sentences": 44,
 "covered": 0,
 "tailSpecific": 0
 },

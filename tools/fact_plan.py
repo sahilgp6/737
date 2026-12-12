@@ -25,8 +25,9 @@ STRICT = {
  'pitot': r'pitot|static|air data|airspeed|\bIAS\b|DISAGREE|alpha vane|angle of attack|\bAOA\b|\bTAT\b|probe|standby|ISFD|altimeter|altitude|\bQFE\b|\bQNH\b|barometric|RVSM|unreliable',
  'fuel': r'\bfuel\b|crossfeed|\btanks?\b|\bpumps?\b|imbalance|\bZFW\b',
  'press': r'pressuri|outflow|cabin|\bpacks?\b|bleed|isolation valve|recirc|zone|trim air|ram (door|air)|equipment cooling|\bducts?\b|DUAL BLEED|WING.BODY|air condition|oxygen|smoke|conditioned air|temperature|ventilation|\bAPU\b|anti-ice|depressur',
+ 'general': r'.'
 }
-NAMES = {'engine': 'the engine', 'pitot': 'the pitot-static system', 'fuel': 'the fuel system', 'press': 'pressurisation or air conditioning'}
+NAMES = {'general': 'non-normal operation', 'engine': 'the engine', 'pitot': 'the pitot-static system', 'fuel': 'the fuel system', 'press': 'pressurisation or air conditioning'}
 def removed(text, prev_removed_offtopic, shared=True, sys_=None, prev_kept=False):
     for rx, why in HEADING:
         if re.search(rx, text, I): return why
@@ -67,10 +68,13 @@ FCTM = {
  'engine': [('E8', r'Engine Failure Recognition|Rotation and Liftoff|Engine Failure versus Engine Fire'), ('E2', r'Engine Oil System'),
             ('ET2', r'Reverse Thrust'), ('ET3', r'Icing|Ice Crystal'),
             ('ET4', r'Initial Climb|Immediate Turn|Flap Retraction|Flaps Up|Reduced Thrust|Engine Inoperative Climb|Autopilot Engagement'),
-            ('ET5', r'Cruise/Driftdown|Circling|Final Approach|Go-Around|Engine Out Familiarization|Engine Out Taxi'),
-            ('ET6', r'Loss of Engine Thrust Control|Loss of Thrust on Both|Tailpipe Fire')],
- 'fuel': [('FT1', r'Fuel Balance|Burn-Off'), ('FT2', r'Fuel Leak|Low Fuel Temperature'), ('F7', r'Low Fuel$')],
- 'pitot': [('PT1', r'Airspeed Unreliable|Altitude Unreliable|Static Port')],
+            ('ET5', r'Cruise/Driftdown|Circling|Final Approach|Go-Around|Engine Out Familiarization|Engine Out Taxi|^Non-Normal Operations$'),
+            ('ET6', r'Loss of Engine Thrust Control|Loss of Thrust on Both|Tailpipe Fire'),
+            ('ET2', r'Backing with Reverse'), ('ET4', r'Takeoff - Engine Failure|Noise Abatement - One Engine|Derate Takeoff'),
+            ('ET8', r'Rejected Takeoff|Go/Stop|RTO Execution|In-Flight Engine Shutdown|Fire Bottles|Engines, APU|Bird Strikes'), ('ET9', r'Thrust Management|Setting Thrust|Maximum Thrust|Thrust Use')],
+ 'fuel': [('FT1', r'Fuel Balance|Burn-Off'), ('FT2', r'Fuel Leak|Low Fuel Temperature'), ('F7', r'Low Fuel$'), ('FT2', r'^Fuel$|Minimum Fuel Operation')],
+ 'pitot': [('PT1', r'Airspeed Unreliable|Altitude Unreliable|Static Port'), ('PT3', r'Icing Conditions|Cold Temperature|Training Flights')],
+ 'general': [('NN1', r'.')],
  'press': [('J6', r'Cabin Altitude Warning'), ('JT1', r'Rapid Descent'), ('J5', r'Setting the Cabin Pressure')],
 }
 KW = {

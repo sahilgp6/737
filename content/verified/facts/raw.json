@@ -1949,6 +1949,22 @@
 "ref": "2.10.11",
 "sys": "press",
 "section": "System description",
+"text": "ALTN – pressurization system controlled automatically using ALTN controller."
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.10.11",
+"sys": "press",
+"section": "System description",
+"text": "MAN – • pressurization system controlled manually by outflow valve switch • both auto controllers bypassed."
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "2.10.11",
+"sys": "press",
+"section": "System description",
 "text": "12 Cabin /Flight Altitude (CAB ALT)(FLT ALT) Placard Used to determine setting for cabin altitude when operating in manual mode."
 },
 {
@@ -4478,6 +4494,14 @@
 "sys": "fuel",
 "section": "System description",
 "text": "Closed – isolates engine No. 1 and No. 2 fuel feed lines."
+},
+{
+"manual": "FCOM",
+"variant": "ng",
+"ref": "12.10.2",
+"sys": "fuel",
+"section": "System description",
+"text": "Open – connects engine No. 1 and No. 2 fuel feed lines."
 },
 {
 "manual": "FCOM",
@@ -7158,6 +7182,22 @@
 "sys": "press",
 "section": "System description",
 "text": "OPEN – opens outflow valve electrically with pressurization mode selector in MAN position."
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.10.18",
+"sys": "press",
+"section": "System description",
+"text": "ALTN – pressurization system controlled automatically using ALTN controller."
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "2.10.18",
+"sys": "press",
+"section": "System description",
+"text": "MAN – • pressurization system controlled manually by outflow valve switch • both auto controllers bypassed."
 },
 {
 "manual": "FCOM",
@@ -9909,6 +9949,14 @@
 "ref": "12.10.2",
 "sys": "fuel",
 "section": "System description",
+"text": "Open – connects engine No. 1 and No. 2 fuel feed lines."
+},
+{
+"manual": "FCOM",
+"variant": "max",
+"ref": "12.10.2",
+"sys": "fuel",
+"section": "System description",
 "text": "Note: When a center tank fuel pump switch is set to OFF, the auto shutoff logic for that pump is reset."
 },
 {
@@ -10315,6 +10363,222 @@
 "manual": "FCTM",
 "variant": null,
 "ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Conditions",
+"text": "Occasionally, a non-normal checklist instructs the flight crew to use a VREF speed that also includes a speed additive such as VREF 15 + 15 knots."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Conditions",
+"text": "When VREF has been adjusted by a NNC, this becomes the VREF used for landing."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Conditions",
+"text": "This VREF does not include wind additives."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Conditions",
+"text": "For example, if a non-normal checklist specifies “Use flaps 15 and VREF 15 + 10 knots for landing”, the flight crew would select flaps 15 as the landing flaps and look up the VREF 15 speed in the FMC or QRH and add 10 knots to that speed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Conditions",
+"text": "When using the autothrottle, position command speed to VREF + 5 knots."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Conditions",
+"text": "Sufficient wind and gust protection is available with the autothrottle connected that no further wind additives are needed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Conditions",
+"text": "If the autothrottle is disconnected, or is planned to be disconnected prior to landing, appropriate wind additives must be added to the VREF to arrive at command speed, the speed used to fly the approach."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Conditions",
+"text": "For example, if the checklist states “use VREF 40 + 30 knots”, command speed should be positioned to VREF (VREF 40 + 30 knots) plus wind additive (5 knots minimum, 15 knots maximum)."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Conditions",
+"text": "If a flaps 15 landing is performed and VREF ICE is required, (VREF ICE = VREF 15 + 10 knots), the wind additives should not exceed 5 knots."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Thrust Management",
+"text": "Having the EEC functioning does not relieve the pilots from monitoring the engine parameters and verifying proper thrust is obtained."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Thrust Management",
+"text": "High thrust settings from jet engine blast over unpaved surfaces or thin asphalt pavement intended only to support occasional airplane movements can cause structural blast damage from loose rocks, dislodged asphalt pieces, and other foreign objects."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Thrust Management",
+"text": "Ensure run ups and takeoff operations are only conducted over well maintained paved surfaces and runways."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Setting Thrust",
+"text": "The term “set thrust” or “verify that thrust is set” is used in various places in the FCTM and the FCOM. The proper thrust setting is determined by the N1 indication."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Setting Thrust",
+"text": "However, when setting or verifying that the proper thrust is set, the flight crew's attention should not be focused on setting the exact indication at the expense of crosschecking that other engine indications are consistent with the N1 indication and maintaining situational awareness."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Maximum Thrust",
+"text": "The term “maximum thrust” is used in various places in the FCTM and the FCOM. Maximum thrust is attained: • for airplanes with electronic engine controls (EECs) operating in the normal mode, by advancing the thrust levers full forward • for airplanes with EECs operating in the alternate mode, by advancing the thrust levers to the full rated takeoff or go-around limit only."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Maximum Thrust",
+"text": "Advancing the thrust levers to the full forward stop should only be considered if terrain contact is imminent."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Maximum Thrust",
+"text": "Note: This definition of maximum thrust applies to all situations except when a fixed derate takeoff is accomplished."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Maximum Thrust",
+"text": "The fixed derate is considered a limitation for takeoff."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Maximum Thrust",
+"text": "Further explanation of thrust limitations during a fixed derate takeoff are found in the Reduced Thrust Takeoff section of Chapter 3."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Operation in Icing Conditions",
+"text": "Boeing airplanes are certified to all applicable airworthiness regulations regarding flight in icing conditions."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Operation in Icing Conditions",
+"text": "Operators are required to observe all operational procedures concerning flight in these conditions."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Operation in Icing Conditions",
+"text": "Although the process of certifying jet transport airplanes for operation in icing conditions involves many conservative practices, these practices have never been intended to validate operations of unlimited duration in severe icing conditions."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Operation in Icing Conditions",
+"text": "The safest course of action is to avoid prolonged operation in moderate to severe icing conditions."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Operation in Icing Conditions",
+"text": "Some NNCs direct the flight crew to avoid icing conditions."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Operation in Icing Conditions",
+"text": "The flight crew should make reasonable efforts to minimize exposure to icing conditions."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Operation in Icing Conditions",
+"text": "In some circumstances flight in icing conditions may be necessary for operational reasons, such as: • descent for landing • fuel considerations • terrain avoidance • situations where increased flight time may increase risk to passenger safety."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Operation in Icing Conditions",
+"text": "It is the captain’s responsibility to assess the situation and use good judgement to determine the safest course of action."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
 "sys": "engine",
 "section": "Training manual: Ice Crystal Icing",
 "text": "Ice crystals at high altitude are often not considered a threat to jet transport airplanes because they don't lead to airframe icing."
@@ -10414,6 +10678,22 @@
 "sys": "engine",
 "section": "Training manual: Ice Crystal Icing",
 "text": "An Ice Crystal Icing Supplementary Procedure is also available in the Adverse Weather section, Volume 1 of the FCOM. Note: An Ice Crystal Icing NNC is available in the QRH."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Training Flights",
+"text": "Multiple approaches and/or touch and go landings in icing conditions may result in significant ice accumulations beyond those experienced during typical revenue flights."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Training Flights",
+"text": "This may result in fan blade damage as a result of ice accumulation on unheated surfaces shedding into the engines."
 },
 {
 "manual": "FCTM",
@@ -10532,6 +10812,102 @@
 "variant": null,
 "ref": null,
 "sys": "engine",
+"section": "Training manual: Thrust Use",
+"text": "Thrust use during ground operation demands sound judgment and technique."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Thrust Use",
+"text": "Even at relatively low thrust the air blast effects from the large, high bypass engines can be destructive and cause injury."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Thrust Use",
+"text": "Airplane response to thrust lever movement is slow, particularly at high gross weights."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Thrust Use",
+"text": "Engine noise level in the flight deck is low and not indicative of thrust output."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Thrust Use",
+"text": "Idle thrust is adequate for taxiing under most conditions."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Thrust Use",
+"text": "A slightly higher thrust setting is required to begin taxiing."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Thrust Use",
+"text": "Allow time for airplane response before increasing thrust further."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Thrust Use",
+"text": "The pilot taxiing should keep a hand on the thrust levers as much as possible during ground operations."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Thrust Use",
+"text": "This action ensures only intended movement of the thrust levers."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Thrust Use",
+"text": "Excess thrust while taxiing may cause foreign objects to deflect into the lower aft fuselage, stabilizer, or elevators, especially when the engines are over an unimproved surface."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Thrust Use",
+"text": "Run-ups and taxi operations should only be conducted over well maintained paved surfaces and runways."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Backing with Reverse Thrust",
+"text": "Backing with reverse thrust is not recommended."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
 "section": "Training manual: Engine Out Taxi or Single Engine Taxi",
 "text": "If operator policies, procedures, and flight crew familiarization materials are appropriately applied, Engine Out Taxi (EOT) or Single Engine Taxi (SET) operations can be conducted safely and should be acceptable to flight crews and regulatory authorities."
 },
@@ -10606,6 +10982,606 @@
 "sys": "engine",
 "section": "Training manual: Engine Out Taxi or Single Engine Taxi",
 "text": "Select CON thrust (1 engine) Do the NNC (as needed) Initial climb speed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "The total energy that must be dissipated during an RTO is proportional to the square of the airplane velocity."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "At low speeds (up to approximately 80 knots), the energy level is low."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "Therefore, the airplane should be stopped if an event occurs that would be considered undesirable for continued takeoff roll or flight."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "Examples include Master Caution, unusual vibrations or tire failure."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "Note: Refer to the Rejected Takeoff NNM in the QRH for guidance concerning the decision to reject a takeoff below and above 80 knots."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "As the airspeed approaches V1 during a balanced field length takeoff, the effort required to stop can approach the airplane maximum stopping capability."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "Therefore, the decision to stop must be made before V1."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "Historically, rejecting a takeoff near V1 has often resulted in the airplane stopping beyond the end of the runway."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "Common causes include initiating the RTO after V1 and failure to use maximum stopping capability (improper procedures/techniques)."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "Effects of improper RTO execution are shown in the diagrams located in the RTO Execution Operational Margins section of this chapter."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "The maximum braking effort associated with an RTO is a more severe level of braking than most pilots experience in normal service."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "Rejecting the takeoff after V1 is not recommended unless the captain judges the airplane incapable of flight."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "Even if excess runway remains after V1, there is no assurance that the brakes have the capacity to stop the airplane before the end of the runway."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "There have been incidents where pilots have missed FMC alerting messages informing them that the takeoff speeds have been deleted or they have forgotten to set the airspeed bugs."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "If, during a takeoff, the crew discovers that the V speeds are not displayed and there are no other fault indications, the takeoff may be continued."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "The lack of displayed V speeds with no other fault indications does not fit any of the published criteria for rejecting a takeoff (refer to the Rejected Takeoff NNM in the QRH)."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "In the absence of displayed V speeds, the PM should announce V1 and VR speeds to the PF at the appropriate times during the takeoff roll."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "The V2 speed should be displayed on the MCP and primary airspeed indicators."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Decision",
+"text": "If neither pilot recalls the correct rotation speed, rotate the airplane 5 to 10 knots before the displayed V2 speed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "Proper takeoff performance planning, a timely reject decision and completion of the RTO NNM normally allows the airplane to slow to taxi speed before the end of the runway."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "If the captain determines stopping distance may be critical, maximum braking effort and full reverse thrust may be necessary until the airplane is brought to a complete stop."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "The RTO NNM is initiated during the takeoff roll to expeditiously stop the airplane on the runway."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "The PM should closely monitor essential instruments during the takeoff roll and immediately announce abnormalities, such as “ENGINE FIRE”, “ENGINE FAILURE”, or any adverse condition significantly affecting safety of flight."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "The decision to reject the takeoff is the responsibility of the captain, and must be made before V1 speed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "If the captain is the PM, he should initiate the RTO and announce the abnormality simultaneously."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "Note: If the decision is made to reject the takeoff, the flight crew should accomplish the rejected takeoff non-normal maneuver as described in the Maneuvers Chapter of the QRH. If the takeoff is rejected before the THR HLD annunciation, the autothrottle should be disconnected as the thrust levers are moved to idle."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "If the autothrottle is not disconnected, the thrust levers advance to the selected takeoff thrust position when released."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "After THR HLD is annunciated, the thrust levers, when retarded, remain in idle."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "For procedural consistency, disconnect the autothrottle for all rejected takeoffs."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "During a rejected takeoff the captain determines the need to clear the runway and assesses whether remote parking is needed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "During high energy rejected takeoffs wheel fuse plug melting is a consideration as it may prevent further movement of the aircraft."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "If rejecting due to fire, in windy conditions, consider positioning the airplane so the fire is on the downwind side."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "Notify the passengers and cabin crew of the actions to be taken."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "Depending on the cause of the rejected takeoff decision, completion of a non-normal checklist(s) may be needed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "Note: The considerations provided in the RTO NNM are not listed in any particular priority."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "The flight crew determines the proper sequence of execution for the situation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Rejected Takeoff Maneuver",
+"text": "After an RTO, comply with brake cooling requirements before attempting a subsequent takeoff."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Go/Stop Decision Near V1",
+"text": "It was determined when the aviation industry produced the Takeoff Safety Training Aid in 1992 that the existing definition of V1 might have caused confusion because they did not make it clear that V1 is the maximum speed at which the flight crew must take the first action to reject a takeoff."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Go/Stop Decision Near V1",
+"text": "The U.S. National Transportation Safety Board (NTSB) also noted in their 1990 study of rejected takeoff accidents, that the late initiation of rejected takeoffs was the leading cause of runway excursions."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Go/Stop Decision Near V1",
+"text": "Pilots know that V1 is fundamental to making the Go/Stop decision."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Go/Stop Decision Near V1",
+"text": "Under runway limited conditions, if the reject procedure is initiated at V1, the airplane can be stopped before reaching the end of the runway."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Go/Stop Decision Near V1",
+"text": "See RTO Execution Operational Margins diagrams for the consequences of initiating a reject after V1 and/or using improper procedures."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Go/Stop Decision Near V1",
+"text": "When the takeoff performance in the AFM is produced, it assumes an engine failure or event one-second before V1."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Go/Stop Decision Near V1",
+"text": "In a runway limited situation, this means the airplane reaches a height of 35 feet over the end of the runway if the decision is to continue the takeoff."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Go/Stop Decision Near V1",
+"text": "Within reasonable limits, even if the engine failure occurs earlier than the assumed one second before V1, a decision to continue the takeoff will mean that the airplane is lower than 35 feet at the end of the runway, but it is still flying."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Go/Stop Decision Near V1",
+"text": "For example, if the engine fails 2 seconds before V1 and the decision is made to go, the airplane will reach a height of 15 to 20 feet at the end of the runway."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Go/Stop Decision Near V1",
+"text": "Although training has historically centered on engine failures as the primary reason to reject, statistics show engine thrust loss was involved in approximately one quarter of the accidents, and wheel or tire problems have caused almost as many accidents and incidents as have engine events."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Go/Stop Decision Near V1",
+"text": "Other reasons that rejects occurred were for configuration, indication or light, crew coordination problems, bird strikes or ATC problems."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Go/Stop Decision Near V1",
+"text": "It is important to note that the majority of past RTO accidents were not the result of an RTO initiated because of an engine failure."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Go/Stop Decision Near V1",
+"text": "Full takeoff thrust from all engines was available."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Go/Stop Decision Near V1",
+"text": "With normal takeoff thrust, the airplane should easily reach a height of 150 feet over the end of the runway, and the pilot has the full length of the runway to stop the airplane if an air turnback is required."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Go/Stop Decision Near V1",
+"text": "Making the Go/Stop decision starts long before V1."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Go/Stop Decision Near V1",
+"text": "Early detection, good crew coordination and quick reaction are the keys to a successful takeoff or stop."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: RTO Execution Operational Margins",
+"text": "A successful rejected takeoff at or near V1 is dependent upon the captain making timely decisions and using the proper procedures."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: RTO Execution Operational Margins",
+"text": "The data in the following diagrams, extracted from the Takeoff Safety Training Aid, are provided as a reference."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: RTO Execution Operational Margins",
+"text": "The individual diagrams show the approximate effects of various configuration items and procedural variations on the stopping performance of the airplane."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: RTO Execution Operational Margins",
+"text": "These calculations are frequently based on estimated data and are intended for training discussion purposes only."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: RTO Execution Operational Margins",
+"text": "The data are generally typical of the airplane at heavy weights, and except as noted otherwise, are based on the certified transition time."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: RTO Execution Operational Margins",
+"text": "Each condition is compared to the baseline condition."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: RTO Execution Operational Margins",
+"text": "The estimated speed at the end of the runway and the estimated overrun distance are indicated at the right edge of each figure."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: RTO Execution Operational Margins",
+"text": "The distance estimates assume an overrun area that can produce the same braking forces as the runway surface."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: RTO Execution Operational Margins",
+"text": "If less than the baseline FAA accelerate-stop distance is required, the distance is denoted as a negative number."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: RTO Execution Operational Margins",
+"text": "1 sec V2 AFM balanced field length All-engine RTO, brakes and VR Lift off speedbrakes only, no thrust reverse Go 35 ft."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: RTO Execution Operational Margins",
+"text": "Effect of reverse thrust Engine-out RTO, brakes, speedbrakes, and 1 thrust reverser V1."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: RTO Execution Operational Margins",
+"text": "-220 ft (-65 m) Effect of reverse thrust All-engine RTO, brakes, speedbrakes, and 2 thrust reversers V1."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: RTO Execution Operational Margins",
+"text": "-150 ft (-45 m) Effect of no speedbrakes All-engine RTO, brakes only, no thrust reverse V1 60 kts."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: RTO Execution Operational Margins",
+"text": "Effect of using dry runway performance V2 (limit weight and V1) on wet runway All-engine RTO, brakes, speedbrakes, VR Lift off and 2 thrust reversers 35 ft."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: RTO Execution Operational Margins",
+"text": "+1070 ft (+325 m) Effect of using wet runway performance (reduced V1 and GW) V2 Engine-out RTO, brakes, speedbrakes, VR and 1 thrust reverser 15 ft."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "fuel",
+"section": "Training manual: Minimum Fuel Operation - Takeoff",
+"text": "The minimum fuel recommended for takeoff is trip fuel plus reserves."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "fuel",
+"section": "Training manual: Minimum Fuel Operation - Takeoff",
+"text": "On very short flights this fuel quantity may not be enough to prevent forward fuel pump low pressure lights from illuminating after takeoff."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "fuel",
+"section": "Training manual: Minimum Fuel Operation - Takeoff",
+"text": "If any main tank fuel pump indicates low pressure do not turn off fuel pump switches."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "fuel",
+"section": "Training manual: Minimum Fuel Operation - Takeoff",
+"text": "Avoid rapid acceleration of the airplane, reduce nose-up body attitude and maintain minimum nose-up body angle required for a safe climb gradient."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Takeoff - Engine Failure",
+"text": "Differences between normal and engine out profiles are few."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Takeoff - Engine Failure",
+"text": "One engine out controllability is excellent during takeoff roll and after liftoff."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Takeoff - Engine Failure",
+"text": "Minimum control speed in the air is below VR and VREF."
 },
 {
 "manual": "FCTM",
@@ -11206,6 +12182,14 @@
 "sys": "engine",
 "section": "Training manual: Flaps Up - One Engine Inoperative",
 "text": "After level off, set thrust as needed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Noise Abatement - One Engine Inoperative",
+"text": "When an engine failure occurs after takeoff, noise abatement is no longer a requirement."
 },
 {
 "manual": "FCTM",
@@ -13099,6 +14083,558 @@
 "manual": "FCTM",
 "variant": null,
 "ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Situation Guidelines",
+"text": "When a non-normal situation occurs, the following guidelines apply: • NON-NORMAL RECOGNITION: The crewmember recognizing the malfunction calls it out clearly and precisely • MAINTAIN AIRPLANE CONTROL: It is mandatory that the Pilot Flying (PF) fly the airplane while the Pilot Monitoring (PM) maintains situational awareness and supports the Pilot Flying to ensure obstacle clearance and airplane control."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Situation Guidelines",
+"text": "Maximum use of the autoflight system is recommended to reduce crew workload • ANALYZE THE SITUATION: NNCs should be accomplished only after the desired flight path and appropriate configuration are correctly established."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Situation Guidelines",
+"text": "Review all warning lights, caution lights and other alerts to positively identify the malfunctioning system(s)."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Situation Guidelines",
+"text": "In the event of multiple malfunctions, the flight crew needs to analyze the situation, use good judgment and determine which NNC takes priority."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Situation Guidelines",
+"text": "The PF must exercise positive control by allowing time for acknowledgment and execution."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Situation Guidelines",
+"text": "The other crewmembers must be certain their reports to the PF are clear and concise, neither exaggerating nor understating the nature of the non-normal situation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Situation Guidelines",
+"text": "This eliminates confusion and ensures efficient, effective, and expeditious handling of the non-normal situation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Situation Guidelines",
+"text": "In the event of multiple malfunctions, consider doing memory items first followed by reference steps."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Situation Guidelines",
+"text": "If the NNC or the Checklist Instructions do not direct landing at the nearest suitable airport, the pilot must determine if continued flight to destination may compromise safety."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Situation Guidelines",
+"text": "Alerts are categorized into 3 categories which are prioritized by the urgency of the required pilot response."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Situation Guidelines",
+"text": "Each of these use alert colors that are consistent with industry standards and requirements: • Time critical warnings (red) • Warnings alert (red) • Cautions alert (amber) Refer to Chapter 1, Flight Deck Philosophy and Operational Philosophy, which further explains key elements of flight deck design and prioritization of flight deck alerts."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Situation Guidelines",
+"text": "In all situations, the flight crew should review all flight deck alerts and analyze the situation in order to determine the appropriate course of action."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Situation Guidelines",
+"text": "This is especially important in situations with multiple alerts."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Situation Guidelines",
+"text": "Flight deck alerts are located on the: • Forward and aisle stand panels • Overhead panels • Aft electronic panel The Master Fire Warning lights and Master Caution lights do not indicate these alerts are higher priority than other warning or caution alerts respectively."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Situation Guidelines",
+"text": "The function of the Master Fire Warning Lights and Master Caution lights are to provide crew awareness to alerts not located in the forward field of view, i.e., not on the forward or aisle stand panels."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Non-Normal Situation Guidelines",
+"text": "After completing a NNC, the flight crew should review all warning lights, caution lights and other alerts to determine the need to do other NNCs."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "In order to provide clear structure on flight crew response to non-normal situations, several structured examples are provided."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "A thorough understanding of Boeing’s Flight Deck Philosophy is important in order to ensure a successful outcome to any non-normal situation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Refer to Chapter 1, Flight Deck Philosophy and Operational Philosophy, which further explains key elements of flight deck design and prioritization of flight deck alerts."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "In addition, refer to FCOM Volume 2, Chapter 15, Warning Systems for a thorough description of the alerting system."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "A non-normal situation can be presented to the flight crew in several ways: • annunciated by an aural warning and visual alert (time critical warning)."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "• annunciated by a warning light, warning bell and fire warning (warning alert)."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "• annunciated by a caution light, master caution lights and associated system annunciator light (caution alert)."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "• annunciated only by a warning or caution light or alert."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "• unannunciated - without light, alert, master caution, fire warning or aural alert."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "After recognizing the situation, announcing the alert and recognition from the other pilot, the following sequence of crew actions are recommended for handling of the non-normal situation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "These recommendations do not prevent an operator from developing equivalent techniques with appropriate regulatory approval."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Some situations may require the Captain to assume control of the airplane, but many non-normal situations are managed more effectively if the Captain is the pilot monitoring."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "This is a general overview of how non-normal situations should be conducted."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Consider maximum use of autoflight system to reduce workload, if available and appropriate."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "If flight directors are selected on, ensure the proper flight director modes are selected."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Recognizes and announces the non-normal situation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Ensure that the flight path is under control."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Review all warning lights, caution lights and other alert lights to identify the non-normal situation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Prioritize alerts and recommend course of action."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Acknowledges and confirms the Pilot Monitoring’s identification or recommendation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Do the NNC memory items based on each crewmember’s area of responsibility."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Call for the appropriate NNC. Completes the NNC. Review all warning lights, caution lights and other alerts, and do other NNCs as needed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Review options for diversion or continued flight."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Non-Normal Situation Annunciated by a Light and Fire Warning This example illustrates the FIRE WARN lights illuminate due to an engine fire on the number 1 engine."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Recognizes and announces the non-normal situation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Cancels the FIRE WARN lights after the Pilot Flying has acknowledged it."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Complete the ENGINE FIRE NNC memory items based on each crewmember’s area of responsibility."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Calls for the ENGINE FIRE NNC. Completes the ENGINE FIRE NNC. Review all warning lights, caution lights and other alerts, and do other NNCs as needed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Note: After reviewing all caution lights, the flight crew determines that the DRIVE light illuminated after the number 1 engine was shutdown."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Since the DRIVE light is the result of shutting down the number 1 engine, it is therefore not necessary to do the DRIVE NNC. This determination is made by the flight crew assessing the situation and determining the cause of the non-normal situation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Non-Normal Situation Annunciated by a Light and Master Caution This example illustrates the MASTER CAUTION lights illuminate due to an amber SPEED TRIM FAIL light."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Recognizes and announces the non-normal situation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Identifies and announces the FLT CONT light on the System Annunciator panel."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Identifies and announces the SPEED TRIM FAIL light on the overhead panel."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "lights after the Pilot Flying has acknowledged it."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "NNC. Completes the SPEED TRIM FAIL NNC. Review all warning lights, caution lights and other alerts, and do other NNCs as needed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "This example illustrates illumination of the STAB OUT OF TRIM light."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Recognizes and announces the non-normal situation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "NNC. Review all warning lights, caution lights and other alerts, and do other NNCs as needed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Recognizes and announces the non-normal situation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Complete the Runaway Stabilizer NNC memory items based on each crewmember’s area of responsibility."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Calls for the Runaway Stabilizer NNC. Completes the Runaway Stabilizer NNC. Review all warning lights, caution lights and other alerts, and do other NNCs as needed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "It is possible to have multiple alerts associated with some non-normal situations."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "This example illustrates a flight crew recognizes an unreliable airspeed condition, completes the NNC and analyzes the need to do additional NNCs."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Recognizes and announces the non-normal situation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Complete the Airspeed Unreliable NNC memory items based on each crewmember’s area of responsibility."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "NNC. Completes the Airspeed Unreliable NNC. Review all warning lights, caution lights and other alerts, and do other NNCs as needed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Recognizes and calls out the ALT DISAGREE alert."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "Note: By analyzing the situation the flight crew determines the need to do the ALT DISAGREE NNC."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "It is possible to have a single malfunction that results in multiple flight deck indications."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "An additional example is an engine failure which results in an amber DRIVE light on the overhead panel along with MASTER CAUTION and ELEC system annunciator lights."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "This allows the flight crew to prioritize alerts and complete the appropriate non-normal checklist."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Examples of Non-Normal Situations",
+"text": "The flight crew should consider the following in order to prioritize alerts and non-normal checklists: • Doing NNCs with memory steps first • Take action based on order of priority: time critical, warning or caution • System knowledge."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
 "sys": "press",
 "section": "Training manual: Cabin Altitude Warning",
 "text": "There have been several reports of cabin altitude warning alerts caused by improperly configured engine bleed air and air conditioning pack switches."
@@ -13654,6 +15190,182 @@
 "sys": "engine",
 "section": "Training manual: Loss of Thrust on Both Engines",
 "text": "Once airframe vibration has been reduced to acceptable levels, the crew must evaluate the situation and determine a new course of action based on weather, fuel remaining, and available airports."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Recommended Technique for an In-Flight Engine Shutdown",
+"text": "FCTM 8.19 Operators may develop their own crew coordination techniques for an in-flight engine shutdown."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Recommended Technique for an In-Flight Engine Shutdown",
+"text": "This technique should ensure that the objectives stated in the body of this manual are met."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Recommended Technique for an In-Flight Engine Shutdown",
+"text": "The section titled Recommended Technique for an In-Flight Engine Shutdown contains an example that could be used."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Bird Strikes",
+"text": "Experience shows that bird strikes are common in aviation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Bird Strikes",
+"text": "Most bird strikes occur at very low altitudes, below 500 feet AGL. This section deals with bird strikes that affect the engines."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Bird Strikes",
+"text": "Recent studies of engine bird strikes reveal that approximately 50% of engine bird strikes damage the engine(s)."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Bird Strikes",
+"text": "The risk of engine damage increases proportionally with the size of the bird and with increased engine thrust settings."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Bird Strikes",
+"text": "When an engine bird strike damages the engine, the most common indications are significant vibrations due to fan blade damage and an EGT increase."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Bird Strikes",
+"text": "Note: After any bird strike, the engines should be inspected by maintenance."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Bird Strikes",
+"text": "Airports are responsible for bird control and should provide adequate wildlife control measures."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Bird Strikes",
+"text": "If large birds or flocks of birds are reported or observed near the runway, the crew should consider: • delaying the takeoff or landing when fuel permits."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Bird Strikes",
+"text": "Advise the ATC and wait for airport action before continuing • takeoff or land on another runway that is free of bird activity, if available."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Bird Strikes",
+"text": "Note: The use of weather radar to scare the birds has not been proven effective."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Bird Strikes",
+"text": "Crew Actions for a Bird Strike During Approach or Landing If the landing is assured, continuing the approach to landing is the preferred option."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Bird Strikes",
+"text": "If more birds are encountered, fly through the bird flock and land."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Bird Strikes",
+"text": "If engine ingestion is suspected, limit reverse thrust on landing to the amount needed to stop on the runway."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Bird Strikes",
+"text": "Reverse thrust may increase engine damage, especially when engine vibration or high EGT is indicated."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Discharging Fire Bottles During an Evacuation",
+"text": "The evacuation NNC specifies discharge of an engine or APU fire bottle if an engine or APU fire warning light is illuminated."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Discharging Fire Bottles During an Evacuation",
+"text": "However, evacuation situations can present possibilities regarding the potential for fire that are beyond the scope of the NNC and may not activate an engine or APU fire warning."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Discharging Fire Bottles During an Evacuation",
+"text": "The crew should consider the following when deciding whether to discharge a fire bottle into an engine and/or APU: • if an engine fire indication exists or a fire is reported in or near an engine, discharge a fire bottle into the affected engine • if an APU fire indication exists or a fire is reported in or near the APU, discharge the APU bottle."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Discharging Fire Bottles During an Evacuation",
+"text": "• the discharged halon agent is designed to extinguish a fire and has very little or no fire prevention capability in the engine nacelles."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Discharging Fire Bottles During an Evacuation",
+"text": "Halon dissipates quickly into the atmosphere • there is no reason to discharge the engine or APU fire bottles for evacuations not involving fire indications existing or reported in or near an engine or APU, e.g., cargo fire, security or bomb threat, etc."
 },
 {
 "manual": "FCTM",
@@ -14574,6 +16286,1334 @@
 "sys": "fuel",
 "section": "Training manual: Low Fuel",
 "text": "A low fuel condition exists when the fuel LOW indication is displayed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "It is rare to encounter in-flight events which are beyond the scope of the Boeing recommended NNCs."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "These events can arise as a result of unusual occurrences such as a midair collision, bomb explosion or other major malfunction."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "In these situations the flight crew may be required to accomplish multiple NNCs, selected elements of several different NNCs applied as necessary to fit the situation, or be faced with little or no specific guidance except their own judgment and experience."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "Because these situations are rare, it is not practical or possible to create definitive flight crew NNCs to cover all events."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "The following guidelines may aid the flight crew in determining the proper course of action should an in-flight event of this type be encountered."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "Although these guidelines represent what might be called “conventional wisdom”, circumstances determine the course of action which the crew perceives will conclude the flight in the safest manner."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "Knowledge of basic aerodynamic principles and airplane handling characteristics and a comprehensive understanding of airplane systems can be key factors in situations of this type."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "Basic aerodynamic principles are known and understood by all pilots."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "Although not a complete and comprehensive list, the following is a brief review of some basic aerodynamic principles and airplane systems information relevant to such situations: • if aileron control is affected, rudder inputs can assist in countering unwanted roll tendencies."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "The reverse is also true if rudder control is affected • if both aileron and rudder control are affected, the use of asymmetrical engine thrust may aid roll and directional control • if elevator control is affected, stabilizer trim, bank angle and thrust can be used to control pitch attitude."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "To do this effectively, engine thrust and airspeed must be coordinated with stabilizer trim inputs."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "The airplane continues to pitch up if thrust is increased and positive corrective action is not taken by re-trimming the stabilizer."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "Flight crews should be aware of the airplane’s natural tendency to oscillate in the pitch axis if the stable pitch attitude is upset."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "These oscillations are normally self damping in Boeing airplanes, but to ensure proper control, it may be desirable to use thrust and/or stabilizer trim to hasten damping and return to a stable condition."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "The airplane exhibits a pitch up when thrust is increased and a pitch down when thrust is decreased."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "Use caution when attempting to dampen pitch oscillations by use of engine thrust so that applications of thrust are timed correctly, and diverging pitch oscillations do not develop."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "• a flight control break-out feature is designed into all Boeing airplanes."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "If a jammed flight control exists, both pilots can apply force to either clear the jam or activate the break-out feature."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "There should be no concern about damaging the mechanism by applying too much force."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "In certain cases, clearing the jam may permit one of the control columns to operate the flight controls with portions of a control axis jammed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "It may be necessary to apply break-out forces for the remainder of the flight on the affected control axis • stall margin decreases with angle of bank and increasing load factors."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "Therefore, it is prudent to limit bank angle to 15° in the event maneuver capability is in question."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "Increasing the normal flap/speed maneuver schedule while staying within flap placard limits provides extra stall margin where greater bank angles are necessary • all Boeing airplanes have the capability to land using any flap position, including flaps up."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "Use proper maneuver and final approach speeds and ensure adequate runway is available to stop the airplane after landing."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "When encountering an event of the type described above, the flight crew’s first consideration should be to maintain or regain full control of the airplane and establish an acceptable flight path."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "This may require use of unusual techniques such as the application of full aileron or rudder or in an asymmetrical thrust situation, reduction of thrust on the operating engine(s) to regain lateral control."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "This may also require trading altitude for airspeed or vice versa."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "The objective is to take whatever action is necessary to control the airplane and maintain a safe flight path."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "Even in a worst case condition where it is not possible to keep the airplane flying and ground contact is imminent, a “controlled crash” is a far better alternative than uncontrolled flight into terrain."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "If the operation of flaps is in doubt, leading and trailing edge flap position should not be changed unless it appears that airplane performance immediately requires such action."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "Consideration should be given to the possible effects of an asymmetrical flap condition on airplane control if flap position is changed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "If no flap damage exists, wing flaps should be operated as directed in the associated NNC. Anytime an increasing rolling moment is experienced during flap transition (indicating a failure to automatically shutdown an asymmetric flap situation), return the flap handle to the previous position."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "Unusual events adversely affecting airplane handling characteristics while airborne may continue to adversely affect airplane handling characteristics during landing ground roll."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "Aggressive differential braking, use of rudder pedal steering and/or use of asymmetrical reverse thrust, in addition to other control inputs, may be required to maintain directional control."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "Upon landing and rollout, if directional control cannot be maintained by normal control inputs, careful use of nose wheel steering control wheel may be necessary."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Situations Beyond the Scope of Non-Normal Checklists",
+"text": "Note: Use of nose wheel steering control wheel is not recommended until reaching taxi speed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Checklists with Memory Steps",
+"text": "After flight path control has been established, do the memory steps of the appropriate NNC. The emphasis at this point should be on containment of the problem."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Checklists with Memory Steps",
+"text": "Reference steps are initiated after the airplane flight path and configuration are properly established."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Checklists with Memory Steps",
+"text": "Complete all applicable NNCs prior to beginning final approach."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Checklists with Memory Steps",
+"text": "Exercise common sense and caution when accomplishing multiple NNCs with conflicting directions."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Checklists with Memory Steps",
+"text": "The intended course of action should be consistent with the damage assessment and handling evaluation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Communications",
+"text": "Establish flight deck communications as soon as possible."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Communications",
+"text": "This may require use of the flight deck interphone system or, in extreme cases of high noise levels, hand signals and gestures in order to communicate effectively."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Communications",
+"text": "Declare an emergency with Air Traffic Control (ATC) to assure priority handling and emergency services upon landing."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Communications",
+"text": "Formulate an initial plan of action and inform ATC. If possible, request a discrete radio frequency to minimize distractions and frequency changes."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Communications",
+"text": "If unable to establish radio communication with ATC, squawk 7700 and proceed as circumstances dictate."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Communications",
+"text": "Communications with the cabin crew and with company ground stations are important, but should be accomplished as time permits."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Communications",
+"text": "If an immediate landing is required, inform the cabin crew as soon as possible."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "Unless circumstances such as imminent airplane breakup or loss of control dictate otherwise, the crew should take time to assess the effects of the damage and/or conditions before attempting to land."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "Make configuration and airspeed changes slowly until a damage assessment and airplane handling evaluation have been done and it is certain that lower airspeeds can be safely used."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "In addition, limit bank angle to 15° and avoid large or rapid changes in engine thrust and airspeed that might adversely affect controllability."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "If possible, conduct the damage assessment and handling evaluation at an altitude that provides a safe margin for recovery should flight path control be inadvertently compromised."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "It is necessary for the flight crew to use good judgment in consideration of the existing conditions and circumstances to determine an appropriate altitude for this evaluation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "The evaluation should start with an examination of flight deck indications to assess damage."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "Consideration should be given to the potential cumulative effect of the damage."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "A thorough understanding of airplane systems operation can greatly facilitate this task."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "If structural damage is suspected, attempt to assess the magnitude of the damage by direct visual observation from the flight deck and/or passenger cabin."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "While only a small portion of the airplane is visible to the flight crew from the flight deck, any visual observation data can be used to gain maximum knowledge of airplane configuration and status and can be valuable in determining subsequent actions."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "The flight crew should consider contacting the company to inform them of the situation and use them as a potential source of information."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "In addition to current and forecast weather, and airfield conditions, it may be possible to obtain technical information and recommendations from expert sources."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "These expert sources are available from within the company as well as from Boeing."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "If controllability is in question, consider performing a check of the airplane handling characteristics."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "The purpose of this check is to determine minimum safe speeds and the appropriate configuration for landing."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "If flap damage has occurred, prior to accomplishing this check, consider the possible effects on airplane control should an asymmetrical condition occur if flap position is changed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "Accomplish this check by slowly and methodically reducing speed and lowering the flaps."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "Lower the landing gear only if available thrust allows."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "After the damage assessment and handling characteristics are evaluated, the crew should formulate a sequential plan for the completion of the flight."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "If airplane performance is a concern, use of the alternate flap or gear extension systems may dictate that the check of airplane handling characteristics be done during the actual approach."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "Configuration changes made by the alternate systems may not be reversible."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "The crew must exercise extreme caution on final approach with special emphasis on minimum safe speeds and proper airplane configuration."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Damage Assessment and Airplane Handling Evaluation",
+"text": "If asymmetrical thrust is being used for roll control or pitch authority is limited, plan to leave thrust on until touchdown."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Landing Airport",
+"text": "The following items should be considered when selecting an airport for landing: • weather conditions (VMC preferred) • enroute time • length of runway available (longest possible runway preferred, wind permitting) • emergency services available • flight crew familiarity • other factors dictated by the specific situation."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Landing Airport",
+"text": "Information contained in this appendix is provided by the operator of."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Landing Airport",
+"text": "Recommendations contained in this appendix are provided for the operations staff Recommendations are based on Boeing experience, and are intended as guidance for consideration by each operator."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Landing Airport",
+"text": "Individual operators are responsible for determining the applicability of these recommendations to their operations."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "general",
+"section": "Training manual: Landing Airport",
+"text": "Some of these recommendations may need to be coordinated with applicable regulatory agencies."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections",
+"text": "If the Outside Air Temperature (OAT) is different from the International Standard Atmospheric (ISA) temperature, barometric altimeter errors result due to non-standard air density."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections",
+"text": "Larger temperature differences from standard result in larger altimeter errors."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections",
+"text": "When the temperature is warmer than ISA, true altitude is higher than indicated altitude."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections",
+"text": "When the temperature is colder than ISA, true altitude is lower than indicated altitude."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections",
+"text": "Extremely low temperatures create significant altimeter errors and greater potential for reduced terrain clearance."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections",
+"text": "These errors increase with higher airplane altitudes above the altimeter source."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections",
+"text": "Also consider correcting en route minimum altitudes and/or flight levels where terrain clearance is a factor."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections",
+"text": "In some cases corrections may be appropriate for temperatures between 0°C and -30°C. Aircrews should note that for very cold temperatures, when flying published minimum altitudes significantly above the airport, altimeter errors can exceed 1000 feet, resulting in potentially unsafe terrain clearance if no corrections are made."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections",
+"text": "Boeing airplanes have uncompensated Baro-VNAV systems and are prohibited from using LNAV/VNAV minima on approach charts when operating outside of published temperature restriction limits."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections",
+"text": "However, if cold temperature altitude corrections are applied as described in the Cold Temperature Operations Supplementary Procedures chapter of the FCOM, descent to the corrected LNAV (MDA) minima is allowed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections",
+"text": "There is no procedure for hot temperature corrections."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "In the design of RNP AR procedures, the allowable temperature range is normally specified and the procedure design accounts for operations and obstacle clearance for any temperature within the specified range."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "If the actual temperature is within the specified temperature range, the pilot can fly the RNP AR procedure and there are no temperature corrections needed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "If the actual temperature is outside the specified temperature range, then the crew cannot fly the RNP AR procedure."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "For airplanes with Temperature Compensation option, if the actual temperature is outside the specified temperature range, temperature correction is applied in accordance with applicable operationally approved procedure, as specified by the operator’s regulatory authority or by the authority of the country in which the operation is conducted (including Air Traffic Control)."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "Final Approach using RNAV (RNP) AR When initiating descent on the final approach path, select landing flaps, slow to final approach speed, and do the Landing checklist."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "Speed limits published on the approach chart must be complied with to enable adequate bank angle margins for the smaller radius-to-fix (RF) legs when strong winds exist."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "Bank angles will rarely exceed 15° when flying short radius RF legs unless the ground speed is very high due to strong tailwinds or high airplane speed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "The FMC and the alerting system monitors position accuracy and integrity through the RNP/ANP function so there is no need for the crew to monitor the reception of GPS signals or the ANP. If the GPS signal is lost during the approach due to loss of both GPS receivers or satellite position data, the ANP will grow and an UNABLE REQD NAV PERF - RNP alert occurs."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "Once established on final approach, the RNAV (RNP) approach is flown like any other approach using LNAV and VNAV. Maximum Lateral and Vertical Deviations for RNAV (RNP) AR Operations RNP-based approach operations are normally designed to a lateral containment standard that equals twice the value of the RNP that is published for the procedure."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "To provide an adequate safety margin to account for path tracking errors, crews are expected to maintain course within 1.0 x RNP. For example, an RNP 0.15 approach will have a lateral containment limit of 0.30 nm, and a lateral deviation limit of 0.15 nm."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "Vertically, the deviation limit from the path is 75 feet, which only applies from the FAF to the missed approach point, unless the approach is annotated otherwise."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "Prior to the FAF, the vertical limit below the path is determined by the minimum altitude at the next (active) waypoint published on the approach chart."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "If a deviation above the path occurs, the crew should apply the criteria for a stabilized approach to determine the need for a missed approach."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "For airplanes without NPS, the crew must refer to the FMC progress pages for XTK and VTK information during the approach."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "It is recommended that the PF and PM both monitor path tracking using the map display."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "During the final approach segment at least one pilot should have the map display in the 10 NM range."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "This range will allow monitoring the position trend vector and the track line for any excessive deviation from the magenta line."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "If a deviation occurs, and the correction back to course is not immediate, then the PM should refer to the FMC progress page and notify the PF if the maximum allowable deviations are reached."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "For airplanes with NPS, the crew can refer to the NPS deviation indications."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "Full scale lateral and vertical deviation for NPS is equal to the FMC RNP value."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "If the deviation approaches the limit, an immediate correction back to the path is needed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "If the deviation exceeds the limit or an amber deviation alert occurs, a missed approach is required unless the crew has suitable visual reference to continue to a landing."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "In the event of a missed approach for excessive deviation, the crew should continue to make corrections back to and maintain the required course. 5.66 FCT 737 NG/MAX (TM) June 30, 2025."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "For airplanes with FMC U14 or later, with or without NPS, anytime the UNABLE REQD NAV PERF-RNP is shown during the approach, regardless of whether or not the lateral or vertical RNP are exceeded, do the prescribed Go-Around and Missed Approach procedure unless suitable visual reference is established and maintained."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "For a non-ILS approach, the VDP is defined as the position on final approach from which a normal descent from the MDA(H) to the runway touchdown point may be initiated when suitable visual reference is established."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "If the airplane arrives at the VDP, a stabilized visual segment is much easier to achieve since little or no flight path adjustment is required to continue to a normal touchdown."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "VDPs are indicated on some non-ILS/non-GLS approach charts by a “V” symbol."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "The distance to the runway is shown below the “V” symbol."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "If no VDP is given, the crew can determine the point where to begin the visual descent by determining the height above the airport (HAA) of the MDA(H) and use 300 feet per NM distance to the runway."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "In the following example, an MDA(H) of 550 feet MSL with a 100 feet touchdown zone elevation results in a HAA of 450 feet."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "At 300 feet per NM, the point to begin the visual descent is 1 ½ NM distance from the runway."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "Most VDPs are between 1 and 2 NM from the runway."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "Note: If flying a VNAV path approach and the airplane remains on the published path, then the VDP is automatically complied with when the airplane arrives at the DA(H) or MDA(H)."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "It is not necessary to determine the point to begin the visual descent for VNAV path approaches for this reason."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "pitot",
+"section": "Training manual: Cold Temperature Altitude Corrections (approach)",
+"text": "When flying an instrument approach using V/S, if the pilot adjusts the altitude range arc to approximately the VDP distance in front of the runway by varying the vertical speed, the airplane will remain close to or on the proper path for typical non-ILS approaches."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "This section describes pilot techniques associated with engine inoperative approaches."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Techniques discussed minimize workload, improve crew coordination, and enhance flight safety."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "However, a thorough review of applicable Non-Normal Checklists associated with engine inoperative flight is a prerequisite to understanding this section."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "AFDS management and associated procedures are similar to those used during the normal ILS approach."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Flight director (manual) or single autopilot may be used."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Weather minima for an ILS approach with one engine inoperative are specified in the applicable AFM and/or the operator’s Operations Specification or equivalent."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Note: The airplane has been demonstrated to meet the criteria for flight director or single autopilot operation to Category I minimums with an engine initially inoperative if the airplane is trimmed for the condition."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "The use of dual autopilots with an engine inoperative is not authorized except for airplanes with a fail operational autopilot."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "During a single autopilot or flight director (manual) approach, the pilot must use rudder pedal pressure to control yaw, followed by rudder trim to maintain an in-trim condition during the entire approach."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Note: Use of the autothrottle for an approach with an engine inoperative is not recommended."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Minimize thrust lever movements to reduce both asymmetry and speed changes."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Airplane configuration changes require little thrust change until capturing the glide slope."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Intercept the localizer with flaps 5 at flaps 5 speed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "When the glide slope is alive, lower the landing gear, extend flaps to 15, set final approach speed, and decelerate."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Be prepared to take over manually in the event system performance is not satisfactory."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "With an engine inoperative, autoland operations are authorized for flaps 30 only."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "AFDS management and associated procedures are similar to those used during the normal ILS approach."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Refer to the PI chapter of the FCOM for flaps 30 gear down, engine inoperative performance."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "If flaps 30 performance is not satisfactory, a flaps 15 engine inoperative landing is required."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Autoland operations are not authorized with flaps 15."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Weather minima for an ILS approach with one engine inoperative are specified in the applicable AFM and/or the operator’s Operations Specification or equivalent."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Note: After LAND 3 or LAND 2 is annunciated, use of the autothrottle for an approach with an engine inoperative is recommended for authorized operators."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Intercept the localizer with flaps 5 at flaps 5 speed."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "When the glide slope is alive, lower the landing gear, extend flaps to 15."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "At glide slope capture, select flaps 30, set VREF 30 + 5 knots."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "For a discussion about how yaw is controlled during an approach with one engine inoperative, refer to the section titled Engine Inoperative, Rudder Trim - All Instrument Approaches later in this chapter."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Be prepared to take over manually in the event system performance is not satisfactory."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Additional engine-out logic is incorporated during runway alignment to ensure the downwind wing is not low at touchdown."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "If the crosswind is from the same side as the failed engine, then the airplane is crabbed by inducing a sideslip."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "For moderate or strong crosswinds from the opposite side of the failed engine, no sideslip is induced as the failed engine high approach configuration guarantees an upwind wing low touchdown characteristic."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "On fail passive airplanes, the pilot must use rudder pedal pressure to control yaw, followed by rudder trim to maintain an in-trim condition during all approaches."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Manually centering the rudder trim prior to thrust reduction for landing is normally unnecessary."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "On fail operational airplanes, during a dual autopilot approach, the pilot must use rudder pedal pressure to control yaw, followed by rudder trim to maintain an in-trim condition until LAND 3 or LAND 2 annunciates."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "When LAND 3 or LAND 2 annunciates, rudder inputs are controlled by the autopilot."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Directional control (yaw) is not affected by rudder trim with the autopilot in the VOR/LOC or ROLLOUT modes."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "However, the rudder trim is still operational and manual rudder trim inputs are counteracted by the autopilot."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "If rudder trim is used by the flight crew, an out-of-trim condition could develop which may lead to airplane control problems if the autopilot is disengaged."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "For this reason, the use of manual rudder trim is not recommended whenever LAND 3 or LAND 2 is annunciated."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Rudder trim may be set to zero to facilitate directional control during thrust reduction."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "This should be accomplished by 500 feet AFE to allow the PM ample time to perform other duties and make appropriate altitude callouts."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Centering the rudder trim before landing allows most of the rudder pedal pressure to be removed when the thrust of the operating engine is retarded to idle at touchdown."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "Full rudder authority and rudder pedal steering capability are not affected by rudder trim."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "It may not be advisable to center the rudder trim due to crew workload and the possibility of a missed approach."
+},
+{
+"manual": "FCTM",
+"variant": null,
+"ref": null,
+"sys": "engine",
+"section": "Training manual: Non-Normal Operations",
+"text": "However, if touchdown occurs with the rudder still trimmed for the approach, be prepared for the higher rudder pedal forces required to track the centerline on rollout."
 },
 {
 "manual": "OMA",

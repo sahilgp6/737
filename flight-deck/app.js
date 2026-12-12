@@ -53,6 +53,7 @@ const CL = k => D.refs.checklists[k];
 const qrhId = c => `qrh.${c.variant}.${c.ref}`;
 const itemsFor = c => c.see || [];
 const CY = () => D.refs.cycles.find(c => c.variant === V) || D.refs.cycles[0];
+const uniqU = us => us.filter((u, i, a) => a.findIndex(x => x.id === u.id) === i);   // NN1 sits in every system
 const COURSE = () => D.course.filter(c => c.variant === 'both');
 // study filter: both types, or only the MAX or only the NG (Today, Learn, reviews)
 let VF = 'both';
@@ -629,7 +630,7 @@ async function runFailure(key, other = null, u = null) {
   const lampRow = lights.length ? `<div class="annun">${lights.slice(0, 4).map(it => lamp(it)).join('')}</div>` : '';
   const src = { manual: 'QRH', ref: c.ref, variant: c.variant };
   if (c.condition && others.length >= 2) {
-    const opts = shuffle([c.condition, ...shuffle(others).slice(0, 2).map(o => o.condition)]);
+    const oc = [...new Set(shuffle(others).map(o => o.condition))].filter(t => norm(t) !== norm(c.condition)); const opts = shuffle([c.condition, ...oc.slice(0, 2)]);
     steps.push({ ask: () => ({ guess: true, label: `QRH ${c.ref}`, q: lights.length ? 'These come on. What has happened?' : `${c.title}: what has happened?`, html: lampRow, options: opts, correct: opts.indexOf(c.condition) }), onAnswer: ok => grade(`fg:${key}`, ok ? Rating.Good : Rating.Again) });
   }
   const sch = c.variant === V && schOk(SCHEM_FOR_TITLE[c.title]);
@@ -735,7 +736,7 @@ async function buildReview(id) {
   if (type === 'pt') { const t = (await ptData()).get(rest[0]); if (!t) return null; return { run: async S => { const ok = await panelTask(S, t, 'Review · on the panel'); await grade(id, ptRating(ok)); return ok === true; } }; }
   const key = rest.join(':'); const c = CL(key); if (!c) return null;
   if (type === 'ia') return iaLines(c).length > 1 ? { order: key } : iaOneAsk(key, 'Review · immediate action items');
-  if (type === 'fg') { const others = (sysOf(key)?.checklists || []).filter(k => k !== key && CL(k).condition).map(CL); if (!c.condition || others.length < 2) return null; const opts = shuffle([c.condition, ...shuffle(others).slice(0, 2).map(o => o.condition)]); return { ask: () => ({ label: 'Review · what has happened?', q: c.title, options: opts, correct: opts.indexOf(c.condition), src: { manual: 'QRH', ref: c.ref, variant: c.variant } }) }; }
+  if (type === 'fg') { const others = [...new Set((sysOf(key)?.checklists || []).filter(k => k !== key && CL(k).condition).map(k => CL(k).condition))].filter(t => norm(t) !== norm(c.condition || '')); if (!c.condition || others.length < 2) return null; const opts = shuffle([c.condition, ...shuffle(others).slice(0, 2)]); return { ask: () => ({ label: 'Review · what has happened?', q: c.title, options: opts, correct: opts.indexOf(c.condition), src: { manual: 'QRH', ref: c.ref, variant: c.variant } }) }; }
   if (type === 'cl') { const ix = crIdx(c); if (!ix.length) return null; const i = pick(ix); return { ask: () => nextStepAsk(c, i, `Review · ${c.title} · challenge and response`) }; }
   return null;
 }
@@ -968,7 +969,7 @@ async function runBrief(unit) {
   const pool = fu.filter(u => u.group !== 'sent');
   const usable = pool.filter(u => u.see.length || (u.when && !u.when.toUpperCase().includes(u.title.toUpperCase())));
   for (const u of shuffle(usable).slice(0, 8)) {
-    const others = shuffle(pool.filter(o => o.id !== u.id && o.title !== u.title));
+    const others = shuffle(pool.filter(o => o.id !== u.id && baseTitle(o.title) !== baseTitle(u.title))).filter((o, i, a) => a.findIndex(x => baseTitle(x.title) === baseTitle(o.title)) === i);
     if (others.length < 2) continue;
     const t = shuffle([u.title, ...others.slice(0, 2).map(o => o.title)]);
     const scene = u.see.length ? `<div class="annun">${lampsOf(u).map(it => lamp(it)).join('')}</div>` : `<div class="card">${bul(u.when)}</div>`;
@@ -1091,7 +1092,7 @@ async function runSim(sysKey) {
       $$('[data-cut]', S.body).forEach(b => b.onclick = () => { snd('button'); if (b.dataset.cut !== right) { sm.wrong++; $('[data-cmsg]', S.body).textContent = `${b.dataset.cut} does not silence it.`; return; }
         stopAlarm(); if (sm.tfa == null) sm.tfa = Date.now() - t1; log.push([`Failure ${n}: silence the ${al === 'bell' ? 'fire warning bell' : 'cabin altitude warning horn'}`, al === 'bell' ? 'Master FIRE WARN light (or the BELL CUTOUT switch)' : 'ALT HORN CUTOUT switch', true]); res(); }); }) });
     const ann = annFor(c, v, sysOfC(c)); if (ann) steps.push({ teach: () => mcEntry(S, ann) });
-    const others = shuffle(keys.map(CL).filter(o => o.title !== c.title && o.condition));
+    const others = shuffle(keys.map(CL).filter(o => baseTitle(o.title) !== baseTitle(c.title) && o.condition)).filter((o, i, a) => a.findIndex(x => baseTitle(x.title) === baseTitle(o.title)) === i);
     const t = shuffle([c.title, ...others.slice(0, 2).map(o => o.title)]);
     let tq = 0; steps.push({ ask: () => (tq = Date.now(), { label: `Sim · ${v.toUpperCase()} · failure ${n}`, q: 'What has failed?', html: scene(c), options: t, correct: t.indexOf(c.title), src: { manual: 'QRH', ref: c.ref, variant: v } }), onAnswer: (ok, tr) => { if (!tr) { if (sm.tfa == null) sm.tfa = Date.now() - tq; log.push([`Failure ${n}: name it`, c.title, ok]); grade(`fg:${keyOf(c)}`, ok ? Rating.Good : Rating.Again); } } });
     const o2 = shuffle([...new Set([fm(c), ...others.map(fm)])].filter(x => x !== fm(c)).slice(0, 2).concat(fm(c)));
@@ -1339,7 +1340,7 @@ async function openUtil() {
     $$('[data-snd]', S.body).forEach(b => b.onclick = () => { setMuted(b.dataset.snd === '0'); draw(); snd('toggle'); });
     $$('[data-vol]', S.body).forEach(b => b.onclick = () => { setVolume(b.dataset.vol); setMuted(false); draw(); snd('knob'); });
     $('[data-backup]', S.body).onclick = openBackup;
-    $('[data-simdate]', S.body).onchange = async e => { const v = e.target.value; if (!v) await db.settings.delete('simDate'); else { const units = COURSE().flatMap(c => c.parts.flatMap(p => p.units)); await setSetting('simDate', { date: v, startDay: new Date(new Date().toDateString()).getTime(), startDone: units.filter(u => done.has(u.id)).length }); } render(); };
+    $('[data-simdate]', S.body).onchange = async e => { const v = e.target.value; if (!v) await db.settings.delete('simDate'); else { const units = uniqU(COURSE().flatMap(c => c.parts.flatMap(p => p.units))); await setSetting('simDate', { date: v, startDay: new Date(new Date().toDateString()).getTime(), startDone: units.filter(u => done.has(u.id)).length }); } render(); };
   };
   let m0 = mins; const mins0 = m => { m0 = m; $$('[data-m]', S.body).forEach(b => b.setAttribute('aria-pressed', +b.dataset.m === m)); render(); };
   draw();
@@ -1358,7 +1359,7 @@ document.addEventListener('pointerdown', e => { if (e.target.closest('.p3') && w
 // ---------- pace to the sim date ----------
 async function pace(done) {
   const sd = await getSetting('simDate', null); if (!sd) return null;
-  const units = COURSE().flatMap(c => c.parts.flatMap(p => p.units)).filter(unitOk); const total = units.length; const did = units.filter(u => done.has(u.id)).length;
+  const units = uniqU(COURSE().flatMap(c => c.parts.flatMap(p => p.units))).filter(unitOk); const total = units.length; const did = units.filter(u => done.has(u.id)).length;
   const day = 864e5, today = new Date(new Date().toDateString()).getTime(), end = new Date(sd.date + 'T00:00').getTime();
   const daysLeft = Math.max(0, Math.round((end - today) / day)); const left = total - did;
   const perDay = daysLeft ? Math.ceil(left / daysLeft) : left;
@@ -1388,7 +1389,7 @@ async function render() {
     const lb = await getSetting('lastBackup', 0); const stale = (await db.cardStates.count()) > 0 && Date.now() - lb > 7 * 864e5;
     const tiles = COURSE().map(c => { const us = c.parts.flatMap(p => p.units).filter(unitOk); const d = us.filter(u => done.has(u.id)).length; return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === focus}" style="${c.key === focus ? 'border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}"><b>${esc(c.title)}</b><div class="prog"><i style="width:${Math.round(d / us.length * 100)}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units</span></button>`; }).join('');
     PTMAP = await ptData(); await factsData(); const dueIds = await dueCards(); const bySys = {}; for (const id of dueIds) { const k = cardSys(id); if (k) bySys[k] = (bySys[k] || 0) + 1; }
-    const allU = COURSE().flatMap(c => c.parts.flatMap(p => p.units)).filter(unitOk); const ready = allU.length ? Math.round(allU.filter(u => done.has(u.id)).length / allU.length * 100) : 0;
+    const allU = uniqU(COURSE().flatMap(c => c.parts.flatMap(p => p.units))).filter(unitOk); const ready = allU.length ? Math.round(allU.filter(u => done.has(u.id)).length / allU.length * 100) : 0;
     root.innerHTML = `<div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })} · <span>${st} day streak</span></span><div style="display:flex;gap:8px;align-items:center">${vfSeg()}<button class="ibtn" data-util aria-label="Settings">${ICON.menu}</button></div></div>
     <h1>${esc(cy.title)}</h1><p class="soft">${cy.systems.map(s => esc(s.title)).join(' · ')}</p>

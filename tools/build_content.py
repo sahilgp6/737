@@ -145,6 +145,7 @@ if '--src' in sys.argv:
             if not any(c['title'] == q_ for c in qrh_cl.values()): err(f"{t['id']}: no QRH checklist {q_}")
     # nothing left out: every in-scope sentence of the manuals must be taught somewhere
     import subprocess
+    if FACTS: json.dump(FACTS, open(f'{OUT}/facts.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))   # the check reads the app copy
     r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'gen_facts.py'), '--src', d, '--check'], capture_output=True, text=True)
     print(r.stdout.strip().split('\n')[-1])
     if r.returncode: err('coverage: ' + r.stdout.strip().split('\n')[-1])
@@ -237,7 +238,7 @@ def unit_facts(base, V):
 def topic_parts(K, V):
     us = []
     for t in TOPICS:
-        if t['system'] != K: continue
+        if t['system'] not in (K, 'all'): continue
         fs = unit_facts(t['id'], V)
         if not fs: continue
         # about 30 facts a unit: a big topic becomes parts, in manual order
@@ -337,7 +338,7 @@ for r_ in RAW:
     if (r_['manual'], r_['variant'], nk(r_.get('text') or r_.get('prompt'))) not in PK: err(f"plan: sentence missing from the plan: {r_['manual']} {r_.get('ref')} {(r_.get('text') or r_.get('prompt'))[:80]}")
 for c_ in [c for c in courses if c['variant'] == 'both']:
     got = [fid for p in c_['parts'] for u in p['units'] for fid in u.get('facts', [])]
-    want = [f['id'] for f in FACTS if f['sys'] == c_['key']]
+    want = [f['id'] for f in FACTS if f['sys'] in (c_['key'], 'general')]   # general non-normal guidance is in every system
     if sorted(got) != sorted(want): err(f"course {c_['key']}: {len(set(want) - set(got))} facts not in a unit, {len(got) - len(set(got))} in two units")
     tk = [t for p in c_['parts'] for u in p['units'] for t in u.get('tasks', [])]
     if c_['key'] in ('fuel', 'press', 'engine') and not tk: err(f"course {c_['key']}: no panel tasks")

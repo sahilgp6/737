@@ -21,7 +21,7 @@ def walk(o):
     elif isinstance(o, list):
         for v in o: walk(v)
 for f in glob.glob(f'{APP}/*.json'):
-    if os.path.basename(f) in ('qb.json', 'search.json') or (os.path.basename(f) == 'facts.json' and not A.check): continue
+    if os.path.basename(f) in ('qb.json', 'search.json', 'phase.json', 'panel_tasks.json') or (os.path.basename(f) == 'facts.json' and not A.check): continue
     walk(json.load(open(f)))
 HAVE = {k: ' || '.join(v) for k, v in have.items()}
 def covered(manual, v, s):
@@ -127,22 +127,48 @@ FCTM_SECTIONS = {'Ice Crystal Icing': 'engine', 'Static Port Obstructions': 'pit
  'Reverse Thrust Operation': 'engine', 'Engine Out Familiarization': 'engine', 'Rapid Descent': 'press', 'Cabin Altitude Warning': 'press', 'Fuel Burn-Off': 'fuel',
  'Engine Oil System Indications': 'engine', 'Engine Failure versus Engine Fire After Takeoff': 'engine', 'Engine Tailpipe Fire': 'engine', 'Loss of Engine Thrust Control': 'engine', 'Loss of Thrust on Both Engines': 'engine',
  'Airspeed Unreliable': 'pitot', 'Altitude Unreliable': 'pitot', 'Fuel Balance': 'fuel', 'Fuel Leak': 'fuel', 'Low Fuel': 'fuel'}
+# added Dec 2026 (nothing left out): every other FCTM section that touches the cycle systems, and the general non-normal guidance
+FCTM_NEW = {'Recommended Technique for an In-Flight Engine Shutdown': 'engine', 'Discharging Fire Bottles During an Evacuation': 'engine', 'Engines, APU': 'engine',
+ 'Takeoff - Engine Failure': 'engine', 'Noise Abatement - One Engine Inoperative': 'engine', 'Rejected Takeoff Decision': 'engine', 'Rejected Takeoff Maneuver': 'engine',
+ 'Go/Stop Decision Near V1': 'engine', 'Thrust Management': 'engine', 'Setting Thrust': 'engine', 'Maximum Thrust': 'engine', 'Thrust Use': 'engine', 'Backing with Reverse Thrust': 'engine',
+ 'Fuel': 'fuel', 'Minimum Fuel Operation - Takeoff': 'fuel', 'Operation in Icing Conditions': 'pitot', 'Cold Temperature Altitude Corrections': 'pitot',
+ 'Non-Normal Situation Guidelines': 'general', 'Examples of Non-Normal Situations': 'general', 'Situations Beyond the Scope of Non-Normal Checklists': 'general',
+ 'Checklists with Memory Steps': 'general', 'Non-Normal Conditions': 'general', 'Non-Normal Operations': 'engine',
+ 'RTO Execution Operational Margins': 'engine', 'Bird Strikes': 'engine', 'Training Flights': 'pitot',
+ 'Communications': 'general', 'Damage Assessment and Airplane Handling Evaluation': 'general', 'Landing Airport': 'general'}
+FCTM_SECTIONS.update(FCTM_NEW)
 L_, s_, offs_, owners_, foot_ = srcfind.load('MAX_FCTM.txt')
-toc = {}; tocline = set()
+toc = {}; tocline = set(); tocord = []
 for i, l in enumerate(L_):
     if i > 19900: break
     m = re.match(r'^(\s*)(\S.*?\S)\s*(?:\. ?){3,}.*?\d+\.\d+\s*$', l)
-    if m: toc.setdefault(m.group(2).strip(' .'), len(m.group(1))); tocline.add(i)
+    if m: toc.setdefault(m.group(2).strip(' .'), len(m.group(1))); tocline.add(i); tocord.append((len(m.group(1)), m.group(2).strip(' .')))
 heads = [(i, l.strip()) for i, l in enumerate(L_) if i not in tocline and i < 19900 and l.strip() in toc]
 _cnt = collections.Counter(h for _, h in heads)
 heads = [(i, h) for i, h in heads if _cnt[h] <= 4]   # titles repeated on every page are running headers, not section breaks
+# the table-of-contents children of each title (a new section keeps its own children, stops at any other heading)
+KIDS = collections.defaultdict(set)
+for k, (lv0, t0) in enumerate(tocord):
+    for lv2, t2 in tocord[k + 1:]:
+        if lv2 <= lv0: break
+        KIDS[t0].add(t2)
 FCTM_COV = collections.defaultdict(lambda: [0, 0]); spans = {}
 for n, (i, h) in enumerate(heads):
     if h not in FCTM_SECTIONS: continue
     lv = toc[h]; j = len(L_)
     for i2, h2 in heads[n + 1:]:
-        if h2 != h and toc[h2] <= lv: j = i2; break
+        if h2 != h and (toc[h2] <= lv or (h in FCTM_NEW and (h2 in FCTM_SECTIONS or h2 not in KIDS[h]))): j = i2; break
     if h not in spans or j - i > spans[h][1] - spans[h][0]: spans[h] = (i, j)
+# headings that are also running page headers (more than 4 times): find their own section text by hand
+for h in ('Cold Temperature Altitude Corrections', 'Non-Normal Operations'):
+    lv = toc[h]; best = None
+    for i in [k for k, l in enumerate(L_) if l.strip() == h and k not in tocline and k < 19300]:
+        nxt = next((l.strip() for l in L_[i + 1:i + 10] if l.strip()), '')
+        if nxt == h or nxt.startswith('Appendix') or len(nxt) < 40: continue   # a running header, not the section start
+        j = next((i2 for i2, h2 in heads if i2 > i + 2 and h2 != h and (toc[h2] <= lv or h2 in FCTM_SECTIONS)), len(L_))
+        if best is None: best = (i, j); spans[h] = best
+        elif h.startswith('Cold') and i >= best[1]:   # the same title again with its own text (cold temperature: chapter 1 and the approach chapter)
+            h2_ = f'{h} (approach)'; FCTM_SECTIONS[h2_] = FCTM_SECTIONS[h]; spans[h2_] = (i, j); break
 for h, (i, j) in spans.items():
     txt = '\n'.join(L_[i + 1:j]); sy0 = FCTM_SECTIONS[h]
     for para, eff in paragraphs(txt):
