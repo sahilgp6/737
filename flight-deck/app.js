@@ -500,6 +500,26 @@ async function runFacts(unit) {
   await runQueue(S, fs.map(f => qStep(S, factStep(f, unit.title))));
   await finishUnit(S, unit.id, unit.title, `${fs.length} facts.`, []);
 }
+// QRH maneuvers and flight patterns: taught in the app's own layout before the questions (no page pictures)
+let MT = null; const mtData = async () => MT || (MT = await j('data/man_teach.json'));
+const mtBlock = b => b.k === 'table' ? `<div class="mt-tab"><div class="mt-h">${esc(b.who[0])}</div><div class="mt-h">${esc(b.who[1])}</div>${b.cols[0].filter(i => i.span).map(i => `<div class="mt-span">${esc(i.t)}</div>`).join('')}${b.cols[0].some(i => !i.span) || b.cols[1].length ? `<div class="mt-col">${b.cols[0].filter(i => !i.span).map(i => `<div class="${i.phase ? 'mt-ph' : 'mt-it'}">${esc(i.t)}</div>`).join('')}</div><div class="mt-col">${b.cols[1].map(i => `<div class="mt-it">${esc(i.t)}</div>`).join('')}</div>` : ''}</div>`
+  : b.k === 'list' ? `${b.lead ? `<p>${esc(b.lead)}</p>` : ''}<ul class="mt-ul">${b.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`
+  : b.k === 'warn' ? `<div class="mt-warn">${esc(b.t)}</div>` : b.k === 'note' ? `<div class="mt-note">${esc(b.t)}</div>` : b.k === 'h2' ? `<h2>${esc(b.t)}</h2>` : `<p>${esc(b.t)}</p>`;
+const mtPattern = p => `<div class="k">${esc(p.name)} · QRH ${esc(p.ref)}</div><div class="tl">${p.callouts.map(([t, it]) => `<div class="tl-pt"><b>${esc(t)}</b>${it.length ? `<ul class="mt-ul">${it.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}</div>`).join('')}</div>${p.notes.map(n => `<div class="mt-note">${esc(n)}</div>`).join('')}`;
+async function manTeach(S, u) {
+  const base = u.id.replace(/-\d+$/, ''); if (!/^(MN|MP-)/.test(base) || (u.id !== base && !u.id.endsWith('-1'))) return [];
+  const D_ = await mtData(); const vs = VF === 'both' ? ['max', 'ng'] : [VF]; const got = vs.filter(v => D_[v]?.[base]);
+  if (!got.length) return [];
+  const same = got.length === 2 && JSON.stringify(D_.max[base]) === JSON.stringify(D_.ng[base]); const show = same ? [got[0]] : got;
+  const steps = [];
+  for (const v of show) {
+    const tag = got.length === 2 ? (same ? TAGS.both || '' : TAGS[v]) + ' ' : '';
+    const data = D_[v][base];
+    if (base.startsWith('MP-')) for (const p of data) steps.push({ teach: () => teach(S, `${tag}<h1>${esc(p.name)}</h1><p class="soft">The points along the flight path, in order, and what the pattern shows at each.</p>${mtPattern(p)}`, 'Got it') });
+    else for (const sec of data) if (sec.blocks.length) steps.push({ teach: () => teach(S, `<div class="k">${tag}QRH ${esc(sec.ref)}</div><h1>${esc(u.title.replace(/^QRH maneuvers?: /, '').replace(/ \(\d+ of \d+\)$/, ''))}</h1>${sec.sub ? `<h2>${esc(sec.sub)}</h2>` : ''}${sec.blocks.map(mtBlock).join('')}`, 'Got it') });
+  }
+  return steps;
+}
 // a topic unit: what it covers, then its priority facts; the rest arrive day by day in Today
 async function runTopic(u) {
   const fs = await unitFacts(u); if (!fs.length) return;
@@ -508,8 +528,7 @@ async function runTopic(u) {
   const by = Object.entries(fs.reduce((m, f) => (m[f.fmt] = (m[f.fmt] || 0) + 1, m), {}));
   const S = screen({ runner: true }); const steps = [];
   steps.push({ teach: () => teach(S, `<div class="k">From the manuals · ${esc(srcs)}</div><h1>${esc(u.title)}</h1><p style="font-size:16px">${fs.length} facts, each in the manual's own words, in manual order.${first.length < fs.length ? ` You have ${fs.length - first.length} already; ${first.length} to go.` : ''} If you stop, the unit starts again where you left it.</p><div class="list">${by.map(([k, n]) => `<div class="li"><span class="n">${n}</span><span>${esc(FMT_LABEL[k] || k)}</span></div>`).join('')}</div>`, 'Start') });
-  const pgs = [...new Set(fs.flatMap(f => f.srcs).filter(x => x.manual === 'QRH' && /^MAN\./.test(x.ref || '')).map(x => `${x.variant}_${x.ref}`))].sort();
-  if (pgs.length) steps.push({ teach: () => teach(S, `<div class="k">The QRH page${pgs.length > 1 ? 's' : ''} · read ${pgs.length > 1 ? 'them' : 'it'} first</div><h1>${esc(u.title)}</h1>${pgs.map(k => `<figure class="card" style="padding:6px"><img src="assets/qrh/man_${k}.jpg" alt="QRH ${esc(k.split('_')[1])}" loading="lazy" style="width:100%;border-radius:4px;background:#fff"><figcaption class="muted" style="font-size:12px;margin-top:4px">${TAGS[k.split('_')[0]] || ''} QRH ${esc(k.split('_')[1])}</figcaption></figure>`).join('')}<p class="muted">The questions that follow use the manual's own words.</p>`, 'Start the questions') });
+  steps.push(...await manTeach(S, u));
   first.forEach(f => steps.push(qStep(S, factStep(f, u.title))));
   const r = await runQueue(S, steps);
   await finishUnit(S, u.id, u.title, `Right first time: ${r.firstRight} of ${r.asked}. Every fact in this unit is now in your spaced reviews.`, []);

@@ -246,3 +246,16 @@ body{font-variant-numeric:tabular-nums}
 .slip .sm{border-top:1px dotted #A9B3BA;padding:4px 0}
 /* hardware is not text: no selection, no iOS copy menu on long press */
 .gs,.gs *,.du,.du *,.lamp,.annun,.p3,.p3wrap,.btn,.cov,.cv,.chrono,.mcw,.tabs,.seg,.chip,.ibtn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+/* QRH maneuvers and flight patterns, taught in the app's own layout */
+.mt-tab{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line2);border:1px solid var(--line2);border-radius:4px;overflow:hidden;margin:10px 0;font-size:14px;line-height:1.4}
+.mt-h{background:var(--panel);color:#fff;font:700 11px var(--disp);letter-spacing:.06em;text-transform:uppercase;padding:6px 8px;text-align:center}
+.mt-span{grid-column:1/-1;background:var(--card);padding:8px;text-align:center}
+.mt-col{background:var(--card);padding:6px 8px}
+.mt-it{padding:4px 0 4px 10px;border-left:2px solid var(--line2);margin:4px 0}
+.mt-ph{font-weight:700;margin:8px 0 2px}
+.mt-ul{margin:4px 0 8px;padding-left:18px}.mt-ul li{margin:2px 0}
+.mt-note{border-left:3px solid var(--line2);padding:6px 10px;margin:8px 0;font-size:14px}
+.mt-warn{border-left:3px solid var(--red, #FF4A3A);padding:6px 10px;margin:8px 0;font-size:14px;font-weight:600}
+.tl{position:relative;margin:10px 0 6px 8px;padding-left:18px;border-left:2px solid var(--line2)}
+.tl-pt{position:relative;margin:0 0 12px}.tl-pt::before{content:"";position:absolute;left:-25px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--magenta);}
+.tl-pt b{font-family:var(--disp)}

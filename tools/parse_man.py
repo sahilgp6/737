@@ -295,6 +295,11 @@ def cards_for(v):
             if len(d) < 2: continue
             out.append({'unit': u, 'kind': 'mcq', 'prompt': f'Flight pattern: {name}. What does the pattern show at “{t}”?', 'answer': j, 'distractors': d,
                         'quotes': [{'text': t, 'src': s}] + [{'text': i, 'src': s} for i in dict(p['callouts'])[t]], 'fmt': 'desc', 'title': p['title']})
+        titles = [t for t, _ in p['callouts']]
+        if len(titles) >= 3:
+            for k in range(0, len(titles), 6):
+                part = titles[k:k + 6]
+                if len(part) >= 2: out.append({'unit': u, 'kind': 'order', 'prompt': f'Flight pattern: {name}. Put these points in flight-path order', 'items': part, 'quotes': [{'text': t, 'src': s} for t in part], 'fmt': 'order', 'title': p['title']})
         for n in p['notes']:
             a, b = cut(n); pool = [cut(x)[1] for q in fp_data(v).values() for x in q['notes'] if x != n] + [j for _, j in joined]
             d = pick_d(b, pool)
@@ -342,3 +347,30 @@ def render_pages():
             im.save(os.path.join(od, f'man_{v}_{ref}.jpg'), quality=72); n += 1
     print(n, 'page pictures')
 if __name__ == '__main__' and '--pages' in sys.argv: render_pages()
+
+def teach_data():
+    """What each unit shows before its questions, built from the same extraction: sections with text, lists and two-column tables; flight patterns in flight-path order."""
+    out = {}
+    for v in ('max', 'ng'):
+        U = collections.defaultdict(list)
+        for man, sub, ref, e in maneuvers(v):
+            u = UNITS[man]; B = U[u]
+            if not B or B[-1]['sub'] != sub: B.append({'sub': sub, 'ref': ref, 'blocks': []})
+            bl = B[-1]['blocks']
+            if 't' in e and TAIL.search(e['t']): continue
+            if e['k'] == 'li':
+                if bl and bl[-1]['k'] == 'list': bl[-1]['items'].append(e['t'])
+                else:
+                    lead = bl.pop()['t'] if bl and bl[-1]['k'] in ('p', 'note') and bl[-1]['t'].rstrip().endswith((':', ')')) else ''
+                    bl.append({'k': 'list', 'lead': lead, 'items': [e['t']]})
+            elif e['k'] == 'table':
+                cols = [[{'t': i['t'], 'span': i['span'], 'phase': s == 0 and (i['t'].endswith(':') or bool(re.fullmatch(r'[A-Z ]{6,}', i['t'])))} for i in c if not TAIL.search(i['t'])] for s, c in enumerate(e['cols'])]
+                bl.append({'k': 'table', 'who': list(e['who']), 'cols': cols})
+            else: bl.append({'k': e['k'], 't': e['t']})
+        P = collections.defaultdict(list)
+        for ref, p in fp_data(v).items():
+            P['MP-' + re.sub(r'[^A-Za-z0-9]+', '', p['title'])].append({'ref': ref, 'name': p['title'] + (f" ({p['version']})" if p.get('version') else ''), 'callouts': p['callouts'], 'notes': p['notes']})
+        out[v] = {**U, **P}
+    json.dump(out, open(os.path.join(ROOT, 'flight-deck/data/man_teach.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    # flight path order cards
+if __name__ == '__main__': teach_data()

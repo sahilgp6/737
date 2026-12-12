@@ -11105,6 +11105,57 @@
 {
 "unit": "MP-Takeoff",
 "kind": "mcq",
+"prompt": "Flight pattern: Takeoff. What does the pattern show at “Thrust set”?",
+"answer": "Manually advance thrust to stabilize; Push TO/GA",
+"distractors": [
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
+"Rotate"
+],
+"quotes": [
+{
+"text": "Thrust set",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "max"
+}
+},
+{
+"text": "Manually advance thrust to stabilize",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "max"
+}
+},
+{
+"text": "Push TO/GA",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "max"
+}
+}
+],
+"fmt": "desc",
+"variants": [
+"max"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "max"
+}
+],
+"id": "mx402478d82e",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1
+},
+{
+"unit": "MP-Takeoff",
+"kind": "mcq",
 "prompt": "Flight pattern: Takeoff. What does the pattern show at “Takeoff roll”?",
 "answer": "Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
 "distractors": [
@@ -11164,62 +11215,11 @@
 {
 "unit": "MP-Takeoff",
 "kind": "mcq",
-"prompt": "Flight pattern: Takeoff. What does the pattern show at “Thrust set”?",
-"answer": "Manually advance thrust to stabilize; Push TO/GA",
-"distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Rotate"
-],
-"quotes": [
-{
-"text": "Thrust set",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.1",
-"variant": "max"
-}
-},
-{
-"text": "Manually advance thrust to stabilize",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.1",
-"variant": "max"
-}
-},
-{
-"text": "Push TO/GA",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.1",
-"variant": "max"
-}
-}
-],
-"fmt": "desc",
-"variants": [
-"max"
-],
-"srcs": [
-{
-"manual": "QRH",
-"ref": "MAN.2.1",
-"variant": "max"
-}
-],
-"id": "mx402478d82e",
-"sys": "general",
-"section": "QRH maneuvers",
-"prio": 1
-},
-{
-"unit": "MP-Takeoff",
-"kind": "mcq",
 "prompt": "Flight pattern: Takeoff. What does the pattern show at “VR”?",
 "answer": "Rotate",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -11261,8 +11261,8 @@
 "prompt": "Flight pattern: Takeoff. What does the pattern show at “Positive rate of climb”?",
 "answer": "Retract gear",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -11304,8 +11304,8 @@
 "prompt": "Flight pattern: Takeoff. What does the pattern show at “Above 400 feet RA”?",
 "answer": "Select or verify roll mode; Verify VNAV engaged",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -11355,8 +11355,8 @@
 "prompt": "Flight pattern: Takeoff. What does the pattern show at “Initial climb speed”?",
 "answer": "V2+15 to V2+25 knots, or V2 to V2+20 knots (1 engine)",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -11398,8 +11398,8 @@
 "prompt": "Flight pattern: Takeoff. What does the pattern show at “Thrust reduction height”?",
 "answer": "Verify climb thrust (2 engine)",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -11441,8 +11441,8 @@
 "prompt": "Flight pattern: Takeoff. What does the pattern show at “Acceleration height”?",
 "answer": "Verify acceleration (2 engine); Retract flaps on schedule",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -11492,8 +11492,8 @@
 "prompt": "Flight pattern: Takeoff. What does the pattern show at “Flaps up”?",
 "answer": "Select CON thrust (1 engine); Do the NNC (as needed); Do the After Takeoff checklist",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -11544,6 +11544,137 @@
 "sys": "general",
 "section": "QRH maneuvers",
 "prio": 1
+},
+{
+"unit": "MP-Takeoff",
+"kind": "order",
+"prompt": "Flight pattern: Takeoff. Put these points in flight-path order",
+"items": [
+"Thrust set",
+"Takeoff roll",
+"VR",
+"Positive rate of climb",
+"Above 400 feet RA",
+"Initial climb speed"
+],
+"quotes": [
+{
+"text": "Thrust set",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "max"
+}
+},
+{
+"text": "Takeoff roll",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "max"
+}
+},
+{
+"text": "VR",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "max"
+}
+},
+{
+"text": "Positive rate of climb",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "max"
+}
+},
+{
+"text": "Above 400 feet RA",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "max"
+}
+},
+{
+"text": "Initial climb speed",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "max"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "max"
+}
+],
+"id": "mx8877230a78",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-Takeoff",
+"kind": "order",
+"prompt": "Flight pattern: Takeoff. Put these points in flight-path order",
+"items": [
+"Thrust reduction height",
+"Acceleration height",
+"Flaps up"
+],
+"quotes": [
+{
+"text": "Thrust reduction height",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "max"
+}
+},
+{
+"text": "Acceleration height",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "max"
+}
+},
+{
+"text": "Flaps up",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "max"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "max"
+}
+],
+"id": "mx2a60e56ee5",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
 },
 {
 "unit": "MP-Takeoff",
@@ -12476,6 +12607,255 @@
 },
 {
 "unit": "MP-GLSApproachFailPassive",
+"kind": "order",
+"prompt": "Flight pattern: GLS Approach - Fail Passive. Put these points in flight-path order",
+"items": [
+"On RADAR vectors",
+"Enroute to fix",
+"Approaching intercept heading",
+"Intercept heading",
+"Localizer capture",
+"Glideslope alive"
+],
+"quotes": [
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "max"
+}
+},
+{
+"text": "Enroute to fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "max"
+}
+},
+{
+"text": "Approaching intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "max"
+}
+},
+{
+"text": "Intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "max"
+}
+},
+{
+"text": "Localizer capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "max"
+}
+},
+{
+"text": "Glideslope alive",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "max"
+}
+},
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "ng"
+}
+},
+{
+"text": "Enroute to fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "ng"
+}
+},
+{
+"text": "Approaching intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "ng"
+}
+},
+{
+"text": "Intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "ng"
+}
+},
+{
+"text": "Localizer capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "ng"
+}
+},
+{
+"text": "Glideslope alive",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max",
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "max"
+},
+{
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "ng"
+}
+],
+"id": "mx73ae36f36c",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-GLSApproachFailPassive",
+"kind": "order",
+"prompt": "Flight pattern: GLS Approach - Fail Passive. Put these points in flight-path order",
+"items": [
+"Glideslope capture",
+"Fix (LOM, MKR, DME)",
+"500 feet",
+"Minimum use height for single autopilot (see limitations chapter)",
+"Touchdown"
+],
+"quotes": [
+{
+"text": "Glideslope capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "max"
+}
+},
+{
+"text": "Fix (LOM, MKR, DME)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "max"
+}
+},
+{
+"text": "500 feet",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "max"
+}
+},
+{
+"text": "Minimum use height for single autopilot (see limitations chapter)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "max"
+}
+},
+{
+"text": "Touchdown",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "max"
+}
+},
+{
+"text": "Glideslope capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "ng"
+}
+},
+{
+"text": "Fix (LOM, MKR, DME)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "ng"
+}
+},
+{
+"text": "500 feet",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "ng"
+}
+},
+{
+"text": "Minimum use height for single autopilot (see limitations chapter)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "ng"
+}
+},
+{
+"text": "Touchdown",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max",
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "max"
+},
+{
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "ng"
+}
+],
+"id": "mx9c1c0f2d20",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-GLSApproachFailPassive",
 "kind": "mcq",
 "prompt": "Flight pattern: GLS Approach - Fail Passive. Complete from the QRH: NOTE: Dual autopilot available …",
 "answer": "during 2 engine approach only.",
@@ -13254,6 +13634,221 @@
 },
 {
 "unit": "MP-GLSApproachFailOperationalAutoland",
+"kind": "order",
+"prompt": "Flight pattern: GLS Approach - Fail Operational Autoland. Put these points in flight-path order",
+"items": [
+"On RADAR vectors",
+"Enroute to fix",
+"Approaching intercept heading",
+"Intercept heading",
+"Localizer capture",
+"Glideslope alive"
+],
+"quotes": [
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "max"
+}
+},
+{
+"text": "Enroute to fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "max"
+}
+},
+{
+"text": "Approaching intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "max"
+}
+},
+{
+"text": "Intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "max"
+}
+},
+{
+"text": "Localizer capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "max"
+}
+},
+{
+"text": "Glideslope alive",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "max"
+}
+},
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "ng"
+}
+},
+{
+"text": "Enroute to fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "ng"
+}
+},
+{
+"text": "Approaching intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "ng"
+}
+},
+{
+"text": "Intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "ng"
+}
+},
+{
+"text": "Localizer capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "ng"
+}
+},
+{
+"text": "Glideslope alive",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max",
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "max"
+},
+{
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "ng"
+}
+],
+"id": "mxf0aaad6f45",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-GLSApproachFailOperationalAutoland",
+"kind": "order",
+"prompt": "Flight pattern: GLS Approach - Fail Operational Autoland. Put these points in flight-path order",
+"items": [
+"Glideslope capture",
+"Fix (LOM, MKR, DME)",
+"500 Feet"
+],
+"quotes": [
+{
+"text": "Glideslope capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "max"
+}
+},
+{
+"text": "Fix (LOM, MKR, DME)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "max"
+}
+},
+{
+"text": "500 Feet",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "max"
+}
+},
+{
+"text": "Glideslope capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "ng"
+}
+},
+{
+"text": "Fix (LOM, MKR, DME)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "ng"
+}
+},
+{
+"text": "500 Feet",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max",
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.3",
+"variant": "max"
+},
+{
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "ng"
+}
+],
+"id": "mxe9392f70c0",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-GLSApproachFailOperationalAutoland",
 "kind": "mcq",
 "prompt": "Flight pattern: GLS Approach - Fail Operational Autoland. Complete from the QRH: Note: Engine out fail operational approach to …",
 "answer": "autoland available with flaps 30 only (performance permitting)",
@@ -13845,6 +14440,155 @@
 "sys": "general",
 "section": "QRH maneuvers",
 "prio": 1
+},
+{
+"unit": "MP-ILSorGLSApproachFailPassive",
+"kind": "order",
+"prompt": "Flight pattern: ILS or GLS Approach - Fail Passive. Put these points in flight-path order",
+"items": [
+"On RADAR vectors",
+"Enroute to fix",
+"Approaching intercept heading",
+"Intercept heading",
+"Localizer capture",
+"Glideslope alive"
+],
+"quotes": [
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "max"
+}
+},
+{
+"text": "Enroute to fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "max"
+}
+},
+{
+"text": "Approaching intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "max"
+}
+},
+{
+"text": "Intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "max"
+}
+},
+{
+"text": "Localizer capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "max"
+}
+},
+{
+"text": "Glideslope alive",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "max"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "max"
+}
+],
+"id": "mx66e19e19eb",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-ILSorGLSApproachFailPassive",
+"kind": "order",
+"prompt": "Flight pattern: ILS or GLS Approach - Fail Passive. Put these points in flight-path order",
+"items": [
+"Glideslope capture",
+"Fix (LOM, MKR, DME)",
+"500 feet",
+"Minimum use height for single autopilot (see limitations chapter)",
+"Touchdown"
+],
+"quotes": [
+{
+"text": "Glideslope capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "max"
+}
+},
+{
+"text": "Fix (LOM, MKR, DME)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "max"
+}
+},
+{
+"text": "500 feet",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "max"
+}
+},
+{
+"text": "Minimum use height for single autopilot (see limitations chapter)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "max"
+}
+},
+{
+"text": "Touchdown",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "max"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.4",
+"variant": "max"
+}
+],
+"id": "mx0799095b11",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
 },
 {
 "unit": "MP-ILSorGLSApproachFailPassive",
@@ -14612,6 +15356,221 @@
 },
 {
 "unit": "MP-ILSApproachFailOperationalAutoland",
+"kind": "order",
+"prompt": "Flight pattern: ILS Approach - Fail Operational Autoland. Put these points in flight-path order",
+"items": [
+"On RADAR vectors",
+"Enroute to fix",
+"Approaching intercept heading",
+"Intercept heading",
+"Localizer capture",
+"Glideslope alive"
+],
+"quotes": [
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "max"
+}
+},
+{
+"text": "Enroute to fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "max"
+}
+},
+{
+"text": "Approaching intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "max"
+}
+},
+{
+"text": "Intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "max"
+}
+},
+{
+"text": "Localizer capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "max"
+}
+},
+{
+"text": "Glideslope alive",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "max"
+}
+},
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "ng"
+}
+},
+{
+"text": "Enroute to fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "ng"
+}
+},
+{
+"text": "Approaching intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "ng"
+}
+},
+{
+"text": "Intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "ng"
+}
+},
+{
+"text": "Localizer capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "ng"
+}
+},
+{
+"text": "Glideslope alive",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max",
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "max"
+},
+{
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "ng"
+}
+],
+"id": "mxb0863edbbe",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-ILSApproachFailOperationalAutoland",
+"kind": "order",
+"prompt": "Flight pattern: ILS Approach - Fail Operational Autoland. Put these points in flight-path order",
+"items": [
+"Glideslope capture",
+"Fix (LOM, MKR, DME)",
+"500 Feet"
+],
+"quotes": [
+{
+"text": "Glideslope capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "max"
+}
+},
+{
+"text": "Fix (LOM, MKR, DME)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "max"
+}
+},
+{
+"text": "500 Feet",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "max"
+}
+},
+{
+"text": "Glideslope capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "ng"
+}
+},
+{
+"text": "Fix (LOM, MKR, DME)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "ng"
+}
+},
+{
+"text": "500 Feet",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max",
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "max"
+},
+{
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "ng"
+}
+],
+"id": "mxa803564645",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-ILSApproachFailOperationalAutoland",
 "kind": "mcq",
 "prompt": "Flight pattern: ILS Approach - Fail Operational Autoland. Complete from the QRH: Note: Engine out fail operational approach to …",
 "answer": "autoland available with flaps 30 only (performance permitting)",
@@ -15340,6 +16299,204 @@
 "prio": 1
 },
 {
+"unit": "MP-InstrumentApproachUsingVNAV",
+"kind": "order",
+"prompt": "Flight pattern: Instrument Approach Using VNAV. Put these points in flight-path order",
+"items": [
+"On RADAR vectors",
+"Enroute to fix",
+"Approaching intercept heading",
+"Intercept heading",
+"Inbound (Approximately 2 NM)",
+"Descend to DA(H) or MDA(H)"
+],
+"quotes": [
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "max"
+}
+},
+{
+"text": "Enroute to fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "max"
+}
+},
+{
+"text": "Approaching intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "max"
+}
+},
+{
+"text": "Intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "max"
+}
+},
+{
+"text": "Inbound (Approximately 2 NM)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "max"
+}
+},
+{
+"text": "Descend to DA(H) or MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "max"
+}
+},
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "ng"
+}
+},
+{
+"text": "Enroute to fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "ng"
+}
+},
+{
+"text": "Approaching intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "ng"
+}
+},
+{
+"text": "Intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "ng"
+}
+},
+{
+"text": "Inbound (Approximately 2 NM)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "ng"
+}
+},
+{
+"text": "Descend to DA(H) or MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max",
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "max"
+},
+{
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "ng"
+}
+],
+"id": "mx3078b1bcdd",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-InstrumentApproachUsingVNAV",
+"kind": "order",
+"prompt": "Flight pattern: Instrument Approach Using VNAV. Put these points in flight-path order",
+"items": [
+"300 feet below missed approach altitude",
+"At DA(H) or MDA(H)"
+],
+"quotes": [
+{
+"text": "300 feet below missed approach altitude",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "max"
+}
+},
+{
+"text": "At DA(H) or MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "max"
+}
+},
+{
+"text": "300 feet below missed approach altitude",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "ng"
+}
+},
+{
+"text": "At DA(H) or MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max",
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.6",
+"variant": "max"
+},
+{
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "ng"
+}
+],
+"id": "mx8e9f5125cf",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
 "unit": "MP-InstrumentApproachUsingIAN",
 "kind": "mcq",
 "prompt": "Flight pattern: Instrument Approach Using IAN. What does the pattern show at “On RADAR vectors”?",
@@ -16031,6 +17188,221 @@
 "prio": 1
 },
 {
+"unit": "MP-InstrumentApproachUsingIAN",
+"kind": "order",
+"prompt": "Flight pattern: Instrument Approach Using IAN. Put these points in flight-path order",
+"items": [
+"On RADAR vectors",
+"Enroute to fix",
+"Approaching intercept heading",
+"Intercept heading",
+"Localizer/Final approach course capture",
+"Glide path alive or approximately 2 NM from the FAF"
+],
+"quotes": [
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "max"
+}
+},
+{
+"text": "Enroute to fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "max"
+}
+},
+{
+"text": "Approaching intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "max"
+}
+},
+{
+"text": "Intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "max"
+}
+},
+{
+"text": "Localizer/Final approach course capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "max"
+}
+},
+{
+"text": "Glide path alive or approximately 2 NM from the FAF",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "max"
+}
+},
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "ng"
+}
+},
+{
+"text": "Enroute to fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "ng"
+}
+},
+{
+"text": "Approaching intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "ng"
+}
+},
+{
+"text": "Intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "ng"
+}
+},
+{
+"text": "Localizer/Final approach course capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "ng"
+}
+},
+{
+"text": "Glide path alive or approximately 2 NM from the FAF",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max",
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "max"
+},
+{
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "ng"
+}
+],
+"id": "mx29de00ad76",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-InstrumentApproachUsingIAN",
+"kind": "order",
+"prompt": "Flight pattern: Instrument Approach Using IAN. Put these points in flight-path order",
+"items": [
+"Glide path capture",
+"Fix",
+"At DA(H) or MDA(H)"
+],
+"quotes": [
+{
+"text": "Glide path capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "max"
+}
+},
+{
+"text": "Fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "max"
+}
+},
+{
+"text": "At DA(H) or MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "max"
+}
+},
+{
+"text": "Glide path capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "ng"
+}
+},
+{
+"text": "Fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "ng"
+}
+},
+{
+"text": "At DA(H) or MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max",
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.7",
+"variant": "max"
+},
+{
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "ng"
+}
+],
+"id": "mx6e491864f2",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
 "unit": "MP-InstrumentApproachUsingVS",
 "kind": "mcq",
 "prompt": "Flight pattern: Instrument Approach Using V/S. What does the pattern show at “On RADAR vectors”?",
@@ -16661,6 +18033,204 @@
 "sys": "general",
 "section": "QRH maneuvers",
 "prio": 1
+},
+{
+"unit": "MP-InstrumentApproachUsingVS",
+"kind": "order",
+"prompt": "Flight pattern: Instrument Approach Using V/S. Put these points in flight-path order",
+"items": [
+"On RADAR vectors",
+"Enroute to fix",
+"Approaching intercept heading",
+"Intercept heading",
+"Inbound (approximately 2 NM)",
+"Descend to MDA(H)"
+],
+"quotes": [
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "max"
+}
+},
+{
+"text": "Enroute to fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "max"
+}
+},
+{
+"text": "Approaching intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "max"
+}
+},
+{
+"text": "Intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "max"
+}
+},
+{
+"text": "Inbound (approximately 2 NM)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "max"
+}
+},
+{
+"text": "Descend to MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "max"
+}
+},
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "ng"
+}
+},
+{
+"text": "Enroute to fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "ng"
+}
+},
+{
+"text": "Approaching intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "ng"
+}
+},
+{
+"text": "Intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "ng"
+}
+},
+{
+"text": "Inbound (approximately 2 NM)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "ng"
+}
+},
+{
+"text": "Descend to MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max",
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "max"
+},
+{
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "ng"
+}
+],
+"id": "mxed0820be18",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-InstrumentApproachUsingVS",
+"kind": "order",
+"prompt": "Flight pattern: Instrument Approach Using V/S. Put these points in flight-path order",
+"items": [
+"Approximately 300 feet above MDA(H)",
+"At MDA(H)"
+],
+"quotes": [
+{
+"text": "Approximately 300 feet above MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "max"
+}
+},
+{
+"text": "At MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "max"
+}
+},
+{
+"text": "Approximately 300 feet above MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "ng"
+}
+},
+{
+"text": "At MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max",
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.8",
+"variant": "max"
+},
+{
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "ng"
+}
+],
+"id": "mxdfe14e266d",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
 },
 {
 "unit": "MP-InstrumentApproachRNAVRNPAR",
@@ -17375,6 +18945,301 @@
 "prio": 1
 },
 {
+"unit": "MP-InstrumentApproachRNAVRNPAR",
+"kind": "order",
+"prompt": "Flight pattern: Instrument Approach - RNAV (RNP) AR. Put these points in flight-path order",
+"items": [
+"On RADAR vectors",
+"Enroute to fix",
+"Before established on final approach course",
+"Intercept heading",
+"Inbound (Approximately 2 NM)",
+"Descend to DA(H)"
+],
+"quotes": [
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "max"
+}
+},
+{
+"text": "Enroute to fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "max"
+}
+},
+{
+"text": "Before established on final approach course",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "max"
+}
+},
+{
+"text": "Intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "max"
+}
+},
+{
+"text": "Inbound (Approximately 2 NM)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "max"
+}
+},
+{
+"text": "Descend to DA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "max"
+}
+},
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "ng"
+}
+},
+{
+"text": "Enroute to fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "ng"
+}
+},
+{
+"text": "Before established on final approach course",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "ng"
+}
+},
+{
+"text": "Intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "ng"
+}
+},
+{
+"text": "Inbound (Approximately 2 NM)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "ng"
+}
+},
+{
+"text": "Descend to DA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max",
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "max"
+},
+{
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "ng"
+}
+],
+"id": "mx3e4673734f",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-InstrumentApproachRNAVRNPAR",
+"kind": "order",
+"prompt": "Flight pattern: Instrument Approach - RNAV (RNP) AR. Put these points in flight-path order",
+"items": [
+"300 feet below missed approach altitude",
+"At DA(H)"
+],
+"quotes": [
+{
+"text": "300 feet below missed approach altitude",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "max"
+}
+},
+{
+"text": "At DA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "max"
+}
+},
+{
+"text": "300 feet below missed approach altitude",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "ng"
+}
+},
+{
+"text": "At DA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max",
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.9",
+"variant": "max"
+},
+{
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "ng"
+}
+],
+"id": "mxc4384bd968",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-CirclingApproach",
+"kind": "mcq",
+"prompt": "Flight pattern: Circling Approach. What does the pattern show at “MCP altitude / MDA(H)”?",
+"answer": "Select ALT HOLD (as needed); Set missed approach altitude; Select HDG SEL",
+"distractors": [
+"Gear down; Gear up (1 engine); Flaps 15; Flaps 10 (1 engine); Speedbrake armed",
+"Gear down (1 engine); Landing flaps; Do the Landing checklist"
+],
+"quotes": [
+{
+"text": "MCP altitude / MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "max"
+}
+},
+{
+"text": "Select ALT HOLD (as needed)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "max"
+}
+},
+{
+"text": "Set missed approach altitude",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "max"
+}
+},
+{
+"text": "Select HDG SEL",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "max"
+}
+},
+{
+"text": "MCP altitude / MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.11",
+"variant": "ng"
+}
+},
+{
+"text": "Select ALT HOLD (as needed)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.11",
+"variant": "ng"
+}
+},
+{
+"text": "Set missed approach altitude",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.11",
+"variant": "ng"
+}
+},
+{
+"text": "Select HDG SEL",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.11",
+"variant": "ng"
+}
+}
+],
+"fmt": "desc",
+"variants": [
+"max",
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "max"
+},
+{
+"manual": "QRH",
+"ref": "MAN.2.11",
+"variant": "ng"
+}
+],
+"id": "mx3e2c51ee4b",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1
+},
+{
 "unit": "MP-CirclingApproach",
 "kind": "mcq",
 "prompt": "Flight pattern: Circling Approach. What does the pattern show at “Configuration at MDA(H)”?",
@@ -17506,108 +19371,11 @@
 {
 "unit": "MP-CirclingApproach",
 "kind": "mcq",
-"prompt": "Flight pattern: Circling Approach. What does the pattern show at “MCP altitude / MDA(H)”?",
-"answer": "Select ALT HOLD (as needed); Set missed approach altitude; Select HDG SEL",
-"distractors": [
-"Gear down; Gear up (1 engine); Flaps 15; Flaps 10 (1 engine); Speedbrake armed",
-"Gear down (1 engine); Landing flaps; Do the Landing checklist"
-],
-"quotes": [
-{
-"text": "MCP altitude / MDA(H)",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.10",
-"variant": "max"
-}
-},
-{
-"text": "Select ALT HOLD (as needed)",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.10",
-"variant": "max"
-}
-},
-{
-"text": "Set missed approach altitude",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.10",
-"variant": "max"
-}
-},
-{
-"text": "Select HDG SEL",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.10",
-"variant": "max"
-}
-},
-{
-"text": "MCP altitude / MDA(H)",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.11",
-"variant": "ng"
-}
-},
-{
-"text": "Select ALT HOLD (as needed)",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.11",
-"variant": "ng"
-}
-},
-{
-"text": "Set missed approach altitude",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.11",
-"variant": "ng"
-}
-},
-{
-"text": "Select HDG SEL",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.11",
-"variant": "ng"
-}
-}
-],
-"fmt": "desc",
-"variants": [
-"max",
-"ng"
-],
-"srcs": [
-{
-"manual": "QRH",
-"ref": "MAN.2.10",
-"variant": "max"
-},
-{
-"manual": "QRH",
-"ref": "MAN.2.11",
-"variant": "ng"
-}
-],
-"id": "mx3e2c51ee4b",
-"sys": "general",
-"section": "QRH maneuvers",
-"prio": 1
-},
-{
-"unit": "MP-CirclingApproach",
-"kind": "mcq",
 "prompt": "Flight pattern: Circling Approach. What does the pattern show at “Before starting the turn to base”?",
 "answer": "Gear down (1 engine); Landing flaps; Do the Landing checklist",
 "distractors": [
-"Gear down; Gear up (1 engine); Flaps 15; Flaps 10 (1 engine); Speedbrake armed",
-"Select ALT HOLD (as needed); Set missed approach altitude; Select HDG SEL"
+"Select ALT HOLD (as needed); Set missed approach altitude; Select HDG SEL",
+"Gear down; Gear up (1 engine); Flaps 15; Flaps 10 (1 engine); Speedbrake armed"
 ],
 "quotes": [
 {
@@ -17703,8 +19471,8 @@
 "prompt": "Flight pattern: Circling Approach. What does the pattern show at “Intercepting landing profile”?",
 "answer": "Disengage autopilot and autothrottle",
 "distractors": [
-"Gear down; Gear up (1 engine); Flaps 15; Flaps 10 (1 engine); Speedbrake armed",
-"Select ALT HOLD (as needed); Set missed approach altitude; Select HDG SEL"
+"Select ALT HOLD (as needed); Set missed approach altitude; Select HDG SEL",
+"Gear down; Gear up (1 engine); Flaps 15; Flaps 10 (1 engine); Speedbrake armed"
 ],
 "quotes": [
 {
@@ -17761,6 +19529,105 @@
 "sys": "general",
 "section": "QRH maneuvers",
 "prio": 1
+},
+{
+"unit": "MP-CirclingApproach",
+"kind": "order",
+"prompt": "Flight pattern: Circling Approach. Put these points in flight-path order",
+"items": [
+"MCP altitude / MDA(H)",
+"Configuration at MDA(H)",
+"Before starting the turn to base",
+"Intercepting landing profile"
+],
+"quotes": [
+{
+"text": "MCP altitude / MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "max"
+}
+},
+{
+"text": "Configuration at MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "max"
+}
+},
+{
+"text": "Before starting the turn to base",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "max"
+}
+},
+{
+"text": "Intercepting landing profile",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "max"
+}
+},
+{
+"text": "MCP altitude / MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.11",
+"variant": "ng"
+}
+},
+{
+"text": "Configuration at MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.11",
+"variant": "ng"
+}
+},
+{
+"text": "Before starting the turn to base",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.11",
+"variant": "ng"
+}
+},
+{
+"text": "Intercepting landing profile",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.11",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max",
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.10",
+"variant": "max"
+},
+{
+"manual": "QRH",
+"ref": "MAN.2.11",
+"variant": "ng"
+}
+],
+"id": "mxc1d51b727d",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
 },
 {
 "unit": "MP-CirclingApproach",
@@ -18136,6 +20003,105 @@
 "prio": 1
 },
 {
+"unit": "MP-VisualTrafficPattern",
+"kind": "order",
+"prompt": "Flight pattern: Visual Traffic Pattern. Put these points in flight-path order",
+"items": [
+"Entering downwind",
+"Before starting the turn to base",
+"Base",
+"700 - 500 feet"
+],
+"quotes": [
+{
+"text": "Entering downwind",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.11",
+"variant": "max"
+}
+},
+{
+"text": "Before starting the turn to base",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.11",
+"variant": "max"
+}
+},
+{
+"text": "Base",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.11",
+"variant": "max"
+}
+},
+{
+"text": "700 - 500 feet",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.11",
+"variant": "max"
+}
+},
+{
+"text": "Entering downwind",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.12",
+"variant": "ng"
+}
+},
+{
+"text": "Before starting the turn to base",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.12",
+"variant": "ng"
+}
+},
+{
+"text": "Base",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.12",
+"variant": "ng"
+}
+},
+{
+"text": "700 - 500 feet",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.12",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max",
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.11",
+"variant": "max"
+},
+{
+"manual": "QRH",
+"ref": "MAN.2.12",
+"variant": "ng"
+}
+],
+"id": "mx0c8c2331fd",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
 "unit": "MP-GoAroundandMissedApproach",
 "kind": "mcq",
 "prompt": "Flight pattern: Go–Around and Missed Approach. What does the pattern show at “Initiation”?",
@@ -18453,6 +20419,76 @@
 "sys": "general",
 "section": "QRH maneuvers",
 "prio": 1
+},
+{
+"unit": "MP-GoAroundandMissedApproach",
+"kind": "order",
+"prompt": "Flight pattern: Go–Around and Missed Approach. Put these points in flight-path order",
+"items": [
+"Initiation",
+"Above 400 feet RA",
+"Acceleration height",
+"After planned flaps set and at or above flap maneuvering speed",
+"For a manual go-around:"
+],
+"quotes": [
+{
+"text": "Initiation",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.12",
+"variant": "max"
+}
+},
+{
+"text": "Above 400 feet RA",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.12",
+"variant": "max"
+}
+},
+{
+"text": "Acceleration height",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.12",
+"variant": "max"
+}
+},
+{
+"text": "After planned flaps set and at or above flap maneuvering speed",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.12",
+"variant": "max"
+}
+},
+{
+"text": "For a manual go-around:",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.12",
+"variant": "max"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.12",
+"variant": "max"
+}
+],
+"id": "mx793ee7851a",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
 },
 {
 "unit": "MP-GoAroundandMissedApproach",
@@ -19009,6 +21045,146 @@
 },
 {
 "unit": "MP-ILSApproachUsingHUD",
+"kind": "order",
+"prompt": "Flight pattern: ILS Approach Using HUD. Put these points in flight-path order",
+"items": [
+"On RADAR vectors",
+"Approaching intercept heading",
+"Intercept Heading",
+"Localizer capture",
+"Glideslope alive",
+"Glideslope capture"
+],
+"quotes": [
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "max"
+}
+},
+{
+"text": "Approaching intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "max"
+}
+},
+{
+"text": "Intercept Heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "max"
+}
+},
+{
+"text": "Localizer capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "max"
+}
+},
+{
+"text": "Glideslope alive",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "max"
+}
+},
+{
+"text": "Glideslope capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "max"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "max"
+}
+],
+"id": "mxf48fdf5c9d",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-ILSApproachUsingHUD",
+"kind": "order",
+"prompt": "Flight pattern: ILS Approach Using HUD. Put these points in flight-path order",
+"items": [
+"Fix (LOM, MKR, DME)",
+"500 Feet",
+"Minimum use height for single autopilot (See Limitations chapter)",
+"Touchdown"
+],
+"quotes": [
+{
+"text": "Fix (LOM, MKR, DME)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "max"
+}
+},
+{
+"text": "500 Feet",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "max"
+}
+},
+{
+"text": "Minimum use height for single autopilot (See Limitations chapter)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "max"
+}
+},
+{
+"text": "Touchdown",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "max"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "max"
+}
+],
+"id": "mx145b11239e",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-ILSApproachUsingHUD",
 "kind": "mcq",
 "prompt": "Flight pattern: ILS Approach Using HUD. Complete from the QRH: Note: Dual autopilot available …",
 "answer": "during 2 engine approach only.",
@@ -19424,6 +21600,144 @@
 "prio": 1
 },
 {
+"unit": "MP-InstrumentApproachUsingVNAVandHUD",
+"kind": "order",
+"prompt": "Flight pattern: Instrument Approach Using VNAV and HUD. Put these points in flight-path order",
+"items": [
+"On RADAR vectors",
+"Approaching intercept heading",
+"Intercept Heading",
+"Inbound (Approximately 2 NM)",
+"Descend to DA(H) or MDA(H)",
+"300 feet Below Missed Approach Altitude"
+],
+"quotes": [
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.14",
+"variant": "max"
+}
+},
+{
+"text": "Approaching intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.14",
+"variant": "max"
+}
+},
+{
+"text": "Intercept Heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.14",
+"variant": "max"
+}
+},
+{
+"text": "Inbound (Approximately 2 NM)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.14",
+"variant": "max"
+}
+},
+{
+"text": "Descend to DA(H) or MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.14",
+"variant": "max"
+}
+},
+{
+"text": "300 feet Below Missed Approach Altitude",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.14",
+"variant": "max"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.14",
+"variant": "max"
+}
+],
+"id": "mx784b43ae97",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-CirclingApproachUsingHUD",
+"kind": "mcq",
+"prompt": "Flight pattern: Circling Approach Using HUD. What does the pattern show at “MCP altitude / MDA(H)”?",
+"answer": "Select ALT HOLD (as needed); Set missed approach altitude; Select HDG SEL",
+"distractors": [
+"Gear down; Gear up (1 engine); Flaps 15; Flaps 10 (1 engine); Speedbrake armed",
+"Gear down (1 engine); Landing flaps (if not previously selected); Do the Landing checklist; Select/verify HUD VMC mode"
+],
+"quotes": [
+{
+"text": "MCP altitude / MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.15",
+"variant": "max"
+}
+},
+{
+"text": "Select ALT HOLD (as needed)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.15",
+"variant": "max"
+}
+},
+{
+"text": "Set missed approach altitude",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.15",
+"variant": "max"
+}
+},
+{
+"text": "Select HDG SEL",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.15",
+"variant": "max"
+}
+}
+],
+"fmt": "desc",
+"variants": [
+"max"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.15",
+"variant": "max"
+}
+],
+"id": "mxef43ed8795",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1
+},
+{
 "unit": "MP-CirclingApproachUsingHUD",
 "kind": "mcq",
 "prompt": "Flight pattern: Circling Approach Using HUD. What does the pattern show at “Configuration at MDA(H)”?",
@@ -19501,70 +21815,11 @@
 {
 "unit": "MP-CirclingApproachUsingHUD",
 "kind": "mcq",
-"prompt": "Flight pattern: Circling Approach Using HUD. What does the pattern show at “MCP altitude / MDA(H)”?",
-"answer": "Select ALT HOLD (as needed); Set missed approach altitude; Select HDG SEL",
-"distractors": [
-"Gear down; Gear up (1 engine); Flaps 15; Flaps 10 (1 engine); Speedbrake armed",
-"Gear down (1 engine); Landing flaps (if not previously selected); Do the Landing checklist; Select/verify HUD VMC mode"
-],
-"quotes": [
-{
-"text": "MCP altitude / MDA(H)",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.15",
-"variant": "max"
-}
-},
-{
-"text": "Select ALT HOLD (as needed)",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.15",
-"variant": "max"
-}
-},
-{
-"text": "Set missed approach altitude",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.15",
-"variant": "max"
-}
-},
-{
-"text": "Select HDG SEL",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.15",
-"variant": "max"
-}
-}
-],
-"fmt": "desc",
-"variants": [
-"max"
-],
-"srcs": [
-{
-"manual": "QRH",
-"ref": "MAN.2.15",
-"variant": "max"
-}
-],
-"id": "mxef43ed8795",
-"sys": "general",
-"section": "QRH maneuvers",
-"prio": 1
-},
-{
-"unit": "MP-CirclingApproachUsingHUD",
-"kind": "mcq",
 "prompt": "Flight pattern: Circling Approach Using HUD. What does the pattern show at “Turning Base”?",
 "answer": "Gear down (1 engine); Landing flaps (if not previously selected); Do the Landing checklist; Select/verify HUD VMC mode",
 "distractors": [
-"Gear down; Gear up (1 engine); Flaps 15; Flaps 10 (1 engine); Speedbrake armed",
-"Select ALT HOLD (as needed); Set missed approach altitude; Select HDG SEL"
+"Select ALT HOLD (as needed); Set missed approach altitude; Select HDG SEL",
+"Gear down; Gear up (1 engine); Flaps 15; Flaps 10 (1 engine); Speedbrake armed"
 ],
 "quotes": [
 {
@@ -19630,8 +21885,8 @@
 "prompt": "Flight pattern: Circling Approach Using HUD. What does the pattern show at “Intercepting landing profile”?",
 "answer": "Disengage autopilot and autothrottle",
 "distractors": [
-"Gear down; Gear up (1 engine); Flaps 15; Flaps 10 (1 engine); Speedbrake armed",
-"Select ALT HOLD (as needed); Set missed approach altitude; Select HDG SEL"
+"Select ALT HOLD (as needed); Set missed approach altitude; Select HDG SEL",
+"Gear down; Gear up (1 engine); Flaps 15; Flaps 10 (1 engine); Speedbrake armed"
 ],
 "quotes": [
 {
@@ -19666,6 +21921,67 @@
 "sys": "general",
 "section": "QRH maneuvers",
 "prio": 1
+},
+{
+"unit": "MP-CirclingApproachUsingHUD",
+"kind": "order",
+"prompt": "Flight pattern: Circling Approach Using HUD. Put these points in flight-path order",
+"items": [
+"MCP altitude / MDA(H)",
+"Configuration at MDA(H)",
+"Turning Base",
+"Intercepting landing profile"
+],
+"quotes": [
+{
+"text": "MCP altitude / MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.15",
+"variant": "max"
+}
+},
+{
+"text": "Configuration at MDA(H)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.15",
+"variant": "max"
+}
+},
+{
+"text": "Turning Base",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.15",
+"variant": "max"
+}
+},
+{
+"text": "Intercepting landing profile",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.15",
+"variant": "max"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.15",
+"variant": "max"
+}
+],
+"id": "mx777c3aa51e",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
 },
 {
 "unit": "MP-CirclingApproachUsingHUD",
@@ -19913,6 +22229,67 @@
 "sys": "general",
 "section": "QRH maneuvers",
 "prio": 1
+},
+{
+"unit": "MP-VisualTrafficPatternUsingHUD",
+"kind": "order",
+"prompt": "Flight pattern: Visual Traffic Pattern Using HUD. Put these points in flight-path order",
+"items": [
+"Entering downwind",
+"Before turning base",
+"Base",
+"700 - 500 FT"
+],
+"quotes": [
+{
+"text": "Entering downwind",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.16",
+"variant": "max"
+}
+},
+{
+"text": "Before turning base",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.16",
+"variant": "max"
+}
+},
+{
+"text": "Base",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.16",
+"variant": "max"
+}
+},
+{
+"text": "700 - 500 FT",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.16",
+"variant": "max"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"max"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.16",
+"variant": "max"
+}
+],
+"id": "mx02f1a2fb6f",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
 },
 {
 "unit": "MN1",
@@ -21748,6 +24125,57 @@
 {
 "unit": "MP-Takeoff",
 "kind": "mcq",
+"prompt": "Flight pattern: Takeoff (QRH MAN.2.2 version). What does the pattern show at “Thrust set”?",
+"answer": "Manually advance thrust to stabilize; Push TO/GA",
+"distractors": [
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
+"Rotate"
+],
+"quotes": [
+{
+"text": "Thrust set",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "ng"
+}
+},
+{
+"text": "Manually advance thrust to stabilize",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "ng"
+}
+},
+{
+"text": "Push TO/GA",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "ng"
+}
+}
+],
+"fmt": "desc",
+"variants": [
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "ng"
+}
+],
+"id": "mx34c3a53a63",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1
+},
+{
+"unit": "MP-Takeoff",
+"kind": "mcq",
 "prompt": "Flight pattern: Takeoff (QRH MAN.2.2 version). What does the pattern show at “Takeoff roll”?",
 "answer": "Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
 "distractors": [
@@ -21807,62 +24235,11 @@
 {
 "unit": "MP-Takeoff",
 "kind": "mcq",
-"prompt": "Flight pattern: Takeoff (QRH MAN.2.2 version). What does the pattern show at “Thrust set”?",
-"answer": "Manually advance thrust to stabilize; Push TO/GA",
-"distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Rotate"
-],
-"quotes": [
-{
-"text": "Thrust set",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.2",
-"variant": "ng"
-}
-},
-{
-"text": "Manually advance thrust to stabilize",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.2",
-"variant": "ng"
-}
-},
-{
-"text": "Push TO/GA",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.2",
-"variant": "ng"
-}
-}
-],
-"fmt": "desc",
-"variants": [
-"ng"
-],
-"srcs": [
-{
-"manual": "QRH",
-"ref": "MAN.2.2",
-"variant": "ng"
-}
-],
-"id": "mx34c3a53a63",
-"sys": "general",
-"section": "QRH maneuvers",
-"prio": 1
-},
-{
-"unit": "MP-Takeoff",
-"kind": "mcq",
 "prompt": "Flight pattern: Takeoff (QRH MAN.2.2 version). What does the pattern show at “VR”?",
 "answer": "Rotate",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -21904,8 +24281,8 @@
 "prompt": "Flight pattern: Takeoff (QRH MAN.2.2 version). What does the pattern show at “Positive rate of climb”?",
 "answer": "Retract gear",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -21947,8 +24324,8 @@
 "prompt": "Flight pattern: Takeoff (QRH MAN.2.2 version). What does the pattern show at “Above 400 feet RA”?",
 "answer": "Select or verify roll mode; Verify VNAV engaged",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -21998,8 +24375,8 @@
 "prompt": "Flight pattern: Takeoff (QRH MAN.2.2 version). What does the pattern show at “Initial climb speed”?",
 "answer": "V2+15 to V2+25 knots, or V2 to V2+20 knots (1 engine)",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -22041,8 +24418,8 @@
 "prompt": "Flight pattern: Takeoff (QRH MAN.2.2 version). What does the pattern show at “Thrust reduction height”?",
 "answer": "Verify climb thrust (2 engine)",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -22084,8 +24461,8 @@
 "prompt": "Flight pattern: Takeoff (QRH MAN.2.2 version). What does the pattern show at “Acceleration height”?",
 "answer": "Verify acceleration (2 engine); Retract flaps on schedule",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -22135,8 +24512,8 @@
 "prompt": "Flight pattern: Takeoff (QRH MAN.2.2 version). What does the pattern show at “Flaps up”?",
 "answer": "Select CON thrust (1 engine); Do the NNC (as needed); Do the After Takeoff checklist",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -22187,6 +24564,137 @@
 "sys": "general",
 "section": "QRH maneuvers",
 "prio": 1
+},
+{
+"unit": "MP-Takeoff",
+"kind": "order",
+"prompt": "Flight pattern: Takeoff (QRH MAN.2.2 version). Put these points in flight-path order",
+"items": [
+"Thrust set",
+"Takeoff roll",
+"VR",
+"Positive rate of climb",
+"Above 400 feet RA",
+"Initial climb speed"
+],
+"quotes": [
+{
+"text": "Thrust set",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "ng"
+}
+},
+{
+"text": "Takeoff roll",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "ng"
+}
+},
+{
+"text": "VR",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "ng"
+}
+},
+{
+"text": "Positive rate of climb",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "ng"
+}
+},
+{
+"text": "Above 400 feet RA",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "ng"
+}
+},
+{
+"text": "Initial climb speed",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "ng"
+}
+],
+"id": "mxc056e80d2c",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-Takeoff",
+"kind": "order",
+"prompt": "Flight pattern: Takeoff (QRH MAN.2.2 version). Put these points in flight-path order",
+"items": [
+"Thrust reduction height",
+"Acceleration height",
+"Flaps up"
+],
+"quotes": [
+{
+"text": "Thrust reduction height",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "ng"
+}
+},
+{
+"text": "Acceleration height",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "ng"
+}
+},
+{
+"text": "Flaps up",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.2",
+"variant": "ng"
+}
+],
+"id": "mxb72a0f4551",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
 },
 {
 "unit": "MP-Takeoff",
@@ -22261,6 +24769,57 @@
 {
 "unit": "MP-Takeoff",
 "kind": "mcq",
+"prompt": "Flight pattern: Takeoff (QRH MAN.2.1 version). What does the pattern show at “Thrust set”?",
+"answer": "Manually advance thrust to stabilize; Push TO/GA",
+"distractors": [
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
+"Rotate"
+],
+"quotes": [
+{
+"text": "Thrust set",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "ng"
+}
+},
+{
+"text": "Manually advance thrust to stabilize",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "ng"
+}
+},
+{
+"text": "Push TO/GA",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "ng"
+}
+}
+],
+"fmt": "desc",
+"variants": [
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "ng"
+}
+],
+"id": "mx789318bc59",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1
+},
+{
+"unit": "MP-Takeoff",
+"kind": "mcq",
 "prompt": "Flight pattern: Takeoff (QRH MAN.2.1 version). What does the pattern show at “Takeoff roll”?",
 "answer": "Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
 "distractors": [
@@ -22320,62 +24879,11 @@
 {
 "unit": "MP-Takeoff",
 "kind": "mcq",
-"prompt": "Flight pattern: Takeoff (QRH MAN.2.1 version). What does the pattern show at “Thrust set”?",
-"answer": "Manually advance thrust to stabilize; Push TO/GA",
-"distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Rotate"
-],
-"quotes": [
-{
-"text": "Thrust set",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.1",
-"variant": "ng"
-}
-},
-{
-"text": "Manually advance thrust to stabilize",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.1",
-"variant": "ng"
-}
-},
-{
-"text": "Push TO/GA",
-"src": {
-"manual": "QRH",
-"ref": "MAN.2.1",
-"variant": "ng"
-}
-}
-],
-"fmt": "desc",
-"variants": [
-"ng"
-],
-"srcs": [
-{
-"manual": "QRH",
-"ref": "MAN.2.1",
-"variant": "ng"
-}
-],
-"id": "mx789318bc59",
-"sys": "general",
-"section": "QRH maneuvers",
-"prio": 1
-},
-{
-"unit": "MP-Takeoff",
-"kind": "mcq",
 "prompt": "Flight pattern: Takeoff (QRH MAN.2.1 version). What does the pattern show at “VR”?",
 "answer": "Rotate",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -22417,8 +24925,8 @@
 "prompt": "Flight pattern: Takeoff (QRH MAN.2.1 version). What does the pattern show at “Positive rate of climb”?",
 "answer": "Retract gear",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -22460,8 +24968,8 @@
 "prompt": "Flight pattern: Takeoff (QRH MAN.2.1 version). What does the pattern show at “Above 400 feet RA”?",
 "answer": "Select or verify roll mode",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -22503,8 +25011,8 @@
 "prompt": "Flight pattern: Takeoff (QRH MAN.2.1 version). What does the pattern show at “Initial climb speed”?",
 "answer": "V2+15 to V2+25 knots, or V2 to V2+20 knots (1 engine)",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -22546,8 +25054,8 @@
 "prompt": "Flight pattern: Takeoff (QRH MAN.2.1 version). What does the pattern show at “Thrust reduction height”?",
 "answer": "Select or verify climb thrust (2 engine)",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -22589,8 +25097,8 @@
 "prompt": "Flight pattern: Takeoff (QRH MAN.2.1 version). What does the pattern show at “Acceleration height”?",
 "answer": "Set flaps up maneuvering speed; Retract flaps on schedule",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -22640,8 +25148,8 @@
 "prompt": "Flight pattern: Takeoff (QRH MAN.2.1 version). What does the pattern show at “Flaps up”?",
 "answer": "Select VNAV (2 engine); At flaps up speed, select LVL CHG (1 engine); Select CON thrust (1 engine); Do the NNC (as needed); Do the After Takeoff checklist",
 "distractors": [
-"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure",
-"Manually advance thrust to stabilize; Push TO/GA"
+"Manually advance thrust to stabilize; Push TO/GA",
+"Set takeoff thrust by 60 knots; Monitor airspeed; Maintain light forward pressure"
 ],
 "quotes": [
 {
@@ -22708,6 +25216,137 @@
 "sys": "general",
 "section": "QRH maneuvers",
 "prio": 1
+},
+{
+"unit": "MP-Takeoff",
+"kind": "order",
+"prompt": "Flight pattern: Takeoff (QRH MAN.2.1 version). Put these points in flight-path order",
+"items": [
+"Thrust set",
+"Takeoff roll",
+"VR",
+"Positive rate of climb",
+"Above 400 feet RA",
+"Initial climb speed"
+],
+"quotes": [
+{
+"text": "Thrust set",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "ng"
+}
+},
+{
+"text": "Takeoff roll",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "ng"
+}
+},
+{
+"text": "VR",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "ng"
+}
+},
+{
+"text": "Positive rate of climb",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "ng"
+}
+},
+{
+"text": "Above 400 feet RA",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "ng"
+}
+},
+{
+"text": "Initial climb speed",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "ng"
+}
+],
+"id": "mx7fa1f82d63",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-Takeoff",
+"kind": "order",
+"prompt": "Flight pattern: Takeoff (QRH MAN.2.1 version). Put these points in flight-path order",
+"items": [
+"Thrust reduction height",
+"Acceleration height",
+"Flaps up"
+],
+"quotes": [
+{
+"text": "Thrust reduction height",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "ng"
+}
+},
+{
+"text": "Acceleration height",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "ng"
+}
+},
+{
+"text": "Flaps up",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.1",
+"variant": "ng"
+}
+],
+"id": "mx987f659926",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
 },
 {
 "unit": "MP-Takeoff",
@@ -23326,6 +25965,155 @@
 },
 {
 "unit": "MP-ILSApproachFailPassive",
+"kind": "order",
+"prompt": "Flight pattern: ILS Approach - Fail Passive. Put these points in flight-path order",
+"items": [
+"On RADAR vectors",
+"Enroute to fix",
+"Approaching intercept heading",
+"Intercept heading",
+"Localizer capture",
+"Glideslope alive"
+],
+"quotes": [
+{
+"text": "On RADAR vectors",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "ng"
+}
+},
+{
+"text": "Enroute to fix",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "ng"
+}
+},
+{
+"text": "Approaching intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "ng"
+}
+},
+{
+"text": "Intercept heading",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "ng"
+}
+},
+{
+"text": "Localizer capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "ng"
+}
+},
+{
+"text": "Glideslope alive",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "ng"
+}
+],
+"id": "mxc7831a59d1",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-ILSApproachFailPassive",
+"kind": "order",
+"prompt": "Flight pattern: ILS Approach - Fail Passive. Put these points in flight-path order",
+"items": [
+"Glideslope capture",
+"Fix (LOM, MKR, DME)",
+"500 feet",
+"Minimum use height for single autopilot (see limitations chapter)",
+"Touchdown"
+],
+"quotes": [
+{
+"text": "Glideslope capture",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "ng"
+}
+},
+{
+"text": "Fix (LOM, MKR, DME)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "ng"
+}
+},
+{
+"text": "500 feet",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "ng"
+}
+},
+{
+"text": "Minimum use height for single autopilot (see limitations chapter)",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "ng"
+}
+},
+{
+"text": "Touchdown",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.5",
+"variant": "ng"
+}
+],
+"id": "mxc1581836a5",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-ILSApproachFailPassive",
 "kind": "mcq",
 "prompt": "Flight pattern: ILS Approach - Fail Passive. Complete from the QRH: NOTE: Dual autopilot available …",
 "answer": "during 2 engine approach only.",
@@ -23723,6 +26511,76 @@
 },
 {
 "unit": "MP-GoAroundandMissedApproach",
+"kind": "order",
+"prompt": "Flight pattern: Go–Around and Missed Approach (QRH MAN.2.13 version). Put these points in flight-path order",
+"items": [
+"Initiation",
+"Above 400 feet RA",
+"Acceleration height",
+"After flaps retracted and at or above flap maneuver speed",
+"For a manual go-around:"
+],
+"quotes": [
+{
+"text": "Initiation",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "ng"
+}
+},
+{
+"text": "Above 400 feet RA",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "ng"
+}
+},
+{
+"text": "Acceleration height",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "ng"
+}
+},
+{
+"text": "After flaps retracted and at or above flap maneuver speed",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "ng"
+}
+},
+{
+"text": "For a manual go-around:",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.13",
+"variant": "ng"
+}
+],
+"id": "mx8354e3e66d",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
+},
+{
+"unit": "MP-GoAroundandMissedApproach",
 "kind": "mcq",
 "prompt": "Flight pattern: Go–Around and Missed Approach (QRH MAN.2.13 version). Complete from the QRH: Note: Any time the airspeed is below the …",
 "answer": "top of the amber band, limit bank angle to 15°.",
@@ -24074,6 +26932,76 @@
 "sys": "general",
 "section": "QRH maneuvers",
 "prio": 1
+},
+{
+"unit": "MP-GoAroundandMissedApproach",
+"kind": "order",
+"prompt": "Flight pattern: Go–Around and Missed Approach (QRH MAN.2.14 version). Put these points in flight-path order",
+"items": [
+"Initiation",
+"Above 400 feet RA",
+"Acceleration height",
+"After planned flaps set and at or above flap maneuvering speed",
+"For a manual go-around:"
+],
+"quotes": [
+{
+"text": "Initiation",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.14",
+"variant": "ng"
+}
+},
+{
+"text": "Above 400 feet RA",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.14",
+"variant": "ng"
+}
+},
+{
+"text": "Acceleration height",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.14",
+"variant": "ng"
+}
+},
+{
+"text": "After planned flaps set and at or above flap maneuvering speed",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.14",
+"variant": "ng"
+}
+},
+{
+"text": "For a manual go-around:",
+"src": {
+"manual": "QRH",
+"ref": "MAN.2.14",
+"variant": "ng"
+}
+}
+],
+"fmt": "order",
+"variants": [
+"ng"
+],
+"srcs": [
+{
+"manual": "QRH",
+"ref": "MAN.2.14",
+"variant": "ng"
+}
+],
+"id": "mxb32ece3620",
+"sys": "general",
+"section": "QRH maneuvers",
+"prio": 1,
+"distractors": []
 },
 {
 "unit": "MP-GoAroundandMissedApproach",
