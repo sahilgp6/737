@@ -105,12 +105,12 @@ def build(v):
             for snt in sentences(e['t']):
                 if snt is sentences(e['t'])[-1] or snt == sentences(e['t'])[-1]:
                     if n + 1 < len(E) and E[n + 1][3]['k'] == 'li': last_lead[(man, sub)] = snt; continue
-                cards.append({'man': man, 'ctx': ctx, 'type': 'sent', 'text': snt, 'src': src})
+                cards.append({'man': man, 'sub': sub, 'ctx': ctx, 'type': 'sent', 'text': snt, 'src': src})
         elif e['k'] == 'li':
             if TAIL.search(e['t']): continue
             lead = last_lead.get((man, sub))
-            if lead: lists.append((man, ctx, lead, e['t'], src))
-            else: cards.append({'man': man, 'ctx': ctx, 'type': 'sent', 'text': e['t'], 'src': src})
+            if lead: lists.append((man, ctx, lead, e['t'], src, sub))
+            else: cards.append({'man': man, 'sub': sub, 'ctx': ctx, 'type': 'sent', 'text': e['t'], 'src': src})
         elif e['k'] == 'table':
             who = e['who']; L0, L1 = e['cols']
             for side, col in ((0, L0), (1, L1)):
@@ -120,17 +120,17 @@ def build(v):
                     if len(acts) >= 2 and len(set(acts)) == len(acts):
                         for k in range(0, len(acts), 6):
                             part = acts[k:k + 6]
-                            if len(part) >= 2: cards.append({'man': man, 'ctx': ctx + (f', {phase}' if phase else ''), 'type': 'order', 'who': who[side], 'items': part, 'src': src})
-                            else: cards.append({'man': man, 'ctx': ctx, 'type': 'who', 'who': who, 'side': side, 'text': part[0], 'src': src})
+                            if len(part) >= 2: cards.append({'man': man, 'sub': sub, 'ctx': ctx + (f', {phase}' if phase else ''), 'type': 'order', 'who': who[side], 'items': part, 'src': src})
+                            else: cards.append({'man': man, 'sub': sub, 'ctx': ctx, 'type': 'who', 'who': who, 'side': side, 'text': part[0], 'src': src})
                     else:
-                        for a in dict.fromkeys(acts): cards.append({'man': man, 'ctx': ctx, 'type': 'who', 'who': who, 'side': side, 'text': a, 'src': src})
+                        for a in dict.fromkeys(acts): cards.append({'man': man, 'sub': sub, 'ctx': ctx, 'type': 'who', 'who': who, 'side': side, 'text': a, 'src': src})
                 for it in col:
                     if TAIL.search(it['t']): continue
-                    if it['span']: cards.append({'man': man, 'ctx': ctx, 'type': 'sent', 'text': it['t'], 'src': src}); continue
+                    if it['span']: cards.append({'man': man, 'sub': sub, 'ctx': ctx, 'type': 'sent', 'text': it['t'], 'src': src}); continue
                     if side == 0 and (it['t'].endswith(':') or re.fullmatch(r'[A-Z ]{6,}', it['t'])):
                         flush(); chunk = []; phase = it['t'].rstrip(':'); continue
-                    if side == 0 and 'following' in phase: lists.append((man, ctx + f' ({who[0]})', phase + ':', it['t'], src)); continue
-                    if side == 1: cards.append({'man': man, 'ctx': ctx, 'type': 'who', 'who': who, 'side': 1, 'text': it['t'], 'src': src}); continue
+                    if side == 0 and 'following' in phase: lists.append((man, ctx + f' ({who[0]})', phase + ':', it['t'], src, sub)); continue
+                    if side == 1: cards.append({'man': man, 'sub': sub, 'ctx': ctx, 'type': 'who', 'who': who, 'side': 1, 'text': it['t'], 'src': src}); continue
                     chunk.append(it)
                 if side == 0: flush()
     # who cards: drop an action that the other pilot also has in the same table context
@@ -227,7 +227,7 @@ def fp_data(v):
     base = {p['title']: p for p in FP.values()}
     import copy
     def cp(t): return copy.deepcopy(base[t])
-    ng['MAN.2.2'] = cp('Takeoff'); ng['MAN.2.2']['version'] = 'QRH MAN.2.2 version'
+    ng['MAN.2.2'] = cp('Takeoff')   # same as the MAX page: no version name, so the cards are shared
     t1 = cp('Takeoff'); t1['version'] = 'QRH MAN.2.1 version'
     C = {c[0]: c for c in t1['callouts']}
     C['Flaps up'][1] = ['Select VNAV (2 engine)', 'At flaps up speed, select LVL CHG (1 engine)', 'Select CON thrust (1 engine)', 'Do the NNC (as needed)', 'Do the After Takeoff checklist']
@@ -251,7 +251,7 @@ def fp_data(v):
     for c in g13['callouts']:
         if c[0] == 'Initiation': c[1][0] = 'Push TO/GA,'; c[1][2] = 'Flaps 15 or __ (flaps 1, 1 engine)'
     ng['MAN.2.13'] = g13
-    g14 = cp('Go–Around and Missed Approach'); g14['version'] = 'QRH MAN.2.14 version'
+    g14 = cp('Go–Around and Missed Approach')
     for c in g14['callouts']:
         if c[0] == 'Initiation': c[1][2] = 'Flaps 15 or __ (flaps 1, 1 engine)'
     ng['MAN.2.14'] = g14
@@ -274,17 +274,17 @@ def cards_for(v):
             pool = [cut(x['text'])[1] for x in allsent if x['man'] == c['man'] and x is not c] + [cut(x['text'])[1] for x in allsent if x['man'] != c['man']]
             d = pick_d(b, pool)
             if len(d) < 2: continue
-            out.append({'unit': u, 'kind': 'mcq', 'prompt': f'Complete from the QRH ({pre}): {a} …', 'answer': b, 'distractors': d, 'quotes': [{'text': c['text'], 'src': src(c)}], 'fmt': 'desc'})
+            out.append({'unit': u, 'kind': 'mcq', 'prompt': f'Complete from the QRH ({pre}): {a} …', 'answer': b, 'distractors': d, 'quotes': [{'text': c['text'], 'src': src(c)}], 'fmt': 'desc', 'part': c['sub'], 'role': 'sent'})
         elif c['type'] == 'order':
-            out.append({'unit': u, 'kind': 'order', 'prompt': f"{pre}. {c['who']}: put the actions in the QRH order", 'items': c['items'], 'quotes': [{'text': i, 'src': src(c)} for i in c['items']], 'fmt': 'order'})
+            out.append({'unit': u, 'kind': 'order', 'prompt': f"{pre}. {c['who']}: put the actions in the QRH order", 'items': c['items'], 'quotes': [{'text': i, 'src': src(c)} for i in c['items']], 'fmt': 'order', 'part': c['sub'], 'role': 'pf'})
         elif c['type'] == 'who':
-            w = c['who']; out.append({'unit': u, 'kind': 'mcq', 'prompt': f"{pre}. Who does this? “{c['text']}”", 'answer': w[c['side']], 'distractors': [w[1 - c['side']]], 'quotes': [{'text': c['text'], 'src': src(c)}], 'fmt': 'desc'})
-    for man, ctx, lead, item, s in lists:
+            w = c['who']; out.append({'unit': u, 'kind': 'mcq', 'prompt': f"{pre}. Who does this? “{c['text']}”", 'answer': w[c['side']], 'distractors': [w[1 - c['side']]], 'quotes': [{'text': c['text'], 'src': src(c)}], 'fmt': 'desc', 'part': c['sub'], 'role': 'pm' if c['side'] else 'pf'})
+    for man, ctx, lead, item, s, sub in lists:
         other = [x[3] for x in lists if x[0] != man]
         mine = {x[3].lower() for x in lists if x[2] == lead and x[1] == ctx}
         d = pick_d(item, [o for o in other if o.lower() not in mine])
         if len(d) < 2: continue
-        out.append({'unit': UNITS[man], 'kind': 'mcq', 'prompt': f'{ctx}. {lead} Which one is on this list?', 'answer': item, 'distractors': d, 'quotes': [{'text': lead, 'src': s}, {'text': item, 'src': s}], 'fmt': 'desc'})
+        out.append({'unit': UNITS[man], 'kind': 'mcq', 'prompt': f'{ctx}. {lead} Which one is on this list?', 'answer': item, 'distractors': d, 'quotes': [{'text': lead, 'src': s}, {'text': item, 'src': s}], 'fmt': 'desc', 'part': sub, 'role': 'list'})
     # flight patterns
     for ref, p in fp_data(v).items():
         name = p['title'] + (f" ({p['version']})" if p.get('version') else ''); u = 'MP-' + re.sub(r'[^A-Za-z0-9]+', '', p['title'])
@@ -294,16 +294,16 @@ def cards_for(v):
             d = pick_d(j, [x for tt, x in joined if tt != t])
             if len(d) < 2: continue
             out.append({'unit': u, 'kind': 'mcq', 'prompt': f'Flight pattern: {name}. What does the pattern show at “{t}”?', 'answer': j, 'distractors': d,
-                        'quotes': [{'text': t, 'src': s}] + [{'text': i, 'src': s} for i in dict(p['callouts'])[t]], 'fmt': 'desc', 'title': p['title']})
+                        'quotes': [{'text': t, 'src': s}] + [{'text': i, 'src': s} for i in dict(p['callouts'])[t]], 'fmt': 'desc', 'title': p['title'], 'part': name, 'role': 'pt'})
         titles = [t for t, _ in p['callouts']]
         if len(titles) >= 3:
             for k in range(0, len(titles), 6):
                 part = titles[k:k + 6]
-                if len(part) >= 2: out.append({'unit': u, 'kind': 'order', 'prompt': f'Flight pattern: {name}. Put these points in flight-path order', 'items': part, 'quotes': [{'text': t, 'src': s} for t in part], 'fmt': 'order', 'title': p['title']})
+                if len(part) >= 2: out.append({'unit': u, 'kind': 'order', 'prompt': f'Flight pattern: {name}. Put these points in flight-path order', 'items': part, 'quotes': [{'text': t, 'src': s} for t in part], 'fmt': 'order', 'title': p['title'], 'part': name, 'role': 'path'})
         for n in p['notes']:
             a, b = cut(n); pool = [cut(x)[1] for q in fp_data(v).values() for x in q['notes'] if x != n] + [j for _, j in joined]
             d = pick_d(b, pool)
-            out.append({'unit': u, 'kind': 'mcq', 'prompt': f'Flight pattern: {name}. Complete from the QRH: {a} …', 'answer': b, 'distractors': d, 'quotes': [{'text': n, 'src': s}], 'fmt': 'desc', 'title': p['title']})
+            out.append({'unit': u, 'kind': 'mcq', 'prompt': f'Flight pattern: {name}. Complete from the QRH: {a} …', 'answer': b, 'distractors': d, 'quotes': [{'text': n, 'src': s}], 'fmt': 'desc', 'title': p['title'], 'part': name, 'role': 'sent'})
     return out
 def main():
     allc = {}
@@ -320,6 +320,12 @@ def main():
         t = c.pop('title', None)
         if c['unit'].startswith('MP-'): topics[c['unit']] = 'QRH flight pattern: ' + t
         cards.append(c)
+    first = {}
+    for v in ('max', 'ng'):   # QRH part order: the order the parts appear in the manual
+        for k, (man, sub, ref, e) in enumerate(maneuvers(v)): first.setdefault((UNITS[man], sub), (int(ref.split('.')[1] == '1'), float(ref.split('.')[-1]), k))
+        for ref, p in fp_data(v).items(): first.setdefault(('MP-' + re.sub(r'[^A-Za-z0-9]+', '', p['title']), p['title'] + (f" ({p['version']})" if p.get('version') else '')), (2, float(ref.split('.')[-1]), 0))
+    for i, c in enumerate(cards): first.setdefault((c['unit'], c['part']), (9, 0, i))
+    cards = [c for _, c in sorted(enumerate(cards), key=lambda x: (first[(x[1]['unit'], x[1]['part'])], x[0]))]   # each QRH part together, in order
     json.dump(cards, open(os.path.join(ROOT, 'content/verified/facts/maneuvers.json'), 'w'), ensure_ascii=False, indent=0)
     names = {v: k for k, v in UNITS.items()}
     T = [{'id': u, 'system': 'all', 'title': ('QRH maneuvers: introduction' if u == 'MN0' else 'QRH maneuver: ' + names[u])} for u in sorted(names)] + [{'id': u, 'system': 'all', 'title': t} for u, t in topics.items()]

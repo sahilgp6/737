@@ -245,8 +245,23 @@ def topic_parts(K, V):
         if not fs: continue
         # about 30 facts a unit: a big topic becomes parts, in manual order
         n = -(-len(fs) // 30); sz = -(-len(fs) // n)
+        chunks = [fs[i * sz:(i + 1) * sz] for i in range(n)]
+        FP_ = {f['id']: f.get('part') for f in FACTS}
+        if n > 1 and all(FP_.get(x) is not None for x in fs):   # QRH maneuver parts stay whole inside one unit
+            groups = []
+            for x in fs:
+                if groups and FP_[groups[-1][0]] == FP_[x]: groups[-1].append(x)
+                else: groups.append([x])
+            chunks = [[]]
+            for g in groups:
+                if chunks[-1] and len(chunks[-1]) + len(g) > sz + 6: chunks.append([])
+                chunks[-1] += g
+            while len(chunks) > 1 and min(len(c) for c in chunks) < 8:   # no tiny units
+                k = min(range(len(chunks)), key=lambda i: len(chunks[i])); j = k + 1 if k + 1 < len(chunks) else k - 1
+                a_, b_ = sorted((k, j)); chunks[a_:b_ + 1] = [chunks[a_] + chunks[b_]]
+            n = len(chunks)
         for i in range(n):
-            us.append({'kind': 'topic', 'id': t['id'] + (f'-{i + 1}' if n > 1 else '') + ('' if V == 'both' else f'-{V}'), 'title': t['title'] + (f' ({i + 1} of {n})' if n > 1 else ''), 'facts': fs[i * sz:(i + 1) * sz]})
+            us.append({'kind': 'topic', 'id': t['id'] + (f'-{i + 1}' if n > 1 else '') + ('' if V == 'both' else f'-{V}'), 'title': t['title'] + (f' ({i + 1} of {n})' if n > 1 else ''), 'facts': chunks[i]})
     return [{'title': 'Procedures, technique and dispatch', 'units': us}] if us else []
 def ptasks(base, V):
     return [t['id'] for t in PTASKS if t.get('lesson') == base and (V == 'both' or V in t['variants'])]

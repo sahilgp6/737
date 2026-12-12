@@ -437,7 +437,7 @@ async function runLesson(id, u = null) {
   steps.push({ teach: () => teach(S, `<div class="k">Takeaways</div><div class="list">${l.takeaways.map(t => `<div class="li"><span class="n">✓</span><span>${esc(t)}</span></div>`).join('')}</div>${l.ties.length ? `<p class="muted" style="margin-top:12px">On the panel:</p>${l.ties.map(t => `<button class="chip" data-item="${t}">${esc(shortName(D.items.get(t)?.title || t))}</button>`).join('')}` : ''}`) });
   (l.check || []).forEach((c, i) => steps.push({ ask: () => ({ label: 'Check', q: c.prompt, options: c.options, correct: c.correct, src: l.builtFrom?.[0] }), onAnswer: (ok, t) => { if (!t) grade(`chk:${l.id}:${i}`, ok ? Rating.Good : Rating.Again); } }));
   steps.push(...await lessonExtras(S, u, l.title, (l.variants || []).length === 1 ? l.variants[0] : null));
-  const r = await runQueue(S, steps);
+  const r = await runQueue(S, steps); await recapStep(S, LESSON_MISSES).teach(); LESSON_MISSES = [];
   const items = l.ties.filter(t => t.startsWith('item.') && D.items.get(t)?.[V]);
   await finishUnit(S, l.id, l.title, r.asked ? `Right first time: ${r.firstRight} of ${r.asked}.` : '', [...items.flatMap(t => [`c2i:${t}:${V}`, `i2c:${t}:${V}`]), ...(l.check || []).map((_, i) => `chk:${l.id}:${i}`)]);
 }
@@ -520,6 +520,55 @@ async function manTeach(S, u) {
   }
   return steps;
 }
+// ---------- flow inside a unit: teach a section, then check it, easy to hard; recap the misses at the end ----------
+const ROLE_RANK = { list: 0, pt: 0, pf: 1, pm: 2, sent: 3, path: 4 };
+const factRank = f => f.role ? ROLE_RANK[f.role] ?? 3 : f.kind === 'order' ? 4 : { logic: 1, desc: 1, value: 2, mel: 3 }[f.fmt] ?? 2;
+const factLine = f => (f.quotes || []).map(q => q.text).filter((t, i, a) => a.indexOf(t) === i).join(' ') || f.text || '';
+const secTitle = f => f.part != null ? f.part : (f.section || '').replace(/^Training manual: /, 'FCTM: ');
+// order a section: easy to hard, story order kept inside a rank; look-alike list cards spread through the section, the first one first
+function orderSection(fs) {
+  const sorted = fs.map((f, i) => [f, i]).sort((a, b) => factRank(a[0]) - factRank(b[0]) || a[1] - b[1]).map(x => x[0]);
+  const lists = sorted.filter(f => f.role === 'list'), rest = sorted.filter(f => f.role !== 'list');
+  if (lists.length < 3 || !rest.length) return sorted;
+  const out = [lists.shift()]; const gap = (rest.length + 1) / (lists.length + 1); let k = 0;
+  rest.forEach((f, i) => { out.push(f); while (lists.length && (i + 1) >= gap * (k + 1)) { out.push(lists.shift()); k++; } });
+  return out.concat(lists);
+}
+// sections: maneuvers by QRH part, patterns by version, other facts by manual sub-heading in runs of up to 6
+function sectionize(fs) {
+  const secs = [];
+  for (const f of fs) {
+    const key = f.part != null ? 'p:' + f.part : 's:' + f.section + '|' + (f.srcs[0]?.ref || '').split('.').slice(0, 2).join('.');
+    const same = f.part != null ? secs.find(x => x.key === key) : secs[secs.length - 1];   // QRH parts: one section each; manual sub-headings: runs of up to 6
+    if (same && same.key === key && (f.part != null || same.fs.length < 6)) same.fs.push(f); else secs.push({ key, title: secTitle(f), fs: [f] });
+  }
+  return secs.map(x => ({ ...x, fs: orderSection(x.fs) }));
+}
+async function secTeachHTML(u, sec) {
+  const base = (u?.id || '').replace(/-\d+$/, '');
+  if (/^(MN|MP-)/.test(base)) {
+    const D_ = await mtData(); const vs = VF === 'both' ? ['max', 'ng'] : [VF];
+    const blocks = vs.map(v => [v, D_[v]?.[base]]).filter(x => x[1]).map(([v, data]) => [v, base.startsWith('MP-') ? data.filter(p => p.name === sec.title).map(mtPattern).join('') : data.filter(x => x.sub === sec.title).map(x => x.blocks.map(mtBlock).join('')).join('')]).filter(x => x[1]);
+    const same = blocks.length === 2 && blocks[0][1] === blocks[1][1];
+    if (blocks.length) return (same ? [blocks[0]] : blocks).map(([v, h]) => `${blocks.length === 2 && !same ? TAGS[v] : ''}${h}`).join('');
+  }
+  return `<div class="list">${sec.fs.filter((f, i, a) => a.findIndex(x => factLine(x) === factLine(f)) === i).map(f => `<div class="li"><span class="n">·</span><span>${esc(factLine(f))} ${f.srcs[0] ? srcTag(f.srcs[0]) : ''}</span></div>`).join('')}</div>`;
+}
+async function flowSteps(S, u, fs, label, misses) {
+  const secs = sectionize(fs); const steps = [];
+  for (const [i, sec] of secs.entries()) {
+    const part = `Part ${i + 1} of ${secs.length}${sec.title ? ': ' + sec.title : ''}`;
+    const html = await secTeachHTML(u, sec);
+    steps.push({ teach: () => teach(S, `<div class="k">${esc(label)} · ${esc(part)}</div>${sec.title ? `<h1>${esc(sec.title)}</h1>` : ''}${html}`, 'Check it') });
+    for (const f of sec.fs) {
+      const st = factStep(f, `${label} · Part ${i + 1} of ${secs.length}`);
+      if (st.order) steps.push({ teach: async () => { const ok = await st.teach(S); if (!ok) misses.push(f); return ok; } });
+      else steps.push({ ...st, onAnswer: (ok, tr) => { st.onAnswer?.(ok, tr); if (!tr && !ok) misses.push(f); } });
+    }
+  }
+  return steps;
+}
+const recapStep = (S, misses) => ({ teach: () => misses.length ? teach(S, `<div class="k">Recap</div><h1>To look at again</h1><p class="soft">You missed these first time. Each comes back first in your reviews.</p><div class="list">${misses.filter((f, i, a) => a.indexOf(f) === i).map(f => `<div class="li nol"><span class="n">✗</span><span>${esc(factLine(f))} ${f.srcs[0] ? srcTag(f.srcs[0]) : ''}</span></div>`).join('')}</div>`, 'Continue') : Promise.resolve() });
 // a topic unit: what it covers, then its priority facts; the rest arrive day by day in Today
 async function runTopic(u) {
   const fs = await unitFacts(u); if (!fs.length) return;
@@ -528,9 +577,9 @@ async function runTopic(u) {
   const by = Object.entries(fs.reduce((m, f) => (m[f.fmt] = (m[f.fmt] || 0) + 1, m), {}));
   const S = screen({ runner: true }); const steps = [];
   steps.push({ teach: () => teach(S, `<div class="k">From the manuals · ${esc(srcs)}</div><h1>${esc(u.title)}</h1><p style="font-size:16px">${fs.length} facts, each in the manual's own words, in manual order.${first.length < fs.length ? ` You have ${fs.length - first.length} already; ${first.length} to go.` : ''} If you stop, the unit starts again where you left it.</p><div class="list">${by.map(([k, n]) => `<div class="li"><span class="n">${n}</span><span>${esc(FMT_LABEL[k] || k)}</span></div>`).join('')}</div>`, 'Start') });
-  steps.push(...await manTeach(S, u));
-  first.forEach(f => steps.push(qStep(S, factStep(f, u.title))));
-  const r = await runQueue(S, steps);
+  const misses = [];
+  steps.push(...await flowSteps(S, u, first, u.title.replace(/ \(\d+ of \d+\)$/, ''), misses));
+  const r = await runQueue(S, steps); await recapStep(S, misses).teach();
   await finishUnit(S, u.id, u.title, `Right first time: ${r.firstRight} of ${r.asked}. Every fact in this unit is now in your spaced reviews.`, []);
 }
 // more facts from one unit, on demand (Learn) or as the daily drip (Today)
@@ -614,11 +663,14 @@ const withVStep = (v, st) => ({ teach: () => withV(v, st.teach) });
 const ptRating = ok => ok === 'hard' ? Rating.Hard : ok ? Rating.Good : Rating.Again;
 const ptStep = (S, t, label) => ({ teach: async () => { const ok = await panelTask(S, t, label); await grade(`pt:${t.id}`, ptRating(ok)); return ok === true; } });
 // a lesson's panel tasks and its priority facts, after its own checks
+let LESSON_MISSES = [];
 async function lessonExtras(S, u, label, v = null) {
   const steps = []; const T_ = await ptData();
   for (const id of u?.tasks || []) { const t = T_.get(id); if (t && (!v || t.variants.includes(v))) steps.push(ptStep(S, t, `On the panel${t.variants.length === 1 ? ' · ' + t.variants[0].toUpperCase() : ''}`)); }
   const fs = (await unitFacts(u || {})).filter(f => !v || f.variants.includes(v)); const known = await knownSet();
-  for (const f of fs.filter(f => !known.has(`fx:${f.id}`))) steps.push(qStep(S, factStep(f, `From the manuals · ${label}`)));
+  const misses = [], todo = fs.filter(f => !known.has(`fx:${f.id}`));
+  LESSON_MISSES = misses;
+  if (todo.length) steps.push(...await flowSteps(S, u, todo, `From the manuals · ${label}`, misses));
   return steps;
 }
 const sysOf = key => ALLCY().flatMap(c => c.systems).find(s => (s.checklists || []).includes(key) && (s.checklists || []).every(k => CL(k).variant === CL(key).variant));
@@ -941,7 +993,7 @@ async function runLesson2(u) {
   checks.forEach(k => steps.push({ ask: () => ({ label: 'Check', q: k.prompt, options: k.c.options, correct: k.c.correct, src: k.src }), onAnswer: (ok, t) => { if (!t) grade(k.id, ok ? Rating.Good : Rating.Again); } }));
   difs.slice(0, 4).forEach((d, i) => steps.push({ ask: () => ({ label: 'MAX or NG?', q: 'Which FCOM says this?', html: `<div class="card">“${esc(d.text)}”</div>`, options: ['MAX', 'NG', 'Both'], correct: ['MAX', 'NG', 'Both'].indexOf(d.ans), why: d.why }), onAnswer: (ok, t) => { if (!t) grade(`dif:l:${u.id}:${i}`, ok ? Rating.Good : Rating.Again); } }));
   steps.push(...await lessonExtras(S, u, A.title));
-  const r = await runQueue(S, steps);
+  const r = await runQueue(S, steps); await recapStep(S, LESSON_MISSES).teach(); LESSON_MISSES = [];
   const its = [...new Set([...A.ties, ...B.ties])].filter(t => t.startsWith('item.'));
   await finishUnit(S, u.id, A.title, r.asked ? `Right first time: ${r.firstRight} of ${r.asked}.` : '', [...checks.map(k => k.id), ...difs.slice(0, 4).map((_, i) => `dif:l:${u.id}:${i}`), ...its.flatMap(t => ['max', 'ng'].filter(v => D.items.get(t)?.[v]).map(v => `c2i:${t}:${v}`))]);
 }
