@@ -2,11 +2,13 @@
 let AC = null, OUT = null;
 const ac = () => AC || (AC = new (window.AudioContext || window.webkitAudioContext)());
 // master: volume, then a limiter so loud clicks do not crackle on a phone speaker
-const VOL = { low: .7, med: 1.6, high: 2.8 };
-export const volume = () => localStorage.getItem('fd-vol') || 'med';
-export const setVolume = v => { localStorage.setItem('fd-vol', v); if (OUT) OUT.gain.value = VOL[v] || VOL.med; };
+// volume 0 to 100 (old Low / Medium / High settings carry over)
+const OLD = { low: 25, med: 55, high: 95 };
+export const volume = () => { const v = localStorage.getItem('fd-vol'); return v == null ? 55 : OLD[v] ?? +v; };
+const gainOf = v => 3 * v / 100;
+export const setVolume = v => { localStorage.setItem('fd-vol', String(Math.round(v))); if (OUT) OUT.gain.value = gainOf(v); };
 const out = () => { if (OUT) return OUT; const c = ac(); const lim = c.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .08;
-  OUT = c.createGain(); OUT.gain.value = VOL[volume()] || VOL.med; OUT.connect(lim).connect(c.destination); return OUT; };
+  OUT = c.createGain(); OUT.gain.value = gainOf(volume()); OUT.connect(lim).connect(c.destination); return OUT; };
 const wake = () => { if (AC && AC.state === 'suspended') AC.resume(); };
 export const muted = () => localStorage.getItem('fd-mute') === '1';
 export const setMuted = m => { localStorage.setItem('fd-mute', m ? '1' : '0'); if (m) stopAlarm(); };

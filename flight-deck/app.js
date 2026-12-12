@@ -1193,7 +1193,9 @@ async function runSim(sysKey) {
     <div class="sg ${sat ? 'ok' : 'no'}">${sat ? 'SATISFACTORY' : 'DEBRIEF REQUIRED'}</div>
     ${miss.length ? `<div class="sh2">MISSED</div>${miss.map(([w, x]) => { const n = (w.match(/^Failure (\d)/) || [])[1]; return `<div class="sm">${esc(w)}<br><b>${esc(x)}</b>${n ? ` · ${sm.ref[n]}` : ''}</div>`; }).join('')}` : ''}</div>
     <div class="list">${log.map(([w, x, ok]) => `<div class="li ${ok ? 'okl' : 'nol'}"><span class="n">${ok ? '✓' : '✗'}</span><span><b>${esc(w)}</b><br>${esc(x)}</span></div>`).join('')}</div>
+    <div class="hw-copy"><button data-copy><span>Copy the debrief</span></button><b>COPY</b></div>
     <p class="muted" style="margin-top:8px">Missed items come back first in your reviews.</p>`, `<div class="grid2"><button class="btn ghost" data-again>Another</button><button class="btn amb" data-go>Done</button></div>`);
+  { const cb = $('[data-copy]', S.body); if (cb) cb.onclick = async () => { const txt = ['CHECKRIDE DEBRIEF', `AIRCRAFT: 737 ${v.toUpperCase()}`, ...fails.map((c, k) => `FAILURE ${k + 1}: ${c.title}`), `TIME TO FIRST ACTION: ${sm.tfa == null ? '---' : (sm.tfa / 1000).toFixed(1) + ' S'}`, `WRONG SWITCH TOUCHES: ${sm.wrong}`, `ITEMS RIGHT: ${okN}/${log.length}`, `GRADE: ${sat ? 'SATISFACTORY' : 'DEBRIEF REQUIRED'}`, ...miss.map(([w, x]) => `MISSED: ${w}: ${x}`)].join('\n'); try { await navigator.clipboard.writeText(txt); } catch (e) {} snd('button'); cb.parentElement.classList.add('done'); cb.querySelector('span').textContent = 'Copied'; }; }
   $('[data-go]', S.foot).onclick = () => closeS(S);
   $('[data-again]', S.foot).onclick = () => { closeS(S); setTimeout(() => runSim(sysKey), 300); };
 }
@@ -1358,15 +1360,68 @@ function openBackup() {
     const lb = await getSetting('lastBackup', 0); const n = await db.cardStates.count(); const persisted = navigator.storage?.persisted ? await navigator.storage.persisted() : false;
     S.body.innerHTML = `<div class="wrap"><h1>Your progress</h1><p class="soft">${n} cards and your finished units are stored only on this device. Clearing browser data or changing phones removes them.</p>
       <p class="muted">Last backup: ${lb ? new Date(lb).toLocaleString('en-GB') : 'never'}${persisted ? ' · this browser keeps the data protected' : ''}</p>
-      <button class="btn amb" data-exp style="margin:10px 0">Save a backup file</button>
+      <div data-slot style="margin:12px 0">${hwSlotHTML('SAVE')}</div>
       <p class="muted">On iPhone, choose Save to Files or send it to your Drive.</p>
-      <label class="btn ghost" style="display:flex;align-items:center;justify-content:center;margin-top:18px">Restore from a backup file<input type="file" accept="application/json,.json" data-imp hidden></label>
+      <div style="margin-top:18px">${hwGuardHTML('RESTORE', 'Lift the guard, then push RESTORE and choose the backup file.')}<input type="file" accept="application/json,.json" data-imp hidden></div>
       <p class="muted">Restoring replaces the progress on this device with the file's.</p><div data-msg></div></div>`;
-    $('[data-exp]', S.body).onclick = async () => { if (await exportProgress()) $('[data-msg]', S.body).innerHTML = '<div class="card">Backup saved.</div>'; };
+    const sl = $('[data-slot]', S.body); $('.hw-slot-key', sl).onclick = () => hwSlot(sl, exportProgress);
+    hwGuard($('[data-guard]', S.body), () => $('[data-imp]', S.body).click());
     $('[data-imp]', S.body).onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const at = await importProgress(f); $('[data-msg]', S.body).innerHTML = `<div class="card">Restored the backup from ${esc(new Date(at).toLocaleString('en-GB'))}.</div>`; } catch (err) { $('[data-msg]', S.body).innerHTML = `<div class="card">${esc(err.message)}</div>`; } };
   })();
 }
 
+// ---------- hardware controls (Braun-style, flight deck colours only) ----------
+// guarded switch: first tap lifts the red guard, second tap acts; the guard closes again after 4 s
+function hwGuard(el, onFire) {
+  const cover = $('.hw-cover', el), btn = $('.hw-red', el); let t = 0;
+  cover.onclick = () => { snd('guard'); el.classList.add('open'); btn.disabled = false; clearTimeout(t); t = setTimeout(() => { el.classList.remove('open'); btn.disabled = true; }, 4000); };
+  btn.onclick = () => { snd('button'); clearTimeout(t); el.classList.remove('open'); btn.disabled = true; onFire(); };
+}
+const hwGuardHTML = (label, note) => `<div class="hw-guard" data-guard><div class="hw-well"><button class="hw-red" disabled>${esc(label)}</button><button class="hw-cover" aria-label="Lift the guard"><span>GUARD</span></button></div><p class="muted" style="font-size:13px;margin:6px 0 0">${esc(note)}</p></div>`;
+// rotary knob with detents and a readout
+function hwKnob(el, vals, cur, fmt, onChange) {
+  let i = Math.max(0, vals.indexOf(cur)); const dial = $('.hw-dial', el), du = $('.hw-du b', el);
+  const ang = k => -135 + 270 * (vals.length > 1 ? k / (vals.length - 1) : 0);
+  const set = (k, quiet) => { k = Math.max(0, Math.min(vals.length - 1, k)); if (k === i && !quiet) return; i = k; dial.style.transform = `rotate(${ang(i)}deg)`; du.textContent = fmt(vals[i]); $$('.hw-tick', el).forEach((t, n) => t.classList.toggle('on', n === i)); if (!quiet) { snd('knob'); onChange(vals[i]); } };
+  $('[data-dn]', el).onclick = () => set(i - 1); $('[data-up]', el).onclick = () => set(i + 1);
+  let sx = null, si = 0; dial.onpointerdown = e => { sx = e.clientX; si = i; dial.setPointerCapture(e.pointerId); };
+  dial.onpointermove = e => { if (sx != null) set(si + Math.round((e.clientX - sx) / 28)); }; dial.onpointerup = () => { sx = null; };
+  set(i, true);
+}
+const hwKnobHTML = (vals) => `<div class="hw-knob"><div class="hw-dialwrap">${vals.map((_, n) => `<i class="hw-tick" style="transform:rotate(${-135 + 270 * n / Math.max(1, vals.length - 1)}deg)"></i>`).join('')}<div class="hw-dial" role="slider" aria-label="Session length"><i></i></div></div><div><div class="hw-du"><b></b></div><div class="hw-steps"><button data-dn aria-label="Less">−</button><button data-up aria-label="More">+</button></div></div></div>`;
+// rocker: OFF / ON
+const hwRockerHTML = (on, label) => `<button class="hw-rocker" aria-pressed="${on}" aria-label="${esc(label)}"><span class="off">OFF</span><span class="on">ON</span><i></i></button>`;
+// precision slider with an LED scale and readout
+function hwSlider(el, v, onChange) {
+  const tr = $('.hw-track', el), th = $('.hw-thumb', el), du = $('.hw-sl-du', el), leds = $$('.hw-led', el);
+  const show = x => { th.style.left = x + '%'; du.textContent = String(Math.round(x)).padStart(3, ' ') + '%'; leds.forEach((l, n) => l.classList.toggle('on', n / (leds.length - 1) * 100 <= x)); };
+  const at = e => { const r = tr.getBoundingClientRect(); return Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)); };
+  let drag = false, last = v;
+  tr.onpointerdown = e => { drag = true; tr.setPointerCapture(e.pointerId); last = at(e); show(last); onChange(last, false); };
+  tr.onpointermove = e => { if (drag) { last = at(e); show(last); onChange(last, false); } };
+  tr.onpointerup = () => { drag = false; onChange(last, true); };
+  show(v);
+}
+const hwSliderHTML = () => `<div class="hw-slider"><div class="hw-leds">${Array.from({ length: 21 }, () => '<i class="hw-led"></i>').join('')}</div><div class="hw-track" role="slider" aria-label="Volume"><i class="hw-fill"></i><b class="hw-thumb"></b></div><div class="hw-scale"><span>0</span><span>50</span><span>100</span></div><div class="hw-sl-du"></div></div>`;
+// hold to confirm, with an analogue needle that sweeps while you hold
+function hwHold(el, ms, onDone) {
+  const nd = $('.hw-needle', el), lab = $('.hw-hold b', el); let t0 = 0, raf = 0, done = false;
+  const draw = p => { nd.style.transform = `rotate(${-50 + 100 * p}deg)`; };
+  const tick = () => { const p = Math.min(1, (Date.now() - t0) / ms); draw(p); if (p >= 1) { done = true; snd('button'); lab.textContent = 'DONE'; el.classList.add('fired'); onDone(); return; } raf = requestAnimationFrame(tick); };
+  const start = e => { if (done) return; e.preventDefault(); t0 = Date.now(); el.classList.add('holding'); raf = requestAnimationFrame(tick); };
+  const stop = () => { if (done) return; cancelAnimationFrame(raf); el.classList.remove('holding'); draw(0); };
+  const b = $('.hw-hold', el); b.onpointerdown = start; b.onpointerup = stop; b.onpointerleave = stop; b.onpointercancel = stop; b.oncontextmenu = e => e.preventDefault();
+  draw(0);
+}
+const hwHoldHTML = (label) => `<div class="hw-holdwrap"><button class="hw-hold"><b>${esc(label)}</b><span>HOLD 3 S</span></button><div class="hw-gauge"><svg viewBox="0 0 120 70"><path d="M12 62 A50 50 0 0 1 108 62" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"/><path d="M90 26 A50 50 0 0 1 108 62" fill="none" stroke="var(--redink)" stroke-width="3"/><text x="10" y="68" font-size="8">0</text><text x="56" y="10" font-size="8">50</text><text x="102" y="68" font-size="8">100</text></svg><i class="hw-needle"></i><i class="hw-hub"></i></div></div>`;
+// slot load: LEDs fill while it works, then STORED
+async function hwSlot(el, work) {
+  const leds = $$('.hw-sled', el), st = $('.hw-slot-st', el), btn = $('.hw-slot-key', el); el.classList.add('busy'); btn.disabled = true; st.textContent = 'SAVING';
+  let k = 0; const id = setInterval(() => { if (k < leds.length - 1) leds[k++].classList.add('amb'); }, 90);
+  const ok = await work(); clearInterval(id);
+  leds.forEach(l => { l.classList.remove('amb'); l.classList.toggle('grn', !!ok); }); st.textContent = ok ? 'STORED' : 'NOT SAVED'; el.classList.remove('busy'); btn.disabled = false; snd('button');
+}
+const hwSlotHTML = (key) => `<div class="hw-slot"><button class="hw-slot-key">↑ ${esc(key)}</button><div class="hw-slot-du"><span class="hw-slot-st">READY</span><div>${Array.from({ length: 12 }, () => '<i class="hw-sled"></i>').join('')}</div></div></div>`;
 // ---------- glare shield: system annunciators show due cards ----------
 const CH_SYS = { '2': 'press', '3': 'pitot', '7': 'engine', '8': 'fire', '10': 'pitot', '12': 'fuel' };
 const PANEL_SYS = { fuel: 'fuel', bleed: 'press', press: 'press', start: 'engine', fire: 'fire', probe: 'pitot' };
@@ -1404,19 +1459,18 @@ const glareHTML = bySys => { const lit = Object.fromEntries(Object.entries(SYS_L
   <div class="six" data-six aria-label="System annunciator panel. Push a lit light to review it. Push and hold to recall.">${[0, 1].map(side => `<div class="sixp">${SIXPACK.slice(side * 3, side * 3 + 3).flat().map(n => `<div class="lamp amber"${lit[n] ? ` data-ann="${lit[n]}"` : ''}>${n}</div>`).join('')}</div>`).join('')}</div></div>`; };
 async function openUtil() {
   const S = screen({ title: 'Settings' }); const done = await doneSet(); const pc = await pace(done); const mins = await getSetting('mins', 12); const lb = await getSetting('lastBackup', 0);
-  const draw = () => { S.body.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">Sim date</span><input type="date" data-simdate value="${pc ? pc.date : ''}" class="din"></div><p class="muted" style="margin:6px 0 0">Today paces the units to finish by this date.</p></div>
-    <div class="card"><span class="k">Session length</span><div class="seg" role="group" aria-label="Session length" style="margin-top:8px">${[5, 12, 20].map(m => `<button data-m="${m}" aria-pressed="${m === mins}">${m} min</button>`).join('')}</div></div>
-    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">Switch sounds and aural warnings</span><div class="seg" role="group" aria-label="Sound" style="max-width:150px;margin:0"><button data-snd="1" aria-pressed="${!muted()}">ON</button><button data-snd="0" aria-pressed="${muted()}">OFF</button></div></div><div class="seg" role="group" aria-label="Volume" style="margin-top:10px">${[['low', 'Low'], ['med', 'Medium'], ['high', 'High']].map(([k, n]) => `<button data-vol="${k}" aria-pressed="${volume() === k}">${n}</button>`).join('')}</div></div>
-    <button class="row" data-backup><span class="tag">SAVE</span><span><b>Back up your progress</b><br><span class="muted" style="font-size:14px">${lb ? `Last backup ${new Date(lb).toLocaleDateString('en-GB')}` : 'Never backed up'}</span></span><span class="chev">›</span></button>
+  S.body.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">Sim date</span><input type="date" data-simdate value="${pc ? pc.date : ''}" class="din"></div><p class="muted" style="margin:6px 0 0">Today paces the units to finish by this date.</p></div>
+    <div class="card"><span class="k">Session length</span><div data-knob style="margin-top:8px">${hwKnobHTML([5, 12, 20])}</div></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">Switch sounds and aural warnings</span>${hwRockerHTML(!muted(), 'Sound')}</div><div data-vol style="margin-top:12px">${hwSliderHTML()}</div></div>
+    <button class="row" data-backup><span class="tag">SAVE</span><span><b>Back up or restore your progress</b><br><span class="muted" style="font-size:14px">${lb ? `Last backup ${new Date(lb).toLocaleDateString('en-GB')}` : 'Never backed up'}</span></span><span class="chev">›</span></button>
+    <div class="card"><span class="k">Start again</span><p class="soft" style="margin:6px 0 10px">Removes every card, review and finished unit on this device. Settings stay.</p><div data-hold>${hwHoldHTML('RESET PROGRESS')}</div></div>
     <a class="row" href="../index.html"><span class="tag">QB</span><b>Question Bank</b><span class="chev">›</span></a>`;
-    $$('[data-m]', S.body).forEach(b => b.onclick = async () => { await setSetting('mins', +b.dataset.m); mins0(+b.dataset.m); });
-    $$('[data-snd]', S.body).forEach(b => b.onclick = () => { setMuted(b.dataset.snd === '0'); draw(); snd('toggle'); });
-    $$('[data-vol]', S.body).forEach(b => b.onclick = () => { setVolume(b.dataset.vol); setMuted(false); draw(); snd('knob'); });
-    $('[data-backup]', S.body).onclick = openBackup;
-    $('[data-simdate]', S.body).onchange = async e => { const v = e.target.value; if (!v) await db.settings.delete('simDate'); else { const units = uniqU(COURSE().flatMap(c => c.parts.flatMap(p => p.units))); await setSetting('simDate', { date: v, startDay: new Date(new Date().toDateString()).getTime(), startDone: units.filter(u => done.has(u.id)).length }); } render(); };
-  };
-  let m0 = mins; const mins0 = m => { m0 = m; $$('[data-m]', S.body).forEach(b => b.setAttribute('aria-pressed', +b.dataset.m === m)); render(); };
-  draw();
+  hwKnob($('[data-knob]', S.body), [5, 12, 20], mins, m => `${String(m).padStart(2, '0')} MIN`, async m => { await setSetting('mins', m); render(); });
+  const rk = $('.hw-rocker', S.body); rk.onclick = () => { const on = rk.getAttribute('aria-pressed') !== 'true'; rk.setAttribute('aria-pressed', on); setMuted(!on); if (on) snd('toggle'); };
+  hwSlider($('[data-vol]', S.body), volume(), (v, end) => { setVolume(v); if (end) { setMuted(false); rk.setAttribute('aria-pressed', true); snd('knob'); } });
+  hwHold($('[data-hold]', S.body), 3000, async () => { for (const t of ['cardStates', 'reviewLogs', 'lessonProgress']) await db[t].clear(); render(); });
+  $('[data-backup]', S.body).onclick = openBackup;
+  $('[data-simdate]', S.body).onchange = async e => { const v = e.target.value; if (!v) await db.settings.delete('simDate'); else { const units = uniqU(COURSE().flatMap(c => c.parts.flatMap(p => p.units))); await setSetting('simDate', { date: v, startDay: new Date(new Date().toDateString()).getTime(), startDone: units.filter(u => done.has(u.id)).length }); } render(); };
 }
 // personal best (hot seat): only clean runs count
 async function pbMark(key, ms, clean) {
@@ -1538,16 +1592,18 @@ async function render() {
     $$('[data-qb]', root).forEach(b => b.onclick = () => runQB(b.dataset.qb));
   }
   if (TAB === 'lookup') {
-    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">Look up</span>${varSeg()}</div><h1>Find anything</h1><input class="search" id="q" type="search" placeholder="A light, alert or QRH checklist" aria-label="Search"><div class="k" style="margin:14px 0 6px">Panels: try any switch</div><div class="grid2">${[['fuel', 'Fuel'], ['bleed', 'Bleed air'], ['press', 'Pressurization'], ['start', 'Engine start'], ['fire', 'Fire protection'], ['probe', 'Probe heat']].map(([k, t]) => `<button class="tile" data-panel="${k}"><b>${t}</b><span class="muted" style="font-size:13px">${V.toUpperCase()} panel</span></button>`).join('')}</div><button class="row" data-diffs style="margin-top:10px"><span class="tag max">MAX</span><span><b>MAX and NG differences</b><br><span class="muted" style="font-size:14px">Every difference in your cycle, side by side</span></span><span class="chev">›</span></button><div id="res"></div>
+    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">Look up</span>${varSeg()}</div><h1>Find anything</h1><div class="hw-rail"><button class="hw-rail-key" data-rail aria-label="Search">⌕</button><div class="hw-rail-du"><input class="search" id="q" type="search" placeholder="A light, alert or QRH checklist" aria-label="Search"><small data-rcount></small></div></div><div class="k" style="margin:14px 0 6px">Panels: try any switch</div><div class="grid2">${[['fuel', 'Fuel'], ['bleed', 'Bleed air'], ['press', 'Pressurization'], ['start', 'Engine start'], ['fire', 'Fire protection'], ['probe', 'Probe heat']].map(([k, t]) => `<button class="tile" data-panel="${k}"><b>${t}</b><span class="muted" style="font-size:13px">${V.toUpperCase()} panel</span></button>`).join('')}</div><button class="row" data-diffs style="margin-top:10px"><span class="tag max">MAX</span><span><b>MAX and NG differences</b><br><span class="muted" style="font-size:14px">Every difference in your cycle, side by side</span></span><span class="chev">›</span></button><div id="res"></div>
     ${cy.systems.map(s => `<h2>${esc(s.title)}</h2>${(s.checklists || []).filter(k => CL(k).verified).map(k => `<button class="row" data-fail="${k}"><span class="tag amb">QRH ${esc(CL(k).ref)}</span><span>${esc(CL(k).title)}</span><span class="chev">›</span></button>`).join('')}`).join('')}</div>`;
     root.onclick = e => { const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item); const f = e.target.closest('[data-fail]'); if (f) openFailureRef(f.dataset.fail); const pn = e.target.closest('[data-panel]'); if (pn) openPanel(pn.dataset.panel); if (e.target.closest('[data-diffs]')) openDiffs(); };
+    { const rl = $('.hw-rail', root); $('[data-rail]', root).onclick = () => { rl.classList.toggle('open'); snd('button'); if (rl.classList.contains('open')) setTimeout(() => $('#q', root).focus(), 180); }; }
     $('#q', root).oninput = e => {
-      const q = e.target.value.trim().toLowerCase(); if (q.length < 2) { $('#res', root).innerHTML = ''; return; }
+      const q = e.target.value.trim().toLowerCase(); if (q.length < 2) { $('#res', root).innerHTML = ''; const rc0 = $('[data-rcount]', root); if (rc0) rc0.textContent = ''; return; }
       // every word you type, in any order ("bleed dual" finds DUAL BLEED)
       const tk = q.split(/\s+/).filter(Boolean); const hit = t => { const h = t.toLowerCase(); return tk.every(w => h.includes(w)); };
       const cl = Object.entries(D.refs.checklists).filter(([, c]) => c.variant === V && c.verified && hit(c.title + ' ' + c.ref)).slice(0, 10).map(([k, c]) => `<button class="row" data-fail="${k}"><span class="tag amb">QRH ${esc(c.ref)}</span><span>${esc(c.title)}</span><span class="chev">›</span></button>`);
       const it = D.search.filter(r => r[3] !== 'QRH' && hit(r[1])).slice(0, 15).map(r => `<button class="row" data-item="${r[0]}"><span>${esc(r[1])}</span><span class="chev">›</span></button>`);
       $('#res', root).innerHTML = [...cl, ...it].join('') || '<p class="muted">No match.</p>';
+      const rc = $('[data-rcount]', root); if (rc) rc.textContent = `${cl.length + it.length} results`;
     };
   }
 }
