@@ -1517,7 +1517,12 @@ async function render() {
     const fc = COURSE().find(c => c.key === focus); const pc = await pace(done); const nNew = pc ? Math.max(1, Math.min(6, pc.perDay)) : 1; const nus = nextUnits(focus, done, nNew); const nu = nus[0]; const budget = Math.round(mins * 2.5);
     const pf = await pendingFacts(done, focus); const nF = 0; // facts are taught in full inside their unit const dripF = pf.slice(0, nF).map(x => x.f);
     const lb = await getSetting('lastBackup', 0); const stale = (await db.cardStates.count()) > 0 && Date.now() - lb > 7 * 864e5;
-    const tiles = COURSE().map(c => { const us = c.parts.flatMap(p => p.units).filter(unitOk); const d = us.filter(u => done.has(u.id)).length; return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === focus}" style="${c.key === focus ? 'border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}"><b>${esc(c.title)}</b><div class="prog"><i style="width:${Math.round(d / us.length * 100)}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units</span></button>`; }).join('');
+    const FT = await factsData(); const knownT = await knownSet();
+    // tile progress: finished units count in full, a started unit counts by the share of its facts already learnt
+    const tiles = COURSE().map(c => { const us = uniqU(c.parts.flatMap(p => p.units).filter(unitOk)); let d = 0, part = 0, credit = 0;
+      for (const u of us) { if (done.has(u.id)) { d++; credit++; continue; } const fs = (u.facts || []).map(id => FT.get(id)).filter(f => f && vfOk(f.variants)); const k = fs.filter(f => knownT.has(`fx:${f.id}`)).length; if (k) { part++; credit += k / fs.length; } }
+      const pct = us.length ? credit / us.length * 100 : 0;
+      return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === focus}" style="${c.key === focus ? 'border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}"><b>${esc(c.title)}</b><div class="prog"><i style="width:${pct > 0 ? Math.max(2, pct).toFixed(1) : 0}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units done${part ? ` · ${part} started` : ''} · ${Math.round(pct)}%</span></button>`; }).join('');
     PTMAP = await ptData(); await factsData(); const dueIds = await dueCards(); const bySys = {}; for (const id of dueIds) { const k = cardSys(id); if (k) bySys[k] = (bySys[k] || 0) + 1; }
     const allU = uniqU(COURSE().flatMap(c => c.parts.flatMap(p => p.units))).filter(unitOk); const ready = allU.length ? Math.round(allU.filter(u => done.has(u.id)).length / allU.length * 100) : 0;
     root.innerHTML = `<div class="wrap">
