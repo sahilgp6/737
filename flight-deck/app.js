@@ -1,7 +1,7 @@
 // Flight Deck: a guided teaching app. Learn a bit, answer at once, move on.
 // All manual text comes from data/ (built and checked by tools/build_content.py).
 import Dexie from './vendor/dexie.mjs';
-import { snd, muted, setMuted, volume, setVolume, startAlarm, stopAlarm } from './sound.js';
+import { snd, muted, setMuted, volume, setVolume, startAlarm, stopAlarm, riser } from './sound.js';
 import { fsrs, generatorParameters, createEmptyCard, Rating } from './vendor/ts-fsrs.mjs';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -1394,7 +1394,7 @@ const hwRockerHTML = (on, label) => `<button class="hw-rocker" aria-pressed="${o
 // precision slider with an LED scale and readout
 function hwSlider(el, v, onChange) {
   const tr = $('.hw-track', el), th = $('.hw-thumb', el), du = $('.hw-sl-du', el), leds = $$('.hw-led', el);
-  const show = x => { th.style.left = x + '%'; du.textContent = String(Math.round(x)).padStart(3, ' ') + '%'; leds.forEach((l, n) => l.classList.toggle('on', n / (leds.length - 1) * 100 <= x)); };
+  const show = x => { th.style.left = x + '%'; th.style.setProperty('--x', x / 100); du.textContent = String(Math.round(x)).padStart(3, ' ') + '%'; leds.forEach((l, n) => l.classList.toggle('on', n / (leds.length - 1) * 100 <= x)); };
   const at = e => { const r = tr.getBoundingClientRect(); return Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)); };
   let drag = false, last = v;
   tr.onpointerdown = e => { drag = true; tr.setPointerCapture(e.pointerId); last = at(e); show(last); onChange(last, false); };
@@ -1403,17 +1403,20 @@ function hwSlider(el, v, onChange) {
   show(v);
 }
 const hwSliderHTML = () => `<div class="hw-slider"><div class="hw-leds">${Array.from({ length: 21 }, () => '<i class="hw-led"></i>').join('')}</div><div class="hw-track" role="slider" aria-label="Volume"><i class="hw-fill"></i><b class="hw-thumb"></b></div><div class="hw-scale"><span>0</span><span>50</span><span>100</span></div><div class="hw-sl-du"></div></div>`;
-// hold to confirm, with an analogue needle that sweeps while you hold
+// hold to confirm: the needle climbs while you hold, with a rising tone; let go and it falls back
 function hwHold(el, ms, onDone) {
-  const nd = $('.hw-needle', el), lab = $('.hw-hold b', el); let t0 = 0, raf = 0, done = false;
-  const draw = p => { nd.style.transform = `rotate(${-50 + 100 * p}deg)`; };
-  const tick = () => { const p = Math.min(1, (Date.now() - t0) / ms); draw(p); if (p >= 1) { done = true; snd('button'); lab.textContent = 'DONE'; el.classList.add('fired'); onDone(); return; } raf = requestAnimationFrame(tick); };
-  const start = e => { if (done) return; e.preventDefault(); t0 = Date.now(); el.classList.add('holding'); raf = requestAnimationFrame(tick); };
-  const stop = () => { if (done) return; cancelAnimationFrame(raf); el.classList.remove('holding'); draw(0); };
+  const nd = $('.hw-ndl', el), lab = $('.hw-hold b', el), sub = $('.hw-hold span', el), du = $('.hw-gdu', el), st = $('.hw-hstat', el);
+  let t0 = 0, raf = 0, done = false, sr = null;
+  const draw = p => { nd.style.transform = `rotate(${-90 + 180 * p}deg)`; du.textContent = String(Math.round(p * 100)).padStart(3, ' '); el.classList.toggle('red', p >= .8); };
+  const tick = () => { const p = Math.min(1, (Date.now() - t0) / ms); draw(p); sr && sr.set(p);
+    if (p >= 1) { done = true; sr && sr.stop(true); el.classList.remove('holding'); el.classList.add('fired'); lab.textContent = 'PROGRESS RESET'; sub.textContent = 'DONE'; st.textContent = 'Every card, review and finished unit is cleared.'; onDone(); return; }
+    raf = requestAnimationFrame(tick); };
+  const start = e => { if (done) return; e.preventDefault(); el.classList.remove('falling'); t0 = Date.now(); el.classList.add('holding'); sub.textContent = 'KEEP HOLDING'; st.textContent = ''; sr = riser(ms); raf = requestAnimationFrame(tick); };
+  const stop = () => { if (done || !el.classList.contains('holding')) return; cancelAnimationFrame(raf); sr && sr.stop(false); sr = null; el.classList.remove('holding'); el.classList.add('falling'); draw(0); sub.textContent = 'HOLD 3 S'; st.textContent = 'Released early. Nothing was reset.'; };
   const b = $('.hw-hold', el); b.onpointerdown = start; b.onpointerup = stop; b.onpointerleave = stop; b.onpointercancel = stop; b.oncontextmenu = e => e.preventDefault();
   draw(0);
 }
-const hwHoldHTML = (label) => `<div class="hw-holdwrap"><button class="hw-hold"><b>${esc(label)}</b><span>HOLD 3 S</span></button><div class="hw-gauge"><svg viewBox="0 0 120 70"><path d="M12 62 A50 50 0 0 1 108 62" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"/><path d="M90 26 A50 50 0 0 1 108 62" fill="none" stroke="var(--redink)" stroke-width="3"/><text x="10" y="68" font-size="8">0</text><text x="56" y="10" font-size="8">50</text><text x="102" y="68" font-size="8">100</text></svg><i class="hw-needle"></i><i class="hw-hub"></i></div></div>`;
+const hwHoldHTML = (label) => `<div class="hw-holdwrap"><div class="hw-holdrow"><button class="hw-hold"><b>${esc(label)}</b><span>HOLD 3 S</span></button><div class="hw-gauge"><svg viewBox="0 0 120 74" aria-hidden="true"><path d="M12 62 A48 48 0 0 1 108 62" fill="none" stroke="#14181B" stroke-width="1" opacity=".35"/><path class="hw-gred" d="M98.8 33.8 A48 48 0 0 1 108 62" fill="none" stroke="#D8322A" stroke-width="5"/><g stroke="#14181B"><line x1="12.0" y1="62.0" x2="19.0" y2="62.0" stroke-width="1.6"/><line x1="14.3" y1="47.2" x2="18.2" y2="48.4" stroke-width="1"/><line x1="21.2" y1="33.8" x2="24.4" y2="36.1" stroke-width="1"/><line x1="31.8" y1="23.2" x2="34.1" y2="26.4" stroke-width="1"/><line x1="45.2" y1="16.3" x2="46.4" y2="20.2" stroke-width="1"/><line x1="60.0" y1="14.0" x2="60.0" y2="21.0" stroke-width="1.6"/><line x1="74.8" y1="16.3" x2="73.6" y2="20.2" stroke-width="1"/><line x1="88.2" y1="23.2" x2="85.9" y2="26.4" stroke-width="1"/><line x1="98.8" y1="33.8" x2="95.6" y2="36.1" stroke-width="1"/><line x1="105.7" y1="47.2" x2="101.8" y2="48.4" stroke-width="1"/><line x1="108.0" y1="62.0" x2="101.0" y2="62.0" stroke-width="1.6"/></g><text x="12" y="72" font-size="7" text-anchor="middle">0</text><text x="60" y="9" font-size="7" text-anchor="middle">50</text><text x="108" y="72" font-size="7" text-anchor="middle">100</text><g class="hw-ndl"><line x1="60" y1="68" x2="60" y2="19" stroke="#D8322A" stroke-width="1.8" stroke-linecap="round"/></g><circle cx="60" cy="62" r="4.5" fill="#14181B"/><circle cx="60" cy="62" r="1.5" fill="#8C8F91"/></svg><div class="hw-gdu">  0</div></div></div><p class="hw-hstat soft" aria-live="polite"></p></div>`;
 // slot load: LEDs fill while it works, then STORED
 async function hwSlot(el, work) {
   const leds = $$('.hw-sled', el), st = $('.hw-slot-st', el), btn = $('.hw-slot-key', el); el.classList.add('busy'); btn.disabled = true; st.textContent = 'SAVING';
@@ -1468,7 +1471,7 @@ async function openUtil() {
   hwKnob($('[data-knob]', S.body), [5, 12, 20], mins, m => `${String(m).padStart(2, '0')} MIN`, async m => { await setSetting('mins', m); render(); });
   const rk = $('.hw-rocker', S.body); rk.onclick = () => { const on = rk.getAttribute('aria-pressed') !== 'true'; rk.setAttribute('aria-pressed', on); setMuted(!on); if (on) snd('toggle'); };
   hwSlider($('[data-vol]', S.body), volume(), (v, end) => { setVolume(v); if (end) { setMuted(false); rk.setAttribute('aria-pressed', true); snd('knob'); } });
-  hwHold($('[data-hold]', S.body), 3000, async () => { for (const t of ['cardStates', 'reviewLogs', 'lessonProgress']) await db[t].clear(); render(); });
+  hwHold($('.hw-holdwrap', S.body), 3000, async () => { for (const t of ['cardStates', 'reviewLogs', 'lessonProgress']) await db[t].clear(); render(); });
   $('[data-backup]', S.body).onclick = openBackup;
   $('[data-simdate]', S.body).onchange = async e => { const v = e.target.value; if (!v) await db.settings.delete('simDate'); else { const units = uniqU(COURSE().flatMap(c => c.parts.flatMap(p => p.units))); await setSetting('simDate', { date: v, startDay: new Date(new Date().toDateString()).getTime(), startDone: units.filter(u => done.has(u.id)).length }); } render(); };
 }
@@ -1518,7 +1521,7 @@ async function render() {
     PTMAP = await ptData(); await factsData(); const dueIds = await dueCards(); const bySys = {}; for (const id of dueIds) { const k = cardSys(id); if (k) bySys[k] = (bySys[k] || 0) + 1; }
     const allU = uniqU(COURSE().flatMap(c => c.parts.flatMap(p => p.units))).filter(unitOk); const ready = allU.length ? Math.round(allU.filter(u => done.has(u.id)).length / allU.length * 100) : 0;
     root.innerHTML = `<div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })} · <span>${st} day streak</span></span><div style="display:flex;gap:8px;align-items:center">${vfSeg()}<button class="ibtn" data-util aria-label="Settings">${ICON.menu}</button></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k" style="min-width:0;flex:1">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })} · <span>${st} day streak</span></span><div style="display:flex;gap:8px;align-items:center;flex:none">${vfSeg()}<button class="ibtn" data-util aria-label="Settings">${ICON.menu}</button></div></div>
     <h1>${esc(cy.title)}</h1><p class="soft">${cy.systems.map(s => esc(s.title)).join(' · ')}</p>
     ${glareHTML(bySys)}
     <div class="du"><div><i>DUE</i><b>${String(due).padStart(3, '0')}</b></div><div><i>SIM</i><b>${pc ? `T-${String(pc.daysLeft).padStart(2, '0')}` : '---'}</b></div><div><i>READY</i><b>${String(ready).padStart(3, ' ')}%</b></div><p data-dustat></p></div>

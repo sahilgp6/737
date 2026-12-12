@@ -47,3 +47,23 @@ export function startAlarm(kind) {
   } catch (e) {}
 }
 export function stopAlarm() { if (alarm) { alarm.stop(); alarm = null; } }
+
+// reset gauge: a rising servo whine while the needle climbs, with a detent tick every tenth
+export function riser(ms) {
+  if (muted()) return { set() {}, stop() {} };
+  try { wake(); const c = ac(), o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
+    o.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.Q.value = 6;
+    o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(440, t + ms / 1000);
+    o2.frequency.setValueAtTime(55.5, t); o2.frequency.exponentialRampToValueAtTime(221, t + ms / 1000);
+    f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(2600, t + ms / 1000);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + .06); g.gain.linearRampToValueAtTime(.13, t + ms / 1000);
+    o.connect(f); o2.connect(f); f.connect(g).connect(out()); o.start(t); o2.start(t);
+    let lastTick = 0;
+    return {
+      set(p) { const k = Math.floor(p * 10); if (k > lastTick) { lastTick = k; noise(.012, 1800 + k * 260, 2, k >= 8 ? .28 : .16); if (navigator.vibrate) navigator.vibrate(k >= 8 ? 14 : 6); } },
+      stop(done) { const n = c.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n);
+        if (!done) { o.frequency.cancelScheduledValues(n); o.frequency.setValueAtTime(o.frequency.value, n); o.frequency.exponentialRampToValueAtTime(70, n + .35); }
+        g.gain.exponentialRampToValueAtTime(.0001, n + (done ? .05 : .35)); o.stop(n + .4); o2.stop(n + .4);
+        if (done) { tone(880, .12, .25, .03, 'triangle'); tone(1320, .22, .2, .14, 'triangle'); if (navigator.vibrate) navigator.vibrate([20, 40, 60]); } } };
+  } catch (e) { return { set() {}, stop() {} }; }
+}
