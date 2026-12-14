@@ -1515,7 +1515,7 @@ async function render() {
   if (TAB === 'today') {
     const due = (await dueCards()).length, st = await streak();
     const fc = COURSE().find(c => c.key === focus); const pc = await pace(done); const nNew = pc ? Math.max(1, Math.min(6, pc.perDay)) : 1; const nus = nextUnits(focus, done, nNew); const nu = nus[0]; const budget = Math.round(mins * 2.5);
-    const pf = await pendingFacts(done, focus); const nF = 0; // facts are taught in full inside their unit const dripF = pf.slice(0, nF).map(x => x.f);
+    const pf = await pendingFacts(done, focus); const nF = 0; const dripF = pf.slice(0, nF).map(x => x.f); // facts are taught in full inside their unit
     const lb = await getSetting('lastBackup', 0); const stale = (await db.cardStates.count()) > 0 && Date.now() - lb > 7 * 864e5;
     const FT = await factsData(); const knownT = await knownSet();
     // tile progress: finished units count in full, a started unit counts by the share of its facts already learnt
