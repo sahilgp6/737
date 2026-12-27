@@ -1498,7 +1498,7 @@ async function pace(done) {
   const known = await knownSet(); const fa = allFactIds(); const fKnown = fa.filter(id => known.has(`fx:${id}`)).length;
   return { date: sd.date, daysLeft, left, perDay, behind, total, did, fKnown, fTotal: fa.length, fDay: await factQuota() };
 }
-const nextUnits = (focus, done, n) => { const order = [COURSE().find(c => c.key === focus), ...COURSE().filter(c => c.key !== focus)]; return order.flatMap(c => c.parts.flatMap(p => p.units)).filter(u => !done.has(u.id) && unitOk(u)).slice(0, n); };
+const nextUnits = (focus, done, n) => { const order = [COURSE().find(c => c.key === focus), ...COURSE().filter(c => c.key !== focus)].filter(Boolean); return order.flatMap(c => c.parts.flatMap(p => p.units)).filter(u => !done.has(u.id) && unitOk(u)).slice(0, n); };
 async function runChain(units) { for (const u of units) { await runUnit(u); await new Promise(r => setTimeout(r, 320)); } }
 
 // ---------- tabs ----------
@@ -1514,7 +1514,7 @@ async function render() {
   root.onclick = null;
   if (TAB === 'today') {
     const due = (await dueCards()).length, st = await streak();
-    const fc = COURSE().find(c => c.key === focus); const pc = await pace(done); const nNew = pc ? Math.max(1, Math.min(6, pc.perDay)) : 1; const nus = nextUnits(focus, done, nNew); const nu = nus[0]; const budget = Math.round(mins * 2.5);
+    const fc = COURSE().find(c => c.key === focus) || COURSE()[0]; const pc = await pace(done); const nNew = pc ? Math.max(1, Math.min(6, pc.perDay)) : 1; const nus = nextUnits(fc.key, done, nNew); const nu = nus[0]; const budget = Math.round(mins * 2.5);
     const pf = await pendingFacts(done, focus); const nF = 0; const dripF = pf.slice(0, nF).map(x => x.f); // facts are taught in full inside their unit
     const lb = await getSetting('lastBackup', 0); const stale = (await db.cardStates.count()) > 0 && Date.now() - lb > 7 * 864e5;
     const FT = await factsData(); const knownT = await knownSet();
@@ -1522,7 +1522,8 @@ async function render() {
     const tiles = COURSE().map(c => { const us = uniqU(c.parts.flatMap(p => p.units).filter(unitOk)); let d = 0, part = 0, credit = 0;
       for (const u of us) { if (done.has(u.id)) { d++; credit++; continue; } const fs = (u.facts || []).map(id => FT.get(id)).filter(f => f && vfOk(f.variants)); const k = fs.filter(f => knownT.has(`fx:${f.id}`)).length; if (k) { part++; credit += k / fs.length; } }
       const pct = us.length ? credit / us.length * 100 : 0;
-      return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === focus}" style="${c.key === focus ? 'border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}"><b>${esc(c.title)}</b><div class="prog"><i style="width:${pct > 0 ? Math.max(2, pct).toFixed(1) : 0}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units done${part ? ` · ${part} started` : ''} · ${Math.round(pct)}%</span></button>`; }).join('');
+      const st_ = [c.key === 'general' ? 'grid-column:1/-1' : '', c.key === fc.key ? 'border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''].filter(Boolean).join(';');
+      return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === fc.key}"${st_ ? ` style="${st_}"` : ''}><b>${esc(c.title)}</b><div class="prog"><i style="width:${pct > 0 ? Math.max(2, pct).toFixed(1) : 0}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units done${part ? ` · ${part} started` : ''} · ${Math.round(pct)}%</span></button>`; }).join('');
     PTMAP = await ptData(); await factsData(); const dueIds = await dueCards(); const bySys = {}; for (const id of dueIds) { const k = cardSys(id); if (k) bySys[k] = (bySys[k] || 0) + 1; }
     const allU = uniqU(COURSE().flatMap(c => c.parts.flatMap(p => p.units))).filter(unitOk); const ready = allU.length ? Math.round(allU.filter(u => done.has(u.id)).length / allU.length * 100) : 0;
     root.innerHTML = `<div class="wrap">
@@ -1543,7 +1544,7 @@ async function render() {
     wireGlare(root, bySys, budget);
   }
   if (TAB === 'learn') {
-    const c = COURSE().find(x => x.key === focus); const all = c.parts.flatMap(p => p.units);
+    const c = COURSE().find(x => x.key === focus) || COURSE()[0]; const all = c.parts.flatMap(p => p.units);
     let foundNext = false, alt = 0; const out = []; const known = await knownSet(); const F = await factsData();
     const fLeft = u => (u.facts || []).filter(id => !known.has(`fx:${id}`) && vfOk(FACTS_V.get(id)));
     for (const p of c.parts) {
@@ -1561,8 +1562,8 @@ async function render() {
     }
     PTMAP = await ptData(); const weakBy = {}; await factsData(); for (const w of await weakCards()) { const k = cardSys(w.cardId); if (k) weakBy[k] = (weakBy[k] || 0) + 1; }
     const sysState = k => { const cs = COURSE().filter(x => x.key === k); const us = cs.flatMap(x => x.parts.flatMap(p => p.units)).filter(unitOk); const dn = us.filter(u => done.has(u.id)).length; return weakBy[k] ? 'amb' : !us.length || !dn ? 'dim' : dn === us.length ? 'grn' : 'mid'; };
-    const covMap = `<div class="cov" aria-label="Panel coverage">${[['fuel', 'FUEL'], ['bleed', 'BLEED AIR'], ['press', 'PRESS'], ['start', 'ENG START'], ['fire', 'FIRE'], ['probe', 'PROBE HEAT']].map(([id, n]) => { const k = PANEL_SYS[id] === 'fire' ? 'engine' : PANEL_SYS[id]; return `<button class="cv ${sysState(k)}" data-cov="${id}">${n}</button>`; }).join('')}</div><p class="muted" style="font-size:12px;margin:4px 2px 0">Panels: dim not started · white in progress · amber weak spots · green all units done. Push one to open it.</p>`;
-    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)} · ${VF === 'both' ? 'MAX and NG together' : VF.toUpperCase() + ' only'}</span>${vfSeg()}</div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${COURSE().map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === focus}" style="${x.key === focus ? 'border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}">${esc(x.title)}</button>`).join('')}</div>${covMap}<div class="rail">${out.join('')}</div><p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
+    const covMap = c.key === 'general' ? '' : `<div class="cov" aria-label="Panel coverage">${[['fuel', 'FUEL'], ['bleed', 'BLEED AIR'], ['press', 'PRESS'], ['start', 'ENG START'], ['fire', 'FIRE'], ['probe', 'PROBE HEAT']].map(([id, n]) => { const k = PANEL_SYS[id] === 'fire' ? 'engine' : PANEL_SYS[id]; return `<button class="cv ${sysState(k)}" data-cov="${id}">${n}</button>`; }).join('')}</div><p class="muted" style="font-size:12px;margin:4px 2px 0">Panels: dim not started · white in progress · amber weak spots · green all units done. Push one to open it.</p>`;
+    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)} · ${VF === 'both' ? 'MAX and NG together' : VF.toUpperCase() + ' only'}</span>${vfSeg()}</div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${COURSE().map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === c.key}" style="${x.key === c.key ? 'border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}">${esc(x.title)}</button>`).join('')}</div>${covMap}<div class="rail">${out.join('')}</div><p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
     $$('[data-u]', root).forEach(b => b.onclick = () => runUnit(all.find(u => u.id === b.dataset.u)));
     $$('[data-cov]', root).forEach(b => b.onclick = () => openPanel(b.dataset.cov));

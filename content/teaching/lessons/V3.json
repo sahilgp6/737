@@ -1311,7 +1311,7 @@
   "system": "press",
   "module": "J",
   "stage": 3,
-  "order": 13,
+  "order": 6,
   "title": "Dual controller failure and manual mode",
   "hook": {
    "question": "AUTO FAIL is on and ALTN is off. What does that mean?",
@@ -1396,7 +1396,7 @@
   "system": "press",
   "module": "J",
   "stage": 3,
-  "order": 13,
+  "order": 6,
   "title": "Dual controller failure and manual mode",
   "hook": {
    "question": "AUTO FAIL is on and ALTN is off. What does that mean?",
@@ -1510,7 +1510,7 @@
   "system": "press",
   "module": "A",
   "stage": 3,
-  "order": 14,
+  "order": 13,
   "title": "Air system limits, zone temperature and the overboard exhaust valve",
   "hook": {
    "question": "What is the APU bleed maximum altitude?",
@@ -1595,7 +1595,7 @@
   "system": "press",
   "module": "A",
   "stage": 3,
-  "order": 14,
+  "order": 13,
   "title": "Air system limits, zone temperature and the overboard exhaust valve",
   "hook": {
    "question": "What is the APU bleed maximum altitude?",

@@ -433,7 +433,7 @@
   "id": "J6",
   "module": "J",
   "stage": 3,
-  "order": 6,
+  "order": 7,
   "title": "Cabin altitude warning",
   "hook": {
    "question": "At what cabin altitude does the cabin altitude warning activate?",

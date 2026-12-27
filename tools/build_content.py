@@ -237,10 +237,9 @@ for f in FACTS:
     if f['unit'] not in TOP and not any(l['id'] in (f['unit'], f['unit'] + 'n') for l in lessons): err(f"{f['id']}: unit {f['unit']} does not exist")
 def unit_facts(base, V):
     return [f['id'] for f in FBY.get(base, []) if V == 'both' or V in f['variants']]
-def topic_parts(K, V):
+def build_topic_units(topics, V):
     us = []
-    for t in TOPICS:
-        if t['system'] not in (K, 'all'): continue
+    for t in topics:
         fs = unit_facts(t['id'], V)
         if not fs: continue
         # about 30 facts a unit: a big topic becomes parts, in manual order
@@ -262,7 +261,22 @@ def topic_parts(K, V):
             n = len(chunks)
         for i in range(n):
             us.append({'kind': 'topic', 'id': t['id'] + (f'-{i + 1}' if n > 1 else '') + ('' if V == 'both' else f'-{V}'), 'title': t['title'] + (f' ({i + 1} of {n})' if n > 1 else ''), 'facts': chunks[i]})
+    return us
+def topic_parts(K, V):
+    us = build_topic_units([t for t in TOPICS if t['system'] == K], V)
     return [{'title': 'Procedures, technique and dispatch', 'units': us}] if us else []
+def general_parts(V):
+    gen = [t for t in TOPICS if t['system'] == 'all']
+    buckets = [
+        ('Non-normal guidelines', [t for t in gen if not t['id'].startswith(('MN', 'MP-'))]),
+        ('QRH maneuvers', [t for t in gen if t['id'].startswith('MN')]),
+        ('Flight patterns', [t for t in gen if t['id'].startswith('MP-')]),
+    ]
+    out = []
+    for title, ts in buckets:
+        us = build_topic_units(ts, V)
+        if us: out.append({'title': title, 'units': us})
+    return out
 def ptasks(base, V):
     return [t['id'] for t in PTASKS if t.get('lesson') == base and (V == 'both' or V in t['variants'])]
 def qtasks(title):  # panel tasks that belong to a QRH checklist (failure units)
@@ -276,7 +290,6 @@ for cy in cycles:
         ls = sorted([l for l in lessons if l.get('system') == sy['key'] and V in l.get('variants', ['max'])], key=lambda l: l['order'])
         if ls:
             parts.append({'title': 'How it works', 'units': [{'kind': 'lesson', 'id': l['id'], 'title': l['title'], 'facts': unit_facts(l['id'][:-1] if l['id'].endswith('n') else l['id'], V), 'tasks': ptasks(l['id'][:-1] if l['id'].endswith('n') else l['id'], V)} for l in ls]})
-            parts += topic_parts(sy['key'], V)
         li = light_items(sy, V)
         groups = [li[i:i + 5] for i in range(0, len(li), 5)]
         if groups: parts.append({'title': 'The lights and what they mean', 'units': [{'kind': 'lights', 'id': f"lights-{sy['key']}-{n + 1}" + ('' if V == 'max' else f'-{V}'), 'title': f"Lights {n + 1}: " + re.sub(r'\s*\(.*?\)|\s+Lights?$|\s+Alert$', '', ids[grp[0]]['title']).strip(), 'items': grp} for n, grp in enumerate(groups)]})
@@ -286,6 +299,8 @@ for cy in cycles:
         for g, t in GROUPS:
             us = [u for u in fu if u['group'] == g]
             if us: parts.append({'title': t, 'group': g, 'units': us})
+        if ls:
+            parts += topic_parts(sy['key'], V)
         parts.append({'title': 'Put it together', 'units': [{'kind': 'combined', 'id': f"combined-{sy['key']}-{V}", 'sys': sy['key'], 'title': 'Combined failures'}, {'kind': 'ready', 'id': f"ready-{sy['key']}-{V}", 'sys': sy['key'], 'title': 'Ready check'}]})
         courses.append({'key': sy['key'], 'variant': V, 'title': sy['title'], 'ref': sy['ref'], 'parts': parts})
 # combined course: MAX and NG taught together, differences highlighted in the app
@@ -312,7 +327,6 @@ for cy in [c for c in cycles if c.get('variant') == 'max']:
                 d['title'] = LT_[d['max']]
                 if LT_[d['ng']] != d['title']: d['ngTitle'] = LT_[d['ng']]
         if base: parts.append({'title': 'How it works', 'units': list(base.values())})
-        parts += topic_parts(K, 'both')
         li = list(dict.fromkeys(light_items(sy, 'max') + light_items(sy, 'ng')))
         # the same light under its MAX name and its NG name (IAS DISAGREE and Airspeed Disagree) sits side by side
         for a_, b_ in ALIAS:
@@ -338,8 +352,12 @@ for cy in [c for c in cycles if c.get('variant') == 'max']:
         for g, t in GROUPS:
             us = [u for u in fu if u['group'] == g]
             if us: parts.append({'title': t, 'group': g, 'units': us})
+        parts += topic_parts(K, 'both')
         parts.append({'title': 'Put it together', 'units': [{'kind': 'combined', 'id': f'combined-{K}-both', 'sys': K, 'title': 'Combined failures'}, {'kind': 'ready', 'id': f'ready-{K}-both', 'sys': K, 'title': 'Ready check'}]})
         courses.append({'key': K, 'variant': 'both', 'title': sy['title'], 'ref': sy['ref'], 'parts': parts})
+gp = general_parts('both')
+if gp:
+    courses.append({'key': 'general', 'variant': 'both', 'title': 'General', 'ref': 'FCTM / QRH', 'parts': gp})
 # nothing left out: every manual sentence in scope has a decision, every taught fact is in a unit of the combined course exactly once
 FIDS = {f['id'] for f in FACTS}; LIDS = {l['id'] for l in lessons}
 for p in PLAN:
@@ -355,7 +373,7 @@ for r_ in RAW:
     if (r_['manual'], r_['variant'], nk(r_.get('text') or r_.get('prompt'))) not in PK: err(f"plan: sentence missing from the plan: {r_['manual']} {r_.get('ref')} {(r_.get('text') or r_.get('prompt'))[:80]}")
 for c_ in [c for c in courses if c['variant'] == 'both']:
     got = [fid for p in c_['parts'] for u in p['units'] for fid in u.get('facts', [])]
-    want = [f['id'] for f in FACTS if f['sys'] in (c_['key'], 'general')]   # general non-normal guidance is in every system
+    want = [f['id'] for f in FACTS if f['sys'] == c_['key']]
     if sorted(got) != sorted(want): err(f"course {c_['key']}: {len(set(want) - set(got))} facts not in a unit, {len(got) - len(set(got))} in two units")
     tk = [t for p in c_['parts'] for u in p['units'] for t in u.get('tasks', [])]
     if c_['key'] in ('fuel', 'press', 'engine') and not tk: err(f"course {c_['key']}: no panel tasks")

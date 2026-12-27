@@ -665,7 +665,7 @@
   "system": "press",
   "module": "A",
   "stage": 3,
-  "order": 7,
+  "order": 8,
   "title": "Bleed air: where it comes from",
   "hook": {
    "question": "Before engine start, where does bleed air come from?",
@@ -795,7 +795,7 @@
   "system": "press",
   "module": "A",
   "stage": 3,
-  "order": 8,
+  "order": 9,
   "title": "Isolation valve and DUAL BLEED",
   "hook": {
    "question": "With both bleeds ON and both packs AUTO, is the isolation valve open?",
@@ -1224,7 +1224,7 @@
   "system": "press",
   "module": "A",
   "stage": 3,
-  "order": 9,
+  "order": 10,
   "title": "Air conditioning packs",
   "hook": {
    "question": "Can one pack in high flow keep the airplane pressurized up to the maximum certified ceiling?",
@@ -1362,7 +1362,7 @@
   "system": "press",
   "module": "A",
   "stage": 3,
-  "order": 10,
+  "order": 11,
   "title": "Pack flow, cooling and pack trips",
   "hook": {
    "question": "In flight with flaps up, one pack fails. Does the other pack change flow?",
@@ -1527,7 +1527,7 @@
   "system": "press",
   "module": "A",
   "stage": 3,
-  "order": 9,
+  "order": 10,
   "title": "Air conditioning packs",
   "hook": {
    "question": "Can one pack in high flow keep the airplane pressurized up to the maximum certified ceiling?",
@@ -1649,7 +1649,7 @@
   "system": "press",
   "module": "A",
   "stage": 3,
-  "order": 10,
+  "order": 11,
   "title": "Pack flow, cooling and pack trips",
   "hook": {
    "question": "In flight with flaps up, one pack fails. Does the other pack change flow?",
@@ -1814,7 +1814,7 @@
   "system": "press",
   "module": "A",
   "stage": 3,
-  "order": 11,
+  "order": 12,
   "title": "Zone temperature and ZONE TEMP",
   "hook": {
    "question": "How does the system warm a zone that needs less cooling than the others?",
@@ -1956,7 +1956,7 @@
   "system": "press",
   "module": "A",
   "stage": 3,
-  "order": 12,
+  "order": 14,
   "title": "Recirculation fans and equipment cooling",
   "hook": {
    "question": "An equipment cooling fan fails. What do you see?",
@@ -2098,7 +2098,7 @@
   "system": "press",
   "module": "A",
   "stage": 3,
-  "order": 11,
+  "order": 12,
   "title": "Zone temperature and ZONE TEMP",
   "hook": {
    "question": "How does the system warm a zone that needs less cooling than the others?",
@@ -2240,7 +2240,7 @@
   "system": "press",
   "module": "A",
   "stage": 3,
-  "order": 12,
+  "order": 14,
   "title": "Recirculation fans and equipment cooling",
   "hook": {
    "question": "An equipment cooling fan fails. What do you see?",
