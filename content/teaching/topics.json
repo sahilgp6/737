@@ -108,5 +108,30 @@
   "id": "NN1",
   "system": "all",
   "title": "Non-normal guidelines (FCTM)"
+ },
+ {
+  "id": "ET10",
+  "system": "engine",
+  "title": "Cycle 5 & 2026 Rev: Start abort criteria & LEAP-1B vs CFM56"
+ },
+ {
+  "id": "PT4",
+  "system": "pitot",
+  "title": "Cycle 5: IAS DISAGREE & PI-QRH 7 phases"
+ },
+ {
+  "id": "FT5",
+  "system": "fuel",
+  "title": "Cycle 5 & OM-B2 Rev 04: Alerts, Xfeed check & Fuel Economy"
+ },
+ {
+  "id": "JT6",
+  "system": "press",
+  "title": "Cycle 5: Zone temp, CPC & bleed limits"
+ },
+ {
+  "id": "BL1",
+  "system": "all",
+  "title": "Active FCOM Bulletins (IDC traps)"
  }
 ]

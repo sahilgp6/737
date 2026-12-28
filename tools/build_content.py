@@ -268,7 +268,8 @@ def topic_parts(K, V):
 def general_parts(V):
     gen = [t for t in TOPICS if t['system'] == 'all']
     buckets = [
-        ('Non-normal guidelines', [t for t in gen if not t['id'].startswith(('MN', 'MP-'))]),
+        ('Non-normal guidelines', [t for t in gen if not t['id'].startswith(('MN', 'MP-', 'BL'))]),
+        ('Active FCOM bulletins', [t for t in gen if t['id'].startswith('BL')]),
         ('QRH maneuvers', [t for t in gen if t['id'].startswith('MN')]),
         ('Flight patterns', [t for t in gen if t['id'].startswith('MP-')]),
     ]
@@ -395,15 +396,25 @@ try:
             'pitot': (['ch14'], r'(pitot|static port|airspeed|altimeter|probe heat|IAS DISAGREE|ALT DISAGREE|AOA|air data)'),
             'press': (['ch15', 'ch8'], r'(pressuri|cabin alt|pack|bleed|outflow|differential|air condition|recirc)'),
             'fuel': (['ch18'], r'(fuel|crossfeed|tank|imbalance|IMBAL)')}
-    qb = {}
+    CL_RE = re.compile(r'\b737\s*CL\b|Classics?\s*(?:only|:)|CFM56-3|737-[345]00', re.I)
+    qb = {}; cl_drop = {}
     for k, (chs, kw) in MAPQ.items():
         qs = [dict(q, src=c['title']) for c in qch if c['id'] in chs for q in c['questions']]
         qs += [dict(q, src=c['title']) for c in qch if c['id'] in ('ch5', 'mock377') for q in c['questions'] if re.search(kw, q['t'] + ' ' + ' '.join(q['o']), re.I)]
-        seen = set(); qb[k] = [q for q in qs if not (q['t'] in seen or seen.add(q['t']))]
+        seen = set(); uniq = [q for q in qs if not (q['t'] in seen or seen.add(q['t']))]
+        kept = [q for q in uniq if not CL_RE.search(' '.join([q.get('t', ''), q.get('e', ''), *q.get('o', [])]))]
+        cl_drop[k] = len(uniq) - len(kept)
+        qb[k] = kept
     json.dump(qb, open(f'{OUT}/qb.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    print('qb:', {k: len(v) for k, v in qb.items()})
+    print('qb:', {k: len(v) for k, v in qb.items()}, 'cl_filtered:', cl_drop)
 except Exception as e:
     print('qb extract skipped:', e)
+for src_name, dst_name in [('cycle5_kno.json', 'cycle5_kno.json'), ('mel_ref.json', 'mel.json')]:
+    src_p = os.path.join(C, 'verified', src_name)
+    if os.path.exists(src_p):
+        data = json.load(open(src_p, encoding='utf-8'))
+        json.dump(data, open(f'{OUT}/{dst_name}', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        print(f'exported {dst_name}')
 print(f'ok: {len(items)} items, {len(ties)} ties, {len(qrh)} QRH refs, {len(lessons)} lessons')
 
 # keep the offline list in sw.js complete

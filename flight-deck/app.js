@@ -477,15 +477,17 @@ const factsData = async () => FACTS || (FACTS = fetch('data/facts.json').then(r 
 const FMT_LABEL = { value: 'Numbers and limits', logic: 'Switches, lights and valves', order: 'Steps in order', mel: 'Dispatch with an item inoperative', desc: 'How it works' };
 // a fact step: multiple choice (complete the sentence, fill the gap, dispatch conditions) or put the steps in order
 function factStep(f, label) {
-  const lab = `${label} · ${FMT_LABEL[f.fmt] || f.section}${f.variants.length === 1 ? ` · ${f.variants[0].toUpperCase()} only` : ''}`;
+  const lab = `${label} · ${FMT_LABEL[f.fmt] || f.section}${f.variants.length === 1 ? ` · ${f.variants[0].toUpperCase()} only` : ''}${f.eff ? ` · ${f.eff}` : ''}`;
+  const effH = f.eff ? `<div class="eff-row"><span class="eff-tag">TAIL: ${esc(f.eff)}</span></div>` : '';
+  const noteT = f.note ? ` Note: ${f.note}` : '';
   if (f.kind === 'order') return { teach: async S => { const ok = await orderTask(S, { label: lab, q: f.prompt, lines: f.items, src: f.srcs[0] }); await grade(`fx:${f.id}`, ok ? Rating.Good : Rating.Again); return ok; }, order: true };
   if (f.kind === 'cloze') {
     const t = f.text, [a, b] = f.blank; const opts = shuffle([f.answer, ...f.distractors]);
-    return { ask: () => ({ label: lab, q: 'Fill the gap', html: `<div class="card" style="font-size:18px;line-height:1.5">${esc(t.slice(0, a))}<span class="gap">______</span>${esc(t.slice(b))}</div>`,
-      options: opts, correct: opts.indexOf(f.answer), why: t, src: f.srcs[0] }), onAnswer: (ok, tr) => { if (!tr) grade(`fx:${f.id}`, ok ? Rating.Good : Rating.Again); } };
+    return { ask: () => ({ label: lab, q: 'Fill the gap', html: `${effH}<div class="card" style="font-size:18px;line-height:1.5">${esc(t.slice(0, a))}<span class="gap">______</span>${esc(t.slice(b))}</div>`,
+      options: opts, correct: opts.indexOf(f.answer), why: t + noteT, src: f.srcs[0] }), onAnswer: (ok, tr) => { if (!tr) grade(`fx:${f.id}`, ok ? Rating.Good : Rating.Again); } };
   }
   const opts = shuffle([f.answer, ...f.distractors]);
-  return { ask: () => ({ label: lab, q: f.prompt, options: opts, correct: opts.indexOf(f.answer), html: '', why: f.quotes.map(q => q.text).join(' '), src: f.srcs[0] }), onAnswer: (ok, tr) => { if (!tr) grade(`fx:${f.id}`, ok ? Rating.Good : Rating.Again); } };
+  return { ask: () => ({ label: lab, q: f.prompt, options: opts, correct: opts.indexOf(f.answer), html: effH, why: f.quotes.map(q => q.text).join(' ') + noteT, src: f.srcs[0] }), onAnswer: (ok, tr) => { if (!tr) grade(`fx:${f.id}`, ok ? Rating.Good : Rating.Again); } };
 }
 // runQueue takes {teach} and {ask}; an order step becomes a teach step bound to the screen
 const qStep = (S, st) => st.order ? { teach: () => st.teach(S) } : st;
@@ -552,7 +554,7 @@ async function secTeachHTML(u, sec) {
     const same = blocks.length === 2 && blocks[0][1] === blocks[1][1];
     if (blocks.length) return (same ? [blocks[0]] : blocks).map(([v, h]) => `${blocks.length === 2 && !same ? TAGS[v] : ''}${h}`).join('');
   }
-  return `<div class="list">${sec.fs.filter((f, i, a) => a.findIndex(x => factLine(x) === factLine(f)) === i).map(f => `<div class="li"><span class="n">·</span><span>${esc(factLine(f))} ${f.srcs[0] ? srcTag(f.srcs[0]) : ''}</span></div>`).join('')}</div>`;
+  return `<div class="list">${sec.fs.filter((f, i, a) => a.findIndex(x => factLine(x) === factLine(f)) === i).map(f => `<div class="li"><span class="n">·</span><span>${esc(factLine(f))} ${f.srcs[0] ? srcTag(f.srcs[0]) : ''}${f.eff ? ` <span class="eff-tag">${esc(f.eff)}</span>` : ''}${f.note ? `<span class="fnote">${esc(f.note)}</span>` : ''}</span></div>`).join('')}</div>`;
 }
 async function flowSteps(S, u, fs, label, misses) {
   const secs = sectionize(fs); const steps = [];
@@ -1300,6 +1302,108 @@ async function openDiffs() {
   };
 }
 
+// ---------- Cycle 5 KNO oral-prep deck ----------
+let C5 = null, MEL = null;
+const c5Data = async () => C5 || (C5 = await j('data/cycle5_kno.json'));
+const melData = async () => MEL || (MEL = await j('data/mel.json'));
+const SYS_LABEL = { engine: 'Engine', pitot: 'Pitot / Static', fuel: 'Fuel', press: 'Press / AC', general: 'General' };
+
+async function openCycle5() {
+  const S = screen({ title: 'Cycle 5 KNO Oral Prep' });
+  const data = await c5Data();
+  let status = { ...(await getSetting('c5Status', {})) };
+  let flt = 'all';
+
+  const draw = () => {
+    const qs = data.questions || [];
+    const okN = qs.filter(q => status[q.id] === 'ok').length;
+    const revN = qs.filter(q => status[q.id] === 'rev').length;
+    const list = qs.filter(q => {
+      if (flt === 'all') return true;
+      if (flt === 'rev') return status[q.id] === 'rev';
+      if (flt === 'gap') return !!q.gap;
+      return q.sys === flt;
+    });
+    const mels = (data.meta?.brieferMels || []).map(m => `<span class="tag amb">${esc(m)}</span>`).join('');
+    const crm = (data.crm || []).map(c => `<div class="mel-box" style="margin:6px 0"><b>${esc(c.title)}</b> <span class="muted" style="font-size:12px">· ${esc(c.ref || '')}</span><ul class="mt-ul" style="margin:4px 0 0">${(c.steps || []).map(st => `<li>${esc(st)}</li>`).join('')}</ul></div>`).join('');
+    const chips = [['all', `All (${qs.length})`], ['engine', 'Engine'], ['pitot', 'Pitot/Static'], ['fuel', 'Fuel'], ['press', 'Press/AC'], ['rev', `Review (${revN})`], ['gap', 'Gaps']]
+      .map(([k, t]) => `<button class="chip" data-c5f="${k}" aria-pressed="${flt === k}">${esc(t)}</button>`).join('');
+    const cards = list.map(q => {
+      const st = status[q.id] || '';
+      const tbl = q.table ? `<div class="c5-tbl-wrap"><table class="c5-tbl"><thead><tr>${q.table.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${q.table.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+      return `<details class="c5-card" data-c5id="${esc(q.id)}"><summary><div class="c5-head"><span class="tag amb">${esc(q.id)}</span><span class="tag">${esc(SYS_LABEL[q.sys] || q.sys)}</span>${st === 'ok' ? '<span class="tag grn">GOT IT</span>' : st === 'rev' ? '<span class="tag red">REVIEW</span>' : ''}${q.eff ? `<span class="eff-tag">${esc(q.eff)}</span>` : ''}${q.gap ? '<span class="tag red">GAP</span>' : ''}</div><div class="c5-q">${esc(q.q)}</div></summary><div class="c5-body">${q.answer ? `<p>${esc(q.answer).replace(/\n/g, '<br>')}</p>` : ''}${tbl}${q.quote ? `<div class="c5-quote">“${esc(q.quote)}”</div>` : ''}${q.ref ? `<p class="muted" style="font-size:12px">Ref: ${esc(q.ref)}</p>` : ''}<div class="c5-actions"><button class="chip ok" data-c5st="${esc(q.id)}:ok" aria-pressed="${st === 'ok'}">Got it</button><button class="chip rev" data-c5st="${esc(q.id)}:rev" aria-pressed="${st === 'rev'}">Review again</button></div></div></details>`;
+    }).join('');
+    S.show(`<p class="soft" style="margin:0 0 6px">${esc(data.meta?.source || '')}${data.meta?.sector ? ` · ${esc(data.meta.sector)}` : ''}</p>
+      <div class="c5-meta"><span class="tag grn">${okN}/${qs.length} got it</span><span class="tag m-learning">${revN} review</span>${mels}</div>
+      <details class="src"><summary>CRM frameworks (FORDEC · NITS · PA)</summary>${crm}</details>
+      <div class="pills" style="margin:8px 0">${chips}</div>
+      ${cards || '<p class="muted">No questions match this filter.</p>'}`);
+  };
+  draw();
+  S.body.onclick = async e => {
+    const f = e.target.closest('[data-c5f]');
+    if (f) { flt = f.dataset.c5f; draw(); return; }
+    const sb = e.target.closest('[data-c5st]');
+    if (sb) {
+      e.preventDefault();
+      const [id, val] = sb.dataset.c5st.split(':');
+      if (status[id] === val) delete status[id]; else status[id] = val;
+      await setSetting('c5Status', status);
+      draw();
+      const det = S.body.querySelector(`details[data-c5id="${CSS.escape(id)}"]`);
+      if (det) det.open = true;
+    }
+  };
+}
+
+// ---------- MEL / CDL quick reference (NG vs MAX) ----------
+async function openMelRef() {
+  const S = screen({ title: 'MEL / CDL Quick Reference' });
+  const data = await melData();
+  let flt = 'all', qstr = '';
+
+  const renderList = () => {
+    const tk = qstr.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const items = (data.items || []).filter(m => {
+      if (flt === 'cycle5' && !m.cycle5) return false;
+      if (flt === 'disc' && !m.disc) return false;
+      if (!['all', 'cycle5', 'disc'].includes(flt) && m.sys !== flt) return false;
+      if (tk.length) {
+        const hay = `${m.ata} ${m.title} ${m.ngRef} ${m.maxRef} ${m.summary} ${m.disc || ''}`.toLowerCase();
+        if (!tk.every(w => hay.includes(w))) return false;
+      }
+      return true;
+    });
+    const host = S.body.querySelector('#mel-list');
+    if (!host) return;
+    host.innerHTML = items.map(m => `<div class="mel-card">
+      <div class="c5-head"><span class="tag amb">ATA ${esc(m.ata)}</span><span class="tag">${esc(SYS_LABEL[m.sys] || m.sys)}</span>${m.cycle5 ? '<span class="tag grn">CYCLE 5</span>' : ''}${m.disc ? '<span class="tag red">DISCREPANCY</span>' : ''}</div>
+      <div class="c5-q" style="margin-top:6px">${esc(m.title)}</div>
+      <div class="mel-grid"><div class="mel-box"><i>NG REF</i><b>${esc(m.ngRef || '—')}</b></div><div class="mel-box"><i>MAX REF</i><b>${esc(m.maxRef || '—')}</b></div></div>
+      <div class="mel-meta"><span class="tag">Cat ${esc(m.cat || '—')}</span><span class="tag">Inst ${esc(m.inst)} / Req ${esc(m.req)}</span><span class="tag">Proc ${esc(m.proc || 'NIL')}</span></div>
+      <p style="font-size:14px;color:var(--soft);margin:0">${esc(m.summary || '')}</p>
+      ${m.disc ? `<div class="mel-disc"><b>Note:</b> ${esc(m.disc)}</div>` : ''}
+      ${(m.ngQuote || m.maxQuote) ? `<details class="src" style="margin:8px 0 0"><summary>Verbatim manual text</summary>${m.ngQuote ? `<p><b>NG:</b> “${esc(m.ngQuote)}”</p>` : ''}${m.maxQuote ? `<p><b>MAX:</b> “${esc(m.maxQuote)}”</p>` : ''}</details>` : ''}
+    </div>`).join('') || '<p class="muted">No matching MEL/CDL items.</p>';
+  };
+
+  const chips = [['all', 'All'], ['cycle5', 'Cycle 5'], ['disc', 'Discrepancies'], ['engine', 'Engine'], ['pitot', 'Pitot/Static'], ['fuel', 'Fuel'], ['press', 'Press/AC'], ['general', 'General']]
+    .map(([k, t]) => `<button class="chip" data-melf="${k}" aria-pressed="${flt === k}">${esc(t)}</button>`).join('');
+  S.show(`<p class="soft" style="margin:0 0 8px"><b>NG:</b> ${esc(data.meta?.ng || '')}<br><b>MAX:</b> ${esc(data.meta?.max || '')}</p>
+    <input class="search" id="mel-q" type="search" placeholder="Search ATA, item, or ref (e.g. 22-17, TO/GA, bleed)" aria-label="Search MEL/CDL">
+    <div class="pills" style="margin:8px 0">${chips}</div>
+    <div id="mel-list"></div>`);
+  renderList();
+  S.body.querySelector('#mel-q').oninput = e => { qstr = e.target.value; renderList(); };
+  S.body.onclick = e => {
+    const f = e.target.closest('[data-melf]');
+    if (!f) return;
+    flt = f.dataset.melf;
+    S.body.querySelectorAll('[data-melf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.melf === flt));
+    renderList();
+  };
+}
+
 // ---------- weak spots ----------
 async function cardName(id) {
   const [type, ...rest] = id.split(':');
@@ -1536,9 +1640,11 @@ async function render() {
       <div class="pills"><span class="pill">${Math.min(due, budget)} reviews</span>${nF ? `<span class="pill">${nF} new fact${nF > 1 ? 's' : ''}</span>` : ''}${nus.length ? `<span class="pill">${nus.length} new unit${nus.length > 1 ? 's' : ''}</span>` : ''}<span class="pill">${mins} min</span></div>
       <button class="btn dark" data-start ${!due && !nus.length && !nF ? 'disabled' : ''}>Start</button></div>
     <span class="k">Focus system</span><div class="grid2" style="margin-top:8px">${tiles}</div>
+    <button class="row" data-c5 style="margin-top:12px"><span class="tag amb">KNO</span><span><b>Cycle 5 oral prep (45 Qs)</b><br><span class="muted" style="font-size:14px">Edge.pdf verbatim · FORDEC / NITS / PA · TO/GA MEL</span></span><span class="chev">›</span></button>
     ${stale ? `<button class="row" data-backup style="margin-top:16px"><span class="tag m-new">SAVE</span><span><b>Back up your progress</b><br><span class="muted" style="font-size:14px">${lb ? `Last backup ${new Date(lb).toLocaleDateString('en-GB')}` : 'Never backed up'} · due</span></span><span class="chev">›</span></button>` : ''}</div>`;
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
     $('[data-start]', root).onclick = () => { const go = async () => { if (dripF.length) { await runMoreFacts(dripF, 'New facts from the manuals'); await new Promise(r => setTimeout(r, 320)); } if (nus.length) runChain(nus); }; due ? runReview(budget, nus.length || dripF.length ? go : null) : go(); };
+    $('[data-c5]', root).onclick = openCycle5;
     if (stale) $('[data-backup]', root).onclick = openBackup;
     $('[data-util]', root).onclick = openUtil;
     wireGlare(root, bySys, budget);
@@ -1582,6 +1688,8 @@ async function render() {
     root.innerHTML = `<div class="wrap"><span class="k">Practise</span><h1>Drill what matters</h1>
     <div class="card"><b>Sim session</b><p class="soft" style="margin:4px 0 8px">A failure comes in, then maybe a second. Name it, make your first move, memory items, checklist, then a debrief. MAX or NG at random.${last ? ` Last: ${last.ok}/${last.n}, ${last.v.toUpperCase()}.` : ''}</p>
       <div class="pills">${[['all', 'All systems'], ...cy.systems.map(x => [x.key, x.title])].map(([k, t]) => `<button class="chip" data-sim="${k}">${esc(t)}</button>`).join('')}</div></div>
+    <button class="row" data-c5><span class="tag amb">KNO</span><span><b>Cycle 5 oral prep</b><br><span class="muted" style="font-size:14px">All 45 Edge.pdf questions verbatim · FORDEC / NITS / PA · self-grade</span></span><span class="chev">›</span></button>
+    <button class="row" data-mel><span class="tag blu">MEL</span><span><b>MEL / CDL quick reference</b><br><span class="muted" style="font-size:14px">34 NG vs MAX items · Cycle 5 flags &amp; manual discrepancies</span></span><span class="chev">›</span></button>
     <button class="row" data-weak><span class="tag ${weakN ? 'm-new' : ''}">${weakN}</span><span><b>Weak spots</b><br><span class="muted" style="font-size:14px">Everything you keep missing, in one place</span></span><span class="chev">›</span></button>
     <button class="row" data-build><span class="tag amb">ORDER</span><span><b>Checklist build</b><br><span class="muted" style="font-size:14px">Put whole checklists back in order, 3 at a time</span></span><span class="chev">›</span></button>
     <button class="row" data-ia><span class="tag amb">MEMORY</span><span><b>Immediate action items</b><br><span class="muted" style="font-size:14px">${iaKeys.length} checklists in this cycle, MAX and NG</span></span><span class="chev">›</span></button>
@@ -1591,6 +1699,8 @@ async function render() {
     <button class="row" data-land><span class="tag amb">QRH</span><span><b>Land now?</b><br><span class="muted" style="font-size:14px">Which checklists tell you to land at the nearest suitable airport</span></span><span class="chev">›</span></button>
     <button class="row" data-comb><span class="tag blu">FCTM</span><span><b>Combined failures</b><br><span class="muted" style="font-size:14px">Which checklist first?</span></span><span class="chev">›</span></button>
     <h2>Mastery by system</h2>${rows.join('')}</div>`;
+    $('[data-c5]', root).onclick = openCycle5;
+    $('[data-mel]', root).onclick = openMelRef;
     $('[data-ia]', root).onclick = () => runIA(iaKeys);
     $$('[data-sim]', root).forEach(b => b.onclick = () => runSim(b.dataset.sim));
     $('[data-weak]', root).onclick = openWeak;

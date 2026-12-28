@@ -337,3 +337,33 @@ input,select,textarea{font-size:16px}
 .hw-hstat{margin:8px 0 0;min-height:1.2em;font-size:13px}
 .seg button{min-width:max-content;padding:0 7px}.seg[aria-label="Study"]{flex:none}
 .seg[aria-label="Study"] button{flex:0 0 54px;width:54px;min-width:0;padding:0}
+/* tail-effectivity, manual discrepancy notes, Cycle 5 KNO deck & MEL/CDL reference */
+.eff-tag{display:inline-block;font:700 11px var(--mono);padding:2px 6px;border-radius:4px;background:var(--tblu);color:var(--bluink);margin-left:4px;vertical-align:middle}
+.eff-row{margin:0 0 10px;font-size:13px;color:var(--bluink)}
+.fnote{display:block;margin-top:4px;font-size:13px;font-style:italic;color:var(--ambink)}
+.tag.red{background:var(--nobg);color:var(--redink)}
+.c5-meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.c5-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:8px 0;padding:0;overflow:hidden}
+.c5-card summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.c5-card summary::-webkit-details-marker{display:none}
+.c5-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.c5-q{font-weight:700;font-size:15px;line-height:1.35;color:var(--ink)}
+.c5-body{padding:0 14px 14px;border-top:1px dashed var(--line2);font-size:14px;line-height:1.48;color:var(--soft)}
+.c5-body p{margin:10px 0 0}
+.c5-tbl-wrap{overflow-x:auto;margin:10px 0 4px}
+.c5-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.c5-tbl th,.c5-tbl td{border:1px solid var(--line2);padding:6px 8px;text-align:left;vertical-align:top}
+.c5-tbl th{background:var(--well);color:var(--ink);font-family:var(--disp);font-size:12px;letter-spacing:.04em}
+.c5-quote{margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--amb2);background:var(--bg2);font-size:13px;color:var(--soft);border-radius:0 4px 4px 0}
+.c5-actions{display:flex;gap:8px;margin-top:12px}
+.c5-actions .chip{margin:0;min-height:36px;padding:0 12px}
+.c5-actions .chip[aria-pressed="true"].ok{border-color:var(--grn);background:var(--okbg);color:var(--grnink)}
+.c5-actions .chip[aria-pressed="true"].rev{border-color:var(--amb);background:var(--tamb);color:var(--ambink)}
+.mel-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:8px 0}
+.mel-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.mel-box{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px}
+.mel-box i{display:block;font:700 10px var(--mono);font-style:normal;letter-spacing:.08em;color:var(--mute);margin-bottom:2px}
+.mel-disc{margin-top:8px;padding:8px 10px;border-left:3px solid var(--red);background:var(--nobg);color:var(--redink);font-size:13px;border-radius:0 4px 4px 0}
+.mel-meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.chip[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+
