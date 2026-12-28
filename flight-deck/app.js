@@ -806,6 +806,9 @@ async function buildReview(id) {
   if (type === 'dif') return buildDif(rest);
   if (type === 'fx') { const f = (await factsData()).get(rest[0]); if (!f) return null; const st = factStep(f, 'Review');
     return st.order ? { run: S => st.teach(S) } : { ask: st.ask }; }
+  if (type === 'c5') { const q = (await c5Data()).questions.find(x => x.id === rest.join(':')); return q && { run: S => c5OralStep(S, q, 'Review · Cycle 5 oral') }; }
+  if (type === 'c5t') { const t = (await c5Data()).typed.find(x => x.id === rest.join(':')); return t && { run: S => c5TypedStep(S, t, 'Review · typed recall') }; }
+  if (type === 'c5d') { const d = (await c5Data()).tableDrills.find(x => x.id === rest.join(':')); return d && { run: S => c5TableStep(S, d, 'Review · table drill') }; }
   if (type === 'land') { const k = rest.join(':'); if (!CL(k)) return null; await getItems(itemsFor(CL(k))); return { ask: () => landAsk(k, 'Review · land now?') }; }
   if (type === 'ph') { const x = (await phData()).get(rest[0]); return x && { ask: () => phAsk(x, 'Review · when to act') }; }
   if (type === 'pt') { const t = (await ptData()).get(rest[0]); if (!t) return null; return { run: async S => { const ok = await panelTask(S, t, 'Review · on the panel'); await grade(id, ptRating(ok)); return ok === true; } }; }
@@ -1307,6 +1310,153 @@ let C5 = null, MEL = null;
 const c5Data = async () => C5 || (C5 = await j('data/cycle5_kno.json'));
 const melData = async () => MEL || (MEL = await j('data/mel.json'));
 const SYS_LABEL = { engine: 'Engine', pitot: 'Pitot / Static', fuel: 'Fuel', press: 'Press / AC', general: 'General' };
+const c5Norm = s => (s || '').toLowerCase().replace(/[–—]/g, '-').replace(/,/g, '').replace(/\s+/g, ' ').trim();
+const c5TableHTML = t => t ? `<div class="c5-tbl-wrap"><table class="c5-tbl"><thead><tr>${t.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+
+function c5OralStep(S, q, label) {
+  return new Promise(res => {
+    const pts = q.points || [];
+    const ansHTML = `${q.answer ? `<p>${esc(q.answer).replace(/\n/g, '<br>')}</p>` : ''}${c5TableHTML(q.table)}${q.quote ? `<div class="c5-quote">“${esc(q.quote)}”</div>` : ''}${q.ref ? `<p class="muted" style="font-size:12px;margin-top:8px">Ref: ${esc(q.ref)}</p>` : ''}`;
+    S.show(`<div class="k">${esc(label)} · ${esc(q.id)} · ${esc(SYS_LABEL[q.sys] || q.sys)}</div>
+      <div class="c5-meta" style="margin:6px 0">${q.eff ? `<span class="eff-tag">${esc(q.eff)}</span>` : ''}${q.gap ? '<span class="tag red">GAP</span>' : ''}</div>
+      <div class="q">${esc(q.q)}</div>
+      <p class="soft">Say your full answer out loud first — numbers, limits, MAX vs NG split, and tail effectivity — then reveal to check each key point.</p>`,
+      `<button class="btn amb" data-rev>Show answer &amp; rubric</button>`);
+    $('[data-rev]', S.foot).onclick = () => {
+      const checked = new Set();
+      const scoreLabel = () => {
+        if (!pts.length) return { rec: Rating.Good, txt: 'Grade your recall honestly:' };
+        const n = checked.size, tot = pts.length;
+        if (n === tot) return { rec: Rating.Good, txt: `${n}/${tot} key points hit → recommended: Good` };
+        if (n >= Math.ceil(tot * 0.5)) return { rec: Rating.Hard, txt: `${n}/${tot} key points hit → recommended: Hard` };
+        return { rec: Rating.Again, txt: `${n}/${tot} key points hit → recommended: Again` };
+      };
+      const paint = () => {
+        const sc = scoreLabel();
+        const st = S.body.querySelector('[data-sc]'); if (st) st.textContent = sc.txt;
+        S.foot.querySelectorAll('[data-g]').forEach(b => b.classList.toggle('rec', +b.dataset.g === sc.rec));
+      };
+      S.show(`<div class="k">${esc(label)} · ${esc(q.id)} · ${esc(SYS_LABEL[q.sys] || q.sys)}</div>
+        <div class="q" style="font-size:18px;margin-bottom:8px">${esc(q.q)}</div>
+        ${pts.length ? `<div class="c5-rubric"><div class="k" style="margin-bottom:6px">Check the key points you actually said</div>${pts.map((pt, i) => `<label class="c5-chk"><input type="checkbox" data-pt="${i}"><span>${esc(pt)}</span></label>`).join('')}<p class="c5-sc" data-sc></p></div>` : ''}
+        <details class="src" open><summary>Full verbatim answer &amp; quote</summary><div class="c5-body" style="padding:8px 0 0;border:0">${ansHTML}</div></details>`,
+        `<div class="c5-grade"><button class="btn red" data-g="${Rating.Again}">Again</button><button class="btn ghost" data-g="${Rating.Hard}">Hard</button><button class="btn grn" data-g="${Rating.Good}">Good</button></div>`);
+      paint();
+      S.body.querySelectorAll('[data-pt]').forEach(cb => cb.onchange = () => {
+        const i = +cb.dataset.pt; if (cb.checked) checked.add(i); else checked.delete(i);
+        paint();
+      });
+      S.foot.querySelectorAll('[data-g]').forEach(b => b.onclick = async () => {
+        const r = +b.dataset.g; snd(r === Rating.Again ? 'wrong' : 'right');
+        await grade(`c5:${q.id}`, r);
+        res(r !== Rating.Again);
+      });
+    };
+  });
+}
+
+function c5TypedStep(S, t, label) {
+  return new Promise(res => {
+    S.show(`<div class="k">${esc(label)} · ${esc(SYS_LABEL[t.sys] || t.sys)}</div>
+      <div class="q">${esc(t.q)}</div>
+      <input class="search" id="c5-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the exact value..." aria-label="Typed answer">
+      <p class="muted" style="font-size:13px;margin-top:8px">Include or omit units — numbers and ranges are checked strictly.</p>`,
+      `<button class="btn amb" data-chk>Check</button>`);
+    const inp = $('#c5-in', S.body);
+    setTimeout(() => inp?.focus(), 120);
+    const submit = async () => {
+      const val = c5Norm(inp.value);
+      const ok = val.length > 0 && (t.accept || []).some(a => c5Norm(a) === val);
+      snd(ok ? 'right' : 'wrong');
+      await grade(`c5t:${t.id}`, ok ? Rating.Good : Rating.Again);
+      S.foot.className = `foot ${ok ? 'ok' : 'no'}`;
+      S.show(`<div class="k">${esc(label)} · ${esc(SYS_LABEL[t.sys] || t.sys)}</div>
+        <div class="q">${esc(t.q)}</div>
+        <div class="card" style="border-color:${ok ? 'var(--grn)' : 'var(--red)'}"><span class="muted" style="font-size:12px">Your answer</span><br><b>${esc(inp.value.trim() || '(blank)')}</b></div>
+        <div class="card"><span class="muted" style="font-size:12px">Manual answer</span><br><b style="font-size:20px">${esc(t.answer)}</b>${t.ref ? `<br><span class="muted" style="font-size:12px">${esc(t.ref)}</span>` : ''}</div>`,
+        `<div class="fbh">${ok ? 'Exact match' : 'Not quite — coming back soon'}</div><button class="btn ${ok ? 'grn' : 'red'}" data-nx>Continue</button>`);
+      $('[data-nx]', S.foot).onclick = () => { S.foot.className = 'foot'; res(ok); };
+    };
+    $('[data-chk]', S.foot).onclick = submit;
+    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
+  });
+}
+
+function c5TableStep(S, d, label) {
+  return new Promise(res => {
+    let qText = '', html = '', opts = [], correct = 0, why = '';
+    if (d.kind === 'max_ng') {
+      const pickMax = Math.random() < 0.5;
+      const shown = pickMax ? d.max : d.ng;
+      const ans = pickMax ? 'MAX (LEAP-1B)' : 'NG (CFM56-7)';
+      opts = ['MAX (LEAP-1B)', 'NG (CFM56-7)'];
+      correct = opts.indexOf(ans);
+      qText = `${d.feature}: which engine matches this spec?`;
+      html = `<div class="card" style="font-size:18px;font-weight:700">${esc(shown)}</div>`;
+      why = `MAX (LEAP-1B): ${d.max}  |  NG (CFM56-7): ${d.ng}`;
+    } else {
+      const ans = d.answer;
+      opts = shuffle([ans, ...shuffle(d.distractors || []).slice(0, 3)]);
+      correct = opts.indexOf(ans);
+      qText = `PI-QRH Phase ${d.phase}: pick the exact Config & Thrust`;
+      why = `${d.phase} → ${d.answer}`;
+    }
+    S.show(`<div class="k">${esc(label)} · ${esc(d.table)}</div>
+      <div class="q">${esc(qText)}</div>${html}
+      <div class="opts">${opts.map((o, i) => `<button class="opt" data-oi="${i}">${esc(o)}</button>`).join('')}</div>`, '');
+    S.body.querySelectorAll('[data-oi]').forEach(b => b.onclick = async () => {
+      const i = +b.dataset.oi, ok = i === correct;
+      S.body.querySelectorAll('[data-oi]').forEach((x, k) => {
+        x.disabled = true;
+        if (k === correct) x.classList.add('ok');
+        else if (k === i && !ok) x.classList.add('no');
+      });
+      snd(ok ? 'right' : 'wrong');
+      await grade(`c5d:${d.id}`, ok ? Rating.Good : Rating.Again);
+      S.foot.className = `foot ${ok ? 'ok' : 'no'}`;
+      S.foot.innerHTML = `<div class="wrap"><div class="fbh">${ok ? 'Correct' : 'Check the comparison'}</div><p>${esc(why)}</p><button class="btn ${ok ? 'grn' : 'red'}" data-nx>Continue</button></div>`;
+      $('[data-nx]', S.foot).onclick = () => { S.foot.className = 'foot'; res(ok); };
+    });
+  });
+}
+
+async function runC5Oral(sys = 'all', onlyDue = false) {
+  const data = await c5Data();
+  const now = Date.now();
+  const states = new Map((await db.cardStates.toArray()).map(c => [c.cardId, c]));
+  let qs = data.questions.filter(q => sys === 'all' || q.sys === sys);
+  if (onlyDue) {
+    qs = qs.filter(q => { const st = states.get(`c5:${q.id}`); return !st || new Date(st.due).getTime() <= now; });
+  }
+  if (!qs.length) return;
+  const S = screen({ runner: true }); let ok = 0;
+  const steps = qs.map(q => ({ teach: async () => { if (await c5OralStep(S, q, 'Cycle 5 Blind Oral')) ok++; } }));
+  await runQueue(S, steps); S.progress(1);
+  S.show(`<div class="celebrate"><div class="big">${ok}/${qs.length}</div><h1>Blind oral session done</h1><p class="soft">Every rating is scheduled in FSRS. Missed questions return first in Today and Weak spots.</p></div>`, `<button class="btn amb" data-go>Done</button>`);
+  $('[data-go]', S.foot).onclick = () => { closeS(S); render(); };
+}
+
+async function runC5Typed(sys = 'all') {
+  const data = await c5Data();
+  const ts = shuffle((data.typed || []).filter(t => sys === 'all' || t.sys === sys));
+  if (!ts.length) return;
+  const S = screen({ runner: true }); let ok = 0;
+  const steps = ts.map(t => ({ teach: async () => { if (await c5TypedStep(S, t, 'Cycle 5 Typed Recall')) ok++; } }));
+  await runQueue(S, steps); S.progress(1);
+  S.show(`<div class="celebrate"><div class="big">${ok}/${ts.length}</div><h1>Typed recall done</h1><p class="soft">Numbers &amp; limits are now scheduled in your Today reviews.</p></div>`, `<button class="btn amb" data-go>Done</button>`);
+  $('[data-go]', S.foot).onclick = () => { closeS(S); render(); };
+}
+
+async function runC5Tables(which = 'all') {
+  const data = await c5Data();
+  const ds = shuffle((data.tableDrills || []).filter(d => which === 'all' || d.table === which));
+  if (!ds.length) return;
+  const S = screen({ runner: true }); let ok = 0;
+  const steps = ds.map(d => ({ teach: async () => { if (await c5TableStep(S, d, 'Cycle 5 Table Drill')) ok++; } }));
+  await runQueue(S, steps); S.progress(1);
+  S.show(`<div class="celebrate"><div class="big">${ok}/${ds.length}</div><h1>Table drill done</h1><p class="soft">A.1 &amp; B.8 comparisons are scheduled in FSRS.</p></div>`, `<button class="btn amb" data-go>Done</button>`);
+  $('[data-go]', S.foot).onclick = () => { closeS(S); render(); };
+}
 
 async function openCycle5() {
   const S = screen({ title: 'Cycle 5 KNO Oral Prep' });
@@ -1411,6 +1561,9 @@ async function cardName(id) {
   if (['ia', 'cl', 'fg'].includes(type)) { const c = CL(rest.join(':')); return c && [c.title, `${{ ia: 'Memory items', cl: 'Checklist steps', fg: 'Recognising it' }[type]} · ${c.variant.toUpperCase()} QRH ${c.ref}`]; }
   if (type === 'chk') { const l = D.lessons.find(x => x.id === rest[0]); return l && [l.check?.[+rest[1]]?.prompt || l.title, `Lesson ${l.id}`]; }
   if (type === 'fx') { const f = (await factsData()).get(rest[0]); return f && [(f.kind === 'cloze' ? f.text : f.prompt).slice(0, 90), `${f.section} · ${f.srcs.map(x => x.manual + ' ' + x.ref).join(', ')}`]; }
+  if (type === 'c5') { const q = (await c5Data()).questions.find(x => x.id === rest.join(':')); return q && [`${q.id}: ${q.q.slice(0, 82)}`, `Cycle 5 Blind Oral · ${SYS_LABEL[q.sys] || q.sys}`]; }
+  if (type === 'c5t') { const t = (await c5Data()).typed.find(x => x.id === rest.join(':')); return t && [t.q.slice(0, 90), `Cycle 5 Typed Recall · ${t.ref || ''}`]; }
+  if (type === 'c5d') { const d = (await c5Data()).tableDrills.find(x => x.id === rest.join(':')); return d && [d.kind === 'max_ng' ? `A.1: ${d.feature}` : `B.8: ${d.phase}`, `Cycle 5 Table Drill · ${d.table}`]; }
   if (type === 'pt') { const t = (await ptData()).get(rest[0]); return t && [t.task, 'On the panel']; }
   if (type === 'dif') { const b = await buildDif(rest); return b && [b.ask().html.replace(/<[^>]+>/g, '').slice(0, 90), 'MAX or NG difference']; }
   return null;
@@ -1537,6 +1690,9 @@ let PTMAP = null;
 function cardSys(id) {
   const [type, ...rest] = id.split(':'); const r = rest.join(':');
   if (type === 'fx') { const x = FACTS_SYS?.get(r); return x || null; }
+  if (type === 'c5') return C5?.questions?.find(x => x.id === r)?.sys || null;
+  if (type === 'c5t') return C5?.typed?.find(x => x.id === r)?.sys || null;
+  if (type === 'c5d') return C5?.tableDrills?.find(x => x.id === r)?.sys || null;
   if (type === 'chk') return D.lessons.find(x => x.id === rest[0])?.system || null;
   if (type === 'pt') { const t = PTMAP?.get(rest[0]); return t ? PANEL_SYS[t.panel] || null : null; }
   if (type === 'ph') return null;
@@ -1650,6 +1806,46 @@ async function render() {
     wireGlare(root, bySys, budget);
   }
   if (TAB === 'learn') {
+    const chipsHTML = active => [...COURSE().map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === active}" style="${x.key === active ? 'border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}">${esc(x.title)}</button>`),
+      `<button class="chip" data-focus="cycle5" aria-pressed="${active === 'cycle5'}" style="${active === 'cycle5' ? 'border-color:var(--amb);color:var(--ambink);box-shadow:inset 0 0 0 1px var(--amb)' : ''}">Cycle 5 Test</button>`].join('');
+    if (focus === 'cycle5') {
+      const data = await c5Data();
+      const states = new Map((await db.cardStates.toArray()).map(st => [st.cardId, st]));
+      const now = Date.now();
+      const qs = data.questions || [], ts = data.typed || [], ds = data.tableDrills || [];
+      const seenO = qs.filter(q => states.has(`c5:${q.id}`)).length;
+      const dueO = qs.filter(q => { const st = states.get(`c5:${q.id}`); return !st || new Date(st.due).getTime() <= now; }).length;
+      const seenT = ts.filter(t => states.has(`c5t:${t.id}`)).length;
+      const seenD = ds.filter(d => states.has(`c5d:${d.id}`)).length;
+      const a1n = ds.filter(d => d.table === 'A.1').length;
+      const b8n = ds.filter(d => d.table === 'B.8').length;
+      const sysBtns = (attr, counts) => ['engine', 'pitot', 'fuel', 'press'].map(k => `<button class="chip" ${attr}="${k}">${esc(SYS_LABEL[k])} (${counts[k] || 0})</button>`).join('');
+      const qCounts = qs.reduce((m, q) => (m[q.sys] = (m[q.sys] || 0) + 1, m), {});
+      const tCounts = ts.reduce((m, t) => (m[t.sys] = (m[t.sys] || 0) + 1, m), {});
+      root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">Edge.pdf · FSRS-scheduled</span><span class="tag amb">CYCLE 5</span></div><h1>Cycle 5 active recall</h1><div class="pills" style="margin:8px 0">${chipsHTML('cycle5')}</div>
+      <p class="soft" style="margin:4px 0 12px">Test whether you can actually produce the answers cold — every rating feeds straight into your <b>Today</b> reviews and <b>Weak spots</b>.</p>
+      <div class="part"><span class="k">1 · Blind oral exam (key-point rubric)</span></div>
+      <div class="card"><b>Say it out loud before revealing</b><p class="muted" style="font-size:13px;margin:4px 0 10px">${seenO}/${qs.length} graded · ${dueO} due or new. Check off the exact atomic key points you hit; miss any and FSRS schedules it back sooner.</p>
+        <div class="grid2"><button class="btn amb" data-c5oral="all" style="min-height:48px;font-size:14px">Test all (${qs.length})</button><button class="btn ghost" data-c5due="all" style="min-height:48px;font-size:14px">Due / new (${dueO})</button></div>
+        <div class="pills" style="margin-top:10px">${sysBtns('data-c5oral', qCounts)}</div></div>
+      <div class="part"><span class="k">2 · Typed recall (numbers &amp; limits)</span></div>
+      <div class="card"><b>Type the exact threshold or tail split</b><p class="muted" style="font-size:13px;margin:4px 0 10px">${seenT}/${ts.length} graded. Forces exact recall of speeds, times, pressures, temps, and VT- tail splits.</p>
+        <button class="btn ghost" data-c5typed="all" style="min-height:48px;font-size:14px">Start typed recall (${ts.length})</button>
+        <div class="pills" style="margin-top:10px">${sysBtns('data-c5typed', tCounts)}</div></div>
+      <div class="part"><span class="k">3 · Interactive table drills</span></div>
+      <div class="card"><b>A.1 (LEAP-1B vs CFM56-7) &amp; B.8 (7-Phase PI-QRH)</b><p class="muted" style="font-size:13px;margin:4px 0 10px">${seenD}/${ds.length} graded. Drill engine differences side by side and match every PI-QRH flight phase to its exact Config &amp; Thrust.</p>
+        <div class="pills"><button class="chip" data-c5tbl="all">All (${ds.length})</button><button class="chip" data-c5tbl="A.1">A.1 MAX vs NG (${a1n})</button><button class="chip" data-c5tbl="B.8">B.8 7-Phase (${b8n})</button></div></div>
+      <div class="part"><span class="k">4 · Reference, CRM &amp; MELs</span></div>
+      <button class="row" data-c5ref><span class="tag amb">REF</span><span><b>Full Cycle 5 verbatim deck</b><br><span class="muted" style="font-size:14px">All 45 Q&amp;As · FORDEC / NITS / PA · TO/GA MELs</span></span><span class="chev">›</span></button>
+      <button class="row" data-c5mel><span class="tag blu">MEL</span><span><b>MEL / CDL quick reference</b><br><span class="muted" style="font-size:14px">34 NG vs MAX items &amp; discrepancy notes</span></span><span class="chev">›</span></button></div>`;
+      $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
+      $$('[data-c5oral]', root).forEach(b => b.onclick = () => runC5Oral(b.dataset.c5oral, false));
+      $('[data-c5due]', root).onclick = () => runC5Oral('all', true);
+      $$('[data-c5typed]', root).forEach(b => b.onclick = () => runC5Typed(b.dataset.c5typed));
+      $$('[data-c5tbl]', root).forEach(b => b.onclick = () => runC5Tables(b.dataset.c5tbl));
+      $('[data-c5ref]', root).onclick = openCycle5;
+      $('[data-c5mel]', root).onclick = openMelRef;
+    } else {
     const c = COURSE().find(x => x.key === focus) || COURSE()[0]; const all = c.parts.flatMap(p => p.units);
     let foundNext = false, alt = 0; const out = []; const known = await knownSet(); const F = await factsData();
     const fLeft = u => (u.facts || []).filter(id => !known.has(`fx:${id}`) && vfOk(FACTS_V.get(id)));
@@ -1669,11 +1865,12 @@ async function render() {
     PTMAP = await ptData(); const weakBy = {}; await factsData(); for (const w of await weakCards()) { const k = cardSys(w.cardId); if (k) weakBy[k] = (weakBy[k] || 0) + 1; }
     const sysState = k => { const cs = COURSE().filter(x => x.key === k); const us = cs.flatMap(x => x.parts.flatMap(p => p.units)).filter(unitOk); const dn = us.filter(u => done.has(u.id)).length; return weakBy[k] ? 'amb' : !us.length || !dn ? 'dim' : dn === us.length ? 'grn' : 'mid'; };
     const covMap = c.key === 'general' ? '' : `<div class="cov" aria-label="Panel coverage">${[['fuel', 'FUEL'], ['bleed', 'BLEED AIR'], ['press', 'PRESS'], ['start', 'ENG START'], ['fire', 'FIRE'], ['probe', 'PROBE HEAT']].map(([id, n]) => { const k = PANEL_SYS[id] === 'fire' ? 'engine' : PANEL_SYS[id]; return `<button class="cv ${sysState(k)}" data-cov="${id}">${n}</button>`; }).join('')}</div><p class="muted" style="font-size:12px;margin:4px 2px 0">Panels: dim not started · white in progress · amber weak spots · green all units done. Push one to open it.</p>`;
-    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)} · ${VF === 'both' ? 'MAX and NG together' : VF.toUpperCase() + ' only'}</span>${vfSeg()}</div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${COURSE().map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === c.key}" style="${x.key === c.key ? 'border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}">${esc(x.title)}</button>`).join('')}</div>${covMap}<div class="rail">${out.join('')}</div><p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
+    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)} · ${VF === 'both' ? 'MAX and NG together' : VF.toUpperCase() + ' only'}</span>${vfSeg()}</div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${chipsHTML(c.key)}</div>${covMap}<div class="rail">${out.join('')}</div><p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
     $$('[data-u]', root).forEach(b => b.onclick = () => runUnit(all.find(u => u.id === b.dataset.u)));
     $$('[data-cov]', root).forEach(b => b.onclick = () => openPanel(b.dataset.cov));
     $$('[data-mf]', root).forEach(b => b.onclick = () => { const u = all.find(x => x.id === b.dataset.mf); runMoreFacts(fLeft(u).map(id => F.get(id)).filter(Boolean), u.title); });
+    }
   }
   if (TAB === 'practise') {
     const iaSig = k => iaLines(CL(k)).map(lineText).join('|');
@@ -1734,7 +1931,7 @@ $$('.tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.tab; $('#roo
 (async () => {
   try {
     [D.search, D.refs, D.lessons, D.stories, D.course] = await Promise.all([j('data/search.json'), j('data/refs.json'), j('data/lessons.json'), j('data/stories.json'), j('data/course.json')]);
-    V = await getSetting('variant', 'max'); VF = await getSetting('vfocus', 'both'); await factsData();
+    V = await getSetting('variant', 'max'); VF = await getSetting('vfocus', 'both'); await factsData(); c5Data().catch(() => {});
     navigator.storage?.persist?.().catch(() => {});
     loadChapter(2).catch(() => {});
     render();
