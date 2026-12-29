@@ -2,7 +2,7 @@
 // All manual text comes from data/ (built and checked by tools/build_content.py).
 import Dexie from './vendor/dexie.mjs';
 import { snd, muted, setMuted, volume, setVolume, startAlarm, stopAlarm, riser } from './sound.js';
-import { initFocus, handleOverlayPopstate, getOfflinePackHTML, getMoodPickerHTML, getFocusPrefs, setMood, setMuteClicks, setKeepAlarms, setMasterVolume, downloadAllOffline, removeAllOffline, openOverlay, registerSettingsHost, getCreditsText } from './focus.js';
+import { initFocus, handleOverlayPopstate, getOfflinePackHTML, getMoodPickerHTML, getFocusPrefs, setMood, setMuteClicks, setKeepAlarms, setMasterVolume, downloadAllOffline, removeAllOffline, openOverlay, registerSettingsHost, getCreditsText, showToast, recordFocusAnswer } from './focus.js';
 import { fsrs, generatorParameters, createEmptyCard, Rating } from './vendor/ts-fsrs.mjs';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -13,17 +13,18 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const tidy = t => String(t ?? '').replace(/\s*(?:\.\s?){3,}\s*/g, ' … ');
 const bul = t => esc(t).replace(/\s?•/g, '<br>•');
 const ICON = {
-  back: '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
-  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  menu: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
-  check: '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
-  play: '<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M8 5v14l11-7z"/></svg>',
-  book: '<svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>',
-  bolt: '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
-  hand: '<svg viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5a1.5 1.5 0 0 1 3 0v8c0 4-2 8-6 8s-6-3-7-6l-1-3a1.5 1.5 0 0 1 3-1l1 2"/></svg>',
-  scale: '<svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M7 7l-3 7h6zM17 7l-3 7h6z"/></svg>',
-  flag: '<svg viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>'
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M8 5v14l11-7z"/></svg>',
+  book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  hand: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5a1.5 1.5 0 0 1 3 0v8c0 4-2 8-6 8s-6-3-7-6l-1-3a1.5 1.5 0 0 1 3-1l1 2"/></svg>',
+  scale: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7h14M7 7l-3 7h6zM17 7l-3 7h6z"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>'
 };
+const UI_STATE = { lookupQ: '', melQ: '', melFlt: 'all', c5Flt: 'all', scroll: {} };
 
 // ---------- animation (GSAP, off when Reduce Motion is on) ----------
 const T = { snap: .12, detent: .16, fb: .22, screen: .28, cam: .6 }; // motion tokens (DESIGN.md)
@@ -128,13 +129,15 @@ const markDone = id => db.lessonProgress.put({ lessonId: id, completedAt: Date.n
 // ---------- navigation: full-screen pages that slide, one back button ----------
 const stack = [];
 function screen({ title = '', runner = false } = {}) {
+  const prevFocus = document.activeElement;
   const el = document.createElement('div'); el.className = 'screen'; el.style.zIndex = 100 + stack.length;
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title || 'Study session');
   el.innerHTML = runner
     ? `<div class="shead"><button class="ibtn" data-back aria-label="Close">${ICON.x}</button><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i style="width:0%"></i></div></div><div class="sbody"></div><div class="foot"></div>`
     : `<div class="shead"><button class="ibtn" data-back aria-label="Back">${ICON.back}</button><h3>${esc(title)}</h3></div><div class="sbody"></div>`;
   document.body.append(el);
   const s = { el, body: $('.sbody', el), foot: $('.foot', el) };
-  s.close = () => { const i = stack.indexOf(s); if (i < 0) return; stack.splice(i, 1); el.classList.add('out'); setTimeout(() => el.remove(), 220); if (!stack.length) render(); };
+  s.close = () => { const i = stack.indexOf(s); if (i < 0) return; stack.splice(i, 1); el.classList.add('out'); setTimeout(() => { el.remove(); if (prevFocus?.isConnected && prevFocus.focus) try { prevFocus.focus(); } catch {} }, 220); if (!stack.length) render(); };
   s.progress = p => { const b = $('.bar i', el); if (!b) return; const w = Math.round(Math.min(1, p) * 100) + '%'; if (G && !RM) G.to(b, { width: w, duration: T.screen, ease: 'power2.out' }); else b.style.width = w; };
   s.show = (html, foot = '', cls = '') => {
     s.body.innerHTML = `<div class="step wrap">${html}</div>`; if (s.foot) { s.foot.className = 'foot ' + cls; s.foot.innerHTML = `<div class="wrap">${foot}</div>`; } s.body.scrollTop = 0;
@@ -156,7 +159,7 @@ function ask(S, { label, q, html = '', options, correct, why = '', src, guess = 
   let sel = null, answered = false; const t0 = Date.now();
   $$('.opt', S.body).forEach(b => b.onclick = () => { if (answered) return; $$('.opt', S.body).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = +b.dataset.i; $('[data-go]', S.foot).disabled = false; });
   $('[data-go]', S.foot).onclick = () => {
-    if (answered) return; answered = true; const ok = sel === correct; LAST_MS = Date.now() - t0;
+    if (answered) return; answered = true; const ok = sel === correct; LAST_MS = Date.now() - t0; recordFocusAnswer(ok);
     const okEl = $(`.opt[data-i="${correct}"]`, S.body); okEl.classList.add('ok'); const noEl = ok ? null : $(`.opt[data-i="${sel}"]`, S.body); if (noEl) noEl.classList.add('no');
     anim(g => { g.fromTo(okEl, { scale: 1 }, { scale: 1.035, duration: T.snap, yoyo: true, repeat: 1 }); if (noEl) g.fromTo(noEl, { x: 0 }, { x: 7, duration: .05, yoyo: true, repeat: 5, clearProps: 'x' }); });
     S.foot.className = 'foot ' + (ok ? 'ok' : 'no');
@@ -1310,27 +1313,61 @@ let C5 = null, MEL = null;
 const c5Data = async () => C5 || (C5 = await j('data/cycle5_kno.json'));
 const melData = async () => MEL || (MEL = await j('data/mel.json'));
 const SYS_LABEL = { engine: 'Engine', pitot: 'Pitot / Static', fuel: 'Fuel', press: 'Press / AC', general: 'General' };
-const c5Norm = s => (s || '').toLowerCase().replace(/[–—]/g, '-').replace(/,/g, '').replace(/\s+/g, ' ').trim();
+const c5Norm = s => (s || '').toLowerCase()
+  .replace(/(\d),(\d)/g, '$1$2')
+  .replace(/(\d)\s+(\d{3})\b/g, '$1$2')
+  .replace(/\s*°\s*/g, '')
+  .replace(/\s+(?:to)\s+/g, '-')
+  .replace(/[–—]/g, '-')
+  .replace(/\s*-\s*/g, '-')
+  .replace(/(\d)\s+f$/g, '$1f')
+  .replace(/([<>])\s+/g, '$1')
+  .replace(/\bkts\b/g, 'kt')
+  .replace(/\bmins\b/g, 'min')
+  .replace(/\bsecs\b/g, 'sec')
+  .replace(/\s+/g, ' ')
+  .trim();
 const c5TableHTML = t => t ? `<div class="c5-tbl-wrap"><table class="c5-tbl"><thead><tr>${t.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
 
 function c5TypedStep(S, t, label) {
   return new Promise(res => {
+    const isNum = !/[–—]|to/i.test(t.answer || '') && (t.accept || []).some(a => /^\d+(\.\d+)?$/.test(String(a).replace(/,/g, '').trim()));
     S.show(`<div class="k">${esc(label)} · ${esc(SYS_LABEL[t.sys] || t.sys)}</div>
       <div class="q">${esc(t.q)}</div>
-      <input class="search" id="c5-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the exact value..." aria-label="Typed answer">
-      <p class="muted" style="font-size:13px;margin-top:8px">Include or omit units: numbers and ranges are checked strictly.</p>`,
+      <input class="search" id="c5-in" type="text" ${isNum ? 'inputmode="decimal"' : ''} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${isNum ? 'Type the number (units optional)...' : 'Type the exact value...'}" aria-label="Typed answer" aria-describedby="c5-err c5-hint">
+      <div id="c5-err" class="fm-err" role="alert" style="display:none;margin-top:8px;color:var(--redink);font-size:13px;font-weight:700"></div>
+      <p id="c5-hint" class="muted" style="font-size:13px;margin-top:8px">Include or omit units: numbers, ranges, and commas are normalized.</p>`,
       `<button class="btn amb" data-chk>Check</button>`);
     const inp = $('#c5-in', S.body);
+    const errEl = $('#c5-err', S.body);
     setTimeout(() => inp?.focus(), 120);
+    inp.oninput = () => {
+      if (inp.getAttribute('aria-invalid') === 'true') {
+        inp.removeAttribute('aria-invalid');
+        inp.style.borderColor = '';
+        errEl.style.display = 'none';
+        errEl.textContent = '';
+      }
+    };
     const submit = async () => {
-      const val = c5Norm(inp.value);
+      const raw = inp.value.trim();
+      if (!raw) {
+        inp.setAttribute('aria-invalid', 'true');
+        inp.style.borderColor = 'var(--red)';
+        errEl.textContent = 'Enter a value before checking.';
+        errEl.style.display = 'block';
+        inp.focus();
+        return;
+      }
+      const val = c5Norm(raw);
       const ok = val.length > 0 && (t.accept || []).some(a => c5Norm(a) === val);
+      recordFocusAnswer(ok);
       snd(ok ? 'right' : 'wrong');
       await grade(`c5t:${t.id}`, ok ? Rating.Good : Rating.Again);
       S.foot.className = `foot ${ok ? 'ok' : 'no'}`;
       S.show(`<div class="k">${esc(label)} · ${esc(SYS_LABEL[t.sys] || t.sys)}</div>
         <div class="q">${esc(t.q)}</div>
-        <div class="card" style="border-color:${ok ? 'var(--grn)' : 'var(--red)'}"><span class="muted" style="font-size:12px">Your answer</span><br><b>${esc(inp.value.trim() || '(blank)')}</b></div>
+        <div class="card" style="border-color:${ok ? 'var(--grn)' : 'var(--red)'}"><span class="muted" style="font-size:12px">Your answer</span><br><b>${esc(raw)}</b></div>
         <div class="card"><span class="muted" style="font-size:12px">Manual answer</span><br><b style="font-size:20px">${esc(t.answer)}</b>${t.ref ? `<br><span class="muted" style="font-size:12px">${esc(t.ref)}</span>` : ''}</div>`,
         `<div class="fbh">${ok ? 'Exact match' : 'Not quite: coming back soon'}</div><button class="btn ${ok ? 'grn' : 'red'}" data-nx>Continue</button>`);
       $('[data-nx]', S.foot).onclick = () => { S.foot.className = 'foot'; res(ok); };
@@ -1365,6 +1402,7 @@ function c5TableStep(S, d, label) {
       <div class="opts">${opts.map((o, i) => `<button class="opt" data-oi="${i}">${esc(o)}</button>`).join('')}</div>`, '');
     S.body.querySelectorAll('[data-oi]').forEach(b => b.onclick = async () => {
       const i = +b.dataset.oi, ok = i === correct;
+      recordFocusAnswer(ok);
       S.body.querySelectorAll('[data-oi]').forEach((x, k) => {
         x.disabled = true;
         if (k === correct) x.classList.add('ok');
@@ -1405,7 +1443,7 @@ async function openCycle5() {
   const S = screen({ title: 'Cycle 5 KNO Oral Prep' });
   const data = await c5Data();
   let status = { ...(await getSetting('c5Status', {})) };
-  let flt = 'all';
+  let flt = UI_STATE.c5Flt || 'all';
 
   const draw = () => {
     const qs = data.questions || [];
@@ -1430,12 +1468,12 @@ async function openCycle5() {
       <div class="c5-meta"><span class="tag grn">${okN}/${qs.length} got it</span><span class="tag m-learning">${revN} review</span>${mels}</div>
       <details class="src"><summary>CRM frameworks (FORDEC · NITS · PA)</summary>${crm}</details>
       <div class="pills" style="margin:8px 0">${chips}</div>
-      ${cards || '<p class="muted">No questions match this filter.</p>'}`);
+      ${cards || `<p class="muted">No questions match this filter.</p><div class="fm-sugg-row"><button class="chip" data-c5f="all">Show all (${qs.length})</button></div>`}`);
   };
   draw();
   S.body.onclick = async e => {
     const f = e.target.closest('[data-c5f]');
-    if (f) { flt = f.dataset.c5f; draw(); return; }
+    if (f) { flt = f.dataset.c5f; UI_STATE.c5Flt = flt; draw(); return; }
     const sb = e.target.closest('[data-c5st]');
     if (sb) {
       e.preventDefault();
@@ -1453,7 +1491,7 @@ async function openCycle5() {
 async function openMelRef() {
   const S = screen({ title: 'MEL / CDL Quick Reference' });
   const data = await melData();
-  let flt = 'all', qstr = '';
+  let flt = UI_STATE.melFlt || 'all', qstr = UI_STATE.melQ || '', melDeb = null;
 
   const renderList = () => {
     const tk = qstr.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -1477,21 +1515,39 @@ async function openMelRef() {
       <p style="font-size:14px;color:var(--soft);margin:0">${esc(m.summary || '')}</p>
       ${m.disc ? `<div class="mel-disc"><b>Note:</b> ${esc(m.disc)}</div>` : ''}
       ${(m.ngQuote || m.maxQuote) ? `<details class="src" style="margin:8px 0 0"><summary>Verbatim manual text</summary>${m.ngQuote ? `<p><b>NG:</b> “${esc(m.ngQuote)}”</p>` : ''}${m.maxQuote ? `<p><b>MAX:</b> “${esc(m.maxQuote)}”</p>` : ''}</details>` : ''}
-    </div>`).join('') || '<p class="muted">No matching MEL/CDL items.</p>';
+    </div>`).join('') || `<p class="muted" style="margin-bottom:8px">No matching MEL/CDL items. Try:</p><div class="fm-sugg-row">${['TO/GA', 'bleed', 'crossfeed', '22-17'].map(x => `<button class="chip" data-mel-sugg="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
   };
 
   const chips = [['all', 'All'], ['cycle5', 'Cycle 5'], ['disc', 'Discrepancies'], ['engine', 'Engine'], ['pitot', 'Pitot/Static'], ['fuel', 'Fuel'], ['press', 'Press/AC'], ['general', 'General']]
     .map(([k, t]) => `<button class="chip" data-melf="${k}" aria-pressed="${flt === k}">${esc(t)}</button>`).join('');
   S.show(`<p class="soft" style="margin:0 0 8px"><b>NG:</b> ${esc(data.meta?.ng || '')}<br><b>MAX:</b> ${esc(data.meta?.max || '')}</p>
-    <input class="search" id="mel-q" type="search" placeholder="Search ATA, item, or ref (e.g. 22-17, TO/GA, bleed)" aria-label="Search MEL/CDL">
+    <input class="search" id="mel-q" type="search" value="${esc(qstr)}" placeholder="Search ATA, item, or ref (e.g. 22-17, TO/GA, bleed)" aria-label="Search MEL/CDL">
     <div class="pills" style="margin:8px 0">${chips}</div>
     <div id="mel-list"></div>`);
   renderList();
-  S.body.querySelector('#mel-q').oninput = e => { qstr = e.target.value; renderList(); };
+  S.body.querySelector('#mel-q').oninput = e => {
+    qstr = e.target.value;
+    UI_STATE.melQ = qstr;
+    clearTimeout(melDeb);
+    melDeb = setTimeout(renderList, 120);
+  };
   S.body.onclick = e => {
+    const sg = e.target.closest('[data-mel-sugg]');
+    if (sg) {
+      qstr = sg.dataset.melSugg;
+      UI_STATE.melQ = qstr;
+      flt = 'all';
+      UI_STATE.melFlt = 'all';
+      const inp = S.body.querySelector('#mel-q');
+      if (inp) inp.value = qstr;
+      S.body.querySelectorAll('[data-melf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.melf === flt));
+      renderList();
+      return;
+    }
     const f = e.target.closest('[data-melf]');
     if (!f) return;
     flt = f.dataset.melf;
+    UI_STATE.melFlt = flt;
     S.body.querySelectorAll('[data-melf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.melf === flt));
     renderList();
   };
@@ -1542,7 +1598,7 @@ async function exportProgress() {
   const file = new File([blob], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); } catch (e) { if (e.name === 'AbortError') return false; } }
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); }
-  await setSetting('lastBackup', Date.now()); return true;
+  await setSetting('lastBackup', Date.now()); showToast('Backup saved'); return true;
 }
 async function importProgress(file) {
   const data = JSON.parse(await file.text());
@@ -1664,14 +1720,18 @@ const glareHTML = bySys => { const lit = Object.fromEntries(Object.entries(SYS_L
 async function openUtil() {
   const S = screen({ title: 'Settings' }); const done = await doneSet(); const pc = await pace(done); const mins = await getSetting('mins', 12); const lb = await getSetting('lastBackup', 0);
   const fp = getFocusPrefs();
-  S.body.innerHTML = `<div class="card"><span class="k">Offline ambient audio pack</span><div id="fm-pack-host" style="margin-top:10px;display:flex;flex-direction:column;gap:10px">${getOfflinePackHTML()}</div></div>
+  S.body.innerHTML = `<div class="fm-set-h">Focus &amp; Audio</div>
+    <div class="card"><span class="k">Offline ambient audio pack</span><div id="fm-pack-host" style="margin-top:10px;display:flex;flex-direction:column;gap:10px">${getOfflinePackHTML()}</div></div>
     <div class="card"><span class="k">Focus lighting profile</span><div id="fm-mood-host" style="margin-top:10px">${getMoodPickerHTML()}</div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><span class="k">Mute clicks in Focus</span>${hwRockerHTML(fp.muteClicks, 'Mute clicks in Focus')}</div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px"><span class="k">Keep sim alarms</span>${hwRockerHTML(fp.keepAlarms, 'Keep sim alarms')}</div>
       <div style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><span class="k">Ambient volume</span><span id="fm-amb-val" class="fm-acp-val">${String(fp.master).padStart(3, ' ')}%</span></div><input class="fm-range" id="fm-amb-in" type="range" min="0" max="100" value="${fp.master}" aria-label="Ambient master volume"></div></div>
+    <div class="fm-set-h">Study Schedule</div>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">Sim date</span><input type="date" data-simdate value="${pc ? pc.date : ''}" class="din"></div><p class="muted" style="margin:6px 0 0">Today paces the units to finish by this date.</p></div>
     <div class="card"><span class="k">Session length</span><div data-knob style="margin-top:8px">${hwKnobHTML([5, 12, 20])}</div></div>
+    <div class="fm-set-h">Sound &amp; Alerts</div>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">Switch sounds and aural warnings</span>${hwRockerHTML(!muted(), 'Sound')}</div><div data-vol style="margin-top:12px">${hwSliderHTML()}</div></div>
+    <div class="fm-set-h">Data &amp; Backup</div>
     <button class="row" data-backup><span class="tag">SAVE</span><span><b>Back up or restore your progress</b><br><span class="muted" style="font-size:14px">${lb ? `Last backup ${new Date(lb).toLocaleDateString('en-GB')}` : 'Never backed up'}</span></span><span class="chev">›</span></button>
     <div class="card"><span class="k">Start again</span><p class="soft" style="margin:6px 0 10px">Removes every card, review and finished unit on this device. Settings stay.</p><div data-hold>${hwHoldHTML('RESET PROGRESS')}</div></div>
     <details class="src"><summary>Ambient sound credits (CC0 / PD / CC BY)</summary><p style="margin:6px 0 0;font-size:12px;line-height:1.45">${esc(getCreditsText())}</p></details>
@@ -1882,26 +1942,65 @@ async function render() {
     $$('[data-qb]', root).forEach(b => b.onclick = () => runQB(b.dataset.qb));
   }
   if (TAB === 'lookup') {
-    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">Look up</span>${varSeg()}</div><h1>Find anything</h1><div class="hw-rail"><button class="hw-rail-key" data-rail aria-label="Search">⌕</button><div class="hw-rail-du"><input class="search" id="q" type="search" placeholder="A light, alert or QRH checklist" aria-label="Search"><small data-rcount></small></div></div><div class="k" style="margin:14px 0 6px">Panels: try any switch</div><div class="grid2">${[['fuel', 'Fuel'], ['bleed', 'Bleed air'], ['press', 'Pressurization'], ['start', 'Engine start'], ['fire', 'Fire protection'], ['probe', 'Probe heat']].map(([k, t]) => `<button class="tile" data-panel="${k}"><b>${t}</b><span class="muted" style="font-size:13px">${V.toUpperCase()} panel</span></button>`).join('')}</div><button class="row" data-diffs style="margin-top:10px"><span class="tag max">MAX</span><span><b>MAX and NG differences</b><br><span class="muted" style="font-size:14px">Every difference in your cycle, side by side</span></span><span class="chev">›</span></button><div id="res"></div>
+    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">Look up</span>${varSeg()}</div><h1>Find anything</h1><div class="hw-rail${UI_STATE.lookupQ ? ' open' : ''}"><button class="hw-rail-key" data-rail aria-label="Search">⌕</button><div class="hw-rail-du"><input class="search" id="q" type="search" value="${esc(UI_STATE.lookupQ)}" placeholder="A light, alert or QRH checklist" aria-label="Search"><small data-rcount></small></div></div><div class="k" style="margin:14px 0 6px">Panels: try any switch</div><div class="grid2">${[['fuel', 'Fuel'], ['bleed', 'Bleed air'], ['press', 'Pressurization'], ['start', 'Engine start'], ['fire', 'Fire protection'], ['probe', 'Probe heat']].map(([k, t]) => `<button class="tile" data-panel="${k}"><b>${t}</b><span class="muted" style="font-size:13px">${V.toUpperCase()} panel</span></button>`).join('')}</div><button class="row" data-diffs style="margin-top:10px"><span class="tag max">MAX</span><span><b>MAX and NG differences</b><br><span class="muted" style="font-size:14px">Every difference in your cycle, side by side</span></span><span class="chev">›</span></button><div id="res"></div>
     ${cy.systems.map(s => `<h2>${esc(s.title)}</h2>${(s.checklists || []).filter(k => CL(k).verified).map(k => `<button class="row" data-fail="${k}"><span class="tag amb">QRH ${esc(CL(k).ref)}</span><span>${esc(CL(k).title)}</span><span class="chev">›</span></button>`).join('')}`).join('')}</div>`;
-    root.onclick = e => { const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item); const f = e.target.closest('[data-fail]'); if (f) openFailureRef(f.dataset.fail); const pn = e.target.closest('[data-panel]'); if (pn) openPanel(pn.dataset.panel); if (e.target.closest('[data-diffs]')) openDiffs(); };
-    { const rl = $('.hw-rail', root); $('[data-rail]', root).onclick = () => { rl.classList.toggle('open'); snd('button'); if (rl.classList.contains('open')) setTimeout(() => $('#q', root).focus(), 180); }; }
-    $('#q', root).oninput = e => {
-      const q = e.target.value.trim().toLowerCase(); if (q.length < 2) { $('#res', root).innerHTML = ''; const rc0 = $('[data-rcount]', root); if (rc0) rc0.textContent = ''; return; }
-      // every word you type, in any order ("bleed dual" finds DUAL BLEED)
+    let qDeb = null;
+    const runLookup = () => {
+      const inp = $('#q', root), res = $('#res', root), rc = $('[data-rcount]', root);
+      if (!inp || !res) return;
+      const q = inp.value.trim().toLowerCase();
+      UI_STATE.lookupQ = inp.value;
+      if (q.length < 2) { res.innerHTML = ''; if (rc) rc.textContent = ''; return; }
       const tk = q.split(/\s+/).filter(Boolean); const hit = t => { const h = t.toLowerCase(); return tk.every(w => h.includes(w)); };
       const cl = Object.entries(D.refs.checklists).filter(([, c]) => c.variant === V && c.verified && hit(c.title + ' ' + c.ref)).slice(0, 10).map(([k, c]) => `<button class="row" data-fail="${k}"><span class="tag amb">QRH ${esc(c.ref)}</span><span>${esc(c.title)}</span><span class="chev">›</span></button>`);
       const it = D.search.filter(r => r[3] !== 'QRH' && hit(r[1])).slice(0, 15).map(r => `<button class="row" data-item="${r[0]}"><span>${esc(r[1])}</span><span class="chev">›</span></button>`);
-      $('#res', root).innerHTML = [...cl, ...it].join('') || '<p class="muted">No match.</p>';
-      const rc = $('[data-rcount]', root); if (rc) rc.textContent = `${cl.length + it.length} results`;
+      res.innerHTML = [...cl, ...it].join('') || `<p class="muted" style="margin:8px 0">No match. Try:</p><div class="fm-sugg-row">${['DUAL BLEED', 'ENG FAIL', 'PROBE HEAT', 'CABIN ALT'].map(x => `<button class="chip" data-lk-sugg="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+      if (rc) rc.textContent = `${cl.length + it.length} results`;
     };
+    root.onclick = e => {
+      const sg = e.target.closest('[data-lk-sugg]');
+      if (sg) { const inp = $('#q', root); $('.hw-rail', root)?.classList.add('open'); if (inp) { inp.value = sg.dataset.lkSugg; runLookup(); } return; }
+      const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item);
+      const f = e.target.closest('[data-fail]'); if (f) openFailureRef(f.dataset.fail);
+      const pn = e.target.closest('[data-panel]'); if (pn) openPanel(pn.dataset.panel);
+      if (e.target.closest('[data-diffs]')) openDiffs();
+    };
+    { const rl = $('.hw-rail', root); $('[data-rail]', root).onclick = () => { rl.classList.toggle('open'); snd('button'); if (rl.classList.contains('open')) setTimeout(() => $('#q', root).focus(), 180); }; }
+    $('#q', root).oninput = e => {
+      UI_STATE.lookupQ = e.target.value;
+      clearTimeout(qDeb);
+      qDeb = setTimeout(runLookup, 120);
+    };
+    if (UI_STATE.lookupQ.trim().length >= 2) runLookup();
   }
 }
 
 // ---------- boot ----------
 document.addEventListener('click', async e => { const f = e.target.closest('[data-vf]'); if (f && f.dataset.vf !== VF) { VF = f.dataset.vf; await setSetting('vfocus', VF); return render(); } });
 document.addEventListener('click', async e => { const b = e.target.closest('[data-var]'); if (!b || b.dataset.var === V) return; V = b.dataset.var; await setSetting('variant', V); render(); });
-$$('.tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.tab; $('#root').scrollTop = 0; render(); });
+$$('.tabs button').forEach(b => b.onclick = () => {
+  const root = $('#root');
+  if (root) UI_STATE.scroll[TAB] = root.scrollTop;
+  TAB = b.dataset.tab;
+  const saved = UI_STATE.scroll[TAB] || 0;
+  Promise.resolve(render()).then(() => { const r = $('#root'); if (r) r.scrollTop = saved; });
+});
+document.addEventListener('keydown', e => {
+  if (document.querySelector('#fd-fm-sheet.open, #fd-fm-cmd.open, #fd-fm-debrief.open')) return;
+  const tag = (e.target?.tagName || '').toUpperCase();
+  const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable;
+  const top = [...document.querySelectorAll('.screen:not(.out)')].pop();
+  if (e.key === 'Escape' && top) { e.preventDefault(); history.back(); return; }
+  if (typing || e.metaKey || e.ctrlKey || e.altKey || !top) return;
+  if (/^[1-4]$/.test(e.key)) {
+    const opts = top.querySelectorAll('.opt, [data-oi]');
+    const btn = opts[+e.key - 1];
+    if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
+  } else if (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') {
+    const cta = top.querySelector('.foot button:not(:disabled)');
+    if (cta) { e.preventDefault(); cta.click(); }
+  }
+});
 (async () => {
   try {
     [D.search, D.refs, D.lessons, D.stories, D.course] = await Promise.all([j('data/search.json'), j('data/refs.json'), j('data/lessons.json'), j('data/stories.json'), j('data/course.json')]);
