@@ -1274,7 +1274,6 @@
       "distractors": [
         "Flaps Up, Level Flight Thrust",
         "Flaps Up, Idle Thrust",
-        "Flaps Up, Level Flight Thrust",
         "Level Flight (airport alt −2k to 14k/14.5k ft)",
         "Gear Down, 3° G/S (flaps 15/30/40)",
         "Flaps 1, Gear Up, GA Thrust (Flaps 5 auth only)"
@@ -1291,7 +1290,6 @@
       "distractors": [
         "Flaps Up, Max Climb Thrust",
         "Flaps Up, Idle Thrust",
-        "Flaps Up, Level Flight Thrust",
         "Level Flight (airport alt −2k to 14k/14.5k ft)",
         "Gear Down, 3° G/S (flaps 15/30/40)",
         "Flaps 1, Gear Up, GA Thrust (Flaps 5 auth only)"
@@ -1308,7 +1306,6 @@
       "distractors": [
         "Flaps Up, Max Climb Thrust",
         "Flaps Up, Level Flight Thrust",
-        "Flaps Up, Level Flight Thrust",
         "Level Flight (airport alt −2k to 14k/14.5k ft)",
         "Gear Down, 3° G/S (flaps 15/30/40)",
         "Flaps 1, Gear Up, GA Thrust (Flaps 5 auth only)"
@@ -1324,7 +1321,6 @@
       "answer": "Flaps Up, Level Flight Thrust",
       "distractors": [
         "Flaps Up, Max Climb Thrust",
-        "Flaps Up, Level Flight Thrust",
         "Flaps Up, Idle Thrust",
         "Level Flight (airport alt −2k to 14k/14.5k ft)",
         "Gear Down, 3° G/S (flaps 15/30/40)",
@@ -1343,7 +1339,6 @@
         "Flaps Up, Max Climb Thrust",
         "Flaps Up, Level Flight Thrust",
         "Flaps Up, Idle Thrust",
-        "Flaps Up, Level Flight Thrust",
         "Gear Down, 3° G/S (flaps 15/30/40)",
         "Flaps 1, Gear Up, GA Thrust (Flaps 5 auth only)"
       ],
@@ -1360,7 +1355,6 @@
         "Flaps Up, Max Climb Thrust",
         "Flaps Up, Level Flight Thrust",
         "Flaps Up, Idle Thrust",
-        "Flaps Up, Level Flight Thrust",
         "Level Flight (airport alt −2k to 14k/14.5k ft)",
         "Flaps 1, Gear Up, GA Thrust (Flaps 5 auth only)"
       ],
@@ -1377,7 +1371,6 @@
         "Flaps Up, Max Climb Thrust",
         "Flaps Up, Level Flight Thrust",
         "Flaps Up, Idle Thrust",
-        "Flaps Up, Level Flight Thrust",
         "Level Flight (airport alt −2k to 14k/14.5k ft)",
         "Gear Down, 3° G/S (flaps 15/30/40)"
       ],

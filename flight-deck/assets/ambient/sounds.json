@@ -1,0 +1,433 @@
+[
+  {
+    "id": "rain",
+    "title": "Rain",
+    "subtitle": "Soft, steady rainfall",
+    "file": "rain.m4a",
+    "moods": [
+      "sleep",
+      "relax"
+    ],
+    "norm": 1.3047,
+    "limiter": true,
+    "author": "alex36917",
+    "authorUrl": "https://freesound.org/people/alex36917/",
+    "soundName": "rain ambience",
+    "soundUrl": "https://freesound.org/s/524605/",
+    "license": "ccBy4",
+    "bytes": 2321375
+  },
+  {
+    "id": "storm",
+    "title": "Storm",
+    "subtitle": "Deep, rolling thunder",
+    "file": "storm.m4a",
+    "moods": [
+      "relax",
+      "sleep"
+    ],
+    "norm": 0.3469,
+    "limiter": false,
+    "author": "Digifish music",
+    "authorUrl": "https://freesound.org/people/digifishmusic/",
+    "soundName": "Infinite Storm.wav",
+    "soundUrl": "https://freesound.org/s/41739",
+    "license": "ccBy4",
+    "bytes": 624899
+  },
+  {
+    "id": "wind",
+    "title": "Wind",
+    "subtitle": "Whistling, rushing gusts",
+    "file": "wind.m4a",
+    "moods": [
+      "focus",
+      "relax"
+    ],
+    "norm": 0.3443,
+    "limiter": false,
+    "author": "felix.blume",
+    "authorUrl": "https://freesound.org/people/felix.blume/",
+    "soundName": "Wind blowing in a field in Texas, USA",
+    "soundUrl": "https://freesound.org/s/217506/",
+    "license": "cc0",
+    "bytes": 5055030
+  },
+  {
+    "id": "waves",
+    "title": "Waves",
+    "subtitle": "Surf rolling onto the shore",
+    "file": "waves.m4a",
+    "moods": [
+      "sleep",
+      "relax"
+    ],
+    "norm": 0.6329,
+    "limiter": false,
+    "author": "Luftrum",
+    "authorUrl": "https://freesound.org/people/Luftrum/",
+    "soundName": "oceanwavescrushing.wav",
+    "soundUrl": "https://freesound.org/s/48412/",
+    "license": "ccBy4",
+    "bytes": 2874256
+  },
+  {
+    "id": "stream",
+    "title": "Stream",
+    "subtitle": "Bubbling, trickling water",
+    "file": "stream.m4a",
+    "moods": [
+      "sleep",
+      "relax"
+    ],
+    "norm": 4.0024,
+    "limiter": false,
+    "author": "gluckose",
+    "authorUrl": "https://freesound.org/people/gluckose/",
+    "soundName": "stream2.wav",
+    "soundUrl": "https://freesound.org/s/333987/",
+    "license": "cc0",
+    "bytes": 3653115
+  },
+  {
+    "id": "birds",
+    "title": "Birds",
+    "subtitle": "Morning chirping in the trees",
+    "file": "birds.m4a",
+    "moods": [
+      "focus",
+      "relax"
+    ],
+    "norm": 4.7411,
+    "limiter": false,
+    "author": "kvgarlic",
+    "authorUrl": "https://freesound.org/people/kvgarlic/",
+    "soundName": "WoodThrushinMorningShawneeForestMay272012.wav",
+    "soundUrl": "https://freesound.org/s/156826/",
+    "license": "cc0",
+    "bytes": 3195696
+  },
+  {
+    "id": "summer-night",
+    "title": "Summer Night",
+    "subtitle": "Crickets chirping in the dark",
+    "file": "summer-night.m4a",
+    "moods": [
+      "sleep",
+      "relax"
+    ],
+    "norm": 0.229,
+    "limiter": false,
+    "author": "Lisa Redfern",
+    "authorUrl": "",
+    "soundName": "Crickets Chirping At Night",
+    "soundUrl": "https://soundbible.com/2083-Crickets-Chirping-At-Night.html",
+    "license": "publicDomain",
+    "bytes": 907702
+  },
+  {
+    "id": "train",
+    "title": "Train",
+    "subtitle": "Railcars pass on nearby tracks",
+    "file": "train.m4a",
+    "moods": [
+      "sleep",
+      "focus"
+    ],
+    "norm": 0.7668,
+    "limiter": false,
+    "author": "SDLx",
+    "authorUrl": "https://freesound.org/people/SDLx/",
+    "soundName": "Trains of the Yamanote Line",
+    "soundUrl": "https://freesound.org/s/259988/",
+    "license": "ccBy3",
+    "bytes": 1493739
+  },
+  {
+    "id": "boat",
+    "title": "Boat",
+    "subtitle": "Creaking ropes aboard a sailboat",
+    "file": "boat.m4a",
+    "moods": [
+      "sleep",
+      "relax"
+    ],
+    "norm": 7.9433,
+    "limiter": false,
+    "author": "Falcet",
+    "authorUrl": "https://freesound.org/people/Falcet/",
+    "soundName": "Ambience_Sea_Boat_Night_Ropes_4.wav",
+    "soundUrl": "https://freesound.org/s/439365/",
+    "license": "cc0",
+    "bytes": 827772
+  },
+  {
+    "id": "city",
+    "title": "City",
+    "subtitle": "Traffic on a busy street",
+    "file": "city.m4a",
+    "moods": [
+      "focus"
+    ],
+    "norm": 3.5643,
+    "limiter": false,
+    "author": "gezortenplotz",
+    "authorUrl": "https://freesound.org/people/gezortenplotz/",
+    "soundName": "NYC_street leve02l.wav",
+    "soundUrl": "https://freesound.org/s/44796/",
+    "license": "ccBy3",
+    "bytes": 567592
+  },
+  {
+    "id": "coffee-shop",
+    "title": "Coffee Shop",
+    "subtitle": "Indistinct café chatter",
+    "file": "coffee-shop.m4a",
+    "moods": [
+      "focus"
+    ],
+    "norm": 0.5999,
+    "limiter": false,
+    "author": "stephan",
+    "authorUrl": "",
+    "soundName": "Restaurant Ambiance",
+    "soundUrl": "https://soundbible.com/1664-Restaurant-Ambiance.html",
+    "license": "publicDomain",
+    "bytes": 359844
+  },
+  {
+    "id": "fireplace",
+    "title": "Fireplace",
+    "subtitle": "Crackling, popping logs",
+    "file": "fireplace.m4a",
+    "moods": [
+      "relax",
+      "sleep"
+    ],
+    "norm": 7.0817,
+    "limiter": true,
+    "author": "NPS & MSU Acoustic Atlas",
+    "authorUrl": "",
+    "soundName": "Woodstove",
+    "soundUrl": "https://www.nps.gov/media/video/view.htm?id=1E69FA23-BC88-460E-8EFD-8D3BA8B06C53",
+    "license": "publicDomain",
+    "bytes": 682344
+  },
+  {
+    "id": "pink-noise",
+    "title": "Pink Noise",
+    "subtitle": "Softer, warmer static",
+    "file": "pink-noise.m4a",
+    "moods": [
+      "focus",
+      "sleep"
+    ],
+    "norm": 1.0217,
+    "limiter": false,
+    "author": "Blankie",
+    "authorUrl": "https://blankie.rest",
+    "soundName": "Pink Noise (Stereo)",
+    "soundUrl": "https://blankie.rest/credits",
+    "license": "cc0",
+    "bytes": 806118
+  },
+  {
+    "id": "white-noise",
+    "title": "White Noise",
+    "subtitle": "Bright, steady static",
+    "file": "white-noise.m4a",
+    "moods": [
+      "focus",
+      "sleep"
+    ],
+    "norm": 1.0543,
+    "limiter": false,
+    "author": "Blankie",
+    "authorUrl": "https://blankie.rest",
+    "soundName": "White Noise (Stereo)",
+    "soundUrl": "https://blankie.rest/credits",
+    "license": "cc0",
+    "bytes": 867540
+  },
+  {
+    "id": "brown-noise",
+    "title": "Brown Noise",
+    "subtitle": "Deep, smooth rumble",
+    "file": "brown-noise.m4a",
+    "moods": [
+      "focus",
+      "sleep"
+    ],
+    "norm": 1.0232,
+    "limiter": false,
+    "author": "Blankie",
+    "authorUrl": "https://blankie.rest",
+    "soundName": "Brown Noise (Stereo)",
+    "soundUrl": "https://blankie.rest/credits",
+    "license": "cc0",
+    "bytes": 859899
+  },
+  {
+    "id": "green-noise",
+    "title": "Green Noise",
+    "subtitle": "Calm, nature-like static",
+    "file": "green-noise.m4a",
+    "moods": [
+      "relax",
+      "focus"
+    ],
+    "norm": 1.0231,
+    "limiter": false,
+    "author": "Blankie",
+    "authorUrl": "https://blankie.rest",
+    "soundName": "Green Noise (Stereo)",
+    "soundUrl": "https://blankie.rest/credits",
+    "license": "cc0",
+    "bytes": 421613
+  },
+  {
+    "id": "ambient-music",
+    "title": "Ambient Synth",
+    "subtitle": "Slow, dreamy electronic music",
+    "file": "ambient-music.m4a",
+    "moods": [
+      "focus",
+      "relax"
+    ],
+    "norm": 0.4201,
+    "limiter": false,
+    "author": "ChristmasKrumble666",
+    "authorUrl": "https://freesound.org/people/ChristmasKrumble666/",
+    "soundName": "Couple' Morning.wav",
+    "soundUrl": "https://freesound.org/s/742808/",
+    "license": "cc0",
+    "bytes": 3777566
+  },
+  {
+    "id": "acoustic-guitar",
+    "title": "Gentle Guitar",
+    "subtitle": "Warm, acoustic guitar",
+    "file": "acoustic-guitar.m4a",
+    "moods": [
+      "focus",
+      "relax"
+    ],
+    "norm": 0.1273,
+    "limiter": false,
+    "author": "yunclas",
+    "authorUrl": "https://freesound.org/people/yunclas/",
+    "soundName": "acoustic guitar in open D",
+    "soundUrl": "https://freesound.org/s/653928/",
+    "license": "cc0",
+    "bytes": 3048777
+  },
+  {
+    "id": "fan",
+    "title": "Fan",
+    "subtitle": "A steady, whirring hum",
+    "file": "fan.m4a",
+    "moods": [
+      "sleep",
+      "focus"
+    ],
+    "norm": 0.9935,
+    "limiter": false,
+    "author": "LilMati",
+    "authorUrl": "https://freesound.org/people/LilMati/",
+    "soundName": "Air Conditioner Fan Hum.wav",
+    "soundUrl": "https://freesound.org/s/515859/",
+    "license": "cc0",
+    "bytes": 1605884
+  },
+  {
+    "id": "lofi-beats",
+    "title": "Lo-Fi Beats",
+    "subtitle": "Mellow, chill hip-hop",
+    "file": "lofi-beats.m4a",
+    "moods": [
+      "focus",
+      "relax"
+    ],
+    "norm": 0.3045,
+    "limiter": false,
+    "author": "Holizna",
+    "authorUrl": "https://freemusicarchive.org/music/holiznacc0/",
+    "soundName": "Laundry On The Wire",
+    "soundUrl": "https://freemusicarchive.org/music/holiznacc0/lazy-summer-lofi-1/laundry-on-the-wiremp3/",
+    "license": "cc0",
+    "bytes": 2815241
+  },
+  {
+    "id": "forest",
+    "title": "Forest",
+    "subtitle": "Steady breeze through the pines",
+    "file": "forest.m4a",
+    "moods": [
+      "focus",
+      "relax"
+    ],
+    "norm": 2.2899,
+    "limiter": false,
+    "author": "sinewave1kHz",
+    "authorUrl": "https://freesound.org/people/sinewave1kHz/",
+    "soundName": "Wind_pine.wav",
+    "soundUrl": "https://freesound.org/s/202989/",
+    "license": "cc0",
+    "bytes": 1318977
+  },
+  {
+    "id": "airplane",
+    "title": "Airplane",
+    "subtitle": "Mid-flight hum of an airplane cabin",
+    "file": "airplane.m4a",
+    "moods": [
+      "sleep",
+      "relax",
+      "focus"
+    ],
+    "norm": 1.4557,
+    "limiter": false,
+    "author": "ikbenraar",
+    "authorUrl": "https://freesound.org/people/ikbenraar/",
+    "soundName": "Interior airplane.WAV",
+    "soundUrl": "https://freesound.org/s/133496/",
+    "license": "cc0",
+    "bytes": 1036613
+  },
+  {
+    "id": "laundry-room",
+    "title": "Laundry Room",
+    "subtitle": "A dryer tumbling clothes",
+    "file": "laundry-room.m4a",
+    "moods": [
+      "sleep",
+      "focus"
+    ],
+    "norm": 0.8052,
+    "limiter": false,
+    "author": "moviebuffgavin",
+    "authorUrl": "https://freesound.org/people/moviebuffgavin/",
+    "soundName": "Laundry Room Ambience.wav",
+    "soundUrl": "https://freesound.org/s/411914/",
+    "license": "cc0",
+    "bytes": 840081
+  },
+  {
+    "id": "warm-piano",
+    "title": "Warm Piano",
+    "subtitle": "A quiet, gentle lullaby",
+    "file": "warm-piano.m4a",
+    "moods": [
+      "relax",
+      "sleep"
+    ],
+    "norm": 1.2054,
+    "limiter": false,
+    "author": "Cody Bromley (for Blankie)",
+    "authorUrl": "https://blankie.rest",
+    "soundName": "Sleepy Upright Piano Seamless Loop",
+    "soundUrl": "https://freesound.org/people/blankie.rest/sounds/859607/",
+    "license": "cc0",
+    "bytes": 2561279
+  }
+]

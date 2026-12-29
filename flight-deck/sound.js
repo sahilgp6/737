@@ -1,4 +1,5 @@
 // Flight deck sounds, synthesized (no recordings). Mute is stored on this device.
+import { focusMutesClicks, focusKeepsAlarms } from './focus.js';
 let AC = null, OUT = null;
 const ac = () => AC || (AC = new (window.AudioContext || window.webkitAudioContext)());
 // master: volume, then a limiter so loud clicks do not crackle on a phone speaker
@@ -25,7 +26,7 @@ function tone(freq, dur, gain, t0 = 0, type = 'sine', dest) {
 }
 // toggle: metal clack; knob: heavier detent thunk; button: hollow press and release; guard: plastic snap
 export function snd(kind = 'toggle') {
-  if (muted()) return;
+  if (muted() || focusMutesClicks()) return;
   try { wake();
     if (kind === 'toggle') { noise(.018, 2600, 1.2, .24); noise(.01, 5200, 2, .08, .004); }
     else if (kind === 'knob') { noise(.03, 900, .9, .3, 0, 4); tone(140, .05, .12); }
@@ -37,7 +38,7 @@ export function snd(kind = 'toggle') {
 // aural warnings for the sim: fire warning bell, intermittent cabin altitude warning horn
 let alarm = null;
 export function startAlarm(kind) {
-  stopAlarm(); if (muted()) return;
+  stopAlarm(); if (muted() || !focusKeepsAlarms()) return;
   try {
     wake(); const c = ac(); const al = c.createGain(); al.gain.value = .7; al.connect(out()); let on = true;
     const ring = () => { if (!on) return; if (kind === 'bell') { for (let i = 0; i < 6; i++) { tone(1180, .09, .22, i * .085, 'triangle', al); tone(2360, .07, .06, i * .085, 'sine', al); } }

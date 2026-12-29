@@ -2,6 +2,7 @@
 // All manual text comes from data/ (built and checked by tools/build_content.py).
 import Dexie from './vendor/dexie.mjs';
 import { snd, muted, setMuted, volume, setVolume, startAlarm, stopAlarm, riser } from './sound.js';
+import { initFocus, handleOverlayPopstate, getOfflinePackHTML, getMoodPickerHTML, getFocusPrefs, setMood, setMuteClicks, setKeepAlarms, setMasterVolume, downloadAllOffline, removeAllOffline, openOverlay, registerSettingsHost, getCreditsText } from './focus.js';
 import { fsrs, generatorParameters, createEmptyCard, Rating } from './vendor/ts-fsrs.mjs';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -145,7 +146,7 @@ function screen({ title = '', runner = false } = {}) {
   return s;
 }
 const closeS = S => { if (S.closing) return; S.closing = 1; history.back(); };
-addEventListener('popstate', () => { stack[stack.length - 1]?.close(); });
+addEventListener('popstate', () => { if (handleOverlayPopstate()) return; stack[stack.length - 1]?.close(); });
 
 // ---------- question and teach steps ----------
 function ask(S, { label, q, html = '', options, correct, why = '', src, guess = false }, done) {
@@ -806,7 +807,6 @@ async function buildReview(id) {
   if (type === 'dif') return buildDif(rest);
   if (type === 'fx') { const f = (await factsData()).get(rest[0]); if (!f) return null; const st = factStep(f, 'Review');
     return st.order ? { run: S => st.teach(S) } : { ask: st.ask }; }
-  if (type === 'c5') { const q = (await c5Data()).questions.find(x => x.id === rest.join(':')); return q && { run: S => c5OralStep(S, q, 'Review · Cycle 5 oral') }; }
   if (type === 'c5t') { const t = (await c5Data()).typed.find(x => x.id === rest.join(':')); return t && { run: S => c5TypedStep(S, t, 'Review · typed recall') }; }
   if (type === 'c5d') { const d = (await c5Data()).tableDrills.find(x => x.id === rest.join(':')); return d && { run: S => c5TableStep(S, d, 'Review · table drill') }; }
   if (type === 'land') { const k = rest.join(':'); if (!CL(k)) return null; await getItems(itemsFor(CL(k))); return { ask: () => landAsk(k, 'Review · land now?') }; }
@@ -1313,54 +1313,12 @@ const SYS_LABEL = { engine: 'Engine', pitot: 'Pitot / Static', fuel: 'Fuel', pre
 const c5Norm = s => (s || '').toLowerCase().replace(/[–—]/g, '-').replace(/,/g, '').replace(/\s+/g, ' ').trim();
 const c5TableHTML = t => t ? `<div class="c5-tbl-wrap"><table class="c5-tbl"><thead><tr>${t.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
 
-function c5OralStep(S, q, label) {
-  return new Promise(res => {
-    const pts = q.points || [];
-    const ansHTML = `${q.answer ? `<p>${esc(q.answer).replace(/\n/g, '<br>')}</p>` : ''}${c5TableHTML(q.table)}${q.quote ? `<div class="c5-quote">“${esc(q.quote)}”</div>` : ''}${q.ref ? `<p class="muted" style="font-size:12px;margin-top:8px">Ref: ${esc(q.ref)}</p>` : ''}`;
-    S.show(`<div class="k">${esc(label)} · ${esc(q.id)} · ${esc(SYS_LABEL[q.sys] || q.sys)}</div>
-      <div class="c5-meta" style="margin:6px 0">${q.eff ? `<span class="eff-tag">${esc(q.eff)}</span>` : ''}${q.gap ? '<span class="tag red">GAP</span>' : ''}</div>
-      <div class="q">${esc(q.q)}</div>
-      <p class="soft">Say your full answer out loud first — numbers, limits, MAX vs NG split, and tail effectivity — then reveal to check each key point.</p>`,
-      `<button class="btn amb" data-rev>Show answer &amp; rubric</button>`);
-    $('[data-rev]', S.foot).onclick = () => {
-      const checked = new Set();
-      const scoreLabel = () => {
-        if (!pts.length) return { rec: Rating.Good, txt: 'Grade your recall honestly:' };
-        const n = checked.size, tot = pts.length;
-        if (n === tot) return { rec: Rating.Good, txt: `${n}/${tot} key points hit → recommended: Good` };
-        if (n >= Math.ceil(tot * 0.5)) return { rec: Rating.Hard, txt: `${n}/${tot} key points hit → recommended: Hard` };
-        return { rec: Rating.Again, txt: `${n}/${tot} key points hit → recommended: Again` };
-      };
-      const paint = () => {
-        const sc = scoreLabel();
-        const st = S.body.querySelector('[data-sc]'); if (st) st.textContent = sc.txt;
-        S.foot.querySelectorAll('[data-g]').forEach(b => b.classList.toggle('rec', +b.dataset.g === sc.rec));
-      };
-      S.show(`<div class="k">${esc(label)} · ${esc(q.id)} · ${esc(SYS_LABEL[q.sys] || q.sys)}</div>
-        <div class="q" style="font-size:18px;margin-bottom:8px">${esc(q.q)}</div>
-        ${pts.length ? `<div class="c5-rubric"><div class="k" style="margin-bottom:6px">Check the key points you actually said</div>${pts.map((pt, i) => `<label class="c5-chk"><input type="checkbox" data-pt="${i}"><span>${esc(pt)}</span></label>`).join('')}<p class="c5-sc" data-sc></p></div>` : ''}
-        <details class="src" open><summary>Full verbatim answer &amp; quote</summary><div class="c5-body" style="padding:8px 0 0;border:0">${ansHTML}</div></details>`,
-        `<div class="c5-grade"><button class="btn red" data-g="${Rating.Again}">Again</button><button class="btn ghost" data-g="${Rating.Hard}">Hard</button><button class="btn grn" data-g="${Rating.Good}">Good</button></div>`);
-      paint();
-      S.body.querySelectorAll('[data-pt]').forEach(cb => cb.onchange = () => {
-        const i = +cb.dataset.pt; if (cb.checked) checked.add(i); else checked.delete(i);
-        paint();
-      });
-      S.foot.querySelectorAll('[data-g]').forEach(b => b.onclick = async () => {
-        const r = +b.dataset.g; snd(r === Rating.Again ? 'wrong' : 'right');
-        await grade(`c5:${q.id}`, r);
-        res(r !== Rating.Again);
-      });
-    };
-  });
-}
-
 function c5TypedStep(S, t, label) {
   return new Promise(res => {
     S.show(`<div class="k">${esc(label)} · ${esc(SYS_LABEL[t.sys] || t.sys)}</div>
       <div class="q">${esc(t.q)}</div>
       <input class="search" id="c5-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the exact value..." aria-label="Typed answer">
-      <p class="muted" style="font-size:13px;margin-top:8px">Include or omit units — numbers and ranges are checked strictly.</p>`,
+      <p class="muted" style="font-size:13px;margin-top:8px">Include or omit units: numbers and ranges are checked strictly.</p>`,
       `<button class="btn amb" data-chk>Check</button>`);
     const inp = $('#c5-in', S.body);
     setTimeout(() => inp?.focus(), 120);
@@ -1374,7 +1332,7 @@ function c5TypedStep(S, t, label) {
         <div class="q">${esc(t.q)}</div>
         <div class="card" style="border-color:${ok ? 'var(--grn)' : 'var(--red)'}"><span class="muted" style="font-size:12px">Your answer</span><br><b>${esc(inp.value.trim() || '(blank)')}</b></div>
         <div class="card"><span class="muted" style="font-size:12px">Manual answer</span><br><b style="font-size:20px">${esc(t.answer)}</b>${t.ref ? `<br><span class="muted" style="font-size:12px">${esc(t.ref)}</span>` : ''}</div>`,
-        `<div class="fbh">${ok ? 'Exact match' : 'Not quite — coming back soon'}</div><button class="btn ${ok ? 'grn' : 'red'}" data-nx>Continue</button>`);
+        `<div class="fbh">${ok ? 'Exact match' : 'Not quite: coming back soon'}</div><button class="btn ${ok ? 'grn' : 'red'}" data-nx>Continue</button>`);
       $('[data-nx]', S.foot).onclick = () => { S.foot.className = 'foot'; res(ok); };
     };
     $('[data-chk]', S.foot).onclick = submit;
@@ -1392,14 +1350,15 @@ function c5TableStep(S, d, label) {
       opts = ['MAX (LEAP-1B)', 'NG (CFM56-7)'];
       correct = opts.indexOf(ans);
       qText = `${d.feature}: which engine matches this spec?`;
-      html = `<div class="card" style="font-size:18px;font-weight:700">${esc(shown)}</div>`;
+      html = `<div class="du" style="margin:0 0 14px;text-align:left;display:block;padding:10px 12px"><i style="display:block;margin-bottom:4px">SPEC</i><b style="font-size:18px;white-space:normal">${esc(shown)}</b></div>`;
       why = `MAX (LEAP-1B): ${d.max}  |  NG (CFM56-7): ${d.ng}`;
     } else {
       const ans = d.answer;
-      opts = shuffle([ans, ...shuffle(d.distractors || []).slice(0, 3)]);
+      const uniqD = [...new Set((d.distractors || []).filter(x => x.trim() !== ans.trim()))];
+      opts = shuffle([ans, ...shuffle(uniqD).slice(0, 3)]);
       correct = opts.indexOf(ans);
       qText = `PI-QRH Phase ${d.phase}: pick the exact Config & Thrust`;
-      why = `${d.phase} → ${d.answer}`;
+      why = `${d.phase} -> ${d.answer}`;
     }
     S.show(`<div class="k">${esc(label)} · ${esc(d.table)}</div>
       <div class="q">${esc(qText)}</div>${html}
@@ -1418,22 +1377,6 @@ function c5TableStep(S, d, label) {
       $('[data-nx]', S.foot).onclick = () => { S.foot.className = 'foot'; res(ok); };
     });
   });
-}
-
-async function runC5Oral(sys = 'all', onlyDue = false) {
-  const data = await c5Data();
-  const now = Date.now();
-  const states = new Map((await db.cardStates.toArray()).map(c => [c.cardId, c]));
-  let qs = data.questions.filter(q => sys === 'all' || q.sys === sys);
-  if (onlyDue) {
-    qs = qs.filter(q => { const st = states.get(`c5:${q.id}`); return !st || new Date(st.due).getTime() <= now; });
-  }
-  if (!qs.length) return;
-  const S = screen({ runner: true }); let ok = 0;
-  const steps = qs.map(q => ({ teach: async () => { if (await c5OralStep(S, q, 'Cycle 5 Blind Oral')) ok++; } }));
-  await runQueue(S, steps); S.progress(1);
-  S.show(`<div class="celebrate"><div class="big">${ok}/${qs.length}</div><h1>Blind oral session done</h1><p class="soft">Every rating is scheduled in FSRS. Missed questions return first in Today and Weak spots.</p></div>`, `<button class="btn amb" data-go>Done</button>`);
-  $('[data-go]', S.foot).onclick = () => { closeS(S); render(); };
 }
 
 async function runC5Typed(sys = 'all') {
@@ -1561,7 +1504,6 @@ async function cardName(id) {
   if (['ia', 'cl', 'fg'].includes(type)) { const c = CL(rest.join(':')); return c && [c.title, `${{ ia: 'Memory items', cl: 'Checklist steps', fg: 'Recognising it' }[type]} · ${c.variant.toUpperCase()} QRH ${c.ref}`]; }
   if (type === 'chk') { const l = D.lessons.find(x => x.id === rest[0]); return l && [l.check?.[+rest[1]]?.prompt || l.title, `Lesson ${l.id}`]; }
   if (type === 'fx') { const f = (await factsData()).get(rest[0]); return f && [(f.kind === 'cloze' ? f.text : f.prompt).slice(0, 90), `${f.section} · ${f.srcs.map(x => x.manual + ' ' + x.ref).join(', ')}`]; }
-  if (type === 'c5') { const q = (await c5Data()).questions.find(x => x.id === rest.join(':')); return q && [`${q.id}: ${q.q.slice(0, 82)}`, `Cycle 5 Blind Oral · ${SYS_LABEL[q.sys] || q.sys}`]; }
   if (type === 'c5t') { const t = (await c5Data()).typed.find(x => x.id === rest.join(':')); return t && [t.q.slice(0, 90), `Cycle 5 Typed Recall · ${t.ref || ''}`]; }
   if (type === 'c5d') { const d = (await c5Data()).tableDrills.find(x => x.id === rest.join(':')); return d && [d.kind === 'max_ng' ? `A.1: ${d.feature}` : `B.8: ${d.phase}`, `Cycle 5 Table Drill · ${d.table}`]; }
   if (type === 'pt') { const t = (await ptData()).get(rest[0]); return t && [t.task, 'On the panel']; }
@@ -1690,7 +1632,6 @@ let PTMAP = null;
 function cardSys(id) {
   const [type, ...rest] = id.split(':'); const r = rest.join(':');
   if (type === 'fx') { const x = FACTS_SYS?.get(r); return x || null; }
-  if (type === 'c5') return C5?.questions?.find(x => x.id === r)?.sys || null;
   if (type === 'c5t') return C5?.typed?.find(x => x.id === r)?.sys || null;
   if (type === 'c5d') return C5?.tableDrills?.find(x => x.id === r)?.sys || null;
   if (type === 'chk') return D.lessons.find(x => x.id === rest[0])?.system || null;
@@ -1722,14 +1663,43 @@ const glareHTML = bySys => { const lit = Object.fromEntries(Object.entries(SYS_L
   <div class="six" data-six aria-label="System annunciator panel. Push a lit light to review it. Push and hold to recall.">${[0, 1].map(side => `<div class="sixp">${SIXPACK.slice(side * 3, side * 3 + 3).flat().map(n => `<div class="lamp amber"${lit[n] ? ` data-ann="${lit[n]}"` : ''}>${n}</div>`).join('')}</div>`).join('')}</div></div>`; };
 async function openUtil() {
   const S = screen({ title: 'Settings' }); const done = await doneSet(); const pc = await pace(done); const mins = await getSetting('mins', 12); const lb = await getSetting('lastBackup', 0);
-  S.body.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">Sim date</span><input type="date" data-simdate value="${pc ? pc.date : ''}" class="din"></div><p class="muted" style="margin:6px 0 0">Today paces the units to finish by this date.</p></div>
+  const fp = getFocusPrefs();
+  S.body.innerHTML = `<div class="card"><span class="k">Offline ambient audio pack</span><div id="fm-pack-host" style="margin-top:10px;display:flex;flex-direction:column;gap:10px">${getOfflinePackHTML()}</div></div>
+    <div class="card"><span class="k">Focus lighting profile</span><div id="fm-mood-host" style="margin-top:10px">${getMoodPickerHTML()}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><span class="k">Mute clicks in Focus</span>${hwRockerHTML(fp.muteClicks, 'Mute clicks in Focus')}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px"><span class="k">Keep sim alarms</span>${hwRockerHTML(fp.keepAlarms, 'Keep sim alarms')}</div>
+      <div style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><span class="k">Ambient volume</span><span id="fm-amb-val" class="fm-acp-val">${String(fp.master).padStart(3, ' ')}%</span></div><input class="fm-range" id="fm-amb-in" type="range" min="0" max="100" value="${fp.master}" aria-label="Ambient master volume"></div></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">Sim date</span><input type="date" data-simdate value="${pc ? pc.date : ''}" class="din"></div><p class="muted" style="margin:6px 0 0">Today paces the units to finish by this date.</p></div>
     <div class="card"><span class="k">Session length</span><div data-knob style="margin-top:8px">${hwKnobHTML([5, 12, 20])}</div></div>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k">Switch sounds and aural warnings</span>${hwRockerHTML(!muted(), 'Sound')}</div><div data-vol style="margin-top:12px">${hwSliderHTML()}</div></div>
     <button class="row" data-backup><span class="tag">SAVE</span><span><b>Back up or restore your progress</b><br><span class="muted" style="font-size:14px">${lb ? `Last backup ${new Date(lb).toLocaleDateString('en-GB')}` : 'Never backed up'}</span></span><span class="chev">›</span></button>
     <div class="card"><span class="k">Start again</span><p class="soft" style="margin:6px 0 10px">Removes every card, review and finished unit on this device. Settings stay.</p><div data-hold>${hwHoldHTML('RESET PROGRESS')}</div></div>
+    <details class="src"><summary>Ambient sound credits (CC0 / PD / CC BY)</summary><p style="margin:6px 0 0;font-size:12px;line-height:1.45">${esc(getCreditsText())}</p></details>
     <a class="row" href="../index.html"><span class="tag">QB</span><b>Question Bank</b><span class="chev">›</span></a>`;
+  const paintPack = () => {
+    const h = $('#fm-pack-host', S.body);
+    if (!h) { registerSettingsHost(null); return; }
+    h.innerHTML = getOfflinePackHTML();
+    const dl = $('[data-fm-dl]', h); if (dl) dl.onclick = () => downloadAllOffline();
+    const rm = $('[data-fm-rm]', h); if (rm) rm.onclick = () => removeAllOffline();
+    const op = $('[data-fm-open-acp]', h); if (op) op.onclick = () => openOverlay('drawer');
+    const mh = $('#fm-mood-host', S.body);
+    if (mh) {
+      mh.innerHTML = getMoodPickerHTML();
+      $$('[data-fm-mood]', mh).forEach(b => b.onclick = () => setMood(b.dataset.fmMood));
+    }
+  };
+  paintPack();
+  registerSettingsHost(paintPack);
+  const origClose = S.close; S.close = () => { registerSettingsHost(null); origClose(); };
+  const rockers = $$('.hw-rocker', S.body);
+  const rkMuteClicks = rockers[0], rkKeepAlarms = rockers[1], rk = rockers[2];
+  if (rkMuteClicks) rkMuteClicks.onclick = () => { const on = rkMuteClicks.getAttribute('aria-pressed') !== 'true'; rkMuteClicks.setAttribute('aria-pressed', on); setMuteClicks(on); };
+  if (rkKeepAlarms) rkKeepAlarms.onclick = () => { const on = rkKeepAlarms.getAttribute('aria-pressed') !== 'true'; rkKeepAlarms.setAttribute('aria-pressed', on); setKeepAlarms(on); };
+  const ambIn = $('#fm-amb-in', S.body);
+  if (ambIn) ambIn.oninput = e => { const v = +e.target.value; setMasterVolume(v); const av = $('#fm-amb-val', S.body); if (av) av.textContent = `${String(v).padStart(3, ' ')}%`; };
   hwKnob($('[data-knob]', S.body), [5, 12, 20], mins, m => `${String(m).padStart(2, '0')} MIN`, async m => { await setSetting('mins', m); render(); });
-  const rk = $('.hw-rocker', S.body); rk.onclick = () => { const on = rk.getAttribute('aria-pressed') !== 'true'; rk.setAttribute('aria-pressed', on); setMuted(!on); if (on) snd('toggle'); };
+  rk.onclick = () => { const on = rk.getAttribute('aria-pressed') !== 'true'; rk.setAttribute('aria-pressed', on); setMuted(!on); if (on) snd('toggle'); };
   hwSlider($('[data-vol]', S.body), volume(), (v, end) => { setVolume(v); if (end) { setMuted(false); rk.setAttribute('aria-pressed', true); snd('knob'); } });
   hwHold($('.hw-holdwrap', S.body), 3000, async () => { for (const t of ['cardStates', 'reviewLogs', 'lessonProgress']) await db[t].clear(); render(); });
   $('[data-backup]', S.body).onclick = openBackup;
@@ -1786,7 +1756,19 @@ async function render() {
       return `<button class="tile" data-focus="${c.key}" aria-pressed="${c.key === fc.key}"${st_ ? ` style="${st_}"` : ''}><b>${esc(c.title)}</b><div class="prog"><i style="width:${pct > 0 ? Math.max(2, pct).toFixed(1) : 0}%"></i></div><span class="muted" style="font-size:12px">${d} of ${us.length} units done${part ? ` · ${part} started` : ''} · ${Math.round(pct)}%</span></button>`; }).join('');
     PTMAP = await ptData(); await factsData(); const dueIds = await dueCards(); const bySys = {}; for (const id of dueIds) { const k = cardSys(id); if (k) bySys[k] = (bySys[k] || 0) + 1; }
     const allU = uniqU(COURSE().flatMap(c => c.parts.flatMap(p => p.units))).filter(unitOk); const ready = allU.length ? Math.round(allU.filter(u => done.has(u.id)).length / allU.length * 100) : 0;
+    const fpT = getFocusPrefs();
+    const fmtT = s => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, '0')}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
     root.innerHTML = `<div class="wrap">
+    <div class="fm-today-cluster">
+      <div>
+        <div class="k">${esc(cy.title)} · Focus Session</div>
+        <div class="fm-big-time" id="fd-focus-big" style="margin-top:8px">${fmtT(fpT.secs)}</div>
+        <div class="fm-big-meta" id="fd-focus-meta" style="margin-top:8px">${esc(fpT.mood.toUpperCase())} · ${esc(fpT.mixCode)}</div>
+      </div>
+      <div class="du"><div><i>DUE</i><b>${String(due).padStart(3, '0')}</b></div><div><i>SIM</i><b>${pc ? `T-${String(pc.daysLeft).padStart(2, '0')}` : '---'}</b></div><div><i>READY</i><b>${String(ready).padStart(3, ' ')}%</b></div><p></p></div>
+      <div class="hero" style="text-align:left;margin:0"><span class="k">Next drill</span><h2>${nu ? `${esc(fc.title)}: ${esc(nu.title)}` : `${esc(fc.title)}: every unit done`}</h2><button class="btn dark" data-start-f ${!due && !nus.length && !nF ? 'disabled' : ''}>Begin Focused Block</button></div>
+    </div>
+    <div class="fm-today-normal">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="k" style="min-width:0;flex:1">${new Date().toLocaleDateString('en-GB', { weekday: 'long' })} · <span>${st} day streak</span></span><div style="display:flex;gap:8px;align-items:center;flex:none">${vfSeg()}<button class="ibtn" data-util aria-label="Settings">${ICON.menu}</button></div></div>
     <h1>${esc(cy.title)}</h1><p class="soft">${cy.systems.map(s => esc(s.title)).join(' · ')}</p>
     ${glareHTML(bySys)}
@@ -1797,9 +1779,11 @@ async function render() {
       <button class="btn dark" data-start ${!due && !nus.length && !nF ? 'disabled' : ''}>Start</button></div>
     <span class="k">Focus system</span><div class="grid2" style="margin-top:8px">${tiles}</div>
     <button class="row" data-c5 style="margin-top:12px"><span class="tag amb">KNO</span><span><b>Cycle 5 oral prep (45 Qs)</b><br><span class="muted" style="font-size:14px">Edge.pdf verbatim · FORDEC / NITS / PA · TO/GA MEL</span></span><span class="chev">›</span></button>
-    ${stale ? `<button class="row" data-backup style="margin-top:16px"><span class="tag m-new">SAVE</span><span><b>Back up your progress</b><br><span class="muted" style="font-size:14px">${lb ? `Last backup ${new Date(lb).toLocaleDateString('en-GB')}` : 'Never backed up'} · due</span></span><span class="chev">›</span></button>` : ''}</div>`;
+    ${stale ? `<button class="row" data-backup style="margin-top:16px"><span class="tag m-new">SAVE</span><span><b>Back up your progress</b><br><span class="muted" style="font-size:14px">${lb ? `Last backup ${new Date(lb).toLocaleDateString('en-GB')}` : 'Never backed up'} · due</span></span><span class="chev">›</span></button>` : ''}</div></div>`;
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
-    $('[data-start]', root).onclick = () => { const go = async () => { if (dripF.length) { await runMoreFacts(dripF, 'New facts from the manuals'); await new Promise(r => setTimeout(r, 320)); } if (nus.length) runChain(nus); }; due ? runReview(budget, nus.length || dripF.length ? go : null) : go(); };
+    const startGo = () => { const go = async () => { if (dripF.length) { await runMoreFacts(dripF, 'New facts from the manuals'); await new Promise(r => setTimeout(r, 320)); } if (nus.length) runChain(nus); }; due ? runReview(budget, nus.length || dripF.length ? go : null) : go(); };
+    $('[data-start]', root).onclick = startGo;
+    $('[data-start-f]', root).onclick = startGo;
     $('[data-c5]', root).onclick = openCycle5;
     if (stale) $('[data-backup]', root).onclick = openBackup;
     $('[data-util]', root).onclick = openUtil;
@@ -1811,36 +1795,26 @@ async function render() {
     if (focus === 'cycle5') {
       const data = await c5Data();
       const states = new Map((await db.cardStates.toArray()).map(st => [st.cardId, st]));
-      const now = Date.now();
-      const qs = data.questions || [], ts = data.typed || [], ds = data.tableDrills || [];
-      const seenO = qs.filter(q => states.has(`c5:${q.id}`)).length;
-      const dueO = qs.filter(q => { const st = states.get(`c5:${q.id}`); return !st || new Date(st.due).getTime() <= now; }).length;
+      const ts = data.typed || [], ds = data.tableDrills || [];
       const seenT = ts.filter(t => states.has(`c5t:${t.id}`)).length;
       const seenD = ds.filter(d => states.has(`c5d:${d.id}`)).length;
       const a1n = ds.filter(d => d.table === 'A.1').length;
       const b8n = ds.filter(d => d.table === 'B.8').length;
       const sysBtns = (attr, counts) => ['engine', 'pitot', 'fuel', 'press'].map(k => `<button class="chip" ${attr}="${k}">${esc(SYS_LABEL[k])} (${counts[k] || 0})</button>`).join('');
-      const qCounts = qs.reduce((m, q) => (m[q.sys] = (m[q.sys] || 0) + 1, m), {});
       const tCounts = ts.reduce((m, t) => (m[t.sys] = (m[t.sys] || 0) + 1, m), {});
       root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">Edge.pdf · FSRS-scheduled</span><span class="tag amb">CYCLE 5</span></div><h1>Cycle 5 active recall</h1><div class="pills" style="margin:8px 0">${chipsHTML('cycle5')}</div>
-      <p class="soft" style="margin:4px 0 12px">Test whether you can actually produce the answers cold — every rating feeds straight into your <b>Today</b> reviews and <b>Weak spots</b>.</p>
-      <div class="part"><span class="k">1 · Blind oral exam (key-point rubric)</span></div>
-      <div class="card"><b>Say it out loud before revealing</b><p class="muted" style="font-size:13px;margin:4px 0 10px">${seenO}/${qs.length} graded · ${dueO} due or new. Check off the exact atomic key points you hit; miss any and FSRS schedules it back sooner.</p>
-        <div class="grid2"><button class="btn amb" data-c5oral="all" style="min-height:48px;font-size:14px">Test all (${qs.length})</button><button class="btn ghost" data-c5due="all" style="min-height:48px;font-size:14px">Due / new (${dueO})</button></div>
-        <div class="pills" style="margin-top:10px">${sysBtns('data-c5oral', qCounts)}</div></div>
-      <div class="part"><span class="k">2 · Typed recall (numbers &amp; limits)</span></div>
+      <p class="soft" style="margin:4px 0 12px">Test exact numbers, limits, tail splits, and table specs. Every answer feeds straight into your <b>Today</b> reviews and <b>Weak spots</b>.</p>
+      <div class="part"><span class="k">1 · Typed recall (numbers &amp; limits)</span></div>
       <div class="card"><b>Type the exact threshold or tail split</b><p class="muted" style="font-size:13px;margin:4px 0 10px">${seenT}/${ts.length} graded. Forces exact recall of speeds, times, pressures, temps, and VT- tail splits.</p>
-        <button class="btn ghost" data-c5typed="all" style="min-height:48px;font-size:14px">Start typed recall (${ts.length})</button>
+        <button class="btn amb" data-c5typed="all" style="min-height:48px;font-size:14px">Start typed recall (${ts.length})</button>
         <div class="pills" style="margin-top:10px">${sysBtns('data-c5typed', tCounts)}</div></div>
-      <div class="part"><span class="k">3 · Interactive table drills</span></div>
+      <div class="part"><span class="k">2 · Interactive table drills</span></div>
       <div class="card"><b>A.1 (LEAP-1B vs CFM56-7) &amp; B.8 (7-Phase PI-QRH)</b><p class="muted" style="font-size:13px;margin:4px 0 10px">${seenD}/${ds.length} graded. Drill engine differences side by side and match every PI-QRH flight phase to its exact Config &amp; Thrust.</p>
         <div class="pills"><button class="chip" data-c5tbl="all">All (${ds.length})</button><button class="chip" data-c5tbl="A.1">A.1 MAX vs NG (${a1n})</button><button class="chip" data-c5tbl="B.8">B.8 7-Phase (${b8n})</button></div></div>
-      <div class="part"><span class="k">4 · Reference, CRM &amp; MELs</span></div>
+      <div class="part"><span class="k">3 · Reference, CRM &amp; MELs</span></div>
       <button class="row" data-c5ref><span class="tag amb">REF</span><span><b>Full Cycle 5 verbatim deck</b><br><span class="muted" style="font-size:14px">All 45 Q&amp;As · FORDEC / NITS / PA · TO/GA MELs</span></span><span class="chev">›</span></button>
       <button class="row" data-c5mel><span class="tag blu">MEL</span><span><b>MEL / CDL quick reference</b><br><span class="muted" style="font-size:14px">34 NG vs MAX items &amp; discrepancy notes</span></span><span class="chev">›</span></button></div>`;
       $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
-      $$('[data-c5oral]', root).forEach(b => b.onclick = () => runC5Oral(b.dataset.c5oral, false));
-      $('[data-c5due]', root).onclick = () => runC5Oral('all', true);
       $$('[data-c5typed]', root).forEach(b => b.onclick = () => runC5Typed(b.dataset.c5typed));
       $$('[data-c5tbl]', root).forEach(b => b.onclick = () => runC5Tables(b.dataset.c5tbl));
       $('[data-c5ref]', root).onclick = openCycle5;
@@ -1934,6 +1908,35 @@ $$('.tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.tab; $('#roo
     V = await getSetting('variant', 'max'); VF = await getSetting('vfocus', 'both'); await factsData(); c5Data().catch(() => {});
     navigator.storage?.persist?.().catch(() => {});
     loadChapter(2).catch(() => {});
+    initFocus({
+      modeChanged: () => { if (!stack.length && TAB === 'today') render(); },
+      jumpItems: () => {
+        const goTab = tab => {
+          const n = stack.length;
+          if (n) {
+            while (stack.length) { const s = stack.pop(); s.el.classList.add('out'); setTimeout(() => s.el.remove(), 220); }
+            try { history.go(-n); } catch {}
+          }
+          TAB = tab;
+          $('#root').scrollTop = 0;
+          render();
+        };
+        const items = [
+          { kind: 'DRILL', title: 'Cycle 5: Typed Recall', sub: '21 numbers, limits & tail splits', key: 'T', act: () => runC5Typed('all') },
+          { kind: 'DRILL', title: 'Cycle 5: Table Drills', sub: 'A.1 LEAP-1B/CFM56-7 & B.8 PI-QRH', key: 'B', act: () => runC5Tables('all') },
+          { kind: 'REF', title: 'Cycle 5 Verbatim Deck', sub: '45 Edge.pdf Q&As · CRM · TO/GA MELs', key: 'KNO', act: openCycle5 },
+          { kind: 'MEL', title: 'MEL / CDL Quick Reference', sub: '34 NG vs MAX items & discrepancies', key: 'MEL', act: openMelRef },
+          { kind: 'APP', title: 'Settings & Offline Pack', sub: '24 ambient tracks · lighting · backup', key: 'SET', act: openUtil },
+          { kind: 'TAB', title: 'Go to Today', sub: 'Daily review & Focus cluster', key: '1', act: () => goTab('today') },
+          { kind: 'TAB', title: 'Go to Learn', sub: 'Systems & Cycle 5 Test', key: '2', act: () => goTab('learn') },
+          { kind: 'TAB', title: 'Go to Practise', sub: 'Sim session, cold call & drills', key: '3', act: () => goTab('practise') },
+          { kind: 'TAB', title: 'Go to Look up', sub: 'Search lights, QRH & diffs', key: '4', act: () => goTab('lookup') }
+        ];
+        const cl = Object.entries(D.refs?.checklists || {}).filter(([, c]) => c.variant === V && c.verified)
+          .map(([k, c]) => ({ kind: 'QRH', title: c.title, sub: `${c.variant.toUpperCase()} QRH ${c.ref}`, key: c.ref, act: () => openFailureRef(k) }));
+        return [...items, ...cl];
+      }
+    });
     render();
   } catch (e) { $('#root').innerHTML = `<div class="card">Could not load Flight Deck data (${esc(e.message)}). Open it once while online.</div>`; }
 })();
