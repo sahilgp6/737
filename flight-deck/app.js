@@ -161,7 +161,7 @@ function ask(S, { label, q, html = '', options, correct, why = '', src, guess = 
   $('[data-go]', S.foot).onclick = () => {
     if (answered) return; answered = true; const ok = sel === correct; LAST_MS = Date.now() - t0; recordFocusAnswer(ok);
     const okEl = $(`.opt[data-i="${correct}"]`, S.body); okEl.classList.add('ok'); const noEl = ok ? null : $(`.opt[data-i="${sel}"]`, S.body); if (noEl) noEl.classList.add('no');
-    anim(g => { g.fromTo(okEl, { scale: 1 }, { scale: 1.035, duration: T.snap, yoyo: true, repeat: 1 }); if (noEl) g.fromTo(noEl, { x: 0 }, { x: 7, duration: .05, yoyo: true, repeat: 5, clearProps: 'x' }); });
+    anim(g => { g.fromTo(okEl, { scale: 1 }, { scale: 1.025, duration: T.snap, yoyo: true, repeat: 1 }); });
     S.foot.className = 'foot ' + (ok ? 'ok' : 'no');
     S.foot.innerHTML = `<div class="wrap"><div class="fbh">${ok ? 'Correct' : guess ? 'Not this time' : 'Not quite'}</div>${!ok && !guess ? '<p>This one comes back at the end.</p>' : ''}${why ? `<p>${esc(why)}</p>` : ''}${src ? `<p>${srcTag(src)}</p>` : ''}<button class="btn ${ok ? 'grn' : 'red'}" data-go>Continue</button></div>`;
     anim(g => g.from(S.foot.querySelector('.wrap'), { y: 20, opacity: 0, duration: T.fb }));
@@ -1098,7 +1098,6 @@ function orderTask(S, { label, q, html = '', lines, src }) {
     $('[data-go]', S.foot).onclick = () => {
       const got = rows().map(r => r.dataset.t); const ok = got.every((t, k) => t === lines[k]);
       rows().forEach((r, k) => { r.classList.add(got[k] === lines[k] ? 'okr' : 'nor'); $('.ud', r).remove(); DRAG?.get(r)?.kill(); });
-      anim(g => g.fromTo(rows().filter(r => r.classList.contains('nor')), { x: 0 }, { x: 7, duration: .05, yoyo: true, repeat: 5, clearProps: 'x' }));
       const settle = () => {
         flipMove(() => { const m = new Map(rows().map(r => [r, r.dataset.t])); const used = new Set(); lines.forEach(t => { const r = [...m.keys()].find(x => !used.has(x) && m.get(x) === t); used.add(r); box.append(r); }); });
         rows().forEach((r, k) => { const was = got.indexOf(r.dataset.t); r.classList.toggle('okr', was === k); r.classList.toggle('nor', was !== k); if (was !== k) $('.ot', r).insertAdjacentHTML('beforeend', `<br><span class="muted">You had it at ${was + 1}</span>`); });

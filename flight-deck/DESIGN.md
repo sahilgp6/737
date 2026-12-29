@@ -368,3 +368,8 @@ Use only `{spacing.*}` values: 4, 8, 12, 16, 24, 32px.
 - Body font: Atkinson Hyperlegible Next (was Inter).
 - Live style page: flight-deck/design.html shows every component in day and night mode.
 - Dec 2026: Today is a glare shield (MASTER CAUTION, system annunciators, recall) with a black display strip; settings behind one icon. Corners 6px (cards) and 4px (controls). Learn uses a vertical system rail and a panel coverage map. The 737 has no synoptic display, so none is drawn.
+- Dec 2026 (Cinetic craft guardrails):
+  - **Audio loudness:** Ambient tracks carry measured `lufs` and `tpDb` values in `assets/ambient/sounds.json`, normalized relative to `-14.5 LUFS` with `< -1.0 dBTP` headroom so switching tracks avoids loudness jumps.
+  - **No shake:** Wrong answers use crisp border/fill/display-strip feedback only (zero horizontal shake in CSS or GSAP).
+  - **No fade-out-while-rising / whole-pixel steps:** Overlays and text exit cleanly by dropping or closing (`opacity` + smooth GPU `transform`, never drifting upward while fading out) and respect `prefers-reduced-motion`.
+  - **Aviation legends preserved:** `cinetic`'s video-oriented ban on uppercase mono labels is intentionally **skipped** here so Boeing cockpit panel legends (`B612` / `B612 Mono`) stay authentic.

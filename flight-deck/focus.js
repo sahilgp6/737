@@ -214,7 +214,8 @@ async function sourceUrlFor(s) {
 
 function targetVol(s, vol) {
   const norm = Math.min(1.5, s?.norm ?? 1);
-  return Math.max(0, Math.min(1, (vol / 100) * (state.master / 100) * norm));
+  const peakCap = Math.min(1, s?.peakCap ?? 1);
+  return Math.max(0, Math.min(peakCap, (vol / 100) * (state.master / 100) * norm));
 }
 
 function fadeAudio(entry, toVol, ms = 320, pauseAfter = false) {

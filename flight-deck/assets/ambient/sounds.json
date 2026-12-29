@@ -15,7 +15,11 @@
     "soundName": "rain ambience",
     "soundUrl": "https://freesound.org/s/524605/",
     "license": "ccBy4",
-    "bytes": 2321375
+    "bytes": 2321375,
+    "lufs": -29.4,
+    "tpDb": -0.2,
+    "peakCap": 0.912,
+    "lufsGain": 0.912
   },
   {
     "id": "storm",
@@ -33,7 +37,11 @@
     "soundName": "Infinite Storm.wav",
     "soundUrl": "https://freesound.org/s/41739",
     "license": "ccBy4",
-    "bytes": 624899
+    "bytes": 624899,
+    "lufs": -17.8,
+    "tpDb": 0.2,
+    "peakCap": 0.871,
+    "lufsGain": 0.871
   },
   {
     "id": "wind",
@@ -51,7 +59,11 @@
     "soundName": "Wind blowing in a field in Texas, USA",
     "soundUrl": "https://freesound.org/s/217506/",
     "license": "cc0",
-    "bytes": 5055030
+    "bytes": 5055030,
+    "lufs": -17.9,
+    "tpDb": -0.4,
+    "peakCap": 0.9333,
+    "lufsGain": 0.9333
   },
   {
     "id": "waves",
@@ -69,7 +81,11 @@
     "soundName": "oceanwavescrushing.wav",
     "soundUrl": "https://freesound.org/s/48412/",
     "license": "ccBy4",
-    "bytes": 2874256
+    "bytes": 2874256,
+    "lufs": -23.0,
+    "tpDb": -1.0,
+    "peakCap": 1.0,
+    "lufsGain": 1.0
   },
   {
     "id": "stream",
@@ -87,7 +103,11 @@
     "soundName": "stream2.wav",
     "soundUrl": "https://freesound.org/s/333987/",
     "license": "cc0",
-    "bytes": 3653115
+    "bytes": 3653115,
+    "lufs": -39.2,
+    "tpDb": -15.6,
+    "peakCap": 1.0,
+    "lufsGain": 5.3703
   },
   {
     "id": "birds",
@@ -105,7 +125,11 @@
     "soundName": "WoodThrushinMorningShawneeForestMay272012.wav",
     "soundUrl": "https://freesound.org/s/156826/",
     "license": "cc0",
-    "bytes": 3195696
+    "bytes": 3195696,
+    "lufs": -39.7,
+    "tpDb": -24.5,
+    "peakCap": 1.0,
+    "lufsGain": 14.9624
   },
   {
     "id": "summer-night",
@@ -123,7 +147,11 @@
     "soundName": "Crickets Chirping At Night",
     "soundUrl": "https://soundbible.com/2083-Crickets-Chirping-At-Night.html",
     "license": "publicDomain",
-    "bytes": 907702
+    "bytes": 907702,
+    "lufs": -14.1,
+    "tpDb": -3.2,
+    "peakCap": 1.0,
+    "lufsGain": 0.955
   },
   {
     "id": "train",
@@ -141,7 +169,11 @@
     "soundName": "Trains of the Yamanote Line",
     "soundUrl": "https://freesound.org/s/259988/",
     "license": "ccBy3",
-    "bytes": 1493739
+    "bytes": 1493739,
+    "lufs": -24.7,
+    "tpDb": -2.1,
+    "peakCap": 1.0,
+    "lufsGain": 1.135
   },
   {
     "id": "boat",
@@ -159,7 +191,11 @@
     "soundName": "Ambience_Sea_Boat_Night_Ropes_4.wav",
     "soundUrl": "https://freesound.org/s/439365/",
     "license": "cc0",
-    "bytes": 827772
+    "bytes": 827772,
+    "lufs": -49.8,
+    "tpDb": -25.1,
+    "peakCap": 1.0,
+    "lufsGain": 16.0325
   },
   {
     "id": "city",
@@ -176,12 +212,16 @@
     "soundName": "NYC_street leve02l.wav",
     "soundUrl": "https://freesound.org/s/44796/",
     "license": "ccBy3",
-    "bytes": 567592
+    "bytes": 567592,
+    "lufs": -38.2,
+    "tpDb": -18.7,
+    "peakCap": 1.0,
+    "lufsGain": 7.6736
   },
   {
     "id": "coffee-shop",
     "title": "Coffee Shop",
-    "subtitle": "Indistinct café chatter",
+    "subtitle": "Indistinct caf\u00e9 chatter",
     "file": "coffee-shop.m4a",
     "moods": [
       "focus"
@@ -193,7 +233,11 @@
     "soundName": "Restaurant Ambiance",
     "soundUrl": "https://soundbible.com/1664-Restaurant-Ambiance.html",
     "license": "publicDomain",
-    "bytes": 359844
+    "bytes": 359844,
+    "lufs": -22.6,
+    "tpDb": -8.6,
+    "peakCap": 1.0,
+    "lufsGain": 2.3988
   },
   {
     "id": "fireplace",
@@ -211,7 +255,11 @@
     "soundName": "Woodstove",
     "soundUrl": "https://www.nps.gov/media/video/view.htm?id=1E69FA23-BC88-460E-8EFD-8D3BA8B06C53",
     "license": "publicDomain",
-    "bytes": 682344
+    "bytes": 682344,
+    "lufs": -44.0,
+    "tpDb": -1.3,
+    "peakCap": 1.0,
+    "lufsGain": 1.0351
   },
   {
     "id": "pink-noise",
@@ -229,7 +277,11 @@
     "soundName": "Pink Noise (Stereo)",
     "soundUrl": "https://blankie.rest/credits",
     "license": "cc0",
-    "bytes": 806118
+    "bytes": 806118,
+    "lufs": -27.2,
+    "tpDb": -13.2,
+    "peakCap": 1.0,
+    "lufsGain": 4.0738
   },
   {
     "id": "white-noise",
@@ -247,7 +299,11 @@
     "soundName": "White Noise (Stereo)",
     "soundUrl": "https://blankie.rest/credits",
     "license": "cc0",
-    "bytes": 867540
+    "bytes": 867540,
+    "lufs": -27.5,
+    "tpDb": -22.4,
+    "peakCap": 1.0,
+    "lufsGain": 4.4668
   },
   {
     "id": "brown-noise",
@@ -265,7 +321,11 @@
     "soundName": "Brown Noise (Stereo)",
     "soundUrl": "https://blankie.rest/credits",
     "license": "cc0",
-    "bytes": 859899
+    "bytes": 859899,
+    "lufs": -27.2,
+    "tpDb": -12.1,
+    "peakCap": 1.0,
+    "lufsGain": 3.5892
   },
   {
     "id": "green-noise",
@@ -283,7 +343,11 @@
     "soundName": "Green Noise (Stereo)",
     "soundUrl": "https://blankie.rest/credits",
     "license": "cc0",
-    "bytes": 421613
+    "bytes": 421613,
+    "lufs": -27.2,
+    "tpDb": -16.6,
+    "peakCap": 1.0,
+    "lufsGain": 4.3152
   },
   {
     "id": "ambient-music",
@@ -301,7 +365,11 @@
     "soundName": "Couple' Morning.wav",
     "soundUrl": "https://freesound.org/s/742808/",
     "license": "cc0",
-    "bytes": 3777566
+    "bytes": 3777566,
+    "lufs": -19.5,
+    "tpDb": -4.3,
+    "peakCap": 1.0,
+    "lufsGain": 1.4622
   },
   {
     "id": "acoustic-guitar",
@@ -319,7 +387,11 @@
     "soundName": "acoustic guitar in open D",
     "soundUrl": "https://freesound.org/s/653928/",
     "license": "cc0",
-    "bytes": 3048777
+    "bytes": 3048777,
+    "lufs": -9.1,
+    "tpDb": 1.4,
+    "peakCap": 0.7586,
+    "lufsGain": 0.537
   },
   {
     "id": "fan",
@@ -337,7 +409,11 @@
     "soundName": "Air Conditioner Fan Hum.wav",
     "soundUrl": "https://freesound.org/s/515859/",
     "license": "cc0",
-    "bytes": 1605884
+    "bytes": 1605884,
+    "lufs": -27.3,
+    "tpDb": -12.0,
+    "peakCap": 1.0,
+    "lufsGain": 3.5481
   },
   {
     "id": "lofi-beats",
@@ -355,7 +431,11 @@
     "soundName": "Laundry On The Wire",
     "soundUrl": "https://freemusicarchive.org/music/holiznacc0/lazy-summer-lofi-1/laundry-on-the-wiremp3/",
     "license": "cc0",
-    "bytes": 2815241
+    "bytes": 2815241,
+    "lufs": -17.1,
+    "tpDb": 0.2,
+    "peakCap": 0.871,
+    "lufsGain": 0.871
   },
   {
     "id": "forest",
@@ -373,7 +453,11 @@
     "soundName": "Wind_pine.wav",
     "soundUrl": "https://freesound.org/s/202989/",
     "license": "cc0",
-    "bytes": 1318977
+    "bytes": 1318977,
+    "lufs": -34.4,
+    "tpDb": -13.1,
+    "peakCap": 1.0,
+    "lufsGain": 4.0272
   },
   {
     "id": "airplane",
@@ -392,7 +476,11 @@
     "soundName": "Interior airplane.WAV",
     "soundUrl": "https://freesound.org/s/133496/",
     "license": "cc0",
-    "bytes": 1036613
+    "bytes": 1036613,
+    "lufs": -30.4,
+    "tpDb": -19.0,
+    "peakCap": 1.0,
+    "lufsGain": 6.2373
   },
   {
     "id": "laundry-room",
@@ -410,7 +498,11 @@
     "soundName": "Laundry Room Ambience.wav",
     "soundUrl": "https://freesound.org/s/411914/",
     "license": "cc0",
-    "bytes": 840081
+    "bytes": 840081,
+    "lufs": -25.2,
+    "tpDb": -4.0,
+    "peakCap": 1.0,
+    "lufsGain": 1.4125
   },
   {
     "id": "warm-piano",
@@ -428,6 +520,10 @@
     "soundName": "Sleepy Upright Piano Seamless Loop",
     "soundUrl": "https://freesound.org/people/blankie.rest/sounds/859607/",
     "license": "cc0",
-    "bytes": 2561279
+    "bytes": 2561279,
+    "lufs": -28.6,
+    "tpDb": -11.3,
+    "peakCap": 1.0,
+    "lufsGain": 3.2734
   }
 ]
