@@ -192,7 +192,7 @@ function makeTankLabelCanvas() {
 }
 
 export function mountFuel3D(container, opts = {}) {
-  const { initialBeat = null, initialVariant = 'max', onUpdate = () => {} } = opts;
+  const { initialBeat = null, initialVariant = 'max', manual = false, onUpdate = () => {} } = opts;
 
   const sys = SYSTEMS.fuel;
   const sim = {
@@ -769,12 +769,15 @@ export function mountFuel3D(container, opts = {}) {
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
   if (ro) ro.observe(container);
 
-  let raf = 0, disposed = false, lastT = performance.now(), labelTick = 0;
+  let raf = 0, disposed = false, lastT = performance.now(), labelTick = -999;
   function tick(now) {
     if (disposed) return;
     raf = requestAnimationFrame(tick);
     const dt = Math.min(0.08, (now - lastT) / 1000);
     lastT = now;
+    stepFrame(dt, now);
+  }
+  function stepFrame(dt, now) {
     resize();
 
     const fs = stepPhysics(dt);
@@ -910,6 +913,7 @@ export function mountFuel3D(container, opts = {}) {
     setAlt(a) { sim.altFt = +a; onUpdate(snapshot()); },
     setTemp(t) { sim.tempC = +t; onUpdate(snapshot()); },
     refuel() { sim.tanks = { m1: 1, ctr: 0.72, m2: 1 }; sim.conds.ctrfuel = 'yes'; onUpdate(snapshot()); },
+    stepFrame,
     snapshot,
     dispose() {
       disposed = true;
@@ -941,6 +945,7 @@ export function mountFuel3D(container, opts = {}) {
     }
     onUpdate(snapshot());
   }
-  raf = requestAnimationFrame(tick);
+  if (!manual) raf = requestAnimationFrame(tick);
+  else stepFrame(0, 0);
   return ctrlRef;
 }

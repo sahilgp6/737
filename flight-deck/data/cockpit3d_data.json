@@ -611,6 +611,30 @@
   ],
   "videos": [
     {
+      "id": "fuel_3d",
+      "title": "Fuel 3D Narrated Briefing",
+      "sub": "1:16 narrated 3D walkthrough \u00b7 Center-first, LOW PRESS, suction, crossfeed, scavenge & MEL 28-22-01",
+      "src": "assets/video/fuel_3d.mp4",
+      "poster": "assets/video/fuel_3d.jpg",
+      "duration": "1:16",
+      "loop": false,
+      "systems": [
+        "fuel"
+      ],
+      "lessons": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8",
+        "F4n",
+        "F6n"
+      ]
+    },
+    {
       "id": "press_3d",
       "title": "Pressurization 3D System Briefing",
       "sub": "24 s 3D walkthrough \u00b7 Outflow valve, AUTO/ALTN/MAN, 9.1 psi relief & cabin alt",
