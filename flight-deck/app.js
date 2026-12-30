@@ -144,7 +144,12 @@ function screen({ title = '', runner = false } = {}) {
     anim(g => { const st = $('.step', s.body); g.from(st, { y: 16, opacity: 0, duration: T.screen, ease: 'power2.out' }); g.from(st.querySelectorAll(':scope > h1, :scope > .q, .celebrate .big'), { y: 12, opacity: 0, duration: T.screen, delay: .06, ease: 'power3.out' }); g.from(st.querySelectorAll('.opts .opt'), { y: 10, opacity: 0, duration: T.fb, stagger: .04, delay: .1 }); if (cls) g.from(s.foot.querySelector('.wrap'), { y: 18, opacity: 0, duration: T.fb }); });
   };
   $('[data-back]', el).onclick = () => history.back();
-  el.addEventListener('click', e => { const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item); const f = e.target.closest('[data-fail]'); if (f) openFailureRef(f.dataset.fail); });
+  el.addEventListener('click', e => {
+    const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item);
+    const f = e.target.closest('[data-fail]'); if (f) openFailureRef(f.dataset.fail);
+    const c3 = e.target.closest('[data-c3d-open]'); if (c3) openCockpit3D({ mode: c3.dataset.c3dMode || 'explore', zone: c3.dataset.c3dZone || null, diff: c3.dataset.c3dDiff || null, sys: c3.dataset.c3dSys || null, preset: c3.dataset.c3dPreset || (c3.dataset.c3dZone ? (V === 'ng' ? 'ng' : 'max') : 'compare') });
+    const cv = e.target.closest('[data-c3d-vid]'); if (cv) openVideoById(cv.dataset.c3dVid);
+  });
   stack.push(s); history.pushState({ fd: stack.length }, '');
   return s;
 }
@@ -433,9 +438,12 @@ function finishUnit(S, id, title, summary, cards) {
 async function runLesson(id, u = null) {
   const l = D.lessons.find(x => x.id === id); if (!l) return;
   await getItems(l.ties.filter(t => t.startsWith('item.')));
+  const c3d = await c3dData().catch(() => null);
+  const c3Zone = c3dZoneForLesson(l.id, c3d);
+  const c3Vids = c3dVideosForLesson(l.id, c3d);
   const S = screen({ runner: true }); const steps = [];
   steps.push({ ask: () => ({ guess: true, label: `Lesson ${l.id} · ${l.title}`, q: l.hook.question, options: l.hook.options, correct: l.hook.correct }) });
-  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)}</div><h1>${esc(l.title)}</h1><p style="font-size:16px">${esc(l.teach.prose)}</p>${(l.variants || []).length === 2 ? '<p class="muted"><span class="tag both">MAX = NG</span> Every quote in this lesson is word for word the same in the MAX and NG FCOMs.</p>' : ''}${schOk(l.schematic) ? `<h2>See it happen</h2>${schematic(l.schematic)}` : ''}${srcBox((l.builtFrom || []).map(b => `${b.manual} ${b.ref}`).join(', '), l.teach.quotes)}`) });
+  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)}</div><h1>${esc(l.title)}</h1><p style="font-size:16px">${esc(l.teach.prose)}</p>${(l.variants || []).length === 2 ? '<p class="muted"><span class="tag both">MAX = NG</span> Every quote in this lesson is word for word the same in the MAX and NG FCOMs.</p>' : ''}${c3dLaunchHTML(c3Zone, c3Vids)}${schOk(l.schematic) ? `<h2>See it happen</h2>${schematic(l.schematic)}` : ''}${srcBox((l.builtFrom || []).map(b => `${b.manual} ${b.ref}`).join(', '), l.teach.quotes)}`) });
   l.teach.quotes.forEach((q, i) => steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)} · in the manual's words · ${i + 1} of ${l.teach.quotes.length}</div><div class="card" style="font-size:20px;line-height:1.45">“${esc(q.text)}”<p style="margin:10px 0 0">${srcTag(q.src)}</p></div>`) }));
   if (l.memoryAid) steps.push({ teach: () => teach(S, `<div class="k">Remember it</div><div class="aid"><div class="tagline">MEMORY AID · NOT MANUAL TEXT</div><p style="font-size:20px;font-weight:700;margin:8px 0 0">${esc(l.memoryAid.text)}</p></div>`) });
   steps.push({ teach: () => teach(S, `<div class="k">Takeaways</div><div class="list">${l.takeaways.map(t => `<div class="li"><span class="n">✓</span><span>${esc(t)}</span></div>`).join('')}</div>${l.ties.length ? `<p class="muted" style="margin-top:12px">On the panel:</p>${l.ties.map(t => `<button class="chip" data-item="${t}">${esc(shortName(D.items.get(t)?.title || t))}</button>`).join('')}` : ''}`) });
@@ -629,6 +637,241 @@ function openPanel(id) {
   S.show(`<p class="soft" style="margin:0 0 10px">Set any switch. Change a condition below the panel. The lights follow the FCOM logic for the ${V.toUpperCase()}.</p>${p3HTML(id, V)}`);
   const pw = $('.p3wrap', S.body); p3Mount(pw);
 }
+
+// ---------- 3D NG/MAX cockpit navigator, diff pins, Find-It FSRS quiz & briefing videos ----------
+let C3D = null, C3D_LIB = null;
+const c3dData = async () => C3D || (C3D = j('data/cockpit3d_data.json'));
+const c3dMountLib = () => C3D_LIB || (C3D_LIB = import('./cockpit3d.js'));
+const c3dIsFocus = () => document.documentElement.dataset.focus === 'on';
+function c3dZoneForLesson(lid, data) {
+  const base = String(lid || '').replace(/n$/, '');
+  return (data?.zones || []).find(z => (z.lessons || []).includes(base)) || null;
+}
+function c3dZoneForFailure(c, u, data) {
+  const title = `${c?.title || ''} ${u?.title || ''}`;
+  if (/FIRE|APU DET|OVERHEAT/i.test(title) && !/WING|WINDOW|PACK|BLEED|DUCT/i.test(title)) return data?.zones?.find(z => z.id === 'fire') || null;
+  if (/PRESS|CABIN ALT|OUTFLOW|AUTO FAIL/i.test(title)) return data?.zones?.find(z => z.id === 'press') || null;
+  if (/BLEED|PACK|DUCT|ISOLATION|RAM/i.test(title)) return data?.zones?.find(z => z.id === 'bleed') || null;
+  if (/FUEL|CROSSFEED|SPAR|FILTER/i.test(title)) return data?.zones?.find(z => z.id === 'fuel') || null;
+  if (/PROBE|PITOT|STATIC|ALPHA|TAT|WINDOW HEAT/i.test(title)) return data?.zones?.find(z => z.id === 'probe') || null;
+  if (/START|IGNIT|ENGINE FAIL|REVERSER|ABNORM.*START/i.test(title)) return data?.zones?.find(z => z.id === 'start') || null;
+  if (/GEAR/i.test(title)) return data?.zones?.find(z => z.id === 'gear') || null;
+  if (/ISFD|STANDBY/i.test(title)) return data?.zones?.find(z => z.id === 'standby') || null;
+  return null;
+}
+function c3dVideosForLesson(lid, data) {
+  const base = String(lid || '').replace(/n$/, '');
+  return (data?.videos || []).filter(v => (v.lessons || []).includes(lid) || (v.lessons || []).includes(base));
+}
+function c3dVideoCardHTML(v) {
+  return `<button type="button" class="c3d-vidcard" data-c3d-vid="${esc(v.id)}"><div class="c3d-vidthumb"><img src="${esc(v.poster)}" alt="${esc(v.title)}" loading="lazy"><span class="c3d-vidplay">▶ ${esc(v.duration)}</span></div><div><b style="font-size:15px">${esc(v.title)}</b><div class="muted" style="font-size:13px;margin-top:3px">${esc(v.sub)}</div></div></button>`;
+}
+function c3dLaunchHTML(zone, videos = []) {
+  const btns = [];
+  if (zone) btns.push(`<button type="button" class="chip" data-c3d-open="1" data-c3d-zone="${esc(zone.id)}" data-c3d-sys="${esc(zone.sys)}">See ${esc(zone.short)} in 3D Cockpit</button>`);
+  for (const v of videos) btns.push(`<button type="button" class="chip" data-c3d-vid="${esc(v.id)}">▶ ${esc(v.title)} (${esc(v.duration)})</button>`);
+  return btns.length ? `<div class="c3d-launch">${btns.join('')}</div>` : '';
+}
+async function openVideoById(id) {
+  const data = await c3dData();
+  const v = (data.videos || []).find(x => x.id === id);
+  if (!v) return;
+  const S = screen({ title: v.title });
+  S.show(`<video class="c3d-video" src="${esc(v.src)}" poster="${esc(v.poster)}" controls playsinline preload="metadata"${v.loop ? ' loop' : ''}></video>
+    <p class="soft" style="margin:10px 0 4px"><b>${esc(v.title)}</b> · <span class="mono">${esc(v.duration)}</span></p>
+    <p class="muted" style="margin:0;font-size:14px">${esc(v.sub)}</p>`);
+  const origClose = S.close;
+  S.close = () => { const ve = $('video', S.body); if (ve) { ve.pause(); ve.removeAttribute('src'); } origClose(); };
+}
+async function c3dZoneStates(data) {
+  const done = await doneSet();
+  await factsData();
+  PTMAP = await ptData();
+  const weakBy = {};
+  for (const w of await weakCards()) { const k = cardSys(w.cardId); if (k) weakBy[k] = (weakBy[k] || 0) + 1; }
+  const out = {};
+  for (const z of data.zones || []) {
+    const ls = z.lessons || [];
+    if (weakBy[z.sys]) out[z.id] = 'amb';
+    else if (ls.length && ls.every(id => done.has(id))) out[z.id] = 'grn';
+    else if (ls.some(id => done.has(id))) out[z.id] = 'mid';
+    else out[z.id] = 'dim';
+  }
+  return out;
+}
+async function mountCockpitUI(host, { mode = 'explore', preset = 'compare', zone = null, diff = null, sys = null, onOpenPanel = null, onOpenLesson = null } = {}) {
+  const data = await c3dData();
+  const states = await c3dZoneStates(data);
+  let curMode = mode, curNight = c3dIsFocus() ? true : true, curDof = true;
+  const prompts = (data.findPrompts || []).filter(p => !sys || sys === 'general' || p.sys === sys);
+  let findIdx = 0, findQueue = shuffle(prompts.length ? prompts : data.findPrompts), findLocked = false;
+  let ctrl = null;
+
+  host.innerHTML = `<div class="c3d-bar">
+      <div class="c3d-seg" role="group" aria-label="Cockpit mode">
+        <button type="button" data-c3m="explore" aria-pressed="${curMode === 'explore'}">Explore</button>
+        <button type="button" data-c3m="diffs" aria-pressed="${curMode === 'diffs'}">NG ↔ MAX</button>
+        <button type="button" data-c3m="find" aria-pressed="${curMode === 'find'}">Find It</button>
+      </div>
+      <div class="pills" style="margin:0">
+        <button type="button" class="chip" data-c3p="compare">Compare</button>
+        <button type="button" class="chip" data-c3p="ng">NG</button>
+        <button type="button" class="chip" data-c3p="max">MAX</button>
+        <button type="button" class="chip" data-c3p="ovh">Overhead</button>
+        <button type="button" class="chip" data-c3p="mip">MIP</button>
+        <button type="button" class="chip" data-c3p="ped">Pedestal</button>
+      </div>
+    </div>
+    <div id="c3d-find-box"></div>
+    <div class="c3d-stage" id="c3d-stage"><div class="p3load">LOADING 3D COCKPIT…</div></div>
+    <div class="c3d-bar">
+      <button type="button" class="chip" data-c3-night aria-pressed="${curNight}">${curNight ? 'Night Sim' : 'Day Hangar'}</button>
+      <button type="button" class="chip" data-c3-dof aria-pressed="${curDof}">${curDof ? 'DoF On' : 'DoF Off'}</button>
+      <span class="c3d-stats" id="c3d-stats"></span>
+    </div>
+    <div id="c3d-info"></div>`;
+
+  const stage = $('#c3d-stage', host), info = $('#c3d-info', host), findBox = $('#c3d-find-box', host), statsEl = $('#c3d-stats', host);
+  const cleanup = () => { if (ctrl) { ctrl.dispose(); ctrl = null; } };
+
+  const showZoneCard = (z, fam) => {
+    const stLbl = { dim: 'Not started', mid: 'In progress', amb: 'Weak spots', grn: 'Solid' }[states[z.id] || 'dim'];
+    const stTag = { dim: 'm-new', mid: 'm-learning', amb: 'm-learning', grn: 'm-solid' }[states[z.id] || 'dim'];
+    const vids = (data.videos || []).filter(v => (v.lessons || []).some(lid => (z.lessons || []).includes(lid)));
+    info.innerHTML = `<div class="c3d-info">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">${esc((fam || 'max').toUpperCase())} · ${esc(z.deck.toUpperCase())}</span><span class="tag ${stTag}">${stLbl}</span></div>
+      <h2 style="margin:4px 0 6px">${esc(z.label)}</h2>
+      <p class="soft" style="margin:0 0 10px;font-size:14px">${esc(z.summary)}</p>
+      <div class="pills">
+        ${z.panelId ? `<button type="button" class="btn amb" data-c3-panel="${esc(z.panelId)}" style="min-height:42px;font-size:13px">Open interactive ${esc(z.short)} panel</button>` : ''}
+        ${(z.lessons || []).slice(0, 3).map(lid => `<button type="button" class="chip" data-c3-les="${esc(lid)}">Lesson ${esc(lid)}</button>`).join('')}
+        ${vids.map(v => `<button type="button" class="chip" data-c3d-vid="${esc(v.id)}">▶ ${esc(v.title)}</button>`).join('')}
+      </div>
+    </div>`;
+    const pb = $('[data-c3-panel]', info);
+    if (pb) pb.onclick = () => { cleanup(); if (onOpenPanel) onOpenPanel(pb.dataset.c3Panel); else openPanel(pb.dataset.c3Panel); };
+    $$('[data-c3-les]', info).forEach(b => b.onclick = () => { cleanup(); if (onOpenLesson) onOpenLesson(b.dataset.c3Les); else runLesson(b.dataset.c3Les); });
+  };
+
+  const showDiffCard = d => {
+    info.innerHTML = `<div class="c3d-info">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">NG ↔ MAX · ${esc(d.ref)}</span>${d.lesson ? `<button type="button" class="chip" data-c3-les="${esc(d.lesson)}">Open ${esc(d.lesson)}</button>` : ''}</div>
+      <h2 style="margin:4px 0 4px">${esc(d.title)}</h2>
+      <div class="c3d-diff">
+        <div class="c3d-diff-col">${TAGS.max}<p style="margin:6px 0 0">${esc(d.max)}</p></div>
+        <div class="c3d-diff-col">${TAGS.ng}<p style="margin:6px 0 0">${esc(d.ng)}</p></div>
+      </div>
+    </div>`;
+    const lb = $('[data-c3-les]', info);
+    if (lb) lb.onclick = () => { cleanup(); if (onOpenLesson) onOpenLesson(lb.dataset.c3Les); else runLesson(lb.dataset.c3Les); };
+  };
+
+  const showDiffList = () => {
+    info.innerHTML = `<div class="c3d-info"><span class="k">Tap a numbered pin on either bay — or pick below</span>
+      <div class="pills" style="margin-top:8px">${(data.diffs || []).map((d, i) => `<button type="button" class="chip" data-c3-dl="${esc(d.id)}">${i + 1}. ${esc(d.title)}</button>`).join('')}</div></div>`;
+    $$('[data-c3-dl]', info).forEach(b => b.onclick = () => { const d = data.diffs.find(x => x.id === b.dataset.c3Dl); if (d) { ctrl?.focusDiff(d.id); showDiffCard(d); } });
+  };
+
+  const paintFind = () => {
+    if (curMode !== 'find') { findBox.innerHTML = ''; return; }
+    const p = findQueue[findIdx % findQueue.length];
+    findLocked = false;
+    findBox.innerHTML = `<div class="c3d-find-prompt"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k" style="color:var(--ambink)">Find It in 3D · ${findIdx + 1}/${findQueue.length}</span><span class="mono muted" style="font-size:11px">${esc(p.ref)}</span></div><p style="margin:6px 0 4px;font-size:15px;font-weight:600">${esc(p.prompt)}</p><button type="button" class="chip" data-c3-hint style="margin-top:4px">Hint</button><span class="muted" id="c3-hint-txt" style="font-size:13px;margin-left:8px"></span></div>`;
+    $('[data-c3-hint]', findBox).onclick = () => { const ht = $('#c3-hint-txt', findBox); if (ht) ht.textContent = p.hint; };
+    info.innerHTML = `<p class="muted" style="font-size:13px;margin:4px 0">Orbit to Overhead, MIP, or Pedestal and tap the exact control/panel zone. Every answer feeds FSRS <b>Today</b> reviews and <b>Weak spots</b>.</p>`;
+  };
+
+  const handleFindPick = async (pickedId) => {
+    if (findLocked) return;
+    findLocked = true;
+    const p = findQueue[findIdx % findQueue.length];
+    const ok = pickedId === p.zone;
+    await grade(`c3d:${p.id}`, ok ? Rating.Good : Rating.Again);
+    recordFocusAnswer(ok);
+    ctrl?.flashFindResult(p.zone, ok ? null : pickedId, 1600);
+    const zRight = data.zones.find(z => z.id === p.zone);
+    const zPick = data.zones.find(z => z.id === pickedId);
+    info.innerHTML = `<div class="c3d-info" style="border-color:${ok ? 'var(--grn)' : 'var(--red)'}">
+      <div class="fbh" style="color:${ok ? 'var(--grn)' : 'var(--red)'}">${ok ? 'Correct' : `Not quite — that was ${esc(zPick?.short || pickedId)}`}</div>
+      <p style="margin:6px 0 10px;font-size:14px">${esc(zRight?.label || p.zone)}: ${esc(zRight?.summary || '')} <span class="muted">(${esc(p.ref)})</span></p>
+      <button type="button" class="btn ${ok ? 'grn' : 'amb'}" data-c3-next style="min-height:42px;font-size:13px">${findIdx + 1 < findQueue.length ? 'Next prompt' : 'Restart Find It'}</button>
+    </div>`;
+    $('[data-c3-next]', info).onclick = () => {
+      findIdx = (findIdx + 1) % findQueue.length;
+      if (findIdx === 0) findQueue = shuffle(findQueue);
+      paintFind();
+      ctrl?.setPreset('compare');
+    };
+  };
+
+  const { mountCockpit3D } = await c3dMountLib();
+  ctrl = await mountCockpit3D(stage, data, {
+    base: 'assets/cockpit3d/',
+    night: curNight,
+    dof: curDof,
+    mode: curMode,
+    initialPreset: preset,
+    initialZone: zone,
+    initialDiff: diff,
+    zoneStates: states,
+    onSelectZone: showZoneCard,
+    onSelectDiff: showDiffCard,
+    onPickFind: handleFindPick,
+    onStats: s => { if (statsEl) statsEl.textContent = s; }
+  });
+  if (statsEl && ctrl && !ctrl.webgl) statsEl.textContent = ctrl.getStats();
+
+  if (curMode === 'find') paintFind();
+  else if (curMode === 'diffs') { if (diff) { const d = data.diffs.find(x => x.id === diff); if (d) showDiffCard(d); } else showDiffList(); }
+  else if (zone) { const z = data.zones.find(x => x.id === zone); if (z) showZoneCard(z, preset === 'ng' ? 'ng' : 'max'); }
+  else info.innerHTML = `<div class="c3d-info"><span class="k">How to use</span><p class="muted" style="margin:4px 0 0;font-size:14px">Tap any highlighted cockpit zone to inspect it and jump straight into the working interactive panel simulator, lesson, or video. Drag to orbit · scroll to zoom. Border glow mirrors your mastery (dim / white / amber weak spots / green solid).</p></div>`;
+
+  $$('[data-c3m]', host).forEach(b => b.onclick = () => {
+    curMode = b.dataset.c3m;
+    $$('[data-c3m]', host).forEach(x => x.setAttribute('aria-pressed', x === b));
+    ctrl?.setMode(curMode);
+    if (curMode === 'find') { paintFind(); ctrl?.setPreset('compare'); }
+    else if (curMode === 'diffs') { findBox.innerHTML = ''; showDiffList(); }
+    else { findBox.innerHTML = ''; info.innerHTML = `<p class="muted" style="font-size:13px;margin:4px 0">Tap any zone on Overhead, MIP, or Pedestal.</p>`; }
+  });
+  $$('[data-c3p]', host).forEach(b => b.onclick = () => ctrl?.setPreset(b.dataset.c3p));
+  const nb = $('[data-c3-night]', host);
+  nb.onclick = () => { curNight = !curNight; nb.setAttribute('aria-pressed', curNight); nb.textContent = curNight ? 'Night Sim' : 'Day Hangar'; ctrl?.setNight(curNight); };
+  const dbBtn = $('[data-c3-dof]', host);
+  dbBtn.onclick = () => { curDof = !curDof; dbBtn.setAttribute('aria-pressed', curDof); dbBtn.textContent = curDof ? 'DoF On' : 'DoF Off'; ctrl?.setDof(curDof); };
+  return cleanup;
+}
+async function openCockpit3D(opts = {}) {
+  const S = screen({ title: opts.mode === 'find' ? 'Find It · 3D Cockpit' : opts.mode === 'diffs' ? 'NG ↔ MAX · 3D Cockpit' : '3D Cockpit' });
+  const host = document.createElement('div');
+  host.className = 'wrap';
+  S.body.innerHTML = '';
+  S.body.appendChild(host);
+  const cleanup = await mountCockpitUI(host, opts);
+  const origClose = S.close;
+  S.close = () => { cleanup?.(); origClose(); };
+}
+async function c3dFindStep(S, p, label = 'Review · Find It in 3D') {
+  const data = await c3dData();
+  return new Promise(async done => {
+    let ctrl = null, answered = false;
+    S.show(`<div class="k">${esc(label)} · ${esc(p.ref)}</div><div class="q">${esc(p.prompt)}</div><div class="c3d-stage" id="c3d-rv-stage"><div class="p3load">LOADING 3D COCKPIT…</div></div><div id="c3d-rv-fb"></div>`, `<button class="btn ghost" data-hint>Hint</button>`);
+    $('[data-hint]', S.foot).onclick = () => { const fb = $('#c3d-rv-fb', S.body); if (fb && !answered) fb.innerHTML = `<p class="muted" style="font-size:13px">${esc(p.hint)}</p>`; };
+    const { mountCockpit3D } = await c3dMountLib();
+    ctrl = await mountCockpit3D($('#c3d-rv-stage', S.body), data, {
+      base: 'assets/cockpit3d/', night: true, dof: true, mode: 'find', initialPreset: 'compare',
+      onPickFind: pickedId => {
+        if (answered) return; answered = true;
+        const ok = pickedId === p.zone;
+        ctrl?.flashFindResult(p.zone, ok ? null : pickedId, 1800);
+        const zRight = data.zones.find(z => z.id === p.zone);
+        S.foot.className = 'foot ' + (ok ? 'ok' : 'no');
+        S.foot.innerHTML = `<div class="wrap"><div class="fbh">${ok ? 'Correct' : 'Not quite'}</div><p>${esc(zRight?.label || p.zone)}: ${esc(zRight?.summary || '')}</p><button class="btn ${ok ? 'grn' : 'red'}" data-go>Continue</button></div>`;
+        $('[data-go]', S.foot).onclick = () => { ctrl?.dispose(); done(ok); };
+      }
+    });
+  });
+}
 // ---------- panel tasks: set the real panel so a condition is true; the panel lights follow FCOM logic (systems.js) ----------
 let PT = null;
 const ptData = async () => PT || (PT = j('data/panel_tasks.json').then(a => new Map(a.map(t => [t.id, t]))));
@@ -713,7 +956,8 @@ async function runFailure(key, other = null, u = null) {
     steps.push({ ask: () => ({ guess: true, label: `QRH ${c.ref}`, q: lights.length ? 'These come on. What has happened?' : `${c.title}: what has happened?`, html: lampRow, options: opts, correct: opts.indexOf(c.condition) }), onAnswer: ok => grade(`fg:${key}`, ok ? Rating.Good : Rating.Again) });
   }
   const sch = c.variant === V && schOk(SCHEM_FOR_TITLE[c.title]);
-  steps.push({ teach: () => teach(S, `<div class="k">${u ? typeTag(u) : `QRH ${esc(c.ref)}`} · what it is</div><h1>${esc(c.title)}</h1>${lampRow}${c.condition ? `<p style="font-size:16px"><b>When:</b> ${bul(c.condition)}</p>` : ''}${c.objective ? `<p style="font-size:16px"><b>Goal:</b> ${esc(c.objective)}</p>` : ''}${srcTag(src)}${sch ? `<h2>See it happen</h2>${schematic(sch)}` : ''}`) });
+  const c3f = c3dZoneForFailure(c, u, await c3dData().catch(() => null));
+  steps.push({ teach: () => teach(S, `<div class="k">${u ? typeTag(u) : `QRH ${esc(c.ref)}`} · what it is</div><h1>${esc(c.title)}</h1>${lampRow}${c.condition ? `<p style="font-size:16px"><b>When:</b> ${bul(c.condition)}</p>` : ''}${c.objective ? `<p style="font-size:16px"><b>Goal:</b> ${esc(c.objective)}</p>` : ''}${c3dLaunchHTML(c3f)}${srcTag(src)}${sch ? `<h2>See it happen</h2>${schematic(sch)}` : ''}`) });
   if (why) {
     steps.push({ teach: () => teach(S, `<div class="k">Why ${esc(shortName(lead.title))} comes on</div>${why.intro ? `<p style="font-size:16px">${esc(why.intro.text)}</p>` : ''}<div class="list">${why.quotes.slice(0, 8).map(q => `<div class="li"><span class="n">⚡</span><span>${esc(q.text)}</span></div>`).join('')}</div>${srcTag(why.quotes[0].src)}`) });
     const lp = await lightPool(lead, V);
@@ -815,6 +1059,7 @@ async function buildReview(id) {
   if (type === 'land') { const k = rest.join(':'); if (!CL(k)) return null; await getItems(itemsFor(CL(k))); return { ask: () => landAsk(k, 'Review · land now?') }; }
   if (type === 'ph') { const x = (await phData()).get(rest[0]); return x && { ask: () => phAsk(x, 'Review · when to act') }; }
   if (type === 'pt') { const t = (await ptData()).get(rest[0]); if (!t) return null; return { run: async S => { const ok = await panelTask(S, t, 'Review · on the panel'); await grade(id, ptRating(ok)); return ok === true; } }; }
+  if (type === 'c3d') { const p = (await c3dData()).findPrompts.find(x => x.id === rest.join(':')); if (!p) return null; return { run: async S => { const ok = await c3dFindStep(S, p, 'Review · Find It in 3D'); await grade(id, ok ? Rating.Good : Rating.Again); return ok; } }; }
   const key = rest.join(':'); const c = CL(key); if (!c) return null;
   if (type === 'ia') return iaLines(c).length > 1 ? { order: key } : iaOneAsk(key, 'Review · immediate action items');
   if (type === 'fg') { const others = [...new Set((sysOf(key)?.checklists || []).filter(k => k !== key && CL(k).condition).map(k => CL(k).condition))].filter(t => norm(t) !== norm(c.condition || '')); if (!c.condition || others.length < 2) return null; const opts = shuffle([c.condition, ...shuffle(others).slice(0, 2)]); return { ask: () => ({ label: 'Review · what has happened?', q: c.title, options: opts, correct: opts.indexOf(c.condition), src: { manual: 'QRH', ref: c.ref, variant: c.variant } }) }; }
@@ -984,7 +1229,10 @@ async function runLesson2(u) {
   const S = screen({ runner: true }); const steps = []; const al = alignQuotes(A.teach.quotes, B.teach.quotes); const difs = pairDifs(al);
   steps.push({ ask: () => ({ guess: true, label: `Lesson ${A.id} · MAX and NG`, q: A.hook.question, options: A.hook.options, correct: A.hook.correct }) });
   const [pa, pb] = wdiff(A.teach.prose, B.teach.prose);
-  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(A.id)} · MAX and NG</div><h1>${esc(A.title)}</h1>${B.title !== A.title ? `<p class="soft" style="margin:-4px 0 10px">${TAGS.ng} ${esc(B.title)}</p>` : ''}<div class="card diff">${TAGS.max}<p style="font-size:16px;margin:6px 0">${pa}</p><hr>${TAGS.ng}<p style="font-size:16px;margin:6px 0">${pb}</p></div><p class="soft">Highlighted words are where the two FCOMs differ.</p>${A.schematic && schOk(A.schematic) ? `<h2>See it happen · MAX</h2>${schematic(A.schematic, null, 'max')}` : ''}${B.schematic ? `<h2>See it happen · NG</h2>${schematic(B.schematic, null, 'ng')}` : ''}`) });
+  const c3d2 = await c3dData().catch(() => null);
+  const c3z2 = c3dZoneForLesson(A.id, c3d2);
+  const c3v2 = c3dVideosForLesson(A.id, c3d2);
+  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(A.id)} · MAX and NG</div><h1>${esc(A.title)}</h1>${B.title !== A.title ? `<p class="soft" style="margin:-4px 0 10px">${TAGS.ng} ${esc(B.title)}</p>` : ''}${c3dLaunchHTML(c3z2, c3v2)}<div class="card diff">${TAGS.max}<p style="font-size:16px;margin:6px 0">${pa}</p><hr>${TAGS.ng}<p style="font-size:16px;margin:6px 0">${pb}</p></div><p class="soft">Highlighted words are where the two FCOMs differ.</p>${A.schematic && schOk(A.schematic) ? `<h2>See it happen · MAX</h2>${schematic(A.schematic, null, 'max')}` : ''}${B.schematic ? `<h2>See it happen · NG</h2>${schematic(B.schematic, null, 'ng')}` : ''}`) });
   al.forEach((o, i) => steps.push({ teach: () => teach(S, `<div class="k">In the manuals' words · ${i + 1} of ${al.length}</div>${pairHTML(o)}`) }));
   if (difs.length) steps.push({ teach: () => teach(S, `<div class="k">What differs</div><h1>${difs.length} difference${difs.length > 1 ? 's' : ''}</h1>${al.filter(o => !o.both).map(pairHTML).join('')}`) });
   const aids = [...new Set([A.memoryAid?.text, B.memoryAid?.text].filter(Boolean))];
@@ -1562,6 +1810,7 @@ async function cardName(id) {
   if (type === 'c5t') { const t = (await c5Data()).typed.find(x => x.id === rest.join(':')); return t && [t.q.slice(0, 90), `Cycle 5 Typed Recall · ${t.ref || ''}`]; }
   if (type === 'c5d') { const d = (await c5Data()).tableDrills.find(x => x.id === rest.join(':')); return d && [d.kind === 'max_ng' ? `A.1: ${d.feature}` : `B.8: ${d.phase}`, `Cycle 5 Table Drill · ${d.table}`]; }
   if (type === 'pt') { const t = (await ptData()).get(rest[0]); return t && [t.task, 'On the panel']; }
+  if (type === 'c3d') { const p = (await c3dData()).findPrompts.find(x => x.id === rest.join(':')); return p && [p.prompt.slice(0, 90), `Find It · 3D Cockpit · ${p.ref}`]; }
   if (type === 'dif') { const b = await buildDif(rest); return b && [b.ask().html.replace(/<[^>]+>/g, '').slice(0, 90), 'MAX or NG difference']; }
   return null;
 }
@@ -1691,6 +1940,7 @@ function cardSys(id) {
   if (type === 'c5d') return C5?.tableDrills?.find(x => x.id === r)?.sys || null;
   if (type === 'chk') return D.lessons.find(x => x.id === rest[0])?.system || null;
   if (type === 'pt') { const t = PTMAP?.get(rest[0]); return t ? PANEL_SYS[t.panel] || null : null; }
+  if (type === 'c3d') { const p = C3D?.findPrompts?.find(x => x.id === r); return p?.sys === 'general' ? null : (p?.sys || null); }
   if (type === 'ph') return null;
   const m = r.match(/item\.(\d+)\./); if (m) return CH_SYS[String(+m[1])] || null;
   const c = CL(r); if (!c) return null;
@@ -1795,7 +2045,9 @@ let TAB = 'today';
 const unitIcon = u => ({ topic: ICON.book, lesson2: ICON.book, failure2: ICON.hand, lesson: ICON.book, lights: ICON.bolt, failure: ICON.hand, brief: ICON.flag, combined: ICON.scale, ready: ICON.flag, facts: ICON.book }[u.kind]);
 const runUnit = u => u.kind === 'topic' ? runTopic(u) : u.kind === 'facts' ? runFacts(u) : u.kind === 'lesson2' ? runLesson2(u) : u.kind === 'failure2' ? runFailure2(u) : u.kind === 'lesson' ? runLesson(u.id, u) : u.kind === 'lights' ? runLights(u) : u.kind === 'failure' ? runFailure(u.id) : u.kind === 'brief' ? runBrief(u) : u.kind === 'combined' ? runCombined(u.sys, u.id) : runReady(u.sys, u.id);
 const nextUnit = (key, done) => COURSE().find(x => x.key === key).parts.flatMap(p => p.units).find(u => !done.has(u.id)) || null;
+let C3D_TAB_CLEANUP = null;
 async function render() {
+  if (C3D_TAB_CLEANUP) { try { C3D_TAB_CLEANUP(); } catch {} C3D_TAB_CLEANUP = null; }
   const root = $('#root');
   $$('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === TAB));
   const done = await doneSet(); const cy = CY();
@@ -1850,8 +2102,19 @@ async function render() {
   }
   if (TAB === 'learn') {
     const chipsHTML = active => [...COURSE().map(x => `<button class="chip" data-focus="${x.key}" aria-pressed="${x.key === active}" style="${x.key === active ? 'border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}">${esc(x.title)}</button>`),
-      `<button class="chip" data-focus="cycle5" aria-pressed="${active === 'cycle5'}" style="${active === 'cycle5' ? 'border-color:var(--amb);color:var(--ambink);box-shadow:inset 0 0 0 1px var(--amb)' : ''}">Cycle 5 Test</button>`].join('');
-    if (focus === 'cycle5') {
+      `<button class="chip" data-focus="cycle5" aria-pressed="${active === 'cycle5'}" style="${active === 'cycle5' ? 'border-color:var(--amb);color:var(--ambink);box-shadow:inset 0 0 0 1px var(--amb)' : ''}">Cycle 5 Test</button>`,
+      `<button class="chip" data-focus="cockpit3d" aria-pressed="${active === 'cockpit3d'}" style="${active === 'cockpit3d' ? 'border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : ''}">Cockpit 3D</button>`].join('');
+    if (focus === 'cockpit3d') {
+      const c3data = await c3dData();
+      root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">Interactive spatial deck · NG &amp; MAX</span>${vfSeg()}</div><h1>Cockpit 3D</h1><div class="pills" style="margin:8px 0">${chipsHTML('cockpit3d')}</div>
+        <div id="c3d-tab-host"></div>
+        <div class="part" style="margin-top:16px"><span class="k">Briefing videos</span></div>
+        ${(c3data.videos || []).map(c3dVideoCardHTML).join('')}
+        <p class="muted" style="font-size:12px;margin:6px 0 0">Tip: Opening a panel from 3D hands off to the working interactive switch/light simulator (systems.js) so iOS Safari stays light on WebGL contexts. In viewers without WebGL, high-res clickable poster overlays load automatically.</p></div>`;
+      $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
+      $$('[data-c3d-vid]', root).forEach(b => b.onclick = () => openVideoById(b.dataset.c3dVid));
+      C3D_TAB_CLEANUP = await mountCockpitUI($('#c3d-tab-host', root), { mode: 'explore', preset: VF === 'ng' ? 'ng' : VF === 'max' ? 'max' : 'compare' });
+    } else if (focus === 'cycle5') {
       const data = await c5Data();
       const states = new Map((await db.cardStates.toArray()).map(st => [st.cardId, st]));
       const ts = data.typed || [], ds = data.tableDrills || [];
@@ -1870,18 +2133,26 @@ async function render() {
       <div class="part"><span class="k">2 · Interactive table drills</span></div>
       <div class="card"><b>A.1 (LEAP-1B vs CFM56-7) &amp; B.8 (7-Phase PI-QRH)</b><p class="muted" style="font-size:13px;margin:4px 0 10px">${seenD}/${ds.length} graded. Drill engine differences side by side and match every PI-QRH flight phase to its exact Config &amp; Thrust.</p>
         <div class="pills"><button class="chip" data-c5tbl="all">All (${ds.length})</button><button class="chip" data-c5tbl="A.1">A.1 MAX vs NG (${a1n})</button><button class="chip" data-c5tbl="B.8">B.8 7-Phase (${b8n})</button></div></div>
-      <div class="part"><span class="k">3 · Reference, CRM &amp; MELs</span></div>
+      <div class="part"><span class="k">3 · 3D Cockpit location &amp; differences</span></div>
+      <div class="card"><b>Paired NG ↔ MAX diff pins &amp; Find It spatial quiz</b><p class="muted" style="font-size:13px;margin:4px 0 10px">Inspect A.1 &amp; cockpit layout differences directly on both 3D bays, then tap the exact panel from memory (graded into FSRS).</p>
+        <div class="pills"><button class="chip" data-c5-diffs>NG ↔ MAX diff pins</button><button class="chip" data-c5-find>Find It spatial quiz</button></div></div>
+      <div class="part"><span class="k">4 · Reference, CRM &amp; MELs</span></div>
       <button class="row" data-c5ref><span class="tag amb">REF</span><span><b>Full Cycle 5 verbatim deck</b><br><span class="muted" style="font-size:14px">All 45 Q&amp;As · FORDEC / NITS / PA · TO/GA MELs</span></span><span class="chev">›</span></button>
       <button class="row" data-c5mel><span class="tag blu">MEL</span><span><b>MEL / CDL quick reference</b><br><span class="muted" style="font-size:14px">34 NG vs MAX items &amp; discrepancy notes</span></span><span class="chev">›</span></button></div>`;
       $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
       $$('[data-c5typed]', root).forEach(b => b.onclick = () => runC5Typed(b.dataset.c5typed));
       $$('[data-c5tbl]', root).forEach(b => b.onclick = () => runC5Tables(b.dataset.c5tbl));
+      $('[data-c5-diffs]', root).onclick = () => openCockpit3D({ mode: 'diffs', preset: 'compare' });
+      $('[data-c5-find]', root).onclick = () => openCockpit3D({ mode: 'find', preset: 'compare' });
       $('[data-c5ref]', root).onclick = openCycle5;
       $('[data-c5mel]', root).onclick = openMelRef;
     } else {
     const c = COURSE().find(x => x.key === focus) || COURSE()[0]; const all = c.parts.flatMap(p => p.units);
     let foundNext = false, alt = 0; const out = []; const known = await knownSet(); const F = await factsData();
     const fLeft = u => (u.facts || []).filter(id => !known.has(`fx:${id}`) && vfOk(FACTS_V.get(id)));
+    const c3d = await c3dData().catch(() => null);
+    const sysZoneDefault = { press: 'press', fuel: 'fuel', pitot: 'probe', engine: 'start' }[c.key] || null;
+    const sysVids = (c3d?.videos || []).filter(v => (v.systems || []).includes(c.key) || (v.systems || []).includes('all'));
     for (const p of c.parts) {
       out.push(`<div class="part"><span class="k">${esc(p.title)}</span>${p.group ? `<p class="muted" style="margin:4px 0 0;font-size:14px">${esc(GROUP_TXT[p.group])}</p>` : ''}</div>`);
       for (const u of p.units) {
@@ -1890,7 +2161,8 @@ async function render() {
         const m = u.kind === 'failure' || u.kind === 'failure2' ? await mastery(failureCards(u.id)) : null;
         const nf = (u.facts || []).filter(id => vfOk(FACTS_V.get(id))).length, nk = nf - fLeft(u).length;
         const fsub = nf ? ` · ${nk ? `${nk} of ${nf}` : nf} manual fact${nf > 1 ? 's' : ''}${(u.tasks || []).length ? ` · ${u.tasks.length} panel task${u.tasks.length > 1 ? 's' : ''}` : ''}` : (u.tasks || []).length ? ` · ${u.tasks.length} panel task${u.tasks.length > 1 ? 's' : ''}` : '';
-        const sub = (u.kind === 'lesson2' && u.ngTitle && VF !== 'max' ? `NG: ${esc(u.ngTitle)} · ` : '') + (u.kind === 'lesson2' ? `How it works ${u.max && u.ng && u.max !== u.ng ? '<span class="tag max">MAX</span> <span class="tag ng">NG</span> differences' : '<span class="tag both">MAX = NG</span>'}` : u.kind === 'failure' || u.kind === 'failure2' ? failSub(u) : u.kind === 'lights' ? `${u.items.length} lights` : u.kind === 'topic' ? esc([...new Set(u.facts.map(id => F.get(id)?.srcs[0].manual).filter(Boolean))].join(', ')) : u.kind === 'lesson' ? 'How it works' : u.kind === 'brief' ? 'Start here: how each failure shows up and your first move' : '') + fsub;
+        const hasVid = c3dVideosForLesson(u.id, c3d).length ? ' · <span class="tag amb">VIDEO</span>' : '';
+        const sub = (u.kind === 'lesson2' && u.ngTitle && VF !== 'max' ? `NG: ${esc(u.ngTitle)} · ` : '') + (u.kind === 'lesson2' ? `How it works ${u.max && u.ng && u.max !== u.ng ? '<span class="tag max">MAX</span> <span class="tag ng">NG</span> differences' : '<span class="tag both">MAX = NG</span>'}` : u.kind === 'failure' || u.kind === 'failure2' ? failSub(u) : u.kind === 'lights' ? `${u.items.length} lights` : u.kind === 'topic' ? esc([...new Set(u.facts.map(id => F.get(id)?.srcs[0].manual).filter(Boolean))].join(', ')) : u.kind === 'lesson' ? 'How it works' : u.kind === 'brief' ? 'Start here: how each failure shows up and your first move' : '') + fsub + hasVid;
         out.push(`<button class="node ${d ? 'done' : nx ? 'next' : ''}" data-u="${esc(u.id)}" aria-label="${esc(u.title)}${d ? ', done' : nx ? ', next' : ''}"><span class="b">${d ? ICON.check : nx ? ICON.play : unitIcon(u)}</span><span class="t"><b>${esc(u.title)}</b><span>${sub}${m ? ` <span class="tag m-${m}">${m}</span>` : ''}</span></span></button>`);
         if (d && fLeft(u).length) out.push(`<button class="morefx" data-mf="${esc(u.id)}">Finish the facts in this unit <span class="muted">${fLeft(u).length} left</span></button>`);
       }
@@ -1898,10 +2170,15 @@ async function render() {
     PTMAP = await ptData(); const weakBy = {}; await factsData(); for (const w of await weakCards()) { const k = cardSys(w.cardId); if (k) weakBy[k] = (weakBy[k] || 0) + 1; }
     const sysState = k => { const cs = COURSE().filter(x => x.key === k); const us = cs.flatMap(x => x.parts.flatMap(p => p.units)).filter(unitOk); const dn = us.filter(u => done.has(u.id)).length; return weakBy[k] ? 'amb' : !us.length || !dn ? 'dim' : dn === us.length ? 'grn' : 'mid'; };
     const covMap = c.key === 'general' ? '' : `<div class="cov" aria-label="Panel coverage">${[['fuel', 'FUEL'], ['bleed', 'BLEED AIR'], ['press', 'PRESS'], ['start', 'ENG START'], ['fire', 'FIRE'], ['probe', 'PROBE HEAT']].map(([id, n]) => { const k = PANEL_SYS[id] === 'fire' ? 'engine' : PANEL_SYS[id]; return `<button class="cv ${sysState(k)}" data-cov="${id}">${n}</button>`; }).join('')}</div><p class="muted" style="font-size:12px;margin:4px 2px 0">Panels: dim not started · white in progress · amber weak spots · green all units done. Push one to open it.</p>`;
-    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)} · ${VF === 'both' ? 'MAX and NG together' : VF.toUpperCase() + ' only'}</span>${vfSeg()}</div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${chipsHTML(c.key)}</div>${covMap}<div class="rail">${out.join('')}</div><p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
+    const c3dStrip = `<div class="c3d-sys-strip"><button type="button" class="chip" data-sys-3d>${sysZoneDefault ? `Open ${c.key === 'press' ? 'Pressurisation' : esc(c.title)} in 3D` : 'Open 3D Deck'}</button><button type="button" class="chip" data-sys-diff>NG ↔ MAX pins</button><button type="button" class="chip" data-sys-find>Find It quiz</button></div>${sysVids.length ? `<div style="margin:6px 0 8px">${sysVids.slice(0, 3).map(c3dVideoCardHTML).join('')}</div>` : ''}`;
+    root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)} · ${VF === 'both' ? 'MAX and NG together' : VF.toUpperCase() + ' only'}</span>${vfSeg()}</div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${chipsHTML(c.key)}</div>${covMap}${c3dStrip}<div class="rail">${out.join('')}</div><p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
     $$('[data-u]', root).forEach(b => b.onclick = () => runUnit(all.find(u => u.id === b.dataset.u)));
     $$('[data-cov]', root).forEach(b => b.onclick = () => openPanel(b.dataset.cov));
+    $('[data-sys-3d]', root).onclick = () => openCockpit3D({ mode: 'explore', zone: sysZoneDefault, sys: c.key, preset: sysZoneDefault ? (VF === 'ng' ? 'ng' : 'max') : 'compare' });
+    $('[data-sys-diff]', root).onclick = () => openCockpit3D({ mode: 'diffs', sys: c.key, preset: 'compare' });
+    $('[data-sys-find]', root).onclick = () => openCockpit3D({ mode: 'find', sys: c.key, preset: 'compare' });
+    $$('[data-c3d-vid]', root).forEach(b => b.onclick = () => openVideoById(b.dataset.c3dVid));
     $$('[data-mf]', root).forEach(b => b.onclick = () => { const u = all.find(x => x.id === b.dataset.mf); runMoreFacts(fLeft(u).map(id => F.get(id)).filter(Boolean), u.title); });
     }
   }
@@ -2022,6 +2299,9 @@ document.addEventListener('keydown', e => {
         const items = [
           { kind: 'DRILL', title: 'Cycle 5: Typed Recall', sub: '21 numbers, limits & tail splits', key: 'T', act: () => runC5Typed('all') },
           { kind: 'DRILL', title: 'Cycle 5: Table Drills', sub: 'A.1 LEAP-1B/CFM56-7 & B.8 PI-QRH', key: 'B', act: () => runC5Tables('all') },
+          { kind: '3D', title: 'Cockpit 3D Explorer', sub: 'NG & MAX full flight deck · interactive hotspots', key: '3D', act: () => openCockpit3D({ mode: 'explore', preset: 'compare' }) },
+          { kind: '3D', title: 'NG ↔ MAX Diff Pins', sub: '8 paired cockpit differences on both 3D bays', key: 'DIF', act: () => openCockpit3D({ mode: 'diffs', preset: 'compare' }) },
+          { kind: 'DRILL', title: 'Find It · 3D Spatial Quiz', sub: 'Locate 12 controls in 3D · FSRS-graded', key: 'FND', act: () => openCockpit3D({ mode: 'find', preset: 'compare' }) },
           { kind: 'REF', title: 'Cycle 5 Verbatim Deck', sub: '45 Edge.pdf Q&As · CRM · TO/GA MELs', key: 'KNO', act: openCycle5 },
           { kind: 'MEL', title: 'MEL / CDL Quick Reference', sub: '34 NG vs MAX items & discrepancies', key: 'MEL', act: openMelRef },
           { kind: 'APP', title: 'Settings & Offline Pack', sub: '24 ambient tracks · lighting · backup', key: 'SET', act: openUtil },
