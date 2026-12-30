@@ -1,10 +1,11 @@
 // Interactive 3D B737 Fuel System Simulator & Cutaway (NG & MAX).
-// Driven live by systems.js (SYSTEMS.fuel) + sound.js with physical 3D toggle switches,
-// rotating crossfeed knob, backlit Korry annunciators, fuel temp dial, start levers,
-// fire switches, animated tank volumes, spinning boost pumps, valve butterflies,
-// scavenge jet transfer, and suction-feed air bubbles.
+// P5 overhead panel + Sculta B-rep CAD swept integral wing box, center tank,
+// centrifugal AC boost pumps, rotating impellers, motorized shutoff/crossfeed valves,
+// check valves, venturi scavenge jet pump, and bypass-engine nacelles — driven live
+// by systems.js (SYSTEMS.fuel) + sound.js per FCOM 12.20.1–12.20.5.
 import * as THREE from './vendor/three/three.module.min.js';
 import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
+import { GLTFLoader } from './vendor/three/GLTFLoader.js';
 import { SYSTEMS } from './systems.js';
 import { snd } from './sound.js';
 
@@ -38,16 +39,16 @@ export const FUEL_BEATS = [
   {
     id: 'F4', label: 'F4 · Crossfeed',
     title: 'Crossfeed & ENG / SPAR Shutoff Valves',
-    note: 'Crossfeed OPEN joins the left and right manifolds so Main 2 can feed both engines. Pull Fire Switch 1 to watch ENG 1 & SPAR 1 valves slam closed.',
+    note: 'Crossfeed OPEN joins the left and right manifolds so Main 2 can feed both engines. Pull Fire Switch 1 to watch ENG 1 & SPAR 1 valves close.',
     preset: 'valves',
     setup: { variant: 'max', tanks: { m1: 0.55, ctr: 0, m2: 0.95 }, toggles: { ctrL: 'up', ctrR: 'up', m1a: 'up', m1f: 'up', m2f: 'down', m2a: 'down' }, knobs: { xfeed: 'OPEN' }, conds: { lever1: 'IDLE', lever2: 'IDLE', fire1: 'in', fire2: 'in', ctrfuel: 'no', pumpfail: 'none', filter1: false, filter2: false, xstick: false }, altFt: 35000, tempC: -24, rate: 25 }
   },
   {
     id: 'F5', label: 'F5 · Scavenge',
     title: 'Scavenge Jet Pump & Main 1 Temp Sensor',
-    note: 'When Center drops below ~50% (and Main 1 below ~75%), the scavenge jet pump transfers remaining Center fuel into Main 1. Fuel temperature is sensed only in Main 1.',
+    note: 'With Main 1 FWD pump ON, the center tank scavenge jet pump begins transferring remaining center fuel to Main 1 when Main 1 is about one-half, continuing for the rest of the flight. Fuel temp is sensed in Main 1.',
     preset: 'tanks',
-    setup: { variant: 'max', tanks: { m1: 0.58, ctr: 0.14, m2: 0.62 }, toggles: { ctrL: 'up', ctrR: 'up', m1a: 'down', m1f: 'down', m2f: 'down', m2a: 'down' }, knobs: { xfeed: 'CLOSED' }, conds: { lever1: 'IDLE', lever2: 'IDLE', fire1: 'in', fire2: 'in', ctrfuel: 'yes', pumpfail: 'none', filter1: false, filter2: false, xstick: false }, altFt: 37000, tempC: -36, rate: 8 }
+    setup: { variant: 'max', tanks: { m1: 0.48, ctr: 0.14, m2: 0.56 }, toggles: { ctrL: 'up', ctrR: 'up', m1a: 'down', m1f: 'down', m2f: 'down', m2a: 'down' }, knobs: { xfeed: 'CLOSED' }, conds: { lever1: 'IDLE', lever2: 'IDLE', fire1: 'in', fire2: 'in', ctrfuel: 'yes', pumpfail: 'none', filter1: false, filter2: false, xstick: false }, altFt: 37000, tempC: -36, rate: 8 }
   },
   {
     id: 'F6', label: 'F6 · Limits',
@@ -206,6 +207,7 @@ export function mountFuel3D(container, opts = {}) {
     rate: 15, // drain speed multiplier
     valves: { eng1: 'open', spar1: 'open', eng2: 'open', spar2: 'open', xfeed: 'closed' },
     valveProg: { eng1: 1, spar1: 1, eng2: 1, spar2: 1, xfeed: 0 }, // 1=open, 0=closed
+    scavLatched: false,
     activeBeat: null
   };
 
@@ -221,6 +223,7 @@ export function mountFuel3D(container, opts = {}) {
     sim.altFt = s.altFt;
     sim.tempC = s.tempC;
     sim.rate = s.rate;
+    sim.scavLatched = s.tanks.m1 <= 0.50 && s.toggles.m1f === 'down' && s.conds.pumpfail !== 'm1f' && s.tanks.ctr > 0.004;
     sim.activeBeat = beatId;
     // Sync immediate valve target so beat feels crisp
     for (const k of ['eng1', 'spar1', 'eng2', 'spar2', 'xfeed']) {
@@ -297,6 +300,10 @@ export function mountFuel3D(container, opts = {}) {
       webgl: false,
       applyBeat,
       setPreset() {},
+      togglePan() { return 'both'; },
+      setAutoPan() { return false; },
+      getPreset() { return 'both'; },
+      getAutoPan() { return false; },
       togglePump(id) { sim.toggles[id] = sim.toggles[id] === 'down' ? 'up' : 'down'; snd('toggle'); paintFb(); onUpdate(snapshot()); },
       toggleCrossfeed() { sim.knobs.xfeed = sim.knobs.xfeed === 'OPEN' ? 'CLOSED' : 'OPEN'; snd('knob'); paintFb(); onUpdate(snapshot()); },
       setCond(k, v) { sim.conds[k] = v; snd(k.startsWith('fire') ? 'guard' : 'button'); paintFb(); onUpdate(snapshot()); },
@@ -321,45 +328,46 @@ export function mountFuel3D(container, opts = {}) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#0B0D10');
-  scene.fog = new THREE.Fog('#0B0D10', 18, 42);
+  scene.fog = new THREE.Fog('#0B0D10', 65, 130);
   let envTex = null;
   try {
     const pm = new THREE.PMREMGenerator(renderer);
     envTex = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTex;
-    scene.environmentIntensity = 0.55;
+    scene.environmentIntensity = 0.85;
     pm.dispose();
   } catch {}
 
-  const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.2, 60);
-  const key = new THREE.DirectionalLight(0xFFF3E2, 2.1);
-  key.position.set(4, 10, 9);
+  const camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.2, 160);
+  const key = new THREE.DirectionalLight(0xFFF5E6, 2.35);
+  key.position.set(5, 11, 8);
   key.castShadow = true;
   const shSz = isMobile ? 1024 : 2048;
   key.shadow.mapSize.set(shSz, shSz);
   Object.assign(key.shadow.camera, { near: 1, far: 30, left: -10, right: 10, top: 8, bottom: -6 });
   key.shadow.bias = -0.0004;
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0x93C5FD, 0.85);
-  rim.position.set(-8, 6, -6);
+  const rim = new THREE.DirectionalLight(0xA8C8EE, 1.05);
+  rim.position.set(-7, 6, -6);
   scene.add(rim);
-  scene.add(new THREE.HemisphereLight(0x8899AA, 0x181B1F, 0.45));
+  const fill = new THREE.DirectionalLight(0xE8EEF5, 0.45);
+  fill.position.set(2, -1, 8);
+  scene.add(fill);
+  scene.add(new THREE.HemisphereLight(0x9FB0C4, 0x1A1E24, 0.55));
 
   const roughMap = makeMicroMaps();
   const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(46, 36),
-    new THREE.MeshStandardMaterial({ color: 0x13161A, roughnessMap: roughMap, roughness: 0.72, metalness: 0.22 })
+    new THREE.PlaneGeometry(52, 42),
+    new THREE.MeshStandardMaterial({ color: 0x121519, roughnessMap: roughMap, roughness: 0.78, metalness: 0.14 })
   );
   floor.rotation.x = -Math.PI / 2; floor.position.y = -2.75; floor.receiveShadow = true;
   scene.add(floor);
-  const grid = new THREE.GridHelper(32, 32, 0x2A3038, 0x1B1F25);
-  grid.position.y = -2.74; scene.add(grid);
 
-  const matMetal = new THREE.MeshStandardMaterial({ color: 0x333940, roughnessMap: roughMap, metalness: 0.62, roughness: 0.44 });
+  const matMetal = new THREE.MeshStandardMaterial({ color: 0x3A414A, roughnessMap: roughMap, metalness: 0.72, roughness: 0.36 });
+  const matStainless = new THREE.MeshStandardMaterial({ color: 0xB8C2CC, roughnessMap: roughMap, metalness: 0.88, roughness: 0.26 });
+  const matBypassPipe = new THREE.MeshStandardMaterial({ color: 0x7A8794, roughnessMap: roughMap, metalness: 0.82, roughness: 0.32 });
   const matChrome = new THREE.MeshStandardMaterial({ color: 0xDDE2E8, metalness: 0.92, roughness: 0.18 });
-  const matGlass = new THREE.MeshPhysicalMaterial({ color: 0xB8D0E4, transparent: true, opacity: 0.16, roughness: 0.08, metalness: 0.08, depthWrite: false, clearcoat: 0.8 });
-  const matPipeGlass = new THREE.MeshPhysicalMaterial({ color: 0x8CA2B8, transparent: true, opacity: 0.28, roughness: 0.12, metalness: 0.12, depthWrite: false });
-  const matFuel = new THREE.MeshPhysicalMaterial({ color: 0xD97706, emissive: 0xB45309, emissiveIntensity: 0.28, transparent: true, opacity: 0.82, roughness: 0.14, metalness: 0.05 });
+  const matFuel = new THREE.MeshPhysicalMaterial({ color: 0xC8963E, emissive: 0x5C3A0A, emissiveIntensity: 0.12, transparent: true, opacity: 0.52, roughness: 0.12, metalness: 0.04, clearcoat: 0.92, clearcoatRoughness: 0.10, depthWrite: false });
   const matFireRed = new THREE.MeshPhysicalMaterial({ color: 0xB91C1C, emissive: 0xEF4444, emissiveIntensity: 0.35, roughness: 0.3, metalness: 0.1 });
 
   const pickables = []; // clickable 3D parts
@@ -494,149 +502,348 @@ export function mountFuel3D(container, opts = {}) {
   });
   const stripLbl = makeTankLabelCanvas();
   stripLbl.g.fillStyle = '#181C21'; stripLbl.g.fillRect(0, 0, 512, 128);
-  stripLbl.g.fillStyle = '#EAE7E1'; stripLbl.g.font = '700 28px ui-monospace, Menlo, monospace';
+  stripLbl.g.fillStyle = '#EAE7E1'; stripLbl.g.font = '700 22px ui-monospace, Menlo, monospace';
   stripLbl.g.textAlign = 'center'; stripLbl.g.textBaseline = 'middle';
-  stripLbl.g.fillText('LEVER 1     FIRE 1   FIRE 2     LEVER 2', 256, 48);
-  stripLbl.g.fillStyle = '#9CA3AF'; stripLbl.g.font = '700 22px ui-monospace, Menlo, monospace';
+  stripLbl.g.fillText('LEVER 1   FIRE 1   FIRE 2   LEVER 2', 256, 48);
+  stripLbl.g.fillStyle = '#9CA3AF'; stripLbl.g.font = '700 18px ui-monospace, Menlo, monospace';
   stripLbl.g.fillText('TAP TO CUTOFF/IDLE OR PULL/RESET', 256, 94);
   stripLbl.tex.needsUpdate = true;
-  const sLab = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 0.45), new THREE.MeshBasicMaterial({ map: stripLbl.tex }));
-  sLab.position.set(0, -0.32, 0.13); ctrlStrip.add(sLab);
+  const sLab = new THREE.Mesh(new THREE.PlaneGeometry(2.86, 0.44), new THREE.MeshBasicMaterial({ map: stripLbl.tex }));
+  sLab.position.set(0, -0.34, 0.13); ctrlStrip.add(sLab);
 
-  // ---------- 2. RIGHT: Real-Time 3D Wing & Center Fuel Tank Cutaway ----------
+  // ---------- 2. RIGHT: Sculta B-rep CAD Boeing 737 Swept Wing & Center Tank Cutaway ----------
+  // Oriented to match FCOM 12.20.5 pilot's planform: No. 1 (left), Center, No. 2 (right),
+  // engines forward (top), wings swept aft (down/out), tilted toward viewer so every
+  // internal rib, boost pump, valve, check valve & scavenge jet pump is unobstructed.
   const tGroup = new THREE.Group();
-  tGroup.position.set(2.35, -0.15, 0);
+  tGroup.position.set(2.35, 0.18, 0.25);
+  tGroup.rotation.x = 0.98;
+  tGroup.scale.setScalar(0.86);
   scene.add(tGroup);
 
-  function buildTank(x, w, h, d) {
-    const grp = new THREE.Group(); grp.position.set(x, 0.0, 0); tGroup.add(grp);
-    const shell = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), matGlass);
-    grp.add(shell);
-    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)), new THREE.LineBasicMaterial({ color: 0x64748B, transparent: true, opacity: 0.72 }));
-    grp.add(edges);
-    // Floor frame
-    const tray = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.10, d + 0.08), matMetal);
-    tray.position.y = -h / 2 - 0.05; tray.receiveShadow = true; grp.add(tray);
-    // Live liquid volume scaled in Y from bottom
-    const liqGeo = new THREE.BoxGeometry(w - 0.08, h - 0.08, d - 0.08);
-    liqGeo.translate(0, (h - 0.08) / 2, 0);
-    const liq = new THREE.Mesh(liqGeo, matFuel.clone());
-    liq.position.y = -h / 2 + 0.04;
-    grp.add(liq);
-    // Label card above tank
-    const lc = makeTankLabelCanvas();
-    const lMesh = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(1.55, w * 0.96), 0.42), new THREE.MeshBasicMaterial({ map: lc.tex }));
-    lMesh.position.set(0, h / 2 + 0.34, 0.15);
-    grp.add(lMesh);
-    return { grp, liq, lc, h, w };
+  const cadGroup = new THREE.Group();
+  tGroup.add(cadGroup);
+
+  const leZ = ax => -(0.62 - (ax - 1.10) * 0.335); // Sculta +Y -> glTF -Z (forward / up on screen)
+  const teZ = ax => -(-0.62 - (ax - 1.10) * 0.160); // Sculta -Y -> glTF +Z (aft / down on screen)
+
+  // Conformal swept Jet-A1 liquid volumes (match wingbox.sculta exact planform, inset 0.05m)
+  function makeSweptLiquid(ptsXZ, height) {
+    const sh = new THREE.Shape();
+    sh.moveTo(ptsXZ[0][0], -ptsXZ[0][1]);
+    for (let i = 1; i < ptsXZ.length; i++) sh.lineTo(ptsXZ[i][0], -ptsXZ[i][1]);
+    sh.closePath();
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: height, bevelEnabled: false });
+    geo.rotateX(-Math.PI / 2); // Shape XY -> world X,-Z extruded upward along +Y
+    const mesh = new THREE.Mesh(geo, matFuel.clone());
+    mesh.position.y = 0.05;
+    mesh.renderOrder = 3;
+    tGroup.add(mesh);
+    return mesh;
   }
 
-  const tankM1 = buildTank(-2.45, 1.95, 1.50, 1.35);
-  const tankCtr = buildTank(0.0, 2.35, 1.72, 1.55);
-  const tankM2 = buildTank(2.45, 1.95, 1.50, 1.35);
+  const tankM1Liq = makeSweptLiquid([
+    [-1.18, teZ(1.18) - 0.06], [-3.76, teZ(3.76) - 0.06],
+    [-3.76, leZ(3.76) + 0.08], [-1.18, leZ(1.18) + 0.08]
+  ], 0.24);
+  const tankCtrLiq = makeSweptLiquid([
+    [-1.05, 0.55], [1.05, 0.55], [1.05, -0.55], [-1.05, -0.55]
+  ], 0.38);
+  const tankM2Liq = makeSweptLiquid([
+    [1.18, teZ(1.18) - 0.06], [3.76, teZ(3.76) - 0.06],
+    [3.76, leZ(3.76) + 0.08], [1.18, leZ(1.18) + 0.08]
+  ], 0.24);
 
-  // 6 Physical Spinning AC Boost Pumps inside the tanks
+  const tankM1 = { liq: tankM1Liq, lc: makeTankLabelCanvas() };
+  const tankCtr = { liq: tankCtrLiq, lc: makeTankLabelCanvas() };
+  const tankM2 = { liq: tankM2Liq, lc: makeTankLabelCanvas() };
+
+  // Compact aviation telemetry strips placed CLEAR below/aft of the swept wingbox
+  function makeCallout(lc, x, y, z, w = 1.62, h = 0.36) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: lc.tex, transparent: true }));
+    m.position.set(x, y, z);
+    m.rotation.x = -0.92; // face camera cleanly perpendicular
+    tGroup.add(m);
+    return m;
+  }
+  makeCallout(tankM1.lc, -2.65, 0.15, 1.56, 1.58, 0.36);
+  makeCallout(tankCtr.lc, 0.0,  0.15, 1.24, 1.72, 0.38);
+  makeCallout(tankM2.lc,  2.65, 0.15, 1.56, 1.58, 0.36);
+
+  const imbalLC = makeTankLabelCanvas();
+  const imbalMesh = makeCallout(imbalLC, 0.0, 0.15, 1.72, 2.25, 0.34);
+
+  // Exact FCOM 12.20.5 pump coordinates inside wingbox tanks
   const pumpPos = {
-    m1a: [-2.85, -0.58, 0.15], m1f: [-2.05, -0.58, 0.15],
-    ctrL: [-0.55, -0.68, 0.15], ctrR: [0.55, -0.68, 0.15],
-    m2f: [2.05, -0.58, 0.15], m2a: [2.85, -0.58, 0.15]
+    m1a:  [-2.72, 0.055, teZ(2.72) - 0.24],
+    m1f:  [-1.56, 0.055, teZ(1.56) - 0.36],
+    ctrL: [-0.72, 0.055, -0.30],
+    ctrR: [ 0.72, 0.055, -0.30],
+    m2f:  [ 1.56, 0.055, teZ(1.56) - 0.36],
+    m2a:  [ 2.72, 0.055, teZ(2.72) - 0.24]
   };
   const pumpMeshes = {};
   for (const [id, [px, py, pz]] of Object.entries(pumpPos)) {
-    const pg = new THREE.Group(); pg.position.set(px, py, pz); tGroup.add(pg);
-    const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.22, 18), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.32 }));
-    pg.add(housing);
-    const imp = new THREE.Group(); imp.position.y = 0.13;
-    imp.add(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.04, 0.06), matChrome));
-    imp.add(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.28), matChrome));
-    pg.add(imp);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.025, 8, 20).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x22C55E }));
-    ring.position.y = 0.10; pg.add(ring);
-    pumpMeshes[id] = { imp, ring };
+    const pg = new THREE.Group();
+    pg.position.set(px, py, pz);
+    // Subtle status pip recessed on top dome cap (no floating neon torus halos!)
+    const led = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.036, 0.036, 0.024, 14),
+      new THREE.MeshBasicMaterial({ color: 0x334155 })
+    );
+    led.position.set(0, 0.455, 0);
+    pg.add(led);
+    const impPivot = new THREE.Group();
+    impPivot.position.set(0, 0.02, 0);
+    pg.add(impPivot);
+    tGroup.add(pg);
+    pumpMeshes[id] = { grp: pg, imp: impPivot, led };
   }
 
-  // Transparent Manifold Piping + Crossfeed + Engines
-  function makePipe(pts, r = 0.065) {
+  // Exact FCOM 12.20.5 stainless-steel manifolds, suction bypasses, crossfeed, scavenge & APU feed
+  function makePipe(pts, r = 0.036, mat = matStainless) {
     const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
-    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, r, 10, false), matPipeGlass);
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, r, 12, false), mat);
+    mesh.castShadow = true;
     tGroup.add(mesh);
     return curve;
   }
-  const curveL = makePipe([[-2.45, -0.75, 0], [-2.45, -1.25, 0], [-2.45, -1.85, 0.45], [-2.45, -1.85, 1.45]]);
-  const curveR = makePipe([[2.45, -0.75, 0], [2.45, -1.25, 0], [2.45, -1.85, 0.45], [2.45, -1.85, 1.45]]);
-  const curveCL = makePipe([[-0.55, -0.82, 0], [-0.55, -1.25, 0], [-2.45, -1.25, 0]]);
-  const curveCR = makePipe([[0.55, -0.82, 0], [0.55, -1.25, 0], [2.45, -1.25, 0]]);
-  const curveXfeed = makePipe([[-2.45, -1.25, 0.02], [2.45, -1.25, 0.02]], 0.06);
-  const curveScav = makePipe([[-0.85, -0.65, -0.25], [-1.55, -0.35, -0.25], [-2.05, 0.10, -0.25]], 0.042);
 
-  // Physical Rotating Valves (ENG 1/2, SPAR 1/2, CROSSFEED)
-  function makeValve(x, y, z, col = 0x38BDF8) {
-    const g = new THREE.Group(); g.position.set(x, y, z); tGroup.add(g);
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.18, 16).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1E293B, metalness: 0.7, roughness: 0.35 }));
-    g.add(body);
-    const disc = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.055, 0.22), new THREE.MeshBasicMaterial({ color: col }));
-    disc.position.z = 0.02; g.add(disc);
-    return { g, disc };
-  }
-  const vMeshes = {
-    spar1: makeValve(-2.45, -1.52, 0.16),
-    eng1:  makeValve(-2.45, -1.85, 0.92),
-    spar2: makeValve(2.45, -1.52, 0.16),
-    eng2:  makeValve(2.45, -1.85, 0.92),
-    xfeed: makeValve(0.0, -1.25, 0.06, 0xF59E0B)
+  const mY = 0.14;
+  // Main left & right engine manifolds
+  const curveL = makePipe([[-2.72, mY, teZ(2.72) - 0.24], [-2.18, mY, 0.02], [-2.18, -0.02, -0.58], [-2.18, -0.34, -0.92]], 0.038);
+  const curveR = makePipe([[ 2.72, mY, teZ(2.72) - 0.24], [ 2.18, mY, 0.02], [ 2.18, -0.02, -0.58], [ 2.18, -0.34, -0.92]], 0.038);
+  // Pump feeder tees into manifolds
+  makePipe([[-1.56, mY, teZ(1.56) - 0.36], [-1.56, mY, -0.10], [-2.18, mY, -0.10]], 0.032);
+  makePipe([[ 1.56, mY, teZ(1.56) - 0.36], [ 1.56, mY, -0.10], [ 2.18, mY, -0.10]], 0.032);
+  // Center pump feeds to left/right manifolds
+  const curveCL = makePipe([[-0.72, mY, -0.30], [-1.45, mY, -0.30], [-2.18, mY, -0.30]], 0.034);
+  const curveCR = makePipe([[ 0.72, mY, -0.30], [ 1.45, mY, -0.30], [ 2.18, mY, -0.30]], 0.034);
+  // Crossfeed interconnect straight across center tank
+  const curveXfeed = makePipe([[-2.18, mY, -0.10], [0.0, mY, -0.10], [2.18, mY, -0.10]], 0.034);
+  // Suction feed bypass lines (parallel around main boost pumps, per FCOM 12.20.2 / 12.20.5)
+  makePipe([[-2.42, 0.09, teZ(2.42) - 0.14], [-2.68, 0.09, -0.25], [-2.18, 0.09, -0.45]], 0.022, matBypassPipe);
+  makePipe([[ 2.42, 0.09, teZ(2.42) - 0.14], [ 2.68, 0.09, -0.25], [ 2.18, 0.09, -0.45]], 0.022, matBypassPipe);
+  // Center tank scavenge jet pump motive line (from M1 FWD) + discharge line (Center -> Main 1)
+  const curveScav = makePipe([[0.0, 0.10, 0.22], [-0.55, 0.10, 0.22], [-1.45, 0.16, 0.22]], 0.024, matBypassPipe);
+  makePipe([[-1.56, 0.20, teZ(1.56) - 0.36], [-1.05, 0.22, 0.22], [0.0, 0.22, 0.22]], 0.016, matBypassPipe);
+  // APU fuel feed branch off left engine manifold inside Main 1 toward rear spar (FCOM 12.20.3 / 12.20.5)
+  makePipe([[-2.18, mY, 0.05], [-1.92, mY, 0.36], [-1.72, mY, 0.56]], 0.024, matBypassPipe);
+  // Manual defueling branch outboard of Engine 2 toward refueling station (FCOM 12.20.4 / 12.20.5)
+  makePipe([[2.18, mY, -0.35], [2.72, mY, -0.18], [3.16, 0.10, -0.05]], 0.024, matBypassPipe);
+
+  // Motorized shutoff valves (mounted on manifolds with Sculta CAD actuator housings + rotating blade)
+  const vAnchors = {
+    spar1: [-2.18, 0.02, -0.48, Math.PI / 2, 0.92],
+    eng1:  [-2.18, -0.26, -0.84, Math.PI / 2, 0.85],
+    spar2: [ 2.18, 0.02, -0.48, Math.PI / 2, 0.92],
+    eng2:  [ 2.18, -0.26, -0.84, Math.PI / 2, 0.85],
+    xfeed: [ 0.0,  mY,   -0.10, 0,           0.96]
   };
+  const vMeshes = {};
+  for (const [k, [vx, vy, vz, ry, sc]] of Object.entries(vAnchors)) {
+    const g = new THREE.Group();
+    g.position.set(vx, vy, vz);
+    g.rotation.y = ry;
+    g.scale.setScalar(sc);
+    // Crisp mechanical position indicator blade on top override shaft
+    const disc = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 0.026, 0.036),
+      new THREE.MeshBasicMaterial({ color: 0x22C55E })
+    );
+    disc.position.set(0, 0.328, 0);
+    g.add(disc);
+    tGroup.add(g);
+    vMeshes[k] = { g, disc };
+  }
 
-  // Stylized Engine 1 & Engine 2 nacelles
+  // Engine nacelle anchors (under leading edge of Main 1 & Main 2, front facing -Z forward)
+  const engGroups = {};
+  const engFanPivots = {};
   const engGlows = {};
-  [[-2.45, 1], [2.45, 2]].forEach(([ex, num]) => {
-    const eg = new THREE.Group(); eg.position.set(ex, -1.85, 1.72); tGroup.add(eg);
-    eg.add(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.65, 20).rotateX(Math.PI / 2), matMetal));
-    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.16, 0.12, 18).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x22C55E }));
-    core.position.z = 0.30; eg.add(core);
-    engGlows[num] = core.material;
+  const engFirePips = {};
+  [[-2.18, 1], [2.18, 2]].forEach(([ex, num]) => {
+    const eg = new THREE.Group();
+    eg.position.set(ex, -0.56, -0.96);
+    eg.scale.setScalar(0.95);
+    // Subtle deep core status glow (dark when off, soft warm amber when running, red on fire)
+    const coreGlow = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.14, 0.06, 20).rotateX(Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0x1E293B })
+    );
+    coreGlow.position.set(0, 0, 0.56);
+    eg.add(coreGlow);
+    // Small fire indicator band at pylon root (hidden unless fire switch pulled)
+    const firePip = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 0.05, 0.32),
+      new THREE.MeshBasicMaterial({ color: 0xEF4444 })
+    );
+    firePip.position.set(0, 0.48, 0.05);
+    firePip.visible = false;
+    eg.add(firePip);
+    tGroup.add(eg);
+    engGroups[num] = eg;
+    engGlows[num] = coreGlow.material;
+    engFirePips[num] = firePip;
   });
 
-  // Animated Flowing Fuel Pulses along manifolds (InstancedMesh)
-  const PULSE_N = 8;
-  const pGeo = new THREE.SphereGeometry(0.052, 8, 8);
+  // Scavenge jet pump & APU shutoff anchors
+  const scavAnchor = new THREE.Group();
+  scavAnchor.position.set(0.0, 0.12, 0.22);
+  scavAnchor.scale.setScalar(0.95);
+  tGroup.add(scavAnchor);
+
+  const checkAnchors = [
+    [-2.18, mY, -0.22, Math.PI / 2],
+    [ 2.18, mY, -0.22, Math.PI / 2],
+    [-1.45, mY, -0.30, 0],
+    [ 1.45, mY, -0.30, 0],
+    [-1.92, mY,  0.36, Math.PI / 4] // APU bypass check valve
+  ].map(([cx, cy, cz, ry]) => {
+    const g = new THREE.Group();
+    g.position.set(cx, cy, cz);
+    g.rotation.y = ry;
+    g.scale.setScalar(0.55);
+    tGroup.add(g);
+    return g;
+  });
+
+  // Load all 7 Sculta CAD B-rep GLBs asynchronously
+  const loader = new GLTFLoader();
+  const loadGlb = url => new Promise((res, rej) => loader.load(url, g => res(g.scene), undefined, rej));
+  const ready = Promise.all([
+    loadGlb('./assets/fuel3d/b737_wingbox.glb'),
+    loadGlb('./assets/fuel3d/b737_boost_pump.glb'),
+    loadGlb('./assets/fuel3d/b737_pump_impeller.glb'),
+    loadGlb('./assets/fuel3d/b737_shutoff_valve.glb'),
+    loadGlb('./assets/fuel3d/b737_check_valve.glb'),
+    loadGlb('./assets/fuel3d/b737_scavenge_jet.glb'),
+    loadGlb('./assets/fuel3d/b737_engine_nacelle.glb')
+  ]).then(([wingbox, pumpProto, impProto, valveProto, checkProto, scavProto, engProto]) => {
+    if (disposed) return;
+    const enableShadows = obj => {
+      obj.traverse(c => {
+        if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; }
+      });
+    };
+    enableShadows(wingbox);
+    cadGroup.add(wingbox);
+
+    // 6 boost pumps + 6 spinning centrifugal impellers
+    for (const [id, pm] of Object.entries(pumpMeshes)) {
+      const pClone = pumpProto.clone(true);
+      pClone.scale.setScalar(0.92);
+      enableShadows(pClone);
+      pm.grp.add(pClone);
+      const iClone = impProto.clone(true);
+      iClone.scale.setScalar(0.90);
+      pm.imp.add(iClone);
+    }
+
+    // 5 motorized shutoff/crossfeed valves
+    for (const vm of Object.values(vMeshes)) {
+      const vClone = valveProto.clone(true);
+      enableShadows(vClone);
+      vm.g.add(vClone);
+    }
+    // APU shutoff valve seated inside Main 1 rear-spar station
+    const apuValve = valveProto.clone(true);
+    apuValve.position.set(-1.72, mY, 0.56);
+    apuValve.rotation.y = Math.PI / 4;
+    apuValve.scale.setScalar(0.62);
+    enableShadows(apuValve);
+    tGroup.add(apuValve);
+
+    // Check valves along pump outlets & APU bypass
+    for (const ca of checkAnchors) ca.add(checkProto.clone(true));
+
+    // Venturi scavenge jet pump in Center Tank sump
+    enableShadows(scavProto);
+    scavAnchor.add(scavProto);
+
+    // 2 cutaway engines with separate spinning fan+spinner groups
+    for (const num of [1, 2]) {
+      const eClone = engProto.clone(true);
+      enableShadows(eClone);
+      const fanGrp = new THREE.Group();
+      const move = [];
+      eClone.traverse(c => {
+        if (c.name && (c.name.includes('fan_blade') || c.name.includes('spinner'))) move.push(c);
+      });
+      for (const m of move) { m.removeFromParent(); fanGrp.add(m); }
+      eClone.add(fanGrp);
+      engGroups[num].add(eClone);
+      engFanPivots[num] = fanGrp;
+    }
+  }).catch(err => console.warn('fuel3d GLB load error', err));
+
+  // Tangent-aligned capsule fuel flow dashes along manifolds (no bouncing neon balls!)
+  const PULSE_N = 9;
+  const pGeo = new THREE.CapsuleGeometry(0.016, 0.14, 4, 8);
+  pGeo.rotateX(Math.PI / 2); // align capsule along +Z for lookAt(tangent)
   function makeFlowStream(curve, colorHex) {
-    const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+    const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.90 });
     const inst = new THREE.InstancedMesh(pGeo, mat, PULSE_N);
+    inst.renderOrder = 4;
     tGroup.add(inst);
     return { inst, curve, mat, active: false, dir: 1 };
   }
   const flows = {
-    L: makeFlowStream(curveL, 0xF59E0B),
-    R: makeFlowStream(curveR, 0xF59E0B),
+    L:  makeFlowStream(curveL, 0xF59E0B),
+    R:  makeFlowStream(curveR, 0xF59E0B),
     CL: makeFlowStream(curveCL, 0xFBBF24),
     CR: makeFlowStream(curveCR, 0xFBBF24),
     XF: makeFlowStream(curveXfeed, 0x38BDF8),
-    SC: makeFlowStream(curveScav, 0xA855F7)
+    SC: makeFlowStream(curveScav, 0xC084FC)
   };
+  const _tan = new THREE.Vector3(), _look = new THREE.Vector3();
 
-  // Suction Feed Air Bubbles (visible when boost pumps OFF in climb!)
-  const BUB_N = 26;
-  const bubInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.036, 7, 7), new THREE.MeshBasicMaterial({ color: 0xE0F2FE, transparent: true, opacity: 0.72 }), BUB_N);
+  // Suction Feed Air Bubbles inside Main Tank when boost pumps OFF in climb
+  const BUB_N = 28;
+  const bubInst = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.028, 7, 7),
+    new THREE.MeshBasicMaterial({ color: 0xE0F2FE, transparent: true, opacity: 0.72 }),
+    BUB_N
+  );
+  bubInst.renderOrder = 5;
   tGroup.add(bubInst);
 
-  // Imbalance Banner above Center Tank
-  const imbalLC = makeTankLabelCanvas();
-  const imbalMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.44), new THREE.MeshBasicMaterial({ map: imbalLC.tex, transparent: true }));
-  imbalMesh.position.set(0, 1.92, 0.16); tGroup.add(imbalMesh);
-
   // ---------- Camera Orbit / Presets / Tap-vs-Drag ----------
-  const curTarget = new THREE.Vector3(-0.05, 0.05, 0.25);
+  const curTarget = new THREE.Vector3(-0.05, 0.10, 0.25);
   const goalTarget = curTarget.clone();
-  const curPos = new THREE.Vector3(-0.05, 1.45, 14.4);
+  const curPos = new THREE.Vector3(-0.05, 1.35, 14.5);
   const goalPos = curPos.clone();
-  let zoomDist = 14.4;
+  let zoomDist = 14.5;
 
-  function setPreset(p) {
-    if (p === 'both')   { goalTarget.set(-0.05, 0.05, 0.25); goalPos.set(-0.05, 1.45, 14.4); }
-    else if (p === 'panel')  { goalTarget.set(-3.35, 0.12, 0.35); goalPos.set(-1.65, 0.35, 8.6); }
-    else if (p === 'tanks')  { goalTarget.set(2.35, 0.15, 0.15); goalPos.set(2.35, 1.15, 9.2); }
-    else if (p === 'valves') { goalTarget.set(2.35, -1.45, 0.65); goalPos.set(2.35, 1.2, 6.6); }
+  let curPreset = 'both', autoPan = false, autoPanClock = 0, autoPanSide = 'panel';
+
+  function setPreset(p, { userAction = false } = {}) {
+    if (userAction) autoPan = false;
+    curPreset = p;
+    const r = container.getBoundingClientRect();
+    const asp = (r.width || 640) / Math.max(1, r.height || 360);
+    const halfTanH = Math.tan(17 * Math.PI / 180) * asp;
+    const fitZ = hw => Math.max(14.5, hw / Math.max(0.08, halfTanH));
+    if (p === 'both')        { goalTarget.set(asp < 0.85 ? 0.35 : -0.05, 0.08, 0.25); goalPos.set(asp < 0.85 ? 0.35 : -0.05, 1.35, fitZ(5.65)); }
+    else if (p === 'panel')  { goalTarget.set(-3.35, 0.12, 0.35); goalPos.set(-1.65, 0.35, Math.max(8.6, 2.2 / Math.max(0.08, halfTanH))); }
+    else if (p === 'tanks')  { goalTarget.set(2.35, 0.15, 0.15); goalPos.set(2.35, 0.85, Math.max(7.8, 3.6 / Math.max(0.08, halfTanH))); }
+    else if (p === 'valves') { goalTarget.set(2.15, 0.18, 0.15); goalPos.set(2.15, 0.55, Math.max(5.2, 2.6 / Math.max(0.08, halfTanH))); }
     zoomDist = goalPos.distanceTo(goalTarget);
+  }
+  function togglePan() {
+    autoPan = false;
+    const next = curPreset === 'panel' ? 'tanks' : 'panel';
+    setPreset(next);
+    return next;
+  }
+  function setAutoPan(on) {
+    autoPan = !!on;
+    autoPanClock = 0;
+    if (autoPan) {
+      autoPanSide = curPreset === 'panel' ? 'tanks' : 'panel';
+      setPreset(autoPanSide);
+    }
+    return autoPan;
   }
 
   let dragging = false, moved = 0, lx = 0, ly = 0;
@@ -647,13 +854,24 @@ export function mountFuel3D(container, opts = {}) {
     const dx = e.clientX - lx, dy = e.clientY - ly;
     moved += Math.abs(dx) + Math.abs(dy);
     if (moved > 5) {
-      const off = new THREE.Vector3().subVectors(goalPos, goalTarget);
-      const yaw = Math.atan2(off.x, off.z) - dx * 0.0055;
-      const pit = Math.max(-0.15, Math.min(1.05, Math.asin(Math.max(-0.95, Math.min(0.95, off.y / Math.max(0.01, off.length())))) + dy * 0.0055));
-      goalPos.set(goalTarget.x + Math.sin(yaw) * Math.cos(pit) * zoomDist, goalTarget.y + Math.sin(pit) * zoomDist, goalTarget.z + Math.cos(yaw) * Math.cos(pit) * zoomDist);
+      autoPan = false;
+      if (e.buttons === 2 || e.shiftKey) {
+        // Right-drag or Shift-drag pans horizontally/vertically between Panel and Tanks
+        const panScale = zoomDist * 0.0014;
+        const shiftX = Math.max(-4.5, Math.min(4.5, goalTarget.x - dx * panScale)) - goalTarget.x;
+        const shiftY = Math.max(-1.8, Math.min(2.2, goalTarget.y + dy * panScale)) - goalTarget.y;
+        goalTarget.x += shiftX; goalPos.x += shiftX;
+        goalTarget.y += shiftY; goalPos.y += shiftY;
+      } else {
+        const off = new THREE.Vector3().subVectors(goalPos, goalTarget);
+        const yaw = Math.atan2(off.x, off.z) - dx * 0.0055;
+        const pit = Math.max(-0.15, Math.min(1.05, Math.asin(Math.max(-0.95, Math.min(0.95, off.y / Math.max(0.01, off.length())))) + dy * 0.0055));
+        goalPos.set(goalTarget.x + Math.sin(yaw) * Math.cos(pit) * zoomDist, goalTarget.y + Math.sin(pit) * zoomDist, goalTarget.z + Math.cos(yaw) * Math.cos(pit) * zoomDist);
+      }
     }
     lx = e.clientX; ly = e.clientY;
   };
+  const onCtx = e => e.preventDefault();
   const onUp = e => {
     const tap = dragging && moved < 8;
     dragging = false;
@@ -673,14 +891,16 @@ export function mountFuel3D(container, opts = {}) {
   };
   const onWheel = e => {
     e.preventDefault();
+    autoPan = false;
     const dir = new THREE.Vector3().subVectors(goalPos, goalTarget).normalize();
-    zoomDist = Math.max(4.0, Math.min(18.0, zoomDist + e.deltaY * 0.008));
+    zoomDist = Math.max(4.0, Math.min(48.0, zoomDist + e.deltaY * 0.01));
     goalPos.copy(goalTarget).addScaledVector(dir, zoomDist);
   };
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('contextmenu', onCtx);
   canvas.addEventListener('wheel', onWheel, { passive: false });
 
   function stepPhysics(dt) {
@@ -732,8 +952,11 @@ export function mountFuel3D(container, opts = {}) {
       }
     }
 
-    // Scavenge jet transfer: Center -> Main 1 when Center < 50% and Main 1 < 75%
-    const scavActive = sim.tanks.ctr > 0.01 && sim.tanks.ctr < 0.50 && sim.tanks.m1 < 0.78 && (m1On || sim.rate > 0);
+    // Scavenge jet pump (FCOM 12.20.3 verbatim):
+    // With Main 1 FWD pump ON, begins when Main 1 qty is ~1/2; once started, continues for remainder of flight.
+    const m1fOn = sim.toggles.m1f === 'down' && sim.conds.pumpfail !== 'm1f';
+    if (m1fOn && sim.tanks.m1 <= 0.50 && sim.tanks.ctr > 0.004) sim.scavLatched = true;
+    const scavActive = sim.scavLatched && m1fOn && sim.tanks.ctr > 0.004;
     if (scavActive && dt > 0) {
       const tr = Math.min(sim.tanks.ctr, 0.00018 * Math.max(1, sim.rate * 0.5) * dt);
       sim.tanks.ctr -= tr;
@@ -814,25 +1037,30 @@ export function mountFuel3D(container, opts = {}) {
     tankCtr.liq.scale.y = Math.max(0.01, sim.tanks.ctr);
     tankM2.liq.scale.y = Math.max(0.01, sim.tanks.m2);
 
-    // Spinning AC boost pumps
+    // Spinning AC boost pump impellers + subtle dome status LED pip
     for (const [id, pm] of Object.entries(pumpMeshes)) {
       const failed = sim.conds.pumpfail === id.toLowerCase();
-      const running = sim.toggles[id] === 'down' && !failed && (id.startsWith('ctr') ? sim.tanks.ctr > 0.01 : (id.startsWith('m1') ? sim.tanks.m1 > 0.01 : sim.tanks.m2 > 0.01));
-      if (running) pm.imp.rotation.y += dt * 10.5;
-      pm.ring.material.color.setHex(failed ? 0xEF4444 : (running ? 0x22C55E : 0x475569));
+      const hasFuel = id.startsWith('ctr') ? sim.tanks.ctr > 0.01 : (id.startsWith('m1') ? sim.tanks.m1 > 0.01 : sim.tanks.m2 > 0.01);
+      const running = sim.toggles[id] === 'down' && !failed && hasFuel;
+      if (running) pm.imp.rotation.y += dt * 11.0;
+      pm.led.material.color.setHex(failed ? 0xEF4444 : (running ? 0x22C55E : (id.startsWith('m') ? 0xF59E0B : 0x334155)));
     }
 
-    // Rotating physical valve butterflies
+    // Rotating physical valve top indicator blades (Y axis: inline = OPEN, 90° = CLOSED)
     for (const [k, vm] of Object.entries(vMeshes)) {
-      vm.disc.rotation.z = sim.valveProg[k] * (Math.PI / 2);
+      vm.disc.rotation.y = (1 - sim.valveProg[k]) * (Math.PI / 2);
       vm.disc.material.color.setHex(sim.valves[k] === 'transit' ? 0xF59E0B : (sim.valveProg[k] > 0.5 ? 0x22C55E : 0x38BDF8));
     }
 
-    // Engine glow states
-    engGlows[1].color.setHex(fs.e1Run ? 0x22C55E : (sim.conds.fire1 === 'up' ? 0xEF4444 : 0x334155));
-    engGlows[2].color.setHex(fs.e2Run ? 0x22C55E : (sim.conds.fire2 === 'up' ? 0xEF4444 : 0x334155));
+    // Engine fan rotation, deep core glow & pylon fire indicator
+    if (engFanPivots[1] && fs.e1Run) engFanPivots[1].rotation.z += dt * 9.5;
+    if (engFanPivots[2] && fs.e2Run) engFanPivots[2].rotation.z += dt * 9.5;
+    engGlows[1].color.setHex(sim.conds.fire1 === 'up' ? 0xEF4444 : (fs.e1Run ? 0xD97706 : 0x1E293B));
+    engGlows[2].color.setHex(sim.conds.fire2 === 'up' ? 0xEF4444 : (fs.e2Run ? 0xD97706 : 0x1E293B));
+    engFirePips[1].visible = sim.conds.fire1 === 'up';
+    engFirePips[2].visible = sim.conds.fire2 === 'up';
 
-    // Animated fuel stream pulses
+    // Animated tangent-aligned fuel flow dashes
     flows.CL.active = fs.ctrOnL && (fs.e1Run || (fs.xfOpen && fs.e2Run));
     flows.CR.active = fs.ctrOnR && (fs.e2Run || (fs.xfOpen && fs.e1Run));
     flows.L.active = fs.e1Run;
@@ -845,25 +1073,32 @@ export function mountFuel3D(container, opts = {}) {
       fl.inst.visible = fl.active;
       if (!fl.active) continue;
       for (let i = 0; i < PULSE_N; i++) {
-        let u = (tSec * 0.45 * (fl.dir || 1) + i / PULSE_N) % 1;
+        let u = (tSec * 0.40 * (fl.dir || 1) + i / PULSE_N) % 1;
         if (u < 0) u += 1;
         fl.curve.getPointAt(u, dum.position);
-        dum.rotation.set(0, 0, 0); dum.scale.setScalar(1); dum.updateMatrix();
+        fl.curve.getTangentAt(u, _tan);
+        _look.copy(dum.position).add(_tan);
+        dum.lookAt(_look);
+        dum.scale.setScalar(1);
+        dum.updateMatrix();
         fl.inst.setMatrixAt(i, dum.matrix);
       }
       fl.inst.instanceMatrix.needsUpdate = true;
     }
 
-    // Suction-feed air bubbles when boost pumps are OFF and engine runs
+    // Suction-feed air bubbles inside swept wing tank when boost pumps OFF in climb
     const suctionShow = (fs.e1Run && !fs.m1On && !fs.ctrOnL && !fs.xfOpen) || (fs.e2Run && !fs.m2On && !fs.ctrOnR && !fs.xfOpen);
     bubInst.visible = suctionShow;
     if (suctionShow) {
-      const sideX = (fs.e1Run && !fs.m1On) ? -2.45 : 2.45;
+      const sideSign = (fs.e1Run && !fs.m1On) ? -1 : 1;
       const altScale = Math.max(0.3, sim.altFt / 38000);
       for (let i = 0; i < BUB_N; i++) {
-        const bp = ((tSec * (0.4 + altScale * 0.9) + i * 0.17) % 1);
-        dum.position.set(sideX + Math.sin(i * 2.1 + tSec * 3) * 0.48, -0.65 + bp * 1.15, (i % 5 - 2) * 0.18);
-        dum.scale.setScalar(0.55 + altScale * 0.75); dum.updateMatrix();
+        const bp = ((tSec * (0.38 + altScale * 0.85) + i * 0.17) % 1);
+        const bx = sideSign * (1.45 + ((i * 0.37) % 1.9));
+        const bz = ((leZ(Math.abs(bx)) + teZ(Math.abs(bx))) * 0.5) + Math.sin(i * 2.3 + tSec * 2.5) * 0.25;
+        dum.position.set(bx, 0.08 + bp * 0.42, bz);
+        dum.rotation.set(0, 0, 0);
+        dum.scale.setScalar(0.55 + altScale * 0.65); dum.updateMatrix();
         bubInst.setMatrixAt(i, dum.matrix);
       }
       bubInst.instanceMatrix.needsUpdate = true;
@@ -894,8 +1129,19 @@ export function mountFuel3D(container, opts = {}) {
       tex.needsUpdate = true;
     }
 
-    curTarget.lerp(goalTarget, 0.14);
-    curPos.lerp(goalPos, 0.14);
+    // Optional smooth Auto-Pan between Overhead Panel and Fuel System Cutaway
+    if (autoPan && dt > 0) {
+      autoPanClock += dt;
+      if (autoPanClock >= 3.2) {
+        autoPanClock = 0;
+        autoPanSide = autoPanSide === 'panel' ? 'tanks' : 'panel';
+        setPreset(autoPanSide);
+        onUpdate(snapshot());
+      }
+    }
+
+    curTarget.lerp(goalTarget, autoPan ? 0.065 : 0.14);
+    curPos.lerp(goalPos, autoPan ? 0.065 : 0.14);
     camera.position.copy(curPos);
     camera.lookAt(curTarget);
     renderer.render(scene, camera);
@@ -903,8 +1149,13 @@ export function mountFuel3D(container, opts = {}) {
 
   ctrlRef = {
     webgl: true,
+    ready,
     applyBeat,
-    setPreset,
+    setPreset: p => setPreset(p, { userAction: true }),
+    togglePan,
+    setAutoPan,
+    getPreset: () => curPreset,
+    getAutoPan: () => autoPan,
     togglePump(id) { sim.toggles[id] = sim.toggles[id] === 'down' ? 'up' : 'down'; snd('toggle'); onUpdate(snapshot()); },
     toggleCrossfeed() { sim.knobs.xfeed = sim.knobs.xfeed === 'OPEN' ? 'CLOSED' : 'OPEN'; snd('knob'); onUpdate(snapshot()); },
     setCond(k, v) { sim.conds[k] = v; snd(k.startsWith('fire') ? 'guard' : 'button'); onUpdate(snapshot()); },
@@ -912,7 +1163,7 @@ export function mountFuel3D(container, opts = {}) {
     setRate(r) { sim.rate = +r; onUpdate(snapshot()); },
     setAlt(a) { sim.altFt = +a; onUpdate(snapshot()); },
     setTemp(t) { sim.tempC = +t; onUpdate(snapshot()); },
-    refuel() { sim.tanks = { m1: 1, ctr: 0.72, m2: 1 }; sim.conds.ctrfuel = 'yes'; onUpdate(snapshot()); },
+    refuel() { sim.tanks = { m1: 1, ctr: 0.72, m2: 1 }; sim.conds.ctrfuel = 'yes'; sim.scavLatched = false; onUpdate(snapshot()); },
     stepFrame,
     snapshot,
     dispose() {
@@ -923,6 +1174,7 @@ export function mountFuel3D(container, opts = {}) {
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onUp);
+      canvas.removeEventListener('contextmenu', onCtx);
       canvas.removeEventListener('wheel', onWheel);
       scene.traverse(o => {
         if (o.geometry) o.geometry.dispose();

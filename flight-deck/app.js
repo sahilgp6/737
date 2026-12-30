@@ -876,6 +876,8 @@ async function openFuel3DSim(initialBeat = null) {
         <button type="button" data-f3p="tanks" aria-pressed="false">Tanks</button>
         <button type="button" data-f3p="valves" aria-pressed="false">Valves</button>
       </div>
+      <button type="button" class="chip" data-f3-pan title="Smoothly pan between P5 Panel and Fuel System cutaway">⇄ Pan</button>
+      <button type="button" class="chip" data-f3-autopan aria-pressed="false" title="Automatically pan back and forth">Auto-Pan</button>
       <div class="c3d-seg" role="group" aria-label="Aircraft">
         <button type="button" data-f3v="max" aria-pressed="${V === 'max'}">MAX</button>
         <button type="button" data-f3v="ng" aria-pressed="${V === 'ng'}">NG</button>
@@ -903,12 +905,13 @@ async function openFuel3DSim(initialBeat = null) {
       <div id="f3-readout" class="mono muted" style="font-size:12px;margin-top:10px"></div>
     </div>`;
 
+  let ctrl = null;
   const paintUI = sn => {
     const bc = $('#f3-beat-card', wrap);
     const beat = FUEL_BEATS.find(b => b.id === sn.activeBeat);
     bc.innerHTML = beat
       ? `<div style="display:flex;justify-content:space-between;align-items:center"><span class="k" style="color:var(--ambink)">${esc(beat.id)} · GUIDED SCENARIO</span><span class="mono muted" style="font-size:11px">${sn.variant.toUpperCase()} · ${sn.cap.total.toLocaleString()} kg CAP</span></div><b style="display:block;margin:2px 0 4px;font-size:15px">${esc(beat.title)}</b><p class="muted" style="margin:0;font-size:13px;line-height:1.45">${esc(beat.note)}</p>`
-      : `<div style="display:flex;justify-content:space-between;align-items:center"><span class="k">FREE SIMULATOR</span><span class="mono muted" style="font-size:11px">${sn.variant.toUpperCase()} · ${sn.cap.total.toLocaleString()} kg CAP</span></div><p class="muted" style="margin:4px 0 0;font-size:13px">Tap any toggle switch, the Crossfeed knob, Start Levers, or Fire Switches directly in 3D. Drag to orbit · scroll to zoom.</p>`;
+      : `<div style="display:flex;justify-content:space-between;align-items:center"><span class="k">FREE SIMULATOR</span><span class="mono muted" style="font-size:11px">${sn.variant.toUpperCase()} · ${sn.cap.total.toLocaleString()} kg CAP</span></div><p class="muted" style="margin:4px 0 0;font-size:13px">Tap any toggle switch, the Crossfeed knob, Start Levers, or Fire Switches directly in 3D. Drag to orbit · Shift/right-drag to pan · scroll to zoom.</p>`;
     $$('[data-fb]', wrap).forEach(b => b.setAttribute('aria-pressed', b.dataset.fb === sn.activeBeat));
     $$('[data-f3v]', wrap).forEach(b => b.setAttribute('aria-pressed', b.dataset.f3v === sn.variant));
     const pumpsEl = $('#f3-pumps', wrap);
@@ -931,11 +934,30 @@ async function openFuel3DSim(initialBeat = null) {
     $('#f3-av', wrap).textContent = `${sn.altFt.toLocaleString()} ft`; $('#f3-alt', wrap).value = sn.altFt;
     $('#f3-tv', wrap).textContent = `${sn.tempC}°C`; $('#f3-temp', wrap).value = sn.tempC;
     $('#f3-readout', wrap).textContent = `MAIN 1: ${sn.kg.m1.toLocaleString()} kg · CTR: ${sn.kg.ctr.toLocaleString()} kg · MAIN 2: ${sn.kg.m2.toLocaleString()} kg · IMBAL: ${sn.imbal.toLocaleString()} kg${sn.imbalWarn ? ' [>453 LIMIT]' : ''}`;
+    if (ctrl) {
+      const cp = ctrl.getPreset?.();
+      if (cp) $$('[data-f3p]', wrap).forEach(x => x.setAttribute('aria-pressed', x.dataset.f3p === cp));
+      const apBtn = $('[data-f3-autopan]', wrap);
+      if (apBtn) apBtn.setAttribute('aria-pressed', !!ctrl.getAutoPan?.());
+    }
   };
 
-  const ctrl = mountFuel3D($('#f3-stage', wrap), { initialBeat: initialBeat || 'F1', initialVariant: V === 'ng' ? 'ng' : 'max', onUpdate: paintUI });
+  ctrl = mountFuel3D($('#f3-stage', wrap), { initialBeat: initialBeat || 'F1', initialVariant: V === 'ng' ? 'ng' : 'max', onUpdate: paintUI });
   $$('[data-fb]', wrap).forEach(b => b.onclick = () => ctrl.applyBeat(b.dataset.fb));
-  $$('[data-f3p]', wrap).forEach(b => b.onclick = () => { $$('[data-f3p]', wrap).forEach(x => x.setAttribute('aria-pressed', x === b)); ctrl.setPreset(b.dataset.f3p); });
+  $$('[data-f3p]', wrap).forEach(b => b.onclick = () => {
+    ctrl.setPreset(b.dataset.f3p);
+    $$('[data-f3p]', wrap).forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('[data-f3-autopan]', wrap)?.setAttribute('aria-pressed', 'false');
+  });
+  $('[data-f3-pan]', wrap).onclick = () => {
+    const next = ctrl.togglePan?.() || 'panel';
+    $$('[data-f3p]', wrap).forEach(x => x.setAttribute('aria-pressed', x.dataset.f3p === next));
+    $('[data-f3-autopan]', wrap)?.setAttribute('aria-pressed', 'false');
+  };
+  $('[data-f3-autopan]', wrap).onclick = e => {
+    const on = ctrl.setAutoPan?.(!ctrl.getAutoPan?.()) || false;
+    e.currentTarget.setAttribute('aria-pressed', on);
+  };
   $$('[data-f3v]', wrap).forEach(b => b.onclick = () => ctrl.setVariant(b.dataset.f3v));
   $('[data-f3-refuel]', wrap).onclick = () => ctrl.refuel();
   $('#f3-pf', wrap).onchange = e => ctrl.setCond('pumpfail', e.target.value);
