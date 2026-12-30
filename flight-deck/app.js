@@ -148,6 +148,7 @@ function screen({ title = '', runner = false } = {}) {
     const i = e.target.closest('[data-item]'); if (i) openItem(i.dataset.item);
     const f = e.target.closest('[data-fail]'); if (f) openFailureRef(f.dataset.fail);
     const c3 = e.target.closest('[data-c3d-open]'); if (c3) openCockpit3D({ mode: c3.dataset.c3dMode || 'explore', zone: c3.dataset.c3dZone || null, diff: c3.dataset.c3dDiff || null, sys: c3.dataset.c3dSys || null, preset: c3.dataset.c3dPreset || (c3.dataset.c3dZone ? (V === 'ng' ? 'ng' : 'max') : 'compare') });
+    const f3 = e.target.closest('[data-fuel3d]'); if (f3) openFuel3DSim(f3.dataset.fuel3d || null);
     const cv = e.target.closest('[data-c3d-vid]'); if (cv) openVideoById(cv.dataset.c3dVid);
   });
   stack.push(s); history.pushState({ fd: stack.length }, '');
@@ -443,7 +444,7 @@ async function runLesson(id, u = null) {
   const c3Vids = c3dVideosForLesson(l.id, c3d);
   const S = screen({ runner: true }); const steps = [];
   steps.push({ ask: () => ({ guess: true, label: `Lesson ${l.id} · ${l.title}`, q: l.hook.question, options: l.hook.options, correct: l.hook.correct }) });
-  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)}</div><h1>${esc(l.title)}</h1><p style="font-size:16px">${esc(l.teach.prose)}</p>${(l.variants || []).length === 2 ? '<p class="muted"><span class="tag both">MAX = NG</span> Every quote in this lesson is word for word the same in the MAX and NG FCOMs.</p>' : ''}${c3dLaunchHTML(c3Zone, c3Vids)}${schOk(l.schematic) ? `<h2>See it happen</h2>${schematic(l.schematic)}` : ''}${srcBox((l.builtFrom || []).map(b => `${b.manual} ${b.ref}`).join(', '), l.teach.quotes)}`) });
+  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)}</div><h1>${esc(l.title)}</h1><p style="font-size:16px">${esc(l.teach.prose)}</p>${(l.variants || []).length === 2 ? '<p class="muted"><span class="tag both">MAX = NG</span> Every quote in this lesson is word for word the same in the MAX and NG FCOMs.</p>' : ''}${c3dLaunchHTML(c3Zone, c3Vids, l.id)}${schOk(l.schematic) ? `<h2>See it happen</h2>${schematic(l.schematic)}` : ''}${srcBox((l.builtFrom || []).map(b => `${b.manual} ${b.ref}`).join(', '), l.teach.quotes)}`) });
   l.teach.quotes.forEach((q, i) => steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(l.id)} · in the manual's words · ${i + 1} of ${l.teach.quotes.length}</div><div class="card" style="font-size:20px;line-height:1.45">“${esc(q.text)}”<p style="margin:10px 0 0">${srcTag(q.src)}</p></div>`) }));
   if (l.memoryAid) steps.push({ teach: () => teach(S, `<div class="k">Remember it</div><div class="aid"><div class="tagline">MEMORY AID · NOT MANUAL TEXT</div><p style="font-size:20px;font-weight:700;margin:8px 0 0">${esc(l.memoryAid.text)}</p></div>`) });
   steps.push({ teach: () => teach(S, `<div class="k">Takeaways</div><div class="list">${l.takeaways.map(t => `<div class="li"><span class="n">✓</span><span>${esc(t)}</span></div>`).join('')}</div>${l.ties.length ? `<p class="muted" style="margin-top:12px">On the panel:</p>${l.ties.map(t => `<button class="chip" data-item="${t}">${esc(shortName(D.items.get(t)?.title || t))}</button>`).join('')}` : ''}`) });
@@ -666,8 +667,10 @@ function c3dVideosForLesson(lid, data) {
 function c3dVideoCardHTML(v) {
   return `<button type="button" class="c3d-vidcard" data-c3d-vid="${esc(v.id)}"><div class="c3d-vidthumb"><img src="${esc(v.poster)}" alt="${esc(v.title)}" loading="lazy"><span class="c3d-vidplay">▶ ${esc(v.duration)}</span></div><div><b style="font-size:15px">${esc(v.title)}</b><div class="muted" style="font-size:13px;margin-top:3px">${esc(v.sub)}</div></div></button>`;
 }
-function c3dLaunchHTML(zone, videos = []) {
+function c3dLaunchHTML(zone, videos = [], lessonId = null) {
   const btns = [];
+  const base = String(lessonId || '').replace(/n$/, '');
+  if (/^F[1-8]$/.test(base)) btns.push(`<button type="button" class="btn amb" data-fuel3d="${esc(base)}" style="min-height:40px;font-size:13px;padding:0 12px">Open Fuel 3D Sim · ${esc(base)}</button>`);
   if (zone) btns.push(`<button type="button" class="chip" data-c3d-open="1" data-c3d-zone="${esc(zone.id)}" data-c3d-sys="${esc(zone.sys)}">See ${esc(zone.short)} in 3D Cockpit</button>`);
   for (const v of videos) btns.push(`<button type="button" class="chip" data-c3d-vid="${esc(v.id)}">▶ ${esc(v.title)} (${esc(v.duration)})</button>`);
   return btns.length ? `<div class="c3d-launch">${btns.join('')}</div>` : '';
@@ -743,11 +746,14 @@ async function mountCockpitUI(host, { mode = 'explore', preset = 'compare', zone
       <h2 style="margin:4px 0 6px">${esc(z.label)}</h2>
       <p class="soft" style="margin:0 0 10px;font-size:14px">${esc(z.summary)}</p>
       <div class="pills">
-        ${z.panelId ? `<button type="button" class="btn amb" data-c3-panel="${esc(z.panelId)}" style="min-height:42px;font-size:13px">Open interactive ${esc(z.short)} panel</button>` : ''}
+        ${z.id === 'fuel' ? `<button type="button" class="btn amb" data-c3-fuel3d style="min-height:42px;font-size:13px">Open Fuel 3D Cutaway Sim</button>` : ''}
+        ${z.panelId ? `<button type="button" class="${z.id === 'fuel' ? 'chip' : 'btn amb'}" data-c3-panel="${esc(z.panelId)}" style="min-height:42px;font-size:13px">${z.id === 'fuel' ? 'Classic 2D/3D Fuel panel' : `Open interactive ${esc(z.short)} panel`}</button>` : ''}
         ${(z.lessons || []).slice(0, 3).map(lid => `<button type="button" class="chip" data-c3-les="${esc(lid)}">Lesson ${esc(lid)}</button>`).join('')}
         ${vids.map(v => `<button type="button" class="chip" data-c3d-vid="${esc(v.id)}">▶ ${esc(v.title)}</button>`).join('')}
       </div>
     </div>`;
+    const f3b = $('[data-c3-fuel3d]', info);
+    if (f3b) f3b.onclick = () => { cleanup(); openFuel3DSim('F1'); };
     const pb = $('[data-c3-panel]', info);
     if (pb) pb.onclick = () => { cleanup(); if (onOpenPanel) onOpenPanel(pb.dataset.c3Panel); else openPanel(pb.dataset.c3Panel); };
     $$('[data-c3-les]', info).forEach(b => b.onclick = () => { cleanup(); if (onOpenLesson) onOpenLesson(b.dataset.c3Les); else runLesson(b.dataset.c3Les); });
@@ -850,6 +856,96 @@ async function openCockpit3D(opts = {}) {
   const cleanup = await mountCockpitUI(host, opts);
   const origClose = S.close;
   S.close = () => { cleanup?.(); origClose(); };
+}
+async function openFuel3DSim(initialBeat = null) {
+  const S = screen({ title: 'Fuel 3D Simulator · NG & MAX' });
+  const wrap = document.createElement('div');
+  wrap.className = 'wrap';
+  S.body.innerHTML = '';
+  S.body.appendChild(wrap);
+  const { mountFuel3D, FUEL_BEATS } = await import('./fuel3d.js');
+  wrap.innerHTML = `<div class="c3d-bar" style="margin-top:2px">
+      <div class="pills" style="margin:0">${FUEL_BEATS.map(b => `<button type="button" class="chip" data-fb="${b.id}">${esc(b.label)}</button>`).join('')}</div>
+    </div>
+    <div id="f3-beat-card" class="c3d-info" style="margin:4px 0 6px;padding:10px 12px"></div>
+    <div class="c3d-stage" id="f3-stage" style="aspect-ratio:16/10;min-height:280px"><div class="p3load">LOADING FUEL 3D SIM…</div></div>
+    <div class="c3d-bar">
+      <div class="c3d-seg" role="group" aria-label="Camera view">
+        <button type="button" data-f3p="both" aria-pressed="true">Both</button>
+        <button type="button" data-f3p="panel" aria-pressed="false">Panel</button>
+        <button type="button" data-f3p="tanks" aria-pressed="false">Tanks</button>
+        <button type="button" data-f3p="valves" aria-pressed="false">Valves</button>
+      </div>
+      <div class="c3d-seg" role="group" aria-label="Aircraft">
+        <button type="button" data-f3v="max" aria-pressed="${V === 'max'}">MAX</button>
+        <button type="button" data-f3v="ng" aria-pressed="${V === 'ng'}">NG</button>
+      </div>
+      <button type="button" class="chip" data-f3-refuel>Refuel</button>
+    </div>
+    <div class="c3d-info" id="f3-hud">
+      <div class="k">Overhead Panel Controls (or tap switches directly in 3D)</div>
+      <div class="pills" style="margin-top:6px" id="f3-pumps"></div>
+      <div class="pills" style="margin-top:8px" id="f3-levers"></div>
+    </div>
+    <div class="c3d-info" style="margin-top:8px">
+      <div class="k">Faults &amp; Flight Conditions</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px">
+        <label style="font-size:13px">Pump failure<br><select id="f3-pf" class="din" style="width:100%;margin-top:4px"><option value="none">None</option><option value="m1a">No. 1 AFT</option><option value="m1f">No. 1 FWD</option><option value="ctrl">CTR L</option><option value="ctrr">CTR R</option><option value="m2f">No. 2 FWD</option><option value="m2a">No. 2 AFT</option></select></label>
+        <label style="font-size:13px">Burn speed (<b id="f3-rv">15×</b>)<br><input id="f3-rate" type="range" min="0" max="60" step="5" value="15" style="width:100%;margin-top:6px"></label>
+        <label style="font-size:13px">Altitude (<b id="f3-av">28,000 ft</b>)<br><input id="f3-alt" type="range" min="0" max="41000" step="1000" value="28000" style="width:100%;margin-top:6px"></label>
+        <label style="font-size:13px">Fuel temp (<b id="f3-tv">-18°C</b>)<br><input id="f3-temp" type="range" min="-45" max="40" step="1" value="-18" style="width:100%;margin-top:6px"></label>
+      </div>
+      <div class="pills" style="margin-top:10px">
+        <button type="button" class="chip" data-f3-chk="filter1">Filter 1 Bypass</button>
+        <button type="button" class="chip" data-f3-chk="filter2">Filter 2 Bypass</button>
+        <button type="button" class="chip" data-f3-chk="xstick">Crossfeed Stuck</button>
+      </div>
+      <div id="f3-readout" class="mono muted" style="font-size:12px;margin-top:10px"></div>
+    </div>`;
+
+  const paintUI = sn => {
+    const bc = $('#f3-beat-card', wrap);
+    const beat = FUEL_BEATS.find(b => b.id === sn.activeBeat);
+    bc.innerHTML = beat
+      ? `<div style="display:flex;justify-content:space-between;align-items:center"><span class="k" style="color:var(--ambink)">${esc(beat.id)} · GUIDED SCENARIO</span><span class="mono muted" style="font-size:11px">${sn.variant.toUpperCase()} · ${sn.cap.total.toLocaleString()} kg CAP</span></div><b style="display:block;margin:2px 0 4px;font-size:15px">${esc(beat.title)}</b><p class="muted" style="margin:0;font-size:13px;line-height:1.45">${esc(beat.note)}</p>`
+      : `<div style="display:flex;justify-content:space-between;align-items:center"><span class="k">FREE SIMULATOR</span><span class="mono muted" style="font-size:11px">${sn.variant.toUpperCase()} · ${sn.cap.total.toLocaleString()} kg CAP</span></div><p class="muted" style="margin:4px 0 0;font-size:13px">Tap any toggle switch, the Crossfeed knob, Start Levers, or Fire Switches directly in 3D. Drag to orbit · scroll to zoom.</p>`;
+    $$('[data-fb]', wrap).forEach(b => b.setAttribute('aria-pressed', b.dataset.fb === sn.activeBeat));
+    $$('[data-f3v]', wrap).forEach(b => b.setAttribute('aria-pressed', b.dataset.f3v === sn.variant));
+    const pumpsEl = $('#f3-pumps', wrap);
+    pumpsEl.innerHTML = [['ctrL','CTR L'],['ctrR','CTR R'],['m1a','1 AFT'],['m1f','1 FWD'],['m2f','2 FWD'],['m2a','2 AFT']].map(([id, lbl]) => {
+      const on = sn.toggles[id] === 'down';
+      return `<button type="button" class="chip" data-f3-pump="${id}" aria-pressed="${on}">${lbl}: ${on ? 'ON' : 'OFF'}</button>`;
+    }).join('') + `<button type="button" class="chip" data-f3-xf aria-pressed="${sn.knobs.xfeed === 'OPEN'}">XFEED: ${sn.knobs.xfeed}</button>`;
+    const levEl = $('#f3-levers', wrap);
+    levEl.innerHTML = `<button type="button" class="chip" data-f3-lev="1" aria-pressed="${sn.conds.lever1 === 'IDLE'}">L1: ${sn.conds.lever1}</button>
+      <button type="button" class="chip" data-f3-lev="2" aria-pressed="${sn.conds.lever2 === 'IDLE'}">L2: ${sn.conds.lever2}</button>
+      <button type="button" class="chip" data-f3-fire="1" aria-pressed="${sn.conds.fire1 === 'up'}" style="${sn.conds.fire1 === 'up' ? 'border-color:var(--red);color:var(--red)' : ''}">FIRE 1: ${sn.conds.fire1 === 'up' ? 'PULLED' : 'IN'}</button>
+      <button type="button" class="chip" data-f3-fire="2" aria-pressed="${sn.conds.fire2 === 'up'}" style="${sn.conds.fire2 === 'up' ? 'border-color:var(--red);color:var(--red)' : ''}">FIRE 2: ${sn.conds.fire2 === 'up' ? 'PULLED' : 'IN'}</button>`;
+    $$('[data-f3-pump]', pumpsEl).forEach(b => b.onclick = () => ctrl.togglePump(b.dataset.f3Pump));
+    $('[data-f3-xf]', pumpsEl).onclick = () => ctrl.toggleCrossfeed();
+    $$('[data-f3-lev]', levEl).forEach(b => b.onclick = () => { const k = `lever${b.dataset.f3Lev}`; ctrl.setCond(k, sn.conds[k] === 'IDLE' ? 'CUTOFF' : 'IDLE'); });
+    $$('[data-f3-fire]', levEl).forEach(b => b.onclick = () => { const k = `fire${b.dataset.f3Fire}`; ctrl.setCond(k, sn.conds[k] === 'in' ? 'up' : 'in'); });
+    $('#f3-pf', wrap).value = sn.conds.pumpfail;
+    $$('[data-f3-chk]', wrap).forEach(b => b.setAttribute('aria-pressed', !!sn.conds[b.dataset.f3Chk]));
+    $('#f3-rv', wrap).textContent = `${sn.rate}×`; $('#f3-rate', wrap).value = sn.rate;
+    $('#f3-av', wrap).textContent = `${sn.altFt.toLocaleString()} ft`; $('#f3-alt', wrap).value = sn.altFt;
+    $('#f3-tv', wrap).textContent = `${sn.tempC}°C`; $('#f3-temp', wrap).value = sn.tempC;
+    $('#f3-readout', wrap).textContent = `MAIN 1: ${sn.kg.m1.toLocaleString()} kg · CTR: ${sn.kg.ctr.toLocaleString()} kg · MAIN 2: ${sn.kg.m2.toLocaleString()} kg · IMBAL: ${sn.imbal.toLocaleString()} kg${sn.imbalWarn ? ' [>453 LIMIT]' : ''}`;
+  };
+
+  const ctrl = mountFuel3D($('#f3-stage', wrap), { initialBeat: initialBeat || 'F1', initialVariant: V === 'ng' ? 'ng' : 'max', onUpdate: paintUI });
+  $$('[data-fb]', wrap).forEach(b => b.onclick = () => ctrl.applyBeat(b.dataset.fb));
+  $$('[data-f3p]', wrap).forEach(b => b.onclick = () => { $$('[data-f3p]', wrap).forEach(x => x.setAttribute('aria-pressed', x === b)); ctrl.setPreset(b.dataset.f3p); });
+  $$('[data-f3v]', wrap).forEach(b => b.onclick = () => ctrl.setVariant(b.dataset.f3v));
+  $('[data-f3-refuel]', wrap).onclick = () => ctrl.refuel();
+  $('#f3-pf', wrap).onchange = e => ctrl.setCond('pumpfail', e.target.value);
+  $('#f3-rate', wrap).oninput = e => ctrl.setRate(e.target.value);
+  $('#f3-alt', wrap).oninput = e => ctrl.setAlt(e.target.value);
+  $('#f3-temp', wrap).oninput = e => ctrl.setTemp(e.target.value);
+  $$('[data-f3-chk]', wrap).forEach(b => b.onclick = () => { const k = b.dataset.f3Chk; ctrl.setCond(k, !ctrl.snapshot().conds[k]); });
+
+  const origClose = S.close;
+  S.close = () => { ctrl?.dispose(); origClose(); };
 }
 async function c3dFindStep(S, p, label = 'Review · Find It in 3D') {
   const data = await c3dData();
@@ -1232,7 +1328,7 @@ async function runLesson2(u) {
   const c3d2 = await c3dData().catch(() => null);
   const c3z2 = c3dZoneForLesson(A.id, c3d2);
   const c3v2 = c3dVideosForLesson(A.id, c3d2);
-  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(A.id)} · MAX and NG</div><h1>${esc(A.title)}</h1>${B.title !== A.title ? `<p class="soft" style="margin:-4px 0 10px">${TAGS.ng} ${esc(B.title)}</p>` : ''}${c3dLaunchHTML(c3z2, c3v2)}<div class="card diff">${TAGS.max}<p style="font-size:16px;margin:6px 0">${pa}</p><hr>${TAGS.ng}<p style="font-size:16px;margin:6px 0">${pb}</p></div><p class="soft">Highlighted words are where the two FCOMs differ.</p>${A.schematic && schOk(A.schematic) ? `<h2>See it happen · MAX</h2>${schematic(A.schematic, null, 'max')}` : ''}${B.schematic ? `<h2>See it happen · NG</h2>${schematic(B.schematic, null, 'ng')}` : ''}`) });
+  steps.push({ teach: () => teach(S, `<div class="k">Lesson ${esc(A.id)} · MAX and NG</div><h1>${esc(A.title)}</h1>${B.title !== A.title ? `<p class="soft" style="margin:-4px 0 10px">${TAGS.ng} ${esc(B.title)}</p>` : ''}${c3dLaunchHTML(c3z2, c3v2, A.id)}<div class="card diff">${TAGS.max}<p style="font-size:16px;margin:6px 0">${pa}</p><hr>${TAGS.ng}<p style="font-size:16px;margin:6px 0">${pb}</p></div><p class="soft">Highlighted words are where the two FCOMs differ.</p>${A.schematic && schOk(A.schematic) ? `<h2>See it happen · MAX</h2>${schematic(A.schematic, null, 'max')}` : ''}${B.schematic ? `<h2>See it happen · NG</h2>${schematic(B.schematic, null, 'ng')}` : ''}`) });
   al.forEach((o, i) => steps.push({ teach: () => teach(S, `<div class="k">In the manuals' words · ${i + 1} of ${al.length}</div>${pairHTML(o)}`) }));
   if (difs.length) steps.push({ teach: () => teach(S, `<div class="k">What differs</div><h1>${difs.length} difference${difs.length > 1 ? 's' : ''}</h1>${al.filter(o => !o.both).map(pairHTML).join('')}`) });
   const aids = [...new Set([A.memoryAid?.text, B.memoryAid?.text].filter(Boolean))];
@@ -2170,11 +2266,12 @@ async function render() {
     PTMAP = await ptData(); const weakBy = {}; await factsData(); for (const w of await weakCards()) { const k = cardSys(w.cardId); if (k) weakBy[k] = (weakBy[k] || 0) + 1; }
     const sysState = k => { const cs = COURSE().filter(x => x.key === k); const us = cs.flatMap(x => x.parts.flatMap(p => p.units)).filter(unitOk); const dn = us.filter(u => done.has(u.id)).length; return weakBy[k] ? 'amb' : !us.length || !dn ? 'dim' : dn === us.length ? 'grn' : 'mid'; };
     const covMap = c.key === 'general' ? '' : `<div class="cov" aria-label="Panel coverage">${[['fuel', 'FUEL'], ['bleed', 'BLEED AIR'], ['press', 'PRESS'], ['start', 'ENG START'], ['fire', 'FIRE'], ['probe', 'PROBE HEAT']].map(([id, n]) => { const k = PANEL_SYS[id] === 'fire' ? 'engine' : PANEL_SYS[id]; return `<button class="cv ${sysState(k)}" data-cov="${id}">${n}</button>`; }).join('')}</div><p class="muted" style="font-size:12px;margin:4px 2px 0">Panels: dim not started · white in progress · amber weak spots · green all units done. Push one to open it.</p>`;
-    const c3dStrip = `<div class="c3d-sys-strip"><button type="button" class="chip" data-sys-3d>${sysZoneDefault ? `Open ${c.key === 'press' ? 'Pressurisation' : esc(c.title)} in 3D` : 'Open 3D Deck'}</button><button type="button" class="chip" data-sys-diff>NG ↔ MAX pins</button><button type="button" class="chip" data-sys-find>Find It quiz</button></div>${sysVids.length ? `<div style="margin:6px 0 8px">${sysVids.slice(0, 3).map(c3dVideoCardHTML).join('')}</div>` : ''}`;
+    const c3dStrip = `<div class="c3d-sys-strip">${c.key === 'fuel' ? `<button type="button" class="btn amb" data-sys-fuel3d style="min-height:40px;font-size:13px;padding:0 12px">Open Fuel 3D Simulator</button>` : ''}<button type="button" class="chip" data-sys-3d>${sysZoneDefault ? `Open ${c.key === 'press' ? 'Pressurisation' : esc(c.title)} in 3D` : 'Open 3D Deck'}</button><button type="button" class="chip" data-sys-diff>NG ↔ MAX pins</button><button type="button" class="chip" data-sys-find>Find It quiz</button></div>${sysVids.length ? `<div style="margin:6px 0 8px">${sysVids.slice(0, 3).map(c3dVideoCardHTML).join('')}</div>` : ''}`;
     root.innerHTML = `<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${esc(c.ref)} · ${VF === 'both' ? 'MAX and NG together' : VF.toUpperCase() + ' only'}</span>${vfSeg()}</div><h1>${esc(c.title)}</h1><div class="pills" style="margin:8px 0">${chipsHTML(c.key)}</div>${covMap}${c3dStrip}<div class="rail">${out.join('')}</div><p class="muted" style="margin-top:14px">You can open any unit. The glowing one is next.</p></div>`;
     $$('[data-focus]', root).forEach(b => b.onclick = async () => { await setSetting('focus', b.dataset.focus); render(); });
     $$('[data-u]', root).forEach(b => b.onclick = () => runUnit(all.find(u => u.id === b.dataset.u)));
     $$('[data-cov]', root).forEach(b => b.onclick = () => openPanel(b.dataset.cov));
+    const sf3 = $('[data-sys-fuel3d]', root); if (sf3) sf3.onclick = () => openFuel3DSim('F1');
     $('[data-sys-3d]', root).onclick = () => openCockpit3D({ mode: 'explore', zone: sysZoneDefault, sys: c.key, preset: sysZoneDefault ? (VF === 'ng' ? 'ng' : 'max') : 'compare' });
     $('[data-sys-diff]', root).onclick = () => openCockpit3D({ mode: 'diffs', sys: c.key, preset: 'compare' });
     $('[data-sys-find]', root).onclick = () => openCockpit3D({ mode: 'find', sys: c.key, preset: 'compare' });
@@ -2300,6 +2397,7 @@ document.addEventListener('keydown', e => {
           { kind: 'DRILL', title: 'Cycle 5: Typed Recall', sub: '21 numbers, limits & tail splits', key: 'T', act: () => runC5Typed('all') },
           { kind: 'DRILL', title: 'Cycle 5: Table Drills', sub: 'A.1 LEAP-1B/CFM56-7 & B.8 PI-QRH', key: 'B', act: () => runC5Tables('all') },
           { kind: '3D', title: 'Cockpit 3D Explorer', sub: 'NG & MAX full flight deck · interactive hotspots', key: '3D', act: () => openCockpit3D({ mode: 'explore', preset: 'compare' }) },
+          { kind: '3D', title: 'Fuel 3D Cutaway Simulator', sub: 'Live tanks, pumps, crossfeed, valves & F1–F8 beats', key: 'FUL', act: () => openFuel3DSim('F1') },
           { kind: '3D', title: 'NG ↔ MAX Diff Pins', sub: '8 paired cockpit differences on both 3D bays', key: 'DIF', act: () => openCockpit3D({ mode: 'diffs', preset: 'compare' }) },
           { kind: 'DRILL', title: 'Find It · 3D Spatial Quiz', sub: 'Locate 12 controls in 3D · FSRS-graded', key: 'FND', act: () => openCockpit3D({ mode: 'find', preset: 'compare' }) },
           { kind: 'REF', title: 'Cycle 5 Verbatim Deck', sub: '45 Edge.pdf Q&As · CRM · TO/GA MELs', key: 'KNO', act: openCycle5 },

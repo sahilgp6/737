@@ -4,7 +4,7 @@
 // unavailable. Everything the app needs (HTML/CSS/JS/data) lives in one
 // file, so caching that one file is enough for full offline use.
 
-const CACHE_VERSION = "v55";
+const CACHE_VERSION = "v56";
 const CACHE_NAME = 'b737-qbank-' + CACHE_VERSION;
 
 // Cache the page itself under both its real URL and the scope root, so a
@@ -402,6 +402,7 @@ const PRECACHE_URLS = [
   APP_URL + 'flight-deck/vendor/three/three.module.min.js',
   APP_URL + 'flight-deck/vendor/ts-fsrs.mjs',
   APP_URL + 'flight-deck/cockpit3d.js',
+  APP_URL + 'flight-deck/fuel3d.js',
   APP_URL + 'flight-deck/data/cockpit3d_data.json',
   APP_URL + 'flight-deck/assets/cockpit3d/ng_ovh_alb.jpg',
   APP_URL + 'flight-deck/assets/cockpit3d/ng_ovh_em.jpg',
@@ -416,12 +417,7 @@ const PRECACHE_URLS = [
   APP_URL + 'flight-deck/assets/cockpit3d/max_ped_alb.jpg',
   APP_URL + 'flight-deck/assets/cockpit3d/max_ped_em.jpg',
   APP_URL + 'flight-deck/assets/video/ng_max_3d_tour.jpg',
-  APP_URL + 'flight-deck/assets/video/pressurization_3d.jpg',
-  APP_URL + 'flight-deck/assets/video/fuel_3d.jpg',
-  APP_URL + 'flight-deck/assets/video/bleed_3d.jpg',
-  APP_URL + 'flight-deck/assets/video/engine_start_3d.jpg',
-  APP_URL + 'flight-deck/assets/video/fire_start_abort_3d.jpg',
-  APP_URL + 'flight-deck/assets/video/pitot_probe_3d.jpg'
+  APP_URL + 'flight-deck/assets/video/pressurization_3d.jpg'
 ];
 
 self.addEventListener('install', (event) => {
